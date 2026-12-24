@@ -137,7 +137,7 @@ async def test_list_project_symbols(grant_actor_project, strict_client, pc_token
     await grant_actor_project("test-pc", sample_project.project_id)
     await strict_client.post(
         f"/api/v1/projects/{sample_project.project_id}/stream-symbols",
-        json={"symbol": "LOC", "name": "x"},
+        json={"symbol": "LOC", "name": "x", "category": "fluid"},
         headers=_auth(pc_token),
     )
     r = await strict_client.get(
@@ -145,7 +145,10 @@ async def test_list_project_symbols(grant_actor_project, strict_client, pc_token
         headers=_auth(pc_token),
     )
     assert r.status_code == 200
-    assert any(x["symbol"] == "LOC" for x in r.json())
+    row = next(x for x in r.json() if x["symbol"] == "LOC")
+    assert row["project_symbol_id"]
+    assert row["category"] == "fluid"
+    assert row["source"] == "PROJECT"
 
 
 async def test_update_project_symbol(grant_actor_project, strict_client, pc_token, sample_project):

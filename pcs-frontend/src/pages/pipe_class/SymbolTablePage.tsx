@@ -1,120 +1,440 @@
 /**
- * SymbolTablePage — PIPE_CLASS 符号表（P45-3-2 / Task 29）。
+ * 管道编号及物流代码（原「符号表」，SPEC §7.9.4）。
  *
- * SPEC §7.9.3：
- * - 按 category（fluid / service / phase / toxicity）分组
- * - 每组：symbol ↔ meaning
- * - 操作：添加 / 编辑 / 删除
+ * 数据源 = 当前项目作用域下的有效物流代码：
+ * - 项目级 `ProjectStreamSymbol`（可新增 / 编辑 / 删除）
+ * - 继承自公司级的 PUBLISHED 符号（只读；可通过「继承公司符号」复制到项目）
  *
- * Props：
- *   mappings: SymbolMapping[]
- *   onAdd?: (m: Omit<SymbolMapping, 'symbol' | 'meaning'>) => void
- *   onDelete?: (symbol: string) => void
- *
- * V1 极简版：删除通过回调；添加由父组件管理；本组件只渲染分组表格 + 删除入口。
+ * 后端端点见 `src/api/streamSymbols.ts`；写权限与后端同口径：
+ * `PROCESS_CONTROLLER` / `SYSTEM_ADMIN`。
  */
-import { useMemo } from 'react';
-import { Button, Collapse, Empty, Space, Table, Tag, Typography } from 'antd';
-import { DeleteOutlined } from '@ant-design/icons';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Alert,
+  Button,
+  Empty,
+  Form,
+  Input,
+  Modal,
+  Popconfirm,
+  Space,
+  Switch,
+  Table,
+  Tag,
+  Typography,
+} from 'antd';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
 
-import type { SymbolMapping, SymbolCategory } from '../../types/pipeClass';
+import { PageHeader } from '../../components/common/PageHeader';
+import { describePcsError } from '../../api/errors';
+import {
+  streamSymbolsApi,
+  type ProjectStreamSymbolRow,
+} from '../../api/streamSymbols';
+import { useAuth } from '../../store/auth';
 import type { StrictColumns } from '../../types/strictColumns';
 
 interface Props {
-  mappings: SymbolMapping[];
-  onDelete?: (symbol: string) => void;
+  /** 当前项目 id（路由层 `ProjectScopeGate` 提供，绝不用占位 id）。 */
+  projectId: string;
 }
 
-const CATEGORY_LABEL: Record<SymbolCategory, string> = {
-  fluid: '介质',
-  service: '服务',
-  phase: '相态',
-  toxicity: '毒性',
+interface SymbolFormValues {
+  symbol: string;
+  name: string;
+  category?: string;
+  is_active?: boolean;
+}
+
+const WRITE_ROLES = ['PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
+
+const STATUS_LABEL: Record<string, string> = {
+  DRAFT: '草稿',
+  PENDING: '审批中',
+  APPROVED: '已批准',
+  PUBLISHED: '已发布',
+  OBSOLETE: '已作废',
+  INHERITED: '继承',
 };
 
-const CATEGORY_COLOR: Record<SymbolCategory, string> = {
-  fluid: 'blue',
-  service: 'green',
-  phase: 'orange',
-  toxicity: 'red',
+const STATUS_COLOR: Record<string, string> = {
+  DRAFT: 'default',
+  PENDING: 'processing',
+  APPROVED: 'cyan',
+  PUBLISHED: 'green',
+  OBSOLETE: 'red',
+  INHERITED: 'blue',
 };
 
-export function SymbolTablePage({ mappings, onDelete }: Props): JSX.Element {
-  const grouped = useMemo(() => {
-    const map = new Map<SymbolCategory, SymbolMapping[]>();
-    for (const m of mappings) {
-      const list = map.get(m.category) ?? [];
-      list.push(m);
-      map.set(m.category, list);
+type ModalState =
+  | { mode: 'create' }
+  | { mode: 'edit'; row: ProjectStreamSymbolRow }
+  | null;
+
+export function SymbolTablePage({ projectId }: Props): JSX.Element {
+  const role = useAuth((s) => s.role);
+  const canWrite = role !== null && (WRITE_ROLES as readonly string[]).includes(role);
+
+  const [rows, setRows] = useState<ProjectStreamSymbolRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [modal, setModal] = useState<ModalState>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [forking, setForking] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [formKey, setFormKey] = useState(0);
+  const [form] = Form.useForm<SymbolFormValues>();
+
+  const load = useCallback(async (): Promise<void> => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      setRows(await streamSymbolsApi.listProject(projectId));
+    } catch (err) {
+      setRows([]);
+      setLoadError(describePcsError(err, '加载物流代码失败'));
+    } finally {
+      setLoading(false);
     }
-    return map;
-  }, [mappings]);
+  }, [projectId]);
 
-  const items = (Object.keys(CATEGORY_LABEL) as SymbolCategory[]).map((cat) => {
-    const list = grouped.get(cat) ?? [];
-    const columns: StrictColumns<SymbolMapping> = [
-      {
-        title: '符号',
-        dataIndex: 'symbol',
-        width: 120,
-        render: (v: string) => (
-          <span style={{ fontFamily: 'var(--font-mono, monospace)' }}>{v}</span>
-        ),
-      },
-      { title: '含义', dataIndex: 'meaning' },
-      {
-        title: '操作',
-        width: 100,
-        render: (_: unknown, row: SymbolMapping) => (
-          <Button
-            size="small"
-            danger
-            icon={<DeleteOutlined />}
-            data-testid="symbol-delete"
-            data-symbol={row.symbol}
-            onClick={() => onDelete?.(row.symbol)}
-          />
-        ),
-      },
-    ];
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-    return {
-      key: cat,
-      label: (
-        <Space>
-          <Tag color={CATEGORY_COLOR[cat]}>{CATEGORY_LABEL[cat]}</Tag>
-          <Typography.Text type="secondary">{list.length} 项</Typography.Text>
+  function openCreate(): void {
+    setModalError(null);
+    setActionError(null);
+    setFormKey((n) => n + 1);
+    setModal({ mode: 'create' });
+  }
+
+  function openEdit(row: ProjectStreamSymbolRow): void {
+    setModalError(null);
+    setActionError(null);
+    setFormKey((n) => n + 1);
+    setModal({ mode: 'edit', row });
+  }
+
+  function closeModal(): void {
+    setModal(null);
+    setModalError(null);
+  }
+
+  async function handleSubmit(values: SymbolFormValues): Promise<void> {
+    setSaving(true);
+    setModalError(null);
+    try {
+      if (modal?.mode === 'edit' && modal.row.project_symbol_id) {
+        await streamSymbolsApi.update(projectId, modal.row.project_symbol_id, {
+          name: values.name.trim(),
+          category: values.category?.trim() ?? '',
+          is_active: values.is_active ?? true,
+          override: {},
+        });
+      } else {
+        const category = values.category?.trim();
+        await streamSymbolsApi.create(projectId, {
+          symbol: values.symbol.trim(),
+          name: values.name.trim(),
+          category: category ? category : null,
+        });
+      }
+      closeModal();
+      await load();
+    } catch (err) {
+      setModalError(describePcsError(err, '保存物流代码失败', '无权保存'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(row: ProjectStreamSymbolRow): Promise<void> {
+    if (!row.project_symbol_id) return;
+    setActionError(null);
+    setBusyId(row.project_symbol_id);
+    try {
+      await streamSymbolsApi.remove(projectId, row.project_symbol_id);
+      await load();
+    } catch (err) {
+      setActionError(describePcsError(err, '删除物流代码失败', '无权删除'));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleFork(): Promise<void> {
+    setActionError(null);
+    setForking(true);
+    try {
+      await streamSymbolsApi.fork(projectId);
+      await load();
+    } catch (err) {
+      setActionError(describePcsError(err, '继承公司符号失败', '无权继承'));
+    } finally {
+      setForking(false);
+    }
+  }
+
+  const columns: StrictColumns<ProjectStreamSymbolRow> = [
+    {
+      title: '符号',
+      dataIndex: 'symbol',
+      width: 140,
+      render: (v: string) => (
+        <span style={{ fontFamily: 'var(--font-mono, monospace)' }}>{v}</span>
+      ),
+    },
+    {
+      title: '描述',
+      dataIndex: 'name',
+    },
+    {
+      title: '分类',
+      dataIndex: 'category',
+      width: 140,
+      render: (v: string | null) => v || '—',
+    },
+    {
+      title: '来源',
+      dataIndex: 'source',
+      width: 110,
+      render: (source: ProjectStreamSymbolRow['source']) => (
+        <Tag
+          color={source === 'PROJECT' ? 'blue' : 'default'}
+          data-testid="symbol-source"
+          data-source={source}
+        >
+          {source === 'PROJECT' ? '项目' : '公司（继承）'}
+        </Tag>
+      ),
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      width: 150,
+      render: (status: string, row: ProjectStreamSymbolRow) => (
+        <Space size={4}>
+          <Tag
+            color={STATUS_COLOR[status] ?? 'default'}
+            data-testid="symbol-status"
+            data-status={status}
+          >
+            {STATUS_LABEL[status] ?? status}
+          </Tag>
+          {!row.is_active && <Tag data-testid="symbol-inactive">已停用</Tag>}
         </Space>
       ),
-      children:
-        list.length === 0 ? (
-          <Empty description="无映射" data-testid="symbol-empty" />
-        ) : (
-          <Table<SymbolMapping>
-            rowKey="symbol"
-            columns={columns}
-            dataSource={list}
-            pagination={false}
-            size="small"
-            onRow={(record) =>
-              ({
-                'data-testid': 'symbol-row',
-                'data-symbol': record.symbol,
-              }) as React.HTMLAttributes<HTMLElement>
-            }
-          />
-        ),
-    };
-  });
+    },
+    {
+      title: '操作',
+      width: 170,
+      render: (_: unknown, row: ProjectStreamSymbolRow) => {
+        if (row.source !== 'PROJECT' || !row.project_symbol_id) {
+          return <Typography.Text type="secondary">只读继承</Typography.Text>;
+        }
+        if (!canWrite) {
+          return <Typography.Text type="secondary">—</Typography.Text>;
+        }
+        return (
+          <Space size={4}>
+            <Button
+              size="small"
+              icon={<EditOutlined />}
+              data-testid="symbol-edit"
+              data-symbol={row.symbol}
+              onClick={() => openEdit(row)}
+            >
+              编辑
+            </Button>
+            <Popconfirm
+              title={`删除物流代码「${row.symbol}」？`}
+              okText="删除"
+              cancelText="取消"
+              okButtonProps={{
+                danger: true,
+                'data-testid': 'symbol-delete-confirm',
+              }}
+              onConfirm={() => handleDelete(row)}
+            >
+              <Button
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+                loading={busyId === row.project_symbol_id}
+                data-testid="symbol-delete"
+                data-symbol={row.symbol}
+              >
+                删除
+              </Button>
+            </Popconfirm>
+          </Space>
+        );
+      },
+    },
+  ];
+
+  const editingRow = modal?.mode === 'edit' ? modal.row : null;
+  const initialValues: SymbolFormValues = editingRow
+    ? {
+        symbol: editingRow.symbol,
+        name: editingRow.name,
+        category: editingRow.category ?? '',
+        is_active: editingRow.is_active,
+      }
+    : { symbol: '', name: '', category: '', is_active: true };
 
   return (
     <div data-testid="symbol-table-page">
-      <Typography.Title level={3}>管路符号表</Typography.Title>
-      <Collapse
-        data-testid="symbol-table-collapse"
-        defaultActiveKey={['fluid', 'service']}
-        items={items}
+      <PageHeader
+        title="管道编号及物流代码"
+        actions={
+          <>
+            <Button
+              icon={<ReloadOutlined />}
+              data-testid="symbol-refresh"
+              loading={loading}
+              onClick={() => void load()}
+            >
+              刷新
+            </Button>
+            {canWrite && (
+              <Button
+                data-testid="symbol-fork"
+                loading={forking}
+                onClick={() => void handleFork()}
+              >
+                继承公司符号
+              </Button>
+            )}
+            {canWrite && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                data-testid="symbol-add"
+                onClick={openCreate}
+              >
+                新增物流代码
+              </Button>
+            )}
+          </>
+        }
       />
+
+      {actionError && (
+        <Alert
+          type="error"
+          showIcon
+          closable
+          message={actionError}
+          data-testid="symbol-action-error"
+          style={{ marginBottom: 12 }}
+          onClose={() => setActionError(null)}
+        />
+      )}
+
+      {loadError ? (
+        <Alert
+          type="error"
+          showIcon
+          message="物流代码加载失败"
+          description={loadError}
+          data-testid="symbol-load-error"
+        />
+      ) : (
+        <Table<ProjectStreamSymbolRow>
+          rowKey={(row) =>
+            row.project_symbol_id ? `project:${row.project_symbol_id}` : `company:${row.symbol}`
+          }
+          columns={columns}
+          dataSource={rows}
+          loading={loading}
+          pagination={false}
+          size="middle"
+          locale={{
+            emptyText: (
+              <Empty description="暂无物流代码" data-testid="symbol-empty" />
+            ),
+          }}
+          onRow={(record) =>
+            ({
+              'data-testid': 'symbol-row',
+              'data-symbol': record.symbol,
+            }) as React.HTMLAttributes<HTMLElement>
+          }
+        />
+      )}
+
+      <Modal
+        open={modal !== null}
+        destroyOnHidden
+        title={modal?.mode === 'edit' ? '编辑物流代码' : '新增物流代码'}
+        okText="保存"
+        cancelText="取消"
+        confirmLoading={saving}
+        okButtonProps={{ 'data-testid': 'symbol-modal-save' }}
+        cancelButtonProps={{ 'data-testid': 'symbol-modal-cancel' }}
+        onOk={() => form.submit()}
+        onCancel={closeModal}
+      >
+        <Form<SymbolFormValues>
+          key={formKey}
+          form={form}
+          layout="vertical"
+          initialValues={initialValues}
+          onFinish={(values) => void handleSubmit(values)}
+          preserve={false}
+        >
+          <Form.Item
+            label="符号"
+            name="symbol"
+            rules={[
+              { required: true, message: '请输入符号' },
+              { max: 50, message: '符号不超过 50 个字符' },
+            ]}
+          >
+            <Input
+              data-testid="symbol-form-symbol"
+              disabled={modal?.mode === 'edit'}
+              placeholder="例如 P、WW"
+            />
+          </Form.Item>
+          <Form.Item
+            label="描述"
+            name="name"
+            rules={[
+              { required: true, message: '请输入描述' },
+              { max: 200, message: '描述不超过 200 个字符' },
+            ]}
+          >
+            <Input data-testid="symbol-form-name" placeholder="例如 PROCESS FLUID" />
+          </Form.Item>
+          <Form.Item label="分类" name="category">
+            <Input data-testid="symbol-form-category" placeholder="例如 PROCESS" />
+          </Form.Item>
+          {modal?.mode === 'edit' && (
+            <Form.Item label="启用" name="is_active" valuePropName="checked">
+              <Switch data-testid="symbol-form-active" />
+            </Form.Item>
+          )}
+        </Form>
+        {modalError && (
+          <Alert
+            type="error"
+            showIcon
+            message={modalError}
+            data-testid="symbol-modal-error"
+            style={{ marginTop: 12 }}
+          />
+        )}
+      </Modal>
     </div>
   );
 }

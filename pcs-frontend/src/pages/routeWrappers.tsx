@@ -21,7 +21,7 @@ import { useProjectScope } from '../hooks/useProjectScope';
 
 import type { AllowableStress, ComponentProperty, ToxicityClass } from '../types/common';
 import type { Stream } from '../types/stream';
-import type { CodeFormatSegment, PipeClass, SymbolMapping } from '../types/pipeClass';
+import type { CodeFormatSegment, PipeClass } from '../types/pipeClass';
 import type { PipeNetGraph } from '../types/pipeNet';
 import type { ConfigAsset } from '../types/configAsset';
 import type { PipeInput, PipeLineListRow, PipeResult } from '../types/pipe';
@@ -526,7 +526,11 @@ export function PipeClassListRoute(): JSX.Element {
   return <PipeClassListPage classes={classes} />;
 }
 export function SymbolTableRoute(): JSX.Element {
-  return <SymbolTablePage mappings={[]} />;
+  return (
+    <ProjectScopeGate testId="symbol-table">
+      {(projectId) => <SymbolTablePage projectId={projectId} />}
+    </ProjectScopeGate>
+  );
 }
 export function CodeFormatRoute(): JSX.Element {
   return <CodeFormatDesignerPage segments={[]} />;
@@ -793,7 +797,6 @@ export type {
   PipeResult,
   Stream,
   StreamLite,
-  SymbolMapping,
   ToxicityClass,
 };
 

@@ -495,6 +495,12 @@ class StreamSymbolService:
             sym: dict[str, Any] = dict(pss.override_json or {}) if pss.override_json else {}
             sym.setdefault("symbol", pss.symbol)
             sym.setdefault("name", pss.name)
+            sym.setdefault("category", pss.category)
+            sym["project_symbol_id"] = str(pss.project_symbol_id)
+            sym["source_symbol_id"] = (
+                str(pss.source_symbol_id) if pss.source_symbol_id else None
+            )
+            sym["source"] = "PROJECT"
             sym["status"] = pss.status
             sym["is_active"] = pss.is_active
             out.append(sym)
@@ -508,6 +514,9 @@ class StreamSymbolService:
                             "symbol": ss.symbol,
                             "name": ss.name,
                             "category": ss.category,
+                            "project_symbol_id": None,
+                            "source_symbol_id": None,
+                            "source": "COMPANY",
                             "status": "INHERITED",
                             "is_active": ss.is_active,
                         }

@@ -4,7 +4,6 @@
  * SPEC §7.9：
  * - 管子等级（PipeClass）：压力 / 温度 / 尺寸 / 腐蚀余量 / 设计阶段
  * - 代码格式段（CodeFormatSegment）：管道号拼接规则
- * - 符号映射（SymbolMapping）：管路符号 ↔ 介质/服务/相态/毒性
  *
  * ## `PipeClass` = **契约类型**，不再是手写副本（2026-10-19，bug-180）
  *
@@ -25,8 +24,7 @@
  *
  * 现在直接 re-export 生成的类型：契约变 ⇒ `tsc` 立刻红，不会再有第二份。
  *
- * `CodeFormatSegment` / `SymbolMapping` **仍是手写**：
- * `SymbolTableRoute` / `CodeFormatRoute` 目前传的是空数组，
+ * `CodeFormatSegment` **仍是手写**：`CodeFormatRoute` 目前传的是空数组，
  * 既无契约也无数据来源，等接上 API 时再并。
  */
 import type { components } from './api';
@@ -49,14 +47,4 @@ export interface CodeFormatSegment {
   field: CodeSegmentField;
   value?: string;              // 'custom' 时必填；其余可由 props 注入或留空
   separator?: string;          // 前置分隔符（如 '-'）
-}
-
-/** 流代号符号分类：流体 fluid / 服务 service / 相态 phase / 毒性 toxicity。 */
-export type SymbolCategory = 'fluid' | 'service' | 'phase' | 'toxicity';
-
-/** 流代号符号映射：符号 + 含义 + 分类（如 "W" → "Water" → fluid）。 */
-export interface SymbolMapping {
-  symbol: string;              // 例如 "W"
-  meaning: string;             // 例如 "Water"
-  category: SymbolCategory;
 }

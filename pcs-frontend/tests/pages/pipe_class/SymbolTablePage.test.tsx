@@ -1,55 +1,321 @@
 /**
- * SymbolTablePage 测试（P45-3-2 / Task 29）。
+ * SymbolTablePage（管道编号及物流代码）测试。
  *
- * 覆盖 SPEC §7.9.3：
- * - 按 category 分组（fluid / service / phase / toxicity）
- * - 表格列：symbol / meaning / 操作
- * - 删除按钮 → onDelete 回调
+ * 覆盖：
+ * - 项目级符号与继承的公司级符号同表展示，继承行只读
+ * - 角色门控：DESIGNER 只读；PROCESS_CONTROLLER 可增删改 / 继承
+ * - 新增 / 编辑 / 删除 / 继承 调对应项目作用域端点并刷新列表
+ * - 加载失败与保存失败走错误提示，不静默
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 
 import { SymbolTablePage } from '../../../src/pages/pipe_class/SymbolTablePage';
-import type { SymbolMapping } from '../../../src/types/pipeClass';
+import type { ProjectStreamSymbolRow } from '../../../src/api/streamSymbols';
+import { useAuth } from '../../../src/store/auth';
 
-const mappings: SymbolMapping[] = [
-  { symbol: 'W', meaning: 'Water', category: 'fluid' },
-  { symbol: 'O', meaning: 'Oil', category: 'fluid' },
-  { symbol: 'P', meaning: 'Process', category: 'service' },
-  { symbol: 'V', meaning: 'Vapor', category: 'phase' },
-  { symbol: 'T', meaning: 'Toxic', category: 'toxicity' },
-];
+const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
+const PROJECT_SYMBOL_ID = '00000000-0000-4000-8000-000000002001';
 
-describe('SymbolTablePage — 渲染 (P45-3-2)', () => {
+function makeProjectRow(
+  over: Partial<ProjectStreamSymbolRow> = {},
+): ProjectStreamSymbolRow {
+  return {
+    symbol: 'CW',
+    name: '循环冷却水',
+    category: 'UTILITY',
+    project_symbol_id: PROJECT_SYMBOL_ID,
+    source_symbol_id: null,
+    source: 'PROJECT',
+    status: 'DRAFT',
+    is_active: true,
+    ...over,
+  };
+}
+
+const inheritedRow: ProjectStreamSymbolRow = {
+  symbol: 'P',
+  name: '工艺物流',
+  category: 'PROCESS',
+  project_symbol_id: null,
+  source_symbol_id: null,
+  source: 'COMPANY',
+  status: 'INHERITED',
+  is_active: true,
+};
+
+let rows: ProjectStreamSymbolRow[] = [];
+let listStatus = 200;
+let createFailure: { status: number; code: string; message: string } | null = null;
+const createBodies: unknown[] = [];
+const updateBodies: Array<{ id: string; body: unknown }> = [];
+const deleteIds: string[] = [];
+let forkCalls = 0;
+
+const server = setupServer(
+  http.get('/api/v1/projects/:project_id/stream-symbols', () => {
+    if (listStatus !== 200) {
+      return HttpResponse.json(
+        { code: 'HTTP_500', message: 'boom', detail: null, trace_id: 't-1' },
+        { status: listStatus },
+      );
+    }
+    return HttpResponse.json(rows);
+  }),
+  http.post('/api/v1/projects/:project_id/stream-symbols', async ({ request }) => {
+    const body = (await request.json()) as {
+      symbol: string;
+      name: string;
+      category?: string | null;
+    };
+    createBodies.push(body);
+    if (createFailure) {
+      const { status, code, message } = createFailure;
+      return HttpResponse.json(
+        { code, message, detail: null, trace_id: 't-2' },
+        { status },
+      );
+    }
+    const created = makeProjectRow({
+      project_symbol_id: '00000000-0000-4000-8000-000000002002',
+      symbol: body.symbol,
+      name: body.name,
+      category: body.category ?? null,
+    });
+    rows = [...rows, created];
+    return HttpResponse.json(created, { status: 201 });
+  }),
+  http.put(
+    '/api/v1/projects/:project_id/stream-symbols/:project_symbol_id',
+    async ({ request, params }) => {
+      const id = String(params['project_symbol_id']);
+      const body = (await request.json()) as {
+        name?: string;
+        category?: string;
+        is_active?: boolean;
+      };
+      updateBodies.push({ id, body });
+      rows = rows.map((r) =>
+        r.project_symbol_id === id
+          ? {
+              ...r,
+              name: body.name ?? r.name,
+              category: body.category ?? r.category,
+              is_active: body.is_active ?? r.is_active,
+            }
+          : r,
+      );
+      return HttpResponse.json(rows.find((r) => r.project_symbol_id === id));
+    },
+  ),
+  http.delete(
+    '/api/v1/projects/:project_id/stream-symbols/:project_symbol_id',
+    ({ params }) => {
+      const id = String(params['project_symbol_id']);
+      deleteIds.push(id);
+      rows = rows.filter((r) => r.project_symbol_id !== id);
+      return new HttpResponse(null, { status: 204 });
+    },
+  ),
+  http.post('/api/v1/projects/:project_id/stream-symbols/fork', () => {
+    forkCalls += 1;
+    rows = [
+      ...rows.filter((r) => r.symbol !== 'P'),
+      {
+        ...inheritedRow,
+        project_symbol_id: '00000000-0000-4000-8000-000000002003',
+        source_symbol_id: '00000000-0000-4000-8000-000000000101',
+        source: 'PROJECT',
+        status: 'DRAFT',
+      },
+    ];
+    return HttpResponse.json(rows, { status: 201 });
+  }),
+);
+
+function renderPage() {
+  return render(<SymbolTablePage projectId={PROJECT_ID} />);
+}
+
+describe('SymbolTablePage — 管道编号及物流代码', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
   beforeEach(() => {
-    vi.clearAllMocks();
+    server.resetHandlers();
+    useAuth.setState({ role: 'PROCESS_CONTROLLER', accessToken: 'test-token' });
+    rows = [makeProjectRow(), inheritedRow];
+    listStatus = 200;
+    createFailure = null;
+    createBodies.length = 0;
+    updateBodies.length = 0;
+    deleteIds.length = 0;
+    forkCalls = 0;
   });
 
-  it('渲染 4 类标签 + 默认展开 fluid / service', () => {
-    render(<SymbolTablePage mappings={mappings} />);
-    expect(screen.getByTestId('symbol-table-page')).toBeTruthy();
-    expect(document.body.textContent).toContain('介质');
-    expect(document.body.textContent).toContain('服务');
-    expect(document.body.textContent).toContain('相态');
-    expect(document.body.textContent).toContain('毒性');
+  it('展示标题与项目 / 继承符号，继承行只读', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="symbol-row"]').length).toBe(2);
+    });
+    expect(document.body.textContent).toContain('管道编号及物流代码');
+    const rowEls = Array.from(
+      document.querySelectorAll('[data-testid="symbol-row"]'),
+    );
+    const inherited = rowEls.find((el) => el.getAttribute('data-symbol') === 'P')!;
+    expect(inherited.textContent).toContain('公司（继承）');
+    expect(inherited.textContent).toContain('只读继承');
+    expect(
+      inherited.querySelector('[data-testid="symbol-edit"]'),
+    ).toBeNull();
+    const project = rowEls.find((el) => el.getAttribute('data-symbol') === 'CW')!;
+    expect(project.querySelector('[data-testid="symbol-edit"]')).not.toBeNull();
+    expect(project.querySelector('[data-testid="symbol-delete"]')).not.toBeNull();
   });
 
-  it('fluid + service 组：默认展开渲染 3 行（2 fluid + 1 service）', () => {
-    render(<SymbolTablePage mappings={mappings} />);
-    const rows = document.querySelectorAll('[data-testid="symbol-row"]');
-    expect(rows.length).toBe(3);
-    expect(rows[0].textContent).toContain('W');
-    expect(rows[0].textContent).toContain('Water');
+  it('DESIGNER 只读：无新增 / 继承 / 编辑 / 删除入口', async () => {
+    useAuth.setState({ role: 'DESIGNER', accessToken: 'test-token' });
+    renderPage();
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="symbol-row"]').length).toBe(2);
+    });
+    expect(screen.queryByTestId('symbol-add')).toBeNull();
+    expect(screen.queryByTestId('symbol-fork')).toBeNull();
+    expect(document.querySelector('[data-testid="symbol-edit"]')).toBeNull();
+    expect(document.querySelector('[data-testid="symbol-delete"]')).toBeNull();
   });
-});
 
-describe('SymbolTablePage — 操作', () => {
-  it('点击「删除」→ onDelete 回调（symbol 字符串）', () => {
-    const onDelete = vi.fn();
-    render(<SymbolTablePage mappings={mappings} onDelete={onDelete} />);
-    const deleteButtons = document.querySelectorAll('[data-testid="symbol-delete"]');
-    fireEvent.click(deleteButtons[0]);
-    expect(onDelete).toHaveBeenCalledTimes(1);
-    expect(onDelete).toHaveBeenCalledWith('W');
+  it('新增物流代码：提交请求体并刷新列表', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('symbol-add')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('symbol-add'));
+    fireEvent.change(screen.getByTestId('symbol-form-symbol'), {
+      target: { value: 'SW' },
+    });
+    fireEvent.change(screen.getByTestId('symbol-form-name'), {
+      target: { value: '软化水' },
+    });
+    fireEvent.change(screen.getByTestId('symbol-form-category'), {
+      target: { value: 'UTILITY' },
+    });
+    fireEvent.click(screen.getByTestId('symbol-modal-save'));
+
+    await waitFor(() => {
+      expect(createBodies).toEqual([
+        { symbol: 'SW', name: '软化水', category: 'UTILITY' },
+      ]);
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-symbol="SW"]')).not.toBeNull();
+    });
+  });
+
+  it('编辑项目符号：符号字段只读，提交名称 / 分类 / 启停', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(
+        document.querySelector('[data-testid="symbol-edit"][data-symbol="CW"]'),
+      ).not.toBeNull();
+    });
+    fireEvent.click(
+      document.querySelector('[data-testid="symbol-edit"][data-symbol="CW"]')!,
+    );
+    const symbolInput = screen.getByTestId('symbol-form-symbol') as HTMLInputElement;
+    expect(symbolInput.disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('symbol-form-name'), {
+      target: { value: '循环水' },
+    });
+    fireEvent.click(screen.getByTestId('symbol-modal-save'));
+
+    await waitFor(() => {
+      expect(updateBodies).toEqual([
+        {
+          id: PROJECT_SYMBOL_ID,
+          body: {
+            name: '循环水',
+            category: 'UTILITY',
+            is_active: true,
+            override: {},
+          },
+        },
+      ]);
+    });
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('循环水');
+    });
+  });
+
+  it('删除项目符号：确认后调用 DELETE 并刷新', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(
+        document.querySelector('[data-testid="symbol-delete"][data-symbol="CW"]'),
+      ).not.toBeNull();
+    });
+    fireEvent.click(
+      document.querySelector('[data-testid="symbol-delete"][data-symbol="CW"]')!,
+    );
+    fireEvent.click(await screen.findByTestId('symbol-delete-confirm'));
+
+    await waitFor(() => {
+      expect(deleteIds).toEqual([PROJECT_SYMBOL_ID]);
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-symbol="CW"]')).toBeNull();
+    });
+  });
+
+  it('继承公司符号：调用 fork 并刷新为项目级行', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('symbol-fork')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('symbol-fork'));
+    await waitFor(() => {
+      expect(forkCalls).toBe(1);
+    });
+    await waitFor(() => {
+      const row = document.querySelector('[data-symbol="P"]');
+      expect(row?.textContent).toContain('项目');
+      expect(row?.querySelector('[data-testid="symbol-edit"]')).not.toBeNull();
+    });
+  });
+
+  it('加载失败显示错误提示', async () => {
+    listStatus = 500;
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('symbol-load-error')).toBeTruthy();
+    });
+    expect(screen.getByTestId('symbol-load-error').textContent).toContain('boom');
+  });
+
+  it('新增冲突：保留弹窗并显示后端错误码', async () => {
+    createFailure = {
+      status: 409,
+      code: 'PROJECT_STREAM_SYMBOL_DUP',
+      message: '项目内已存在符号 CW',
+    };
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('symbol-add')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('symbol-add'));
+    fireEvent.change(screen.getByTestId('symbol-form-symbol'), {
+      target: { value: 'CW' },
+    });
+    fireEvent.change(screen.getByTestId('symbol-form-name'), {
+      target: { value: '重复' },
+    });
+    fireEvent.click(screen.getByTestId('symbol-modal-save'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('symbol-modal-error').textContent).toContain(
+        'PROJECT_STREAM_SYMBOL_DUP',
+      );
+    });
   });
 });

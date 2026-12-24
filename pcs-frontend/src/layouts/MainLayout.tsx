@@ -113,7 +113,7 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
     ? [
         group('管道等级', 'pipe-class', [
           { key: '/pipe-class', label: '等级一览' },
-          { key: '/pipe-class/symbols', label: '符号表' },
+          { key: '/pipe-class/symbols', label: '管道编号及物流代码' },
           { key: '/pipe-class/code-format', label: '代码格式设计器' },
         ]),
         group('物性', 'common', [
