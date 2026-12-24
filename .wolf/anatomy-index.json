@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-23T16:52:35.714Z",
+    "lastScanned": "2026-12-23T23:58:09.566Z",
     "fileCount": 2306,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "97a4e44f66a055817dcad4be8cd76f2aa8d0f89edde9f75c7416d53868054791",
-    "storeUpdatedAt": "2026-12-23T16:52:35.729Z",
-    "rootHash": "7377ff9629e8171e"
+    "renderedHash": "c726d0bf1382f7912846a7969c66af6ffdd2fe4e4a45e0a8c18b669ce57fbf7d",
+    "storeUpdatedAt": "2026-12-23T23:58:09.581Z",
+    "rootHash": "04615ecc8f633124"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -17661,11 +17661,11 @@
     },
     "pcs-backend/tests/test_schema.py": {
       "description": "V3.1 Schema 层契约：表数量、关键约束、ADR-0023 复合键。",
-      "tokens": 3585,
-      "hash": "bd9ef63ec734e630",
-      "size": 14593,
-      "mtimeMs": 1797599733548.3123,
-      "updatedAt": "2026-12-18T13:15:33.602Z",
+      "tokens": 3615,
+      "hash": "29a0492586ed7284",
+      "size": 14741,
+      "mtimeMs": 1798070289507.877,
+      "updatedAt": "2026-12-23T23:58:09.565Z",
       "source": "hook",
       "symbols": [
         {
@@ -17686,70 +17686,70 @@
           "name": "test_table_count",
           "kind": "fn",
           "startLine": 35,
-          "endLine": 110,
-          "tokens": 1208
+          "endLine": 112,
+          "tokens": 1238
         },
         {
           "name": "test_required_tables_present",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 186,
+          "startLine": 113,
+          "endLine": 188,
           "tokens": 617
         },
         {
           "name": "test_equipment_type_codes_composite_unique",
           "kind": "fn",
-          "startLine": 187,
-          "endLine": 194,
+          "startLine": 189,
+          "endLine": 196,
           "tokens": 116
         },
         {
           "name": "test_equipment_list_composite_fk_to_equipment_type_codes",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 205,
+          "startLine": 197,
+          "endLine": 207,
           "tokens": 154
         },
         {
           "name": "test_record_mixin_columns_present",
           "kind": "fn",
-          "startLine": 206,
-          "endLine": 224,
+          "startLine": 208,
+          "endLine": 226,
           "tokens": 163
         },
         {
           "name": "test_recordsignstatus_enum_has_9_values",
           "kind": "fn",
-          "startLine": 225,
-          "endLine": 249,
+          "startLine": 227,
+          "endLine": 251,
           "tokens": 196
         },
         {
           "name": "test_fk_violation_raises",
           "kind": "fn",
-          "startLine": 250,
-          "endLine": 280,
+          "startLine": 252,
+          "endLine": 282,
           "tokens": 310
         },
         {
           "name": "_response_schema_name",
           "kind": "fn",
-          "startLine": 281,
-          "endLine": 305,
+          "startLine": 283,
+          "endLine": 307,
           "tokens": 218
         },
         {
           "name": "test_pipe_code_endpoints_declare_response_schema",
           "kind": "fn",
-          "startLine": 306,
-          "endLine": 325,
+          "startLine": 308,
+          "endLine": 327,
           "tokens": 203
         },
         {
           "name": "test_response_schema_is_registered_in_components",
           "kind": "fn",
-          "startLine": 326,
-          "endLine": 340,
+          "startLine": 328,
+          "endLine": 342,
           "tokens": 169
         }
       ]

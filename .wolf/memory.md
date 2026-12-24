@@ -8989,3 +8989,4 @@
 | 00:52 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 5→10 lines | ~168 |
 | 00:52 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | removed 13 lines | ~30 |
 | 00:52 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_deferred_cases_never_grow() | ~117 |
+| 07:58 | Edited pcs-backend/tests/test_schema.py | 4→6 lines | ~92 |
