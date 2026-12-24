@@ -1,0 +1,130 @@
+/**
+ * 管道代码格式配置 API 客户端（项目作用域）。
+ *
+ * 对应后端 `app/api/v1/pipe_codes.py`：
+ * - `GET/POST /projects/{project_id}/pipe-code-configs`
+ * - `POST /projects/{project_id}/pipe-code-configs/fork`
+ * - `PUT/DELETE /projects/{project_id}/pipe-code-configs/{config_id}`
+ * - `POST /projects/{project_id}/pipe-code-configs/{config_id}/{submit|approve|reject|publish|obsolete}`
+ * - `POST /pipe-codes/generate` · `POST /pipe-codes/validate`
+ *
+ * 项目级配置端点未声明 response_model ⇒ 按 `ProjectPipeCodeConfig` ORM 列声明。
+ */
+import { api } from './client';
+import type { components } from '../types/api';
+
+export type PipeCodeConfigStatus =
+  | 'DRAFT'
+  | 'PENDING'
+  | 'APPROVED'
+  | 'PUBLISHED'
+  | 'OBSOLETE';
+
+export type PipeCodeSegmentType =
+  | 'enum'
+  | 'stream_symbol'
+  | 'auto_increment'
+  | 'free_text'
+  | 'constant'
+  | 'delimiter';
+
+export type PipeCodeFormatSegment = {
+  key: string;
+  type: PipeCodeSegmentType;
+  position?: number;
+  length?: number;
+  values?: string[];
+  value?: string;
+  required?: boolean;
+  regex?: string;
+  separator?: string;
+};
+
+/** 后端 `format_definition_json` 的未归一化形状（读取时容错）。 */
+export type RawPipeCodeFormatDefinition = {
+  separator?: string;
+  segments?: PipeCodeFormatSegment[];
+};
+
+/** 归一化后的格式定义（编辑 / 保存 / 校验使用）。 */
+export type PipeCodeFormatDefinition = {
+  separator: string;
+  segments: PipeCodeFormatSegment[];
+};
+
+export type ProjectPipeCodeConfigRow = {
+  config_id: string;
+  project_id: string;
+  source_template_id: string | null;
+  config_name: string;
+  format_definition_json: RawPipeCodeFormatDefinition;
+  snapshot_json: RawPipeCodeFormatDefinition | null;
+  status: PipeCodeConfigStatus;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type PipeCodeConfigAction =
+  | 'submit'
+  | 'approve'
+  | 'reject'
+  | 'publish'
+  | 'obsolete';
+
+export type GeneratePipeCodeRequest = components['schemas']['GenerateRequest'];
+export type GeneratePipeCodeResponse = components['schemas']['GenerateResponse'];
+export type ValidatePipeCodeRequest = components['schemas']['ValidateRequest'];
+export type ValidatePipeCodeResponse = components['schemas']['ValidateResponse'];
+
+const basePath = (projectId: string): string =>
+  `/projects/${projectId}/pipe-code-configs`;
+
+export const pipeCodesApi = {
+  listProject: (projectId: string): Promise<ProjectPipeCodeConfigRow[]> =>
+    api.get<ProjectPipeCodeConfigRow[]>(basePath(projectId)).then((r) => r.data),
+
+  create: (
+    projectId: string,
+    body: { config_name: string; format_definition_json: PipeCodeFormatDefinition },
+  ): Promise<ProjectPipeCodeConfigRow> =>
+    api
+      .post<ProjectPipeCodeConfigRow>(basePath(projectId), body)
+      .then((r) => r.data),
+
+  fork: (
+    projectId: string,
+    body: { template_id: string; config_name: string },
+  ): Promise<ProjectPipeCodeConfigRow> =>
+    api
+      .post<ProjectPipeCodeConfigRow>(`${basePath(projectId)}/fork`, body)
+      .then((r) => r.data),
+
+  update: (
+    projectId: string,
+    configId: string,
+    body: { format_definition_json: PipeCodeFormatDefinition },
+  ): Promise<ProjectPipeCodeConfigRow> =>
+    api
+      .put<ProjectPipeCodeConfigRow>(`${basePath(projectId)}/${configId}`, body)
+      .then((r) => r.data),
+
+  remove: (projectId: string, configId: string): Promise<void> =>
+    api.delete<void>(`${basePath(projectId)}/${configId}`).then(() => undefined),
+
+  transition: (
+    projectId: string,
+    configId: string,
+    action: PipeCodeConfigAction,
+  ): Promise<ProjectPipeCodeConfigRow> =>
+    api
+      .post<ProjectPipeCodeConfigRow>(
+        `${basePath(projectId)}/${configId}/${action}`,
+      )
+      .then((r) => r.data),
+
+  generate: (body: GeneratePipeCodeRequest): Promise<GeneratePipeCodeResponse> =>
+    api.post<GeneratePipeCodeResponse>('/pipe-codes/generate', body).then((r) => r.data),
+
+  validate: (body: ValidatePipeCodeRequest): Promise<ValidatePipeCodeResponse> =>
+    api.post<ValidatePipeCodeResponse>('/pipe-codes/validate', body).then((r) => r.data),
+};

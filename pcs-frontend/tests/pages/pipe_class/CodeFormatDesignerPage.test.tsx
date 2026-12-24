@@ -1,107 +1,308 @@
 /**
- * CodeFormatDesignerPage 测试（P45-3-2 / Task 29）。
+ * CodeFormatDesignerPage 测试（项目级管道代码格式配置）。
  *
- * 覆盖 SPEC §7.9.4：
- * - 段渲染：separator + value 输入
- * - 上下移动按钮改变顺序
- * - 删除按钮移除段
- * - 添加按钮新增段
- * - 实时预览拼接结果
+ * 覆盖：加载与预览、实时校验、编辑保存、新建、5 态流转、角色只读。
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 
 import { CodeFormatDesignerPage } from '../../../src/pages/pipe_class/CodeFormatDesignerPage';
-import type { CodeFormatSegment } from '../../../src/types/pipeClass';
+import type {
+  PipeCodeConfigStatus,
+  ProjectPipeCodeConfigRow,
+} from '../../../src/api/pipeCodes';
+import type { ProjectStreamSymbolRow } from '../../../src/api/streamSymbols';
+import { useAuth } from '../../../src/store/auth';
 
-const baseSegments: CodeFormatSegment[] = [
-  { order: 0, field: 'material', separator: '-' },
-  { order: 1, field: 'size', separator: '-' },
-  { order: 2, field: 'schedule', separator: '-' },
+const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
+const CONFIG_ID = '00000000-0000-4000-8000-000000002051';
+
+const symbols: ProjectStreamSymbolRow[] = [
+  {
+    symbol: 'P',
+    name: '工艺物流',
+    category: 'PROCESS',
+    project_symbol_id: null,
+    source_symbol_id: null,
+    source: 'COMPANY',
+    status: 'INHERITED',
+    is_active: true,
+  },
+  {
+    symbol: 'CW',
+    name: '循环冷却水',
+    category: 'UTILITY',
+    project_symbol_id: '00000000-0000-4000-8000-000000002001',
+    source_symbol_id: null,
+    source: 'PROJECT',
+    status: 'DRAFT',
+    is_active: true,
+  },
 ];
 
-describe('CodeFormatDesignerPage — 渲染 (P45-3-2)', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+function makeConfig(
+  over: Partial<ProjectPipeCodeConfigRow> = {},
+): ProjectPipeCodeConfigRow {
+  return {
+    config_id: CONFIG_ID,
+    project_id: PROJECT_ID,
+    source_template_id: null,
+    config_name: 'DEFAULT',
+    format_definition_json: {
+      separator: '-',
+      segments: [
+        { key: 'P', type: 'stream_symbol', position: 1, length: 3 },
+        { key: 'seq', type: 'auto_increment', position: 2, length: 3 },
+      ],
+    },
+    snapshot_json: null,
+    status: 'DRAFT',
+    ...over,
+  };
+}
 
-  it('渲染 3 段 + 预览', () => {
-    render(
-      <CodeFormatDesignerPage
-        segments={baseSegments}
-        sample={{ material: 'A106-B', size: 'DN50', schedule: 'Sch 40' }}
-      />,
+let rows: ProjectPipeCodeConfigRow[] = [];
+let listStatus = 200;
+const updateBodies: Array<{ id: string; body: unknown }> = [];
+const createBodies: unknown[] = [];
+const actions: Array<{ id: string; action: string }> = [];
+let nextId = 1;
+
+function transition(current: PipeCodeConfigStatus, action: string): PipeCodeConfigStatus {
+  if (action === 'submit' && current === 'DRAFT') return 'PENDING';
+  if (action === 'approve' && current === 'PENDING') return 'APPROVED';
+  if (action === 'reject' && current === 'PENDING') return 'DRAFT';
+  if (action === 'publish' && current === 'APPROVED') return 'PUBLISHED';
+  if (action === 'obsolete' && current !== 'OBSOLETE') return 'OBSOLETE';
+  return current;
+}
+
+const server = setupServer(
+  http.get('/api/v1/projects/:project_id/stream-symbols', () => HttpResponse.json(symbols)),
+  http.get('/api/v1/projects/:project_id/pipe-code-configs', () => {
+    if (listStatus !== 200) {
+      return HttpResponse.json(
+        { code: 'HTTP_500', message: 'boom', detail: null, trace_id: 't-1' },
+        { status: listStatus },
+      );
+    }
+    return HttpResponse.json(rows);
+  }),
+  http.post('/api/v1/projects/:project_id/pipe-code-configs', async ({ request }) => {
+    const body = (await request.json()) as {
+      config_name: string;
+      format_definition_json: ProjectPipeCodeConfigRow['format_definition_json'];
+    };
+    createBodies.push(body);
+    const created: ProjectPipeCodeConfigRow = makeConfig({
+      config_id: `00000000-0000-4000-8000-00000000300${nextId++}`,
+      config_name: body.config_name,
+      format_definition_json: body.format_definition_json,
+    });
+    rows = [...rows, created];
+    return HttpResponse.json(created, { status: 201 });
+  }),
+  http.put('/api/v1/projects/:project_id/pipe-code-configs/:config_id', async ({ request, params }) => {
+    const body = (await request.json()) as {
+      format_definition_json: ProjectPipeCodeConfigRow['format_definition_json'];
+    };
+    const id = String(params.config_id);
+    updateBodies.push({ id, body });
+    rows = rows.map((row) =>
+      row.config_id === id
+        ? { ...row, format_definition_json: body.format_definition_json }
+        : row,
     );
-    const rows = document.querySelectorAll('[data-testid="code-format-segment-row"]');
-    expect(rows.length).toBe(3);
-    const preview = screen.getByTestId('code-format-preview');
-    expect(preview.textContent).toContain('A106-B');
-    expect(preview.textContent).toContain('DN50');
-    expect(preview.textContent).toContain('Sch 40');
-  });
+    return HttpResponse.json(rows.find((row) => row.config_id === id));
+  }),
+  http.post(
+    '/api/v1/projects/:project_id/pipe-code-configs/:config_id/:action',
+    ({ params }) => {
+      const id = String(params.config_id);
+      const action = String(params.action);
+      actions.push({ id, action });
+      rows = rows.map((row) =>
+        row.config_id === id
+          ? { ...row, status: transition(row.status, action) }
+          : row,
+      );
+      return HttpResponse.json(rows.find((row) => row.config_id === id));
+    },
+  ),
+);
 
-  it('空 segments → 显示「暂无段」', () => {
-    render(<CodeFormatDesignerPage segments={[]} />);
-    expect(document.body.textContent).toContain('暂无段');
-  });
-});
+function renderPage() {
+  return render(<CodeFormatDesignerPage projectId={PROJECT_ID} />);
+}
 
-describe('CodeFormatDesignerPage — 操作', () => {
+describe('CodeFormatDesignerPage — 项目级配置', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
   beforeEach(() => {
-    vi.clearAllMocks();
+    server.resetHandlers();
+    useAuth.setState({ role: 'PROCESS_CONTROLLER', accessToken: 'test-token' });
+    rows = [makeConfig()];
+    listStatus = 200;
+    updateBodies.length = 0;
+    createBodies.length = 0;
+    actions.length = 0;
+    nextId = 1;
   });
 
-  it('点击「添加段」→ onChange 新增 1 段', () => {
-    const onChange = vi.fn();
-    render(<CodeFormatDesignerPage segments={baseSegments} onChange={onChange} />);
-    fireEvent.click(screen.getByTestId('code-format-segment-add'));
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0][0].length).toBe(4);
+  it('加载项目配置并渲染段与实时预览', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="code-format-segment-row"]').length).toBe(2);
+    });
+    expect(document.body.textContent).toContain('DEFAULT');
+    expect(document.body.textContent).toContain('草稿');
+    expect(screen.getByTestId('code-format-preview').textContent).toBe('P-001');
+    expect(screen.getByTestId('code-format-validation-ok')).toBeTruthy();
+    expect(document.body.textContent).toContain('可用符号：P、CW');
   });
 
-  it('点击「删除」→ onChange 减少 1 段', () => {
-    const onChange = vi.fn();
-    render(<CodeFormatDesignerPage segments={baseSegments} onChange={onChange} />);
+  it('修改分隔符 → 预览更新；删除段 → FMT 校验拦截保存', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-separator')).toBeTruthy();
+    });
+    fireEvent.change(screen.getByTestId('code-format-separator'), {
+      target: { value: '/' },
+    });
+    expect(screen.getByTestId('code-format-preview').textContent).toBe('P/001');
+
     const delButtons = document.querySelectorAll('[data-testid="code-format-segment-delete"]');
-    fireEvent.click(delButtons[0]);
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0][0].length).toBe(2);
+    fireEvent.click(delButtons[1]);
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-issue').textContent).toContain('FMT-V01');
+    });
+    const save = screen.getByTestId('code-format-save') as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
   });
 
-  it('点击「上移」→ 第 0 段与第 1 段交换', () => {
-    const onChange = vi.fn();
-    render(<CodeFormatDesignerPage segments={baseSegments} onChange={onChange} />);
-    const upButtons = document.querySelectorAll('[data-testid="code-format-segment-up"]');
-    fireEvent.click(upButtons[1]); // 段 1 上移
-    expect(onChange).toHaveBeenCalledTimes(1);
-    const newOrder = onChange.mock.calls[0][0] as CodeFormatSegment[];
-    expect(newOrder[0].field).toBe('size');
-    expect(newOrder[1].field).toBe('material');
+  it('编辑并保存：提交归一化后的 format_definition_json', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-separator')).toBeTruthy();
+    });
+    fireEvent.change(screen.getByTestId('code-format-separator'), {
+      target: { value: '/' },
+    });
+    const lengthInputs = document.querySelectorAll('[data-testid="code-format-segment-length"]');
+    fireEvent.change(lengthInputs[1], { target: { value: '4' } });
+    fireEvent.click(screen.getByTestId('code-format-save'));
+
+    await waitFor(() => {
+      expect(updateBodies).toEqual([
+        {
+          id: CONFIG_ID,
+          body: {
+            format_definition_json: {
+              separator: '/',
+              segments: [
+                { key: 'P', type: 'stream_symbol', position: 1, length: 3 },
+                { key: 'seq', type: 'auto_increment', position: 2, length: 4 },
+              ],
+            },
+          },
+        },
+      ]);
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-preview').textContent).toBe('P/0001');
+    });
   });
 
-  it('点击「下移」→ 第 0 段与第 1 段交换', () => {
-    const onChange = vi.fn();
-    render(<CodeFormatDesignerPage segments={baseSegments} onChange={onChange} />);
-    const downButtons = document.querySelectorAll('[data-testid="code-format-segment-down"]');
-    fireEvent.click(downButtons[0]); // 段 0 下移
-    expect(onChange).toHaveBeenCalledTimes(1);
-    const newOrder = onChange.mock.calls[0][0] as CodeFormatSegment[];
-    expect(newOrder[0].field).toBe('size');
-    expect(newOrder[1].field).toBe('material');
-  });
-
-  it('修改 separator → 预览立即更新', () => {
-    const onChange = vi.fn();
-    render(
-      <CodeFormatDesignerPage
-        segments={baseSegments}
-        sample={{ material: 'A106-B' }}
-        onChange={onChange}
-      />,
+  it('新建配置：配置名重复拦截，成功创建后选中新配置', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-config-create')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('code-format-config-create'));
+    const nameInput = screen.getByTestId('code-format-create-name');
+    fireEvent.change(nameInput, { target: { value: 'DEFAULT' } });
+    expect(
+      (screen.getByTestId('code-format-create-submit') as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(screen.getByTestId('code-format-create-name-error').textContent).toContain(
+      '项目内已存在配置名 DEFAULT',
     );
-    const sepInputs = document.querySelectorAll('[data-testid="code-format-segment-separator"]');
-    fireEvent.change(sepInputs[0], { target: { value: '/' } });
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect((onChange.mock.calls[0][0][0] as CodeFormatSegment).separator).toBe('/');
+
+    fireEvent.change(nameInput, { target: { value: 'CUSTOM' } });
+    fireEvent.click(screen.getByTestId('code-format-create-submit'));
+    await waitFor(() => {
+      expect(createBodies).toEqual([
+        {
+          config_name: 'CUSTOM',
+          format_definition_json: {
+            separator: '-',
+            segments: [
+              { key: 'P', type: 'stream_symbol', position: 1, length: 3 },
+              { key: 'seq', type: 'auto_increment', position: 2, length: 3 },
+            ],
+          },
+        },
+      ]);
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="code-format-config-row"]').length).toBe(2);
+    });
+    expect(document.body.textContent).toContain('格式编辑：CUSTOM');
+  });
+
+  it('5 态流转：提交 → 批准 → 发布（按角色展示按钮）', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-submit')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('code-format-submit'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('code-format-submit')).toBeNull();
+    });
+    expect(actions).toEqual([{ id: CONFIG_ID, action: 'submit' }]);
+
+    useAuth.setState({ role: 'REVIEWER' });
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-approve')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('code-format-approve'));
+    await waitFor(() => {
+      expect(actions).toEqual([
+        { id: CONFIG_ID, action: 'submit' },
+        { id: CONFIG_ID, action: 'approve' },
+      ]);
+    });
+
+    useAuth.setState({ role: 'PROCESS_CONTROLLER' });
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-publish')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('code-format-publish'));
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('已发布');
+    });
+  });
+
+  it('DESIGNER 只读：无新建/保存/流转入口，输入禁用', async () => {
+    useAuth.setState({ role: 'DESIGNER', accessToken: 'test-token' });
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-separator')).toBeTruthy();
+    });
+    expect(screen.queryByTestId('code-format-config-create')).toBeNull();
+    expect(screen.queryByTestId('code-format-save')).toBeNull();
+    expect(screen.queryByTestId('code-format-submit')).toBeNull();
+    expect(screen.queryByTestId('code-format-delete')).toBeNull();
+    expect((screen.getByTestId('code-format-separator') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('加载失败展示错误且不静默', async () => {
+    listStatus = 500;
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('code-format-load-error').textContent).toContain('HTTP_500');
+    });
   });
 });

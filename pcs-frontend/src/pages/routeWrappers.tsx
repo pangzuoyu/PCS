@@ -21,7 +21,7 @@ import { useProjectScope } from '../hooks/useProjectScope';
 
 import type { AllowableStress, ComponentProperty, ToxicityClass } from '../types/common';
 import type { Stream } from '../types/stream';
-import type { CodeFormatSegment, PipeClass } from '../types/pipeClass';
+import type { PipeClass } from '../types/pipeClass';
 import type { PipeNetGraph } from '../types/pipeNet';
 import type { ConfigAsset } from '../types/configAsset';
 import type { PipeInput, PipeLineListRow, PipeResult } from '../types/pipe';
@@ -533,7 +533,11 @@ export function SymbolTableRoute(): JSX.Element {
   );
 }
 export function CodeFormatRoute(): JSX.Element {
-  return <CodeFormatDesignerPage segments={[]} />;
+  return (
+    <ProjectScopeGate testId="code-format">
+      {(projectId) => <CodeFormatDesignerPage projectId={projectId} />}
+    </ProjectScopeGate>
+  );
 }
 
 // === 物性 / 许用应力 / 毒性爆炸 ===
@@ -787,7 +791,6 @@ export function WizardRoute(): JSX.Element {
 // 类型导出（防止被 tree-shake 误删其它用得上的 page 子集）
 export type {
   AllowableStress,
-  CodeFormatSegment,
   ComponentProperty,
   ConfigAsset,
   PipeClass,

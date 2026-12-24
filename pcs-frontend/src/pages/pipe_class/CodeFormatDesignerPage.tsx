@@ -1,165 +1,805 @@
 /**
- * CodeFormatDesignerPage — 代码格式设计器（P45-3-2 / Task 29）。
+ * 代码格式设计器（SPEC §7.9.5 · 项目作用域）。
  *
- * SPEC §7.9.4：
- * - 段（segment）数组：决定管道号拼接规则
- * - 每段：field + 可选 value + 可选 separator
- * - 实时预览生成的 tag_number 样例
+ * 数据源 = 当前项目的 `ProjectPipeCodeConfig`（`format_definition_json`）：
+ * - 列出 / 新建 / 编辑 / 删除项目级管道代码格式
+ * - 6 类段：stream_symbol / auto_increment / enum / free_text / constant / delimiter
+ * - FMT-V01..V09 实时校验 + 示例代码实时预览
+ * - 5 态流转：DRAFT → PENDING → APPROVED → PUBLISHED / OBSOLETE
  *
- * Props：
- *   segments: CodeFormatSegment[]
- *   sample: { material?: string; schedule?: string; size?: string; service?: string; insulation?: string; custom?: string }
- *   onChange?: (segments: CodeFormatSegment[]) => void
- *
- * 注：V1 极简版段顺序由上下移动按钮实现（避免引入 react-dnd 依赖）；
- * V1.1 计划升级为 react-dnd。
+ * 写权限与后端同口径：PROCESS_CONTROLLER / SYSTEM_ADMIN；
+ * 审批（approve/reject）需 REVIEWER / SYSTEM_ADMIN。
  */
-import { Button, Card, Input, List, Space, Tag, Typography } from 'antd';
-import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Alert,
+  Button,
+  Card,
+  Empty,
+  Input,
+  List,
+  Modal,
+  Popconfirm,
+  Select,
+  Space,
+  Spin,
+  Tag,
+  Typography,
+} from 'antd';
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  SaveOutlined,
+} from '@ant-design/icons';
 
-import type { CodeFormatSegment, CodeSegmentField } from '../../types/pipeClass';
+import { PageHeader } from '../../components/common/PageHeader';
+import { describePcsError } from '../../api/errors';
+import { streamSymbolsApi } from '../../api/streamSymbols';
+import {
+  pipeCodesApi,
+  type PipeCodeConfigAction,
+  type PipeCodeConfigStatus,
+  type PipeCodeFormatDefinition,
+  type PipeCodeFormatSegment,
+  type PipeCodeSegmentType,
+  type ProjectPipeCodeConfigRow,
+} from '../../api/pipeCodes';
+import { useAuth } from '../../store/auth';
+import {
+  SEGMENT_TYPES,
+  SEGMENT_TYPE_LABEL,
+  defaultFormat,
+  formatForSave,
+  newSegment,
+  normalizeFormat,
+  previewCodeFormat,
+  validateCodeFormat,
+} from './codeFormat';
 
 interface Props {
-  segments: CodeFormatSegment[];
-  sample?: Partial<Record<string, string>>;
-  onChange?: (segments: CodeFormatSegment[]) => void;
+  /** 当前项目 id（路由层 `ProjectScopeGate` 提供，绝不用占位 id）。 */
+  projectId: string;
 }
 
-const FIELD_LABEL: Record<CodeSegmentField, string> = {
-  material: '材料',
-  schedule: '等级',
-  size: '尺寸',
-  service: '介质',
-  insulation: '保温',
-  custom: '自定义',
+interface SymbolOption {
+  symbol: string;
+  name: string;
+}
+
+const WRITE_ROLES = ['PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
+const REVIEW_ROLES = ['REVIEWER', 'SYSTEM_ADMIN'] as const;
+const OBSOLETE_ROLES = ['PROCESS_CONTROLLER', 'REVIEWER', 'SYSTEM_ADMIN'] as const;
+
+const STATUS_LABEL: Record<PipeCodeConfigStatus, string> = {
+  DRAFT: '草稿',
+  PENDING: '审批中',
+  APPROVED: '已批准',
+  PUBLISHED: '已发布',
+  OBSOLETE: '已作废',
 };
 
-function updateSegment(
-  segments: CodeFormatSegment[],
+const STATUS_COLOR: Record<PipeCodeConfigStatus, string> = {
+  DRAFT: 'default',
+  PENDING: 'processing',
+  APPROVED: 'cyan',
+  PUBLISHED: 'green',
+  OBSOLETE: 'red',
+};
+
+function hasRole(role: string | null, allowed: readonly string[]): boolean {
+  return role !== null && allowed.includes(role);
+}
+
+function updateAt(
+  segments: PipeCodeFormatSegment[],
   idx: number,
-  patch: Partial<CodeFormatSegment>,
-): CodeFormatSegment[] {
-  return segments.map((s, i) => (i === idx ? { ...s, ...patch } : s));
+  patch: Partial<PipeCodeFormatSegment>,
+): PipeCodeFormatSegment[] {
+  return segments.map((seg, i) => (i === idx ? { ...seg, ...patch } : seg));
 }
 
-function removeSegment(segments: CodeFormatSegment[], idx: number): CodeFormatSegment[] {
-  return segments.filter((_, i) => i !== idx);
-}
-
-function moveSegment(
-  segments: CodeFormatSegment[],
+function reorder(
+  segments: PipeCodeFormatSegment[],
   idx: number,
   dir: -1 | 1,
-): CodeFormatSegment[] {
+): PipeCodeFormatSegment[] {
   const target = idx + dir;
   if (target < 0 || target >= segments.length) return segments;
-  const copy = [...segments];
-  [copy[idx], copy[target]] = [copy[target], copy[idx]];
-  return copy.map((s, i) => ({ ...s, order: i }));
+  const next = [...segments];
+  [next[idx], next[target]] = [next[target], next[idx]];
+  return next.map((seg, i) => ({ ...seg, position: i + 1 }));
 }
 
-function addSegment(segments: CodeFormatSegment[]): CodeFormatSegment[] {
-  const order = segments.length;
-  return [...segments, { order, field: 'material', separator: '-' }];
-}
-
-function previewTagNumber(segments: CodeFormatSegment[], sample: Props['sample'] = {}): string {
+function removed(segments: PipeCodeFormatSegment[], idx: number): PipeCodeFormatSegment[] {
   return segments
-    .map((s) => {
-      const value = sample[s.field] ?? s.value ?? '';
-      return `${s.separator ?? ''}${value}`;
-    })
-    .join('');
+    .filter((_, i) => i !== idx)
+    .map((seg, i) => ({ ...seg, position: i + 1 }));
 }
 
-export function CodeFormatDesignerPage({ segments, sample, onChange }: Props): JSX.Element {
-  const preview = previewTagNumber(segments, sample);
+function withNewType(
+  seg: PipeCodeFormatSegment,
+  type: PipeCodeSegmentType,
+  globalSeparator: string,
+  symbolKeys: string[],
+): PipeCodeFormatSegment {
+  const next: PipeCodeFormatSegment = { ...seg, type };
+  if (type === 'auto_increment') next.length = seg.length || 3;
+  if (type === 'stream_symbol') {
+    next.key = symbolKeys.includes(seg.key) ? seg.key : (symbolKeys[0] ?? seg.key);
+    next.length = seg.length || 3;
+  }
+  if (type === 'enum') {
+    next.values = seg.values && seg.values.length > 0 ? seg.values : ['A', 'B'];
+    next.length = seg.length || 2;
+  }
+  if (type === 'constant') {
+    next.value = seg.value ?? '';
+    next.length = seg.length || 2;
+  }
+  if (type === 'free_text') next.length = seg.length || 4;
+  if (type === 'delimiter') {
+    next.separator = seg.separator ?? (globalSeparator || '-');
+  }
+  return next;
+}
+
+export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
+  const role = useAuth((s) => s.role);
+  const canWrite = hasRole(role, WRITE_ROLES);
+  const canReview = hasRole(role, REVIEW_ROLES);
+  const canObsolete = hasRole(role, OBSOLETE_ROLES);
+
+  const [configs, setConfigs] = useState<ProjectPipeCodeConfigRow[]>([]);
+  const [symbols, setSymbols] = useState<SymbolOption[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [format, setFormat] = useState<PipeCodeFormatDefinition>({
+    separator: '',
+    segments: [],
+  });
+  const [sampleSymbol, setSampleSymbol] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  const symbolKeys = useMemo(() => symbols.map((s) => s.symbol), [symbols]);
+
+  const load = useCallback(
+    async (preferredId?: string): Promise<void> => {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const [rows, symbolRows] = await Promise.all([
+          pipeCodesApi.listProject(projectId),
+          streamSymbolsApi.listProject(projectId, true),
+        ]);
+        const activeSymbols = symbolRows
+          .filter((row) => row.is_active)
+          .map((row) => ({ symbol: row.symbol, name: row.name }));
+        setConfigs(rows);
+        setSymbols(activeSymbols);
+        setSampleSymbol((prev) =>
+          activeSymbols.some((s) => s.symbol === prev)
+            ? prev
+            : (activeSymbols[0]?.symbol ?? ''),
+        );
+        const target =
+          rows.find((row) => row.config_id === preferredId) ?? rows[0] ?? null;
+        setSelectedId(target?.config_id ?? null);
+        setFormat(
+          target
+            ? normalizeFormat(target.format_definition_json)
+            : { separator: '', segments: [] },
+        );
+      } catch (err) {
+        setConfigs([]);
+        setLoadError(describePcsError(err, '加载代码格式配置失败'));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [projectId],
+  );
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const selected =
+    configs.find((row) => row.config_id === selectedId) ?? null;
+  const status = selected?.status ?? null;
+  const editable =
+    selected !== null && canWrite && (status === 'DRAFT' || status === 'PENDING');
+
+  const issues = useMemo(
+    () => validateCodeFormat(format, { symbolKeys }),
+    [format, symbolKeys],
+  );
+  const hasErrors = issues.some((issue) => issue.severity === 'ERROR');
+  const preview = useMemo(
+    () => previewCodeFormat(format, sampleSymbol),
+    [format, sampleSymbol],
+  );
+
+  const createNameIssue = useMemo(() => {
+    if (!createOpen) return null;
+    const nameIssues = validateCodeFormat(defaultFormat(symbolKeys), {
+      symbolKeys,
+      checkConfigName: true,
+      existingConfigNames: configs.map((row) => row.config_name),
+      configName: newName,
+    }).filter((issue) => issue.rule === 'FMT-V08');
+    return nameIssues[0] ?? null;
+  }, [createOpen, symbolKeys, configs, newName]);
+
+  function selectConfig(row: ProjectPipeCodeConfigRow): void {
+    setSelectedId(row.config_id);
+    setFormat(normalizeFormat(row.format_definition_json));
+    setActionError(null);
+  }
+
+  function openCreate(): void {
+    setNewName('');
+    setCreateError(null);
+    setCreateOpen(true);
+  }
+
+  async function handleCreate(): Promise<void> {
+    if (createNameIssue || creating) return;
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const created = await pipeCodesApi.create(projectId, {
+        config_name: newName.trim(),
+        format_definition_json: defaultFormat(symbolKeys),
+      });
+      setCreateOpen(false);
+      await load(created.config_id);
+    } catch (err) {
+      setCreateError(describePcsError(err, '新建配置失败', '无权新建'));
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handleSave(): Promise<void> {
+    if (!selected || !editable || hasErrors) return;
+    setActionError(null);
+    setSaving(true);
+    try {
+      await pipeCodesApi.update(projectId, selected.config_id, {
+        format_definition_json: formatForSave(format),
+      });
+      await load(selected.config_id);
+    } catch (err) {
+      setActionError(describePcsError(err, '保存配置失败', '无权保存'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAction(action: PipeCodeConfigAction): Promise<void> {
+    if (!selected) return;
+    setActionError(null);
+    setBusyAction(action);
+    try {
+      await pipeCodesApi.transition(projectId, selected.config_id, action);
+      await load(selected.config_id);
+    } catch (err) {
+      setActionError(describePcsError(err, `${action} 操作失败`, '无权操作'));
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleDelete(): Promise<void> {
+    if (!selected) return;
+    setActionError(null);
+    setBusyAction('delete');
+    try {
+      await pipeCodesApi.remove(projectId, selected.config_id);
+      await load();
+    } catch (err) {
+      setActionError(describePcsError(err, '删除配置失败', '无权删除'));
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  function patchSegment(idx: number, patch: Partial<PipeCodeFormatSegment>): void {
+    setFormat((prev) => ({
+      ...prev,
+      segments: updateAt(prev.segments, idx, patch),
+    }));
+  }
+
+  function renderConfigRow(row: ProjectPipeCodeConfigRow): JSX.Element {
+    const isSelected = row.config_id === selectedId;
+    return (
+      <List.Item
+        data-testid="code-format-config-row"
+        data-config-id={row.config_id}
+        data-status={row.status}
+        onClick={() => selectConfig(row)}
+        style={{
+          cursor: 'pointer',
+          paddingInline: 8,
+          background: isSelected ? 'var(--color-fill-secondary, #fafafa)' : undefined,
+          borderInline: isSelected ? '2px solid var(--color-primary, #1677ff)' : '2px solid transparent',
+        }}
+      >
+        <Space>
+          <Typography.Text strong={isSelected}>{row.config_name}</Typography.Text>
+          <Tag color={STATUS_COLOR[row.status]}>{STATUS_LABEL[row.status] ?? row.status}</Tag>
+        </Space>
+      </List.Item>
+    );
+  }
+
+  function renderSegmentRow(seg: PipeCodeFormatSegment, idx: number): JSX.Element {
+    const keyPlaceholder =
+      seg.type === 'stream_symbol' && symbolKeys.length > 0
+        ? `物流符号 key（${symbolKeys.join(' / ')}）`
+        : '段 key';
+    return (
+      <List.Item
+        data-testid="code-format-segment-row"
+        data-segment-index={idx}
+        actions={[
+          <Button
+            key="up"
+            size="small"
+            icon={<ArrowUpOutlined />}
+            data-testid="code-format-segment-up"
+            disabled={!editable || idx === 0}
+            onClick={() =>
+              setFormat((prev) => ({ ...prev, segments: reorder(prev.segments, idx, -1) }))
+            }
+          />,
+          <Button
+            key="down"
+            size="small"
+            icon={<ArrowDownOutlined />}
+            data-testid="code-format-segment-down"
+            disabled={!editable || idx === format.segments.length - 1}
+            onClick={() =>
+              setFormat((prev) => ({ ...prev, segments: reorder(prev.segments, idx, 1) }))
+            }
+          />,
+          <Button
+            key="del"
+            size="small"
+            danger
+            icon={<DeleteOutlined />}
+            data-testid="code-format-segment-delete"
+            disabled={!editable}
+            onClick={() =>
+              setFormat((prev) => ({ ...prev, segments: removed(prev.segments, idx) }))
+            }
+          />,
+        ]}
+      >
+        <Space wrap>
+          <Tag color="blue">{idx + 1}</Tag>
+          <Select<PipeCodeSegmentType>
+            data-testid="code-format-segment-type"
+            size="small"
+            style={{ width: 120 }}
+            disabled={!editable}
+            value={seg.type}
+            options={SEGMENT_TYPES.map((type) => ({
+              value: type,
+              label: SEGMENT_TYPE_LABEL[type],
+            }))}
+            onChange={(type) =>
+              patchSegment(
+                idx,
+                withNewType(seg, type, format.separator, symbolKeys),
+              )
+            }
+          />
+          <Input
+            data-testid="code-format-segment-key"
+            size="small"
+            style={{ width: 170 }}
+            placeholder={keyPlaceholder}
+            disabled={!editable}
+            value={seg.key}
+            onChange={(e) => patchSegment(idx, { key: e.target.value })}
+          />
+          {seg.type !== 'delimiter' && (
+            <Input
+              data-testid="code-format-segment-length"
+              size="small"
+              type="number"
+              min={1}
+              max={50}
+              style={{ width: 80 }}
+              placeholder="长度"
+              disabled={!editable}
+              value={String(seg.length ?? 1)}
+              onChange={(e) => patchSegment(idx, { length: Number(e.target.value) || 1 })}
+            />
+          )}
+          {seg.type === 'enum' && (
+            <Input
+              data-testid="code-format-segment-values"
+              size="small"
+              style={{ width: 200 }}
+              placeholder="枚举值，逗号分隔：A,B,C"
+              disabled={!editable}
+              value={(seg.values ?? []).join(',')}
+              onChange={(e) =>
+                patchSegment(idx, { values: e.target.value.split(',') })
+              }
+            />
+          )}
+          {seg.type === 'constant' && (
+            <Input
+              data-testid="code-format-segment-value"
+              size="small"
+              style={{ width: 140 }}
+              placeholder="常量值"
+              disabled={!editable}
+              value={seg.value ?? ''}
+              onChange={(e) => patchSegment(idx, { value: e.target.value })}
+            />
+          )}
+          {seg.type === 'free_text' && (
+            <Input
+              data-testid="code-format-segment-regex"
+              size="small"
+              style={{ width: 180 }}
+              placeholder="正则（可选）"
+              disabled={!editable}
+              value={seg.regex ?? ''}
+              onChange={(e) => patchSegment(idx, { regex: e.target.value })}
+            />
+          )}
+          {seg.type === 'delimiter' && (
+            <Input
+              data-testid="code-format-segment-delimiter"
+              size="small"
+              style={{ width: 110 }}
+              placeholder="分隔符值"
+              disabled={!editable}
+              value={seg.separator ?? format.separator}
+              onChange={(e) => patchSegment(idx, { separator: e.target.value })}
+            />
+          )}
+        </Space>
+      </List.Item>
+    );
+  }
 
   return (
     <div data-testid="code-format-designer-page">
-      <Typography.Title level={3}>代码格式设计器</Typography.Title>
-
-      <Card title="段序列" size="small" style={{ marginBottom: 16 }}>
-        {segments.length === 0 ? (
-          <Typography.Text type="secondary">暂无段，请添加</Typography.Text>
-        ) : (
-          <List
-            data-testid="code-format-segments"
-            dataSource={segments.map((s, i) => ({ ...s, idx: i }))}
-            renderItem={(item) => (
-              <List.Item
-                data-testid="code-format-segment-row"
-                data-segment-index={item.idx}
-                actions={[
-                  <Button
-                    key="up"
-                    size="small"
-                    icon={<ArrowUpOutlined />}
-                    data-testid="code-format-segment-up"
-                    onClick={() => onChange?.(moveSegment(segments, item.idx, -1))}
-                  />,
-                  <Button
-                    key="down"
-                    size="small"
-                    icon={<ArrowDownOutlined />}
-                    data-testid="code-format-segment-down"
-                    onClick={() => onChange?.(moveSegment(segments, item.idx, 1))}
-                  />,
-                  <Button
-                    key="del"
-                    size="small"
-                    danger
-                    icon={<DeleteOutlined />}
-                    data-testid="code-format-segment-delete"
-                    onClick={() => onChange?.(removeSegment(segments, item.idx))}
-                  />,
-                ]}
+      <PageHeader
+        title="代码格式设计器"
+        actions={
+          <>
+            <Button
+              icon={<ReloadOutlined />}
+              data-testid="code-format-refresh"
+              loading={loading}
+              onClick={() => void load(selectedId ?? undefined)}
+            >
+              刷新
+            </Button>
+            {canWrite && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                data-testid="code-format-config-create"
+                onClick={openCreate}
               >
-                <Space>
-                  <Tag color="blue">{FIELD_LABEL[item.field]}</Tag>
-                  <Input
-                    data-testid="code-format-segment-separator"
-                    placeholder="分隔符"
-                    style={{ width: 80 }}
-                    value={item.separator ?? ''}
-                    onChange={(e) =>
-                      onChange?.(updateSegment(segments, item.idx, { separator: e.target.value }))
-                    }
-                  />
-                  <Input
-                    data-testid="code-format-segment-value"
-                    placeholder={item.field === 'custom' ? '自定义值' : '由运行时注入'}
-                    style={{ width: 200 }}
-                    value={item.value ?? ''}
-                    onChange={(e) =>
-                      onChange?.(updateSegment(segments, item.idx, { value: e.target.value }))
-                    }
-                  />
-                </Space>
-              </List.Item>
+                新建配置
+              </Button>
             )}
-          />
+          </>
+        }
+      />
+
+      {loadError && (
+        <Alert
+          type="error"
+          showIcon
+          message={loadError}
+          data-testid="code-format-load-error"
+          style={{ marginBottom: 16 }}
+        />
+      )}
+      {actionError && (
+        <Alert
+          type="error"
+          showIcon
+          closable
+          message={actionError}
+          data-testid="code-format-error"
+          onClose={() => setActionError(null)}
+          style={{ marginBottom: 16 }}
+        />
+      )}
+
+      <Spin spinning={loading}>
+        <Card title="项目配置" size="small" style={{ marginBottom: 16 }}>
+          {configs.length === 0 ? (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="暂无项目级管道代码配置"
+              data-testid="code-format-config-empty"
+            />
+          ) : (
+            <List
+              data-testid="code-format-config-list"
+              dataSource={configs}
+              renderItem={renderConfigRow}
+              style={{ maxHeight: 220, overflowY: 'auto' }}
+            />
+          )}
+        </Card>
+
+        {selected ? (
+          <>
+            <Card
+              size="small"
+              title={
+                <Space>
+                  <span>格式编辑：{selected.config_name}</span>
+                  <Tag color={STATUS_COLOR[selected.status]}>
+                    {STATUS_LABEL[selected.status] ?? selected.status}
+                  </Tag>
+                </Space>
+              }
+              extra={
+                <Space wrap>
+                  {canWrite && (
+                    <Button
+                      type="primary"
+                      icon={<SaveOutlined />}
+                      data-testid="code-format-save"
+                      loading={saving}
+                      disabled={!editable || hasErrors}
+                      onClick={() => void handleSave()}
+                    >
+                      保存
+                    </Button>
+                  )}
+                  {status === 'DRAFT' && canWrite && (
+                    <Button
+                      data-testid="code-format-submit"
+                      loading={busyAction === 'submit'}
+                      onClick={() => void handleAction('submit')}
+                    >
+                      提交审批
+                    </Button>
+                  )}
+                  {status === 'PENDING' && canReview && (
+                    <>
+                      <Button
+                        data-testid="code-format-approve"
+                        loading={busyAction === 'approve'}
+                        onClick={() => void handleAction('approve')}
+                      >
+                        批准
+                      </Button>
+                      <Button
+                        danger
+                        data-testid="code-format-reject"
+                        loading={busyAction === 'reject'}
+                        onClick={() => void handleAction('reject')}
+                      >
+                        退回
+                      </Button>
+                    </>
+                  )}
+                  {status === 'APPROVED' && canWrite && (
+                    <Button
+                      type="primary"
+                      data-testid="code-format-publish"
+                      loading={busyAction === 'publish'}
+                      onClick={() => void handleAction('publish')}
+                    >
+                      发布
+                    </Button>
+                  )}
+                  {status !== 'OBSOLETE' && canObsolete && (
+                    <Popconfirm
+                      title="作废该配置？"
+                      okText="作废"
+                      cancelText="取消"
+                      onConfirm={() => void handleAction('obsolete')}
+                    >
+                      <Button
+                        danger
+                        data-testid="code-format-obsolete"
+                        loading={busyAction === 'obsolete'}
+                      >
+                        作废
+                      </Button>
+                    </Popconfirm>
+                  )}
+                  {status === 'DRAFT' && canWrite && (
+                    <Popconfirm
+                      title="删除该草稿配置？"
+                      okText="删除"
+                      cancelText="取消"
+                      onConfirm={() => void handleDelete()}
+                    >
+                      <Button
+                        danger
+                        data-testid="code-format-delete"
+                        loading={busyAction === 'delete'}
+                      >
+                        删除
+                      </Button>
+                    </Popconfirm>
+                  )}
+                </Space>
+              }
+              style={{ marginBottom: 16 }}
+            >
+              <Space direction="vertical" style={{ width: '100%' }} size={12}>
+                <Space>
+                  <Typography.Text type="secondary">默认分隔符</Typography.Text>
+                  <Input
+                    data-testid="code-format-separator"
+                    style={{ width: 120 }}
+                    placeholder="如 -"
+                    disabled={!editable}
+                    value={format.separator}
+                    onChange={(e) =>
+                      setFormat((prev) => ({ ...prev, separator: e.target.value }))
+                    }
+                  />
+                  {!editable && (
+                    <Typography.Text type="secondary">
+                      当前状态 / 角色不可编辑
+                    </Typography.Text>
+                  )}
+                </Space>
+
+                {format.segments.length === 0 ? (
+                  <Typography.Text type="secondary">暂无段，请添加</Typography.Text>
+                ) : (
+                  <List
+                    data-testid="code-format-segments"
+                    size="small"
+                    dataSource={format.segments.map((seg, idx) => ({ seg, idx }))}
+                    renderItem={(item) => renderSegmentRow(item.seg, item.idx)}
+                  />
+                )}
+                <Button
+                  type="dashed"
+                  icon={<PlusOutlined />}
+                  data-testid="code-format-segment-add"
+                  disabled={!editable}
+                  onClick={() =>
+                    setFormat((prev) => ({
+                      ...prev,
+                      segments: [...prev.segments, newSegment(prev.segments)],
+                    }))
+                  }
+                >
+                  添加段
+                </Button>
+              </Space>
+            </Card>
+
+            <Card title="实时预览" size="small" style={{ marginBottom: 16 }}>
+              <Space direction="vertical" style={{ width: '100%' }} size={8}>
+                <Space>
+                  <Typography.Text type="secondary">示例物流符号</Typography.Text>
+                  <Input
+                    data-testid="code-format-sample-symbol"
+                    style={{ width: 140 }}
+                    placeholder="如 P"
+                    value={sampleSymbol}
+                    onChange={(e) => setSampleSymbol(e.target.value)}
+                  />
+                  <Typography.Text type="secondary">
+                    可用符号：{symbolKeys.length > 0 ? symbolKeys.join('、') : '暂无'}
+                  </Typography.Text>
+                </Space>
+                <Typography.Text
+                  data-testid="code-format-preview"
+                  style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 16 }}
+                >
+                  {preview || '（空）'}
+                </Typography.Text>
+              </Space>
+            </Card>
+
+            <Card title="格式校验（FMT-V01..V09）" size="small">
+              {issues.length === 0 ? (
+                <Tag color="success" data-testid="code-format-validation-ok">
+                  全部通过
+                </Tag>
+              ) : (
+                <Space direction="vertical" style={{ width: '100%' }} size={8}>
+                  {issues.map((issue) => (
+                    <Alert
+                      key={`${issue.rule}-${issue.message}`}
+                      showIcon
+                      type={issue.severity === 'ERROR' ? 'error' : 'warning'}
+                      message={`${issue.rule}：${issue.message}`}
+                      data-testid="code-format-issue"
+                      data-rule={issue.rule}
+                    />
+                  ))}
+                </Space>
+              )}
+            </Card>
+          </>
+        ) : (
+          !loading && (
+            <Card size="small">
+              <Empty description="请新建或选择项目级配置" />
+            </Card>
+          )
         )}
+      </Spin>
 
-        <Button
-          type="dashed"
-          icon={<PlusOutlined />}
-          data-testid="code-format-segment-add"
-          style={{ marginTop: 12 }}
-          onClick={() => onChange?.(addSegment(segments))}
-        >
-          添加段
-        </Button>
-      </Card>
-
-      <Card title="实时预览" size="small">
-        <Typography.Text
-          data-testid="code-format-preview"
-          style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 16 }}
-        >
-          {preview || '（空）'}
-        </Typography.Text>
-      </Card>
+      <Modal
+        open={createOpen}
+        title="新建管道代码配置"
+        onCancel={() => setCreateOpen(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setCreateOpen(false)}>
+            取消
+          </Button>,
+          <Button
+            key="ok"
+            type="primary"
+            data-testid="code-format-create-submit"
+            loading={creating}
+            disabled={createNameIssue !== null}
+            onClick={() => void handleCreate()}
+          >
+            创建
+          </Button>,
+        ]}
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size={8}>
+          <Input
+            data-testid="code-format-create-name"
+            placeholder="项目内唯一配置名，如 DEFAULT"
+            value={newName}
+            onChange={(e) => {
+              setNewName(e.target.value);
+              setCreateError(null);
+            }}
+          />
+          <Typography.Text type="secondary">
+            将创建初始格式（物流符号 + 自增序号，DRAFT），创建后可继续编辑。
+          </Typography.Text>
+          {createNameIssue && (
+            <Alert
+              type="error"
+              showIcon
+              message={createNameIssue.message}
+              data-testid="code-format-create-name-error"
+            />
+          )}
+          {createError && (
+            <Alert
+              type="error"
+              showIcon
+              message={createError}
+              data-testid="code-format-create-error"
+            />
+          )}
+        </Space>
+      </Modal>
     </div>
   );
 }

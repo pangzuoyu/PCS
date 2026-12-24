@@ -1,0 +1,369 @@
+/**
+ * MSW mock —— 项目级管道代码格式配置与生成/校验。
+ *
+ * 对应后端 `app/api/v1/pipe_codes.py` 的项目级端点：
+ * - `GET/POST /projects/:project_id/pipe-code-configs`
+ * - `POST /projects/:project_id/pipe-code-configs/fork`
+ * - `PUT/DELETE /projects/:project_id/pipe-code-configs/:config_id`
+ * - `POST /projects/:project_id/pipe-code-configs/:config_id/:action`
+ * - `POST /pipe-codes/generate` · `POST /pipe-codes/validate`
+ *
+ * 端点均在 OpenAPI 契约中 ⇒ 放 `handlers` 组（参与 drift 校验）。
+ */
+import { http, HttpResponse } from 'msw';
+
+import { errorEnvelope, requireMockRole } from '../auth';
+import type {
+  PipeCodeFormatDefinition,
+  PipeCodeFormatSegment,
+  PipeCodeConfigStatus,
+  ProjectPipeCodeConfigRow,
+  RawPipeCodeFormatDefinition,
+  ValidatePipeCodeResponse,
+} from '../../api/pipeCodes';
+
+const READ_ROLES = ['DESIGNER', 'PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
+const WRITE_ROLES = ['PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
+const REVIEW_ROLES = ['REVIEWER', 'SYSTEM_ADMIN'] as const;
+const OBSOLETE_ROLES = ['PROCESS_CONTROLLER', 'REVIEWER', 'SYSTEM_ADMIN'] as const;
+
+const SEED_PROJECT_ID = '00000000-0000-0000-0000-000000000001';
+const SEED_CONFIG_ID = '00000000-0000-4000-8000-000000002051';
+const SEED_TEMPLATE_ID = '00000000-0000-4000-8000-000000000301';
+
+const defaultFormat = (symbol = 'P'): PipeCodeFormatDefinition => ({
+  separator: '-',
+  segments: [
+    { key: symbol, type: 'stream_symbol', position: 1, length: 3 },
+    { key: 'seq', type: 'auto_increment', position: 2, length: 3 },
+  ],
+});
+
+const configs: ProjectPipeCodeConfigRow[] = [
+  {
+    config_id: SEED_CONFIG_ID,
+    project_id: SEED_PROJECT_ID,
+    source_template_id: null,
+    config_name: 'DEFAULT',
+    format_definition_json: defaultFormat('P'),
+    snapshot_json: null,
+    status: 'DRAFT',
+  },
+];
+
+const companyTemplateFormats: Record<string, PipeCodeFormatDefinition> = {
+  [SEED_TEMPLATE_ID]: defaultFormat('P'),
+};
+
+let nextConfigId = 1;
+function newConfigId(): string {
+  return `00000000-0000-4000-8000-${String(3000 + nextConfigId++).padStart(12, '0')}`;
+}
+
+function readBody(request: Request): Promise<Record<string, unknown>> {
+  return request
+    .json()
+    .then((data) => (typeof data === 'object' && data !== null ? data : {}))
+    .catch(() => ({}));
+}
+
+function findConfig(projectId: string, configId: string): ProjectPipeCodeConfigRow | undefined {
+  return configs.find(
+    (row) => row.project_id === projectId && row.config_id === configId,
+  );
+}
+
+function badTransition(row: ProjectPipeCodeConfigRow): Response {
+  return HttpResponse.json(
+    errorEnvelope(
+      'PROJECT_PIPE_CODE_CONFIG_BAD_TRANSITION',
+      `配置 ${row.config_name} 状态 ${row.status} 不允许该操作`,
+    ),
+    { status: 409 },
+  );
+}
+
+function transition(
+  row: ProjectPipeCodeConfigRow,
+  action: string,
+): PipeCodeConfigStatus | null {
+  switch (action) {
+    case 'submit':
+      return row.status === 'DRAFT' ? 'PENDING' : null;
+    case 'approve':
+      return row.status === 'PENDING' ? 'APPROVED' : null;
+    case 'reject':
+      return row.status === 'PENDING' ? 'DRAFT' : null;
+    case 'publish':
+      return row.status === 'APPROVED' ? 'PUBLISHED' : null;
+    case 'obsolete':
+      return row.status === 'OBSOLETE' ? null : 'OBSOLETE';
+    default:
+      return null;
+  }
+}
+
+const ACTION_ROLES: Record<string, readonly string[]> = {
+  submit: WRITE_ROLES,
+  approve: REVIEW_ROLES,
+  reject: REVIEW_ROLES,
+  publish: WRITE_ROLES,
+  obsolete: OBSOLETE_ROLES,
+};
+
+function pieceFor(
+  seg: PipeCodeFormatSegment,
+  separator: string,
+  input: Record<string, string>,
+): string {
+  switch (seg.type) {
+    case 'stream_symbol':
+      return input['stream_symbol'] || seg.key || 'P';
+    case 'auto_increment':
+      return '001';
+    case 'enum':
+      return input[seg.key] || seg.values?.[0] || '';
+    case 'constant':
+      return seg.value ?? '';
+    case 'free_text':
+      return input[seg.key] || seg.key || '';
+    case 'delimiter':
+      return seg.separator ?? separator;
+    default:
+      return '';
+  }
+}
+
+function renderCode(
+  fmt: RawPipeCodeFormatDefinition,
+  input: Record<string, string>,
+): string {
+  const segments = [...(fmt.segments ?? [])].sort(
+    (a, b) => (a.position ?? 0) - (b.position ?? 0),
+  );
+  let out = '';
+  segments.forEach((seg, idx) => {
+    const piece = pieceFor(seg, fmt.separator ?? '', input);
+    if (idx === 0) out += piece;
+    else if (seg.type === 'delimiter' || segments[idx - 1].type === 'delimiter') out += piece;
+    else out += `${fmt.separator ?? ''}${piece}`;
+  });
+  return out;
+}
+
+function validateCode(
+  fmt: RawPipeCodeFormatDefinition,
+  code: string,
+): ValidatePipeCodeResponse {
+  const separator = fmt.separator ?? '';
+  const segments = [...(fmt.segments ?? [])].sort(
+    (a, b) => (a.position ?? 0) - (b.position ?? 0),
+  );
+  const nonDelimiter = segments.filter((seg) => seg.type !== 'delimiter');
+  const parts = separator ? code.split(separator) : [code];
+  const errors: string[] = [];
+  const parsed: Record<string, string> = {};
+  if (parts.length !== nonDelimiter.length) {
+    errors.push(`期望 ${nonDelimiter.length} 段，实际 ${parts.length} 段`);
+  }
+  nonDelimiter.forEach((seg, idx) => {
+    const value = parts[idx] ?? '';
+    parsed[seg.key] = value;
+    if (seg.type === 'auto_increment' && !/^\d+$/.test(value)) {
+      errors.push(`auto_increment 段 ${seg.key} 必须全数字`);
+    }
+    if (seg.type === 'enum' && (seg.values ?? []).length > 0 && !(seg.values ?? []).includes(value)) {
+      errors.push(`枚举值 ${value} 不在 ${JSON.stringify(seg.values)}`);
+    }
+    if (seg.type === 'constant' && value !== (seg.value ?? '')) {
+      errors.push(`常量段 ${seg.key} 应为 ${seg.value ?? ''}`);
+    }
+  });
+  return { valid: errors.length === 0, errors, segments: parsed };
+}
+
+export const pipeCodeHandlers = [
+  http.get('/api/v1/projects/:project_id/pipe-code-configs', ({ request, params }) => {
+    const denied = requireMockRole(request, READ_ROLES);
+    if (denied) return denied;
+    const projectId = String(params.project_id);
+    return HttpResponse.json(
+      configs
+        .filter((row) => row.project_id === projectId)
+        .sort((a, b) => a.config_name.localeCompare(b.config_name)),
+    );
+  }),
+
+  http.post('/api/v1/projects/:project_id/pipe-code-configs/fork', async ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const projectId = String(params.project_id);
+    const body = await readBody(request);
+    const templateId = String(body.template_id ?? '');
+    const configName = String(body.config_name ?? '').trim();
+    const templateFormat = companyTemplateFormats[templateId];
+    if (!templateFormat) {
+      return HttpResponse.json(
+        errorEnvelope('PIPE_CODE_TEMPLATE_NOT_FOUND', '公司模板不存在'),
+        { status: 404 },
+      );
+    }
+    if (!configName) {
+      return HttpResponse.json(
+        errorEnvelope('VALIDATION_ERROR', 'config_name 不能为空'),
+        { status: 422 },
+      );
+    }
+    if (configs.some((row) => row.project_id === projectId && row.config_name === configName)) {
+      return HttpResponse.json(
+        errorEnvelope('PROJECT_PIPE_CODE_CONFIG_DUP', `项目内已存在配置名 ${configName}`),
+        { status: 409 },
+      );
+    }
+    const created: ProjectPipeCodeConfigRow = {
+      config_id: newConfigId(),
+      project_id: projectId,
+      source_template_id: templateId,
+      config_name: configName,
+      format_definition_json: templateFormat,
+      snapshot_json: templateFormat,
+      status: 'DRAFT',
+    };
+    configs.push(created);
+    return HttpResponse.json(created, { status: 201 });
+  }),
+
+  http.post('/api/v1/projects/:project_id/pipe-code-configs', async ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const projectId = String(params.project_id);
+    const body = await readBody(request);
+    const configName = String(body.config_name ?? '').trim();
+    const format = body.format_definition_json as PipeCodeFormatDefinition | undefined;
+    if (!configName || !format) {
+      return HttpResponse.json(
+        errorEnvelope('VALIDATION_ERROR', 'config_name / format_definition_json 必填'),
+        { status: 422 },
+      );
+    }
+    if (configs.some((row) => row.project_id === projectId && row.config_name === configName)) {
+      return HttpResponse.json(
+        errorEnvelope('PROJECT_PIPE_CODE_CONFIG_DUP', `项目内已存在配置名 ${configName}`),
+        { status: 409 },
+      );
+    }
+    const created: ProjectPipeCodeConfigRow = {
+      config_id: newConfigId(),
+      project_id: projectId,
+      source_template_id: null,
+      config_name: configName,
+      format_definition_json: format,
+      snapshot_json: null,
+      status: 'DRAFT',
+    };
+    configs.push(created);
+    return HttpResponse.json(created, { status: 201 });
+  }),
+
+  http.put('/api/v1/projects/:project_id/pipe-code-configs/:config_id', async ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const row = findConfig(String(params.project_id), String(params.config_id));
+    if (!row) {
+      return HttpResponse.json(
+        errorEnvelope('PROJECT_PIPE_CODE_CONFIG_NOT_FOUND', '项目配置不存在'),
+        { status: 404 },
+      );
+    }
+    if (row.status !== 'DRAFT' && row.status !== 'PENDING') {
+      return HttpResponse.json(
+        errorEnvelope(
+          'PROJECT_PIPE_CODE_CONFIG_LOCKED',
+          `项目配置 ${row.config_name} 状态 ${row.status} 不可编辑`,
+        ),
+        { status: 409 },
+      );
+    }
+    const body = await readBody(request);
+    const format = body.format_definition_json as PipeCodeFormatDefinition | undefined;
+    if (!format) {
+      return HttpResponse.json(
+        errorEnvelope('VALIDATION_ERROR', 'format_definition_json 必填'),
+        { status: 422 },
+      );
+    }
+    row.format_definition_json = format;
+    return HttpResponse.json(row);
+  }),
+
+  http.delete('/api/v1/projects/:project_id/pipe-code-configs/:config_id', ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const projectId = String(params.project_id);
+    const configId = String(params.config_id);
+    const idx = configs.findIndex(
+      (row) => row.project_id === projectId && row.config_id === configId,
+    );
+    if (idx >= 0) configs.splice(idx, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  ...(['submit', 'approve', 'reject', 'publish', 'obsolete'] as const).map((action) =>
+    http.post(
+      `/api/v1/projects/:project_id/pipe-code-configs/:config_id/${action}`,
+      ({ request, params }) => {
+        const roles = ACTION_ROLES[action];
+        const denied = requireMockRole(request, roles);
+        if (denied) return denied;
+        const row = findConfig(String(params.project_id), String(params.config_id));
+        if (!row) {
+          return HttpResponse.json(
+            errorEnvelope('PROJECT_PIPE_CODE_CONFIG_NOT_FOUND', '项目配置不存在'),
+            { status: 404 },
+          );
+        }
+        const nextStatus = transition(row, action);
+        if (!nextStatus) return badTransition(row);
+        row.status = nextStatus;
+        return HttpResponse.json(row);
+      },
+    ),
+  ),
+
+  http.post('/api/v1/pipe-codes/generate', async ({ request }) => {
+    const denied = requireMockRole(request, READ_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    const projectId = String(body.project_id ?? '');
+    const published = configs.find(
+      (row) => row.project_id === projectId && row.status === 'PUBLISHED',
+    );
+    if (!published) {
+      return HttpResponse.json(
+        errorEnvelope('PIPE_CODE_NO_CONFIG', `项目 ${projectId} 无已发布的管道代码配置`),
+        { status: 409 },
+      );
+    }
+    const input = (body.input_segments as Record<string, string> | undefined) ?? {};
+    return HttpResponse.json({ code: renderCode(published.format_definition_json, input) });
+  }),
+
+  http.post('/api/v1/pipe-codes/validate', async ({ request }) => {
+    const denied = requireMockRole(request, READ_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    const projectId = String(body.project_id ?? '');
+    const code = String(body.code ?? '');
+    const published = configs.find(
+      (row) => row.project_id === projectId && row.status === 'PUBLISHED',
+    );
+    if (!published) {
+      return HttpResponse.json({
+        valid: false,
+        errors: [`项目 ${projectId} 无已发布的管道代码配置`],
+        segments: {},
+      });
+    }
+    return HttpResponse.json(validateCode(published.format_definition_json, code));
+  }),
+];
