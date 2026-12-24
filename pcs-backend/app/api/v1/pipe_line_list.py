@@ -41,6 +41,19 @@ from app.schemas.pipe_line_list import PipeLineListRow
 router = APIRouter(prefix="/projects", tags=["pipe-line-list"])
 
 
+def _cleaning_methods(value: object) -> list[str] | None:
+    """把 JSONB `cleaning_method` 收窄成一览表契约的 `list[str] | None`。
+
+    链式管道计算（`pipe_chain_persist`）把完整 input/output JSON 暂存在
+    `cleaning_method` 列 ⇒ 值形如 `[{"_chain_calc": true, ...}]`。
+    这些结构化占位不是清洗方法代码，不能直接喂给 `list[str]` 否则 500。
+    """
+    if not isinstance(value, list):
+        return None
+    methods = [item for item in value if isinstance(item, str)]
+    return methods or None
+
+
 def _to_row(record: PipingResult) -> PipeLineListRow:
     """ORM 行 → 响应行（列名逐条对应 SPEC §7.11.2）。"""
     return PipeLineListRow(
@@ -83,7 +96,7 @@ def _to_row(record: PipingResult) -> PipeLineListRow:
         leak_test_medium=record.leak_test_medium,
         leak_test_press=record.leak_test_press,
         check_class=record.check_class,
-        cleaning_method=record.cleaning_method,
+        cleaning_method=_cleaning_methods(record.cleaning_method),
         stress_analysis_level=record.stress_analysis_level,
         remark=record.remark,
         sign_status=(

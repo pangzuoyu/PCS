@@ -189,3 +189,29 @@ async def test_pipe_line_list_of_a_nonexistent_project_is_404(strict_client, db_
         f"/api/v1/projects/{uuid.uuid4()}/pipe-line-list", headers=_tok(me)
     )
     assert r.status_code == 404, r.text
+
+
+async def test_pipe_line_list_survives_chain_calc_payload_in_cleaning_method(
+    strict_client, db_session, grant_project
+):
+    """链计算把完整 JSON 暂存在 `cleaning_method` ⇒ 一览表不得因此 500。"""
+    from app.models.calc import PipingResult
+
+    me = uuid.uuid4()
+    ws, pid = await _mk_ws_with_project(db_session, me)
+    await grant_project(me, pid)
+    pipe_id = await _mk_pipe(
+        strict_client, db_session, ws=ws, project_id=pid, user_id=me
+    )
+    record = await db_session.get(PipingResult, uuid.UUID(pipe_id))
+    assert record is not None
+    record.cleaning_method = [
+        {"_chain_calc": True, "input": {"segments": []}, "output": {}}
+    ]
+    await db_session.commit()
+
+    r = await strict_client.get(
+        f"/api/v1/projects/{pid}/pipe-line-list", headers=_tok(me)
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()[0]["cleaning_method"] is None
