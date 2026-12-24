@@ -28,13 +28,13 @@
 | **导入解析** | PDF（pypdf 文本层 / 扫描件 PaddleOCR）、DOCX、XLSX 解析；单位换算、合并语义、警告与 `source_extract_json`；20MB / 30 页限制与 422 错误码 |
 | **前端** | 导入 Modal + 差异高亮表 + warnings；待审批横幅、版本历史、通用 `RecordActions` 审批；MSW stateful mock 与 seed 同步 |
 | **修复** | 旧 `CHECK_REJECTED` 版本在新版本批准后仍被当成 pending（后端/前端/mock 统一只看最新版本）；守卫矩阵支持真 multipart 请求 |
-| **验证** | 后端默认车道 **8402 passed / 392 skipped / 1 xfailed**（预算 395，exit 0）；前端 `typecheck`/`lint` 0，vitest **173 files / 1505 tests passed**（exit 0）；文档闸 exit 0；迁移幂等 0 violations；两库迁移/`alembic check` 已独立进程验证 |
+| **验证** | 五条车道全 exit 0：默认 **8402 passed / 392 skipped / 1 xfailed**（预算 395）· PG **67** · E2E **56** · `pcs_test` **104** · 视觉 **4**；前端 `typecheck`/`lint`/`api:check` 0，vitest **173 files / 1505 tests passed**；仓内闸门全 exit 0；两库迁移/`alembic check` 独立进程验证（均 `p10_039`）；浏览器 mock 5174 回归 0 console error / 0 非 200；QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-24-bedd-import.md` |
 
 ---
 
 ## Context
 
-- 分支 `main` · 最新提交 `a9d3e300` · **未 push**（按用户指令）。
+- 分支 `main` · 最新提交 `beae27d7`（`test_schema` 表数 111）· **未 push**（按用户指令）。
 - ⚠️ **默认车道 skip 预算 = 395**（`pcs-backend/scripts/default_lane_skip_baseline.txt`）⇒ 只许减不许涨；本批 multipart 矩阵纳入后从 402 降至 392。
 - ⚠️ **新增项目守卫端点要进 `tests/api/v1/test_guard_matrix_strict.py` 的 `POSITIVE_CASES`**，并更新 skip 预算（只降不升）；multipart 端点已由 `_send` 发真 multipart，不再进 `DEFERRED_DENIED`。
 - ⚠️ **PG 与 E2E 互斥**；入口只有 `scripts/pytest_pg.sh` / `pytest_e2e.sh` / `pytest_pcs_test.sh`；**跑测途中不改源**；判退出码不接管道；不 `git checkout --detach`。

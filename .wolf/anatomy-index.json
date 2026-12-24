@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-23T23:58:09.566Z",
-    "fileCount": 2306,
+    "lastScanned": "2026-12-24T00:07:40.460Z",
+    "fileCount": 2307,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "c726d0bf1382f7912846a7969c66af6ffdd2fe4e4a45e0a8c18b669ce57fbf7d",
-    "storeUpdatedAt": "2026-12-23T23:58:09.581Z",
-    "rootHash": "04615ecc8f633124"
+    "renderedHash": "77ba559ffcfa860ae023ce2ef105e9a40763cd9110ff361e2ea43ef17e258f97",
+    "storeUpdatedAt": "2026-12-24T00:07:40.477Z",
+    "rootHash": "f1b956f24e626408"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -89929,6 +89929,15 @@
       "size": 4096,
       "mtimeMs": 1798043127052.2,
       "updatedAt": "2026-12-23T16:25:27.106Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-24-bedd-import.md": {
+      "description": "QA 报告 · 后端 · 2026-12-24 · BEDD 多格式导入 + 字段扩展 + 版本审批（按项目流程补跑）",
+      "tokens": 1606,
+      "hash": "135dce86a147b7e2",
+      "size": 9148,
+      "mtimeMs": 1798070860410.2258,
+      "updatedAt": "2026-12-24T00:07:40.460Z",
       "source": "hook"
     }
   }
