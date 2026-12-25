@@ -62,6 +62,10 @@ async function importAndWait(): Promise<void> {
   const { container } = render(<ImportWizardPage />);
   await pickFile(container, xlsxFile());
   await waitFor(() => {
+    expect(screen.getByTestId('import-wizard-step-mapping')).toBeTruthy();
+  });
+  fireEvent.click(screen.getByTestId('import-wizard-next'));
+  await waitFor(() => {
     expect(screen.getByTestId('import-wizard-step-preview')).toBeTruthy();
   });
   fireEvent.click(screen.getByTestId('import-wizard-next'));

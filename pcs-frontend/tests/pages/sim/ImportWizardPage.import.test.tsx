@@ -59,12 +59,20 @@ async function pickFile(container: HTMLElement, file: File): Promise<void> {
   });
 }
 
+/** 上传后先进入字段映射步；点「下一步」进入预览步。 */
+async function goToPreview(): Promise<void> {
+  await waitFor(() => {
+    expect(screen.getByTestId('import-wizard-step-mapping')).toBeTruthy();
+  });
+  fireEvent.click(screen.getByTestId('import-wizard-next'));
+}
+
 const PREVIEW_WITH_VERSION = {
   import_id: 'imp-1',
   preview: {
     template_version: '1.0',
     warnings: ['Sheet 1 有未识别的列（已忽略）: 操作员备注'],
-    preview_streams: [{ tag: 'FEED' }],
+    preview_streams: [{ stream_name: 'FEED', phase: 'LIQUID', temp: 25 }],
   },
 };
 
@@ -83,7 +91,7 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
       preview: {
         convergence_status: 'CONVERGED',
         warnings: ['物流 S2 缺组成'],
-        preview_streams: [{ tag: 'S1' }, { tag: 'S2' }],
+        preview_streams: [{ stream_name: 'S1', phase: 'VAPOR' }, { stream_name: 'S2' }],
       },
     });
     mockedImportApi.commitProii.mockResolvedValue({
@@ -93,10 +101,19 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
     });
   });
 
-  it('上传后**预览步骤**显示**模板版本**', async () => {
+  it('上传后进入**字段映射**步，展示自动映射字段；前进到预览步显示**模板版本**', async () => {
     const { container } = render(<ImportWizardPage />);
     await pickFile(container, xlsxFile());
 
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-step-mapping')).toBeTruthy();
+    });
+    const mapping = screen.getByTestId('import-wizard-mapping-table');
+    expect(mapping.textContent).toContain('物流名称');
+    expect(mapping.textContent).toContain('FEED');
+    expect(mapping.textContent).toContain('LIQUID');
+
+    await goToPreview();
     await waitFor(() => {
       expect(screen.getByTestId('import-wizard-step-preview')).toBeTruthy();
     });
@@ -110,6 +127,7 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
     });
     const { container } = render(<ImportWizardPage />);
     await pickFile(container, xlsxFile());
+    await goToPreview();
 
     await waitFor(() => {
       expect(screen.getByTestId('import-wizard-template-version').textContent).toContain('未标注');
@@ -122,6 +140,7 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
   it('**warnings 可见**（含多余列点名）', async () => {
     const { container } = render(<ImportWizardPage />);
     await pickFile(container, xlsxFile());
+    await goToPreview();
 
     await waitFor(() => {
       expect(screen.getByTestId('import-wizard-warnings').textContent).toContain(
@@ -143,6 +162,7 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
   it('「确认导入」⇒ 用 preview 给的 `import_id` 调 commit', async () => {
     const { container } = render(<ImportWizardPage />);
     await pickFile(container, xlsxFile());
+    await goToPreview();
     await waitFor(() => {
       expect(screen.getByTestId('import-wizard-step-preview')).toBeTruthy();
     });
@@ -220,6 +240,7 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
     expect(projectId).toBe('00000000-0000-0000-0000-000000000001');
     expect((outFile as File).name).toBe('run.out');
     expect(inpFile).toBeNull();
+    await goToPreview();
     await waitFor(() => {
       expect(screen.getByTestId('import-wizard-convergence').textContent).toContain('CONVERGED');
     });
@@ -247,6 +268,10 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
     const [, , inpFile] = mockedImportApi.previewProii.mock.calls[0];
     expect((inpFile as File).name).toBe('run.inp');
 
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-step-mapping')).toBeTruthy();
+    });
+    await goToPreview();
     await waitFor(() => {
       expect(screen.getByTestId('import-wizard-step-preview')).toBeTruthy();
     });

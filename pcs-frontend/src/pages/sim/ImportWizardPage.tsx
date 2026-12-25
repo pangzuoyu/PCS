@@ -16,11 +16,12 @@
  * ⇒ ⇒ ⇒ 「下载模板」⇒ 真调 `GET /imports/excel/template`
  * ⇒ ⇒ ⇒ 「确认导入」⇒ 有 `import_id` 时真调 `POST /imports/excel/commit`
  *
- * ⚠️ **字段映射步仍是占位**（V1：上传即自动映射）⇒ 上传成功后**直接跳到预览步**
- * （中间那步对用户没有可做的事）⇒ ⇒ ⇒ 步骤条会从「上传」跳到「预览」。
+ * 字段映射步：V1 由后端模板/解析规则自动完成，页面只读展示已映射的 SIM 字段
+ * 与首条示例值（自定义列映射仍留后续版本）；上传成功后先进入字段映射步，
+ * 用户确认映射后前进到预览步。
  */
 import { useState } from 'react';
-import { Alert, Button, Empty, Radio, Space, Steps, Tag, Typography, Upload } from 'antd';
+import { Alert, Button, Empty, Radio, Space, Steps, Table, Tag, Typography, Upload } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 
 import { importApi, type StreamImportResult } from '../../api/imports';
@@ -84,6 +85,62 @@ interface PreviewSummary {
   warnings: string[];
   /** 待导入物流条数。 */
   streamCount: number;
+  /** 自动映射后的 SIM 字段（按 union 键生成，取首条非空值作示例）。 */
+  mappedFields: MappingField[];
+}
+
+interface MappingField {
+  key: string;
+  label: string;
+  value: string;
+}
+
+const MAPPING_FIELD_LABEL: Record<string, string> = {
+  stream_name: '物流名称',
+  phase: '相态',
+  raw_phase: '原始相态',
+  temp: '温度 (°C)',
+  press: '压力 (MPaG)',
+  mass_flow: '质量流量 (kg/h)',
+  composition_json: '组成（摩尔分率）',
+  case_type: '工况类型',
+  data_mode: '数据模式',
+  source: '来源通道',
+  source_type: '产出方式',
+  import_source_version: '来源版本',
+  import_original_row: '原始行号',
+  atmosphere_pa: '基准大气压 (Pa)',
+  is_unreliable: '不可靠标记',
+  is_mixed_phase: '混合相标记',
+};
+
+function formatMappingValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return value ? '是' : '否';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+function buildMappedFields(streams: unknown[]): MappingField[] {
+  const records = streams.filter(
+    (s): s is Record<string, unknown> => typeof s === 'object' && s !== null,
+  );
+  const keys: string[] = [];
+  for (const r of records) {
+    for (const k of Object.keys(r)) {
+      if (!keys.includes(k)) keys.push(k);
+    }
+  }
+  return keys.map((key) => {
+    let sample: unknown;
+    for (const r of records) {
+      if (r[key] !== null && r[key] !== undefined && r[key] !== '') {
+        sample = r[key];
+        break;
+      }
+    }
+    return { key, label: MAPPING_FIELD_LABEL[key] ?? key, value: formatMappingValue(sample) };
+  });
 }
 
 function summarizePreview(preview: Record<string, unknown> | undefined): PreviewSummary {
@@ -99,7 +156,14 @@ function summarizePreview(preview: Record<string, unknown> | undefined): Preview
   const warnings = Array.isArray(rawWarnings) ? rawWarnings.map((w) => String(w)) : [];
   const rawStreams = preview?.preview_streams;
   const streamCount = Array.isArray(rawStreams) ? rawStreams.length : 0;
-  return { templateVersion: version, convergenceStatus: convergence, warnings, streamCount };
+  const mappedFields = buildMappedFields(Array.isArray(rawStreams) ? rawStreams : []);
+  return {
+    templateVersion: version,
+    convergenceStatus: convergence,
+    warnings,
+    streamCount,
+    mappedFields,
+  };
 }
 
 /**
@@ -149,8 +213,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
       const res = await importApi.previewExcel(projectId, file);
       setImportId(res.import_id);
       setSummary(summarizePreview(res.preview));
-      // ⚠️ 中间那步（字段映射）对用户没做事 ⇒ 直接进预览
-      setStep(2);
+      setStep(1);
     } catch (e) {
       setError(errorText(e, '上传失败'));
     } finally {
@@ -174,7 +237,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
       const res = await importApi.previewProii(projectId, outFile, inpFile);
       setImportId(res.import_id);
       setSummary(summarizePreview(res.preview));
-      setStep(2);
+      setStep(1);
     } catch (e) {
       setError(errorText(e, '上传失败'));
     } finally {
@@ -344,7 +407,31 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
         )}
         {step === 1 && (
           <div data-testid="import-wizard-step-mapping">
-            <Empty description="字段映射 UI 占位（V1：上传即自动映射；自定义映射规则留 P5）" />
+            {summary && summary.mappedFields.length > 0 ? (
+              <Space direction="vertical" style={{ width: '100%' }}>
+                <Alert
+                  type="info"
+                  showIcon
+                  message="字段映射已按导入模板自动完成（V1 只读；自定义映射规则留后续版本）"
+                />
+                <Table
+                  data-testid="import-wizard-mapping-table"
+                  size="small"
+                  rowKey="key"
+                  pagination={false}
+                  columns={[
+                    { title: 'SIM 字段', dataIndex: 'label', key: 'label' },
+                    { title: '字段键', dataIndex: 'key', key: 'key' },
+                    { title: '映射值（示例）', dataIndex: 'value', key: 'value' },
+                  ]}
+                  dataSource={summary.mappedFields}
+                />
+              </Space>
+            ) : summary ? (
+              <Empty description="预览结果中没有可映射的物流字段" />
+            ) : (
+              <Empty description="请先上传文件以查看自动字段映射" />
+            )}
           </div>
         )}
         {step === 2 && (
