@@ -73,6 +73,7 @@ import { CodeFormatDesignerPage } from './pipe_class/CodeFormatDesignerPage';
 import { PipeClassListPage } from './pipe_class/PipeClassListPage';
 import { SymbolTablePage } from './pipe_class/SymbolTablePage';
 import { PipeNetTopologyPage } from './pipe_net/PipeNetTopologyPage';
+import { readTopology, saveTopology } from './pipe_net/storage';
 import { PsvComputePage } from './psv/PsvComputePage';
 import { PsvStandardProfilePage } from './psv/PsvStandardProfilePage';
 import { PumpComputePage } from './pump/PumpComputePage';
@@ -1238,8 +1239,17 @@ export function PipeLineListRoute(): JSX.Element {
   return <PipeLineListPage rows={rows} />;
 }
 export function PipeNetRoute(): JSX.Element {
-  const empty: PipeNetGraph = { nodes: [], edges: [] };
-  return <PipeNetTopologyPage graph={empty} />;
+  // 后端暂无拓扑存储端点 ⇒ 先在本地恢复最近导入的拓扑，避免每次进页都是空图。
+  const [graph, setGraph] = useState<PipeNetGraph>(() => readTopology());
+  return (
+    <PipeNetTopologyPage
+      graph={graph}
+      onImport={(next) => {
+        setGraph(next);
+        saveTopology(next);
+      }}
+    />
+  );
 }
 export function PumpRoute(): JSX.Element {
   return <PumpComputePage />;
