@@ -4,7 +4,7 @@
  * SPEC §7.8.1：
  * - 模糊查询：name / formula / CAS
  * - 物性卡片：MW / Tc / Pc / ω
- * - 收藏按钮 → onFavorite（V1 占位）
+ * - 收藏按钮：切换收藏状态并持久化到本地（可跨会话保留），新增时回调 onFavorite
  *
  * ## ⚠️ **P10-C · T1（TODO-160）**：本页改成「**填条件才查**」
  *
@@ -26,12 +26,13 @@
  */
 import { useEffect, useState } from 'react';
 import { Alert, Card, Empty, Input, Space, Spin, Tag, Typography } from 'antd';
-import { StarOutlined } from '@ant-design/icons';
+import { StarFilled, StarOutlined } from '@ant-design/icons';
 
 import { NumericCell } from '../../components/common/NumericCell';
 import { commonQueryApi } from '../../api/common';
 import { errorText } from '../../api/errors';
 import type { ComponentProperty } from '../../types/common';
+import { readFavorites, toggleFavorite, writeFavorites } from './propertyFavorites';
 
 /** 输入停止多久才发请求（ms）—— 避免每敲一个字母打一次后端。 */
 const QUERY_DEBOUNCE_MS = 300;
@@ -47,6 +48,7 @@ export function PropertySearchPage({ onFavorite }: Props): JSX.Element {
   const [error, setError] = useState<string | null>(null);
   /** 是否**已经查过一次**（区分「没查过」与「查了但没命中」）。 */
   const [queried, setQueried] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>(() => readFavorites());
 
   useEffect(() => {
     const kw = keyword.trim();
@@ -119,7 +121,9 @@ export function PropertySearchPage({ onFavorite }: Props): JSX.Element {
           data-testid="property-cards"
           style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}
         >
-          {components.map((c) => (
+          {components.map((c) => {
+            const favored = favorites.includes(c.cas);
+            return (
             <Card
               key={c.cas}
               size="small"
@@ -133,11 +137,28 @@ export function PropertySearchPage({ onFavorite }: Props): JSX.Element {
                 </Space>
               }
               extra={
-                <StarOutlined
+                <button
+                  type="button"
                   data-testid="property-favorite"
-                  onClick={() => onFavorite?.(c.cas)}
-                  style={{ cursor: 'pointer' }}
-                />
+                  data-favorited={favored ? 'true' : 'false'}
+                  aria-label={favored ? `取消收藏 ${c.name}` : `收藏 ${c.name}`}
+                  title={favored ? '已收藏' : '收藏'}
+                  onClick={() => {
+                    const next = toggleFavorite(favorites, c.cas);
+                    setFavorites(next);
+                    writeFavorites(next);
+                    if (!favored) onFavorite?.(c.cas);
+                  }}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    padding: 0,
+                    color: favored ? '#F59E0B' : undefined,
+                  }}
+                >
+                  {favored ? <StarFilled /> : <StarOutlined />}
+                </button>
               }
             >
               <Space direction="vertical" size={4}>
@@ -156,7 +177,8 @@ export function PropertySearchPage({ onFavorite }: Props): JSX.Element {
                  * （后端加 3 个字段），不是前端发 N 个请求。 */}
               </Space>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

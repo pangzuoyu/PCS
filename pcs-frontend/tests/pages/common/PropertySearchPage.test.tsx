@@ -39,6 +39,7 @@ const methane: ComponentProperty = {
 describe('PropertySearchPage — 首屏零请求 (P10-C · T1 · TODO-160)', () => {
   beforeEach(() => {
     searchMaterials.mockReset();
+    window.localStorage.clear();
   });
 
   it('**首屏不发请求**（契约的 keyword 必填 ⇒ 空查询 422）', () => {
@@ -53,6 +54,7 @@ describe('PropertySearchPage — 查询驱动', () => {
   beforeEach(() => {
     searchMaterials.mockReset();
     searchMaterials.mockResolvedValue([methane]);
+    window.localStorage.clear();
   });
 
   it('输入关键字 ⇒ 带上 keyword 发请求 ⇒ 渲染命中卡片', async () => {
@@ -100,9 +102,10 @@ describe('PropertySearchPage — 操作', () => {
   beforeEach(() => {
     searchMaterials.mockReset();
     searchMaterials.mockResolvedValue([methane]);
+    window.localStorage.clear();
   });
 
-  it('点击收藏 → onFavorite 回调', async () => {
+  it('点击收藏 → 高亮、持久化并触发 onFavorite 回调', async () => {
     const onFavorite = vi.fn();
     render(<PropertySearchPage onFavorite={onFavorite} />);
     fireEvent.change(screen.getByTestId('property-search-input'), {
@@ -111,9 +114,37 @@ describe('PropertySearchPage — 操作', () => {
     await waitFor(() => {
       expect(document.querySelectorAll('[data-testid="property-card"]').length).toBe(1);
     });
-    const stars = document.querySelectorAll('[data-testid="property-favorite"]');
-    fireEvent.click(stars[0]);
+    const star = screen.getByTestId('property-favorite');
+    expect(star.getAttribute('data-favorited')).toBe('false');
+    fireEvent.click(star);
     // 契约里没有 component_id，回调收到的是 cas
     expect(onFavorite).toHaveBeenCalledWith('74-82-8');
+    expect(star.getAttribute('data-favorited')).toBe('true');
+    expect(window.localStorage.getItem('pcs.property.favorites.v1')).toBe('["74-82-8"]');
+  });
+
+  it('再次进入页面仍显示已收藏，点击可取消收藏', async () => {
+    const { unmount } = render(<PropertySearchPage />);
+    fireEvent.change(screen.getByTestId('property-search-input'), {
+      target: { value: 'Meth' },
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="property-card"]').length).toBe(1);
+    });
+    fireEvent.click(screen.getByTestId('property-favorite'));
+    unmount();
+
+    render(<PropertySearchPage />);
+    fireEvent.change(screen.getByTestId('property-search-input'), {
+      target: { value: 'Meth' },
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="property-card"]').length).toBe(1);
+    });
+    const star = screen.getByTestId('property-favorite');
+    expect(star.getAttribute('data-favorited')).toBe('true');
+    fireEvent.click(star);
+    expect(star.getAttribute('data-favorited')).toBe('false');
+    expect(window.localStorage.getItem('pcs.property.favorites.v1')).toBe('[]');
   });
 });
