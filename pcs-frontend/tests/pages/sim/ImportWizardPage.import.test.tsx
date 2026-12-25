@@ -284,4 +284,93 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
       );
     });
   });
+
+  it('冲突预览：展示 BLOCK/WARN 冲突行，BLOCK 时禁用确认并提示修正源文件', async () => {
+    mockedImportApi.previewExcel.mockResolvedValue({
+      import_id: 'imp-conflict',
+      preview: {
+        template_version: '1.0',
+        warnings: [],
+        preview_streams: [{ stream_name: 'FEED', phase: 'LIQUID' }],
+        conflict_report: {
+          blocks: [
+            {
+              level: 'BLOCK',
+              code: 'DUP_STREAM_NAME',
+              message: '物流名称重复',
+              stream_name: 'FEED',
+              field: 'stream_name',
+            },
+          ],
+          warnings: [
+            {
+              level: 'WARN',
+              code: 'UNIT_SUSPECT',
+              message: '压力单位可疑',
+              stream_name: 'FEED',
+              field: 'pressure',
+            },
+          ],
+          infos: [],
+        },
+      },
+    });
+    const { container } = render(<ImportWizardPage />);
+    await pickFile(container, xlsxFile());
+    await goToPreview();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-conflicts').textContent).toContain('物流名称重复');
+    });
+    expect(screen.getByTestId('import-wizard-conflicts').textContent).toContain('DUP_STREAM_NAME');
+    expect(screen.getByTestId('import-wizard-conflicts').textContent).toContain('压力单位可疑');
+    expect(screen.getByTestId('import-wizard-blocks').textContent).toContain('存在阻止导入的冲突');
+
+    fireEvent.click(screen.getByTestId('import-wizard-next'));
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-confirm-hint').textContent).toContain(
+        '存在阻止导入的冲突',
+      );
+    });
+    expect((screen.getByTestId('import-wizard-confirm') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('冲突预览：仅 WARN 时不禁用确认，提示逐项计数', async () => {
+    mockedImportApi.previewExcel.mockResolvedValue({
+      import_id: 'imp-warn',
+      preview: {
+        template_version: '1.0',
+        warnings: [],
+        preview_streams: [{ stream_name: 'FEED', phase: 'LIQUID' }],
+        conflict_report: {
+          blocks: [],
+          warnings: [
+            {
+              level: 'WARN',
+              code: 'UNIT_SUSPECT',
+              message: '压力单位可疑',
+              stream_name: 'FEED',
+              field: 'pressure',
+            },
+          ],
+          infos: [],
+        },
+      },
+    });
+    const { container } = render(<ImportWizardPage />);
+    await pickFile(container, xlsxFile());
+    await goToPreview();
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-conflicts').textContent).toContain('压力单位可疑');
+    });
+    expect(screen.queryByTestId('import-wizard-blocks')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('import-wizard-next'));
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-confirm-hint').textContent).toContain(
+        '结果中逐项计数',
+      );
+    });
+    expect((screen.getByTestId('import-wizard-confirm') as HTMLButtonElement).disabled).toBe(false);
+  });
 });

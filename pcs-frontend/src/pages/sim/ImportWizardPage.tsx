@@ -83,10 +83,20 @@ interface PreviewSummary {
   convergenceStatus: string | null;
   /** 解析/冲突告警（含 TODO-244 的**多余列点名**）。 */
   warnings: string[];
+  /** 预览阶段 ConflictResolver 的结构化冲突（BLOCK 会阻断 commit）。 */
+  conflicts: PreviewConflict[];
   /** 待导入物流条数。 */
   streamCount: number;
   /** 自动映射后的 SIM 字段（按 union 键生成，取首条非空值作示例）。 */
   mappedFields: MappingField[];
+}
+
+interface PreviewConflict {
+  level: 'BLOCK' | 'WARN' | 'INFO';
+  code: string;
+  message: string;
+  streamName?: string;
+  field?: string;
 }
 
 interface MappingField {
@@ -154,6 +164,7 @@ function summarizePreview(preview: Record<string, unknown> | undefined): Preview
       : null;
   const rawWarnings = preview?.warnings;
   const warnings = Array.isArray(rawWarnings) ? rawWarnings.map((w) => String(w)) : [];
+  const conflicts = parseConflicts(preview?.conflict_report);
   const rawStreams = preview?.preview_streams;
   const streamCount = Array.isArray(rawStreams) ? rawStreams.length : 0;
   const mappedFields = buildMappedFields(Array.isArray(rawStreams) ? rawStreams : []);
@@ -161,9 +172,41 @@ function summarizePreview(preview: Record<string, unknown> | undefined): Preview
     templateVersion: version,
     convergenceStatus: convergence,
     warnings,
+    conflicts,
     streamCount,
     mappedFields,
   };
+}
+
+function parseConflicts(raw: unknown): PreviewConflict[] {
+  if (typeof raw !== 'object' || raw === null) return [];
+  const report = raw as Record<string, unknown>;
+  const buckets: Array<{ key: string; level: PreviewConflict['level'] }> = [
+    { key: 'blocks', level: 'BLOCK' },
+    { key: 'warnings', level: 'WARN' },
+    { key: 'infos', level: 'INFO' },
+  ];
+  const out: PreviewConflict[] = [];
+  for (const { key, level } of buckets) {
+    const list = report[key];
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      if (typeof item !== 'object' || item === null) continue;
+      const rec = item as Record<string, unknown>;
+      const levelRaw = typeof rec.level === 'string' ? rec.level.toUpperCase() : level;
+      out.push({
+        level:
+          levelRaw === 'BLOCK' || levelRaw === 'WARN' || levelRaw === 'INFO'
+            ? levelRaw
+            : level,
+        code: typeof rec.code === 'string' ? rec.code : '',
+        message: typeof rec.message === 'string' ? rec.message : '',
+        streamName: typeof rec.stream_name === 'string' ? rec.stream_name : undefined,
+        field: typeof rec.field === 'string' ? rec.field : undefined,
+      });
+    }
+  }
+  return out;
 }
 
 /**
@@ -467,6 +510,43 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
                     </ul>
                   )}
                 </div>
+                {summary.conflicts.length > 0 && (
+                  <Space direction="vertical" style={{ width: '100%' }}>
+                    {summary.conflicts.some((c) => c.level === 'BLOCK') && (
+                      <Alert
+                        type="error"
+                        showIcon
+                        data-testid="import-wizard-blocks"
+                        message="存在阻止导入的冲突，请修正源文件后重新上传预览"
+                      />
+                    )}
+                    <Table
+                      data-testid="import-wizard-conflicts"
+                      size="small"
+                      rowKey={(c) =>
+                        `${c.level}-${c.code}-${c.streamName ?? ''}-${c.field ?? ''}-${c.message}`
+                      }
+                      pagination={false}
+                      columns={[
+                        {
+                          title: '级别',
+                          dataIndex: 'level',
+                          width: 80,
+                          render: (level: PreviewConflict['level']) => (
+                            <Tag color={level === 'BLOCK' ? 'red' : level === 'WARN' ? 'orange' : 'blue'}>
+                              {level}
+                            </Tag>
+                          ),
+                        },
+                        { title: '物流', dataIndex: 'streamName', width: 120, render: (v?: string) => v ?? '—' },
+                        { title: '字段', dataIndex: 'field', width: 120, render: (v?: string) => v ?? '—' },
+                        { title: '代码', dataIndex: 'code', width: 140, render: (v: string) => v || '—' },
+                        { title: '说明', dataIndex: 'message' },
+                      ]}
+                      dataSource={summary.conflicts}
+                    />
+                  </Space>
+                )}
               </Space>
             ) : (
               <Empty description="尚未生成预览" />
@@ -476,7 +556,14 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
         {step === 3 && (
           <div data-testid="import-wizard-step-confirm">
             {result === null ? (
-              <Empty description="确认后导入，失败行将进入冲突队列（ConflictResolver 占位）" />
+              <Empty
+                data-testid="import-wizard-confirm-hint"
+                description={
+                  summary?.conflicts.some((c) => c.level === 'BLOCK')
+                    ? '存在阻止导入的冲突，请返回上一步查看并修正源文件后重新上传'
+                    : '确认后提交导入；不可靠 / 跳过的物流将在结果中逐项计数'
+                }
+              />
             ) : (
               <Alert
                 type={resultAlertType(result)}
@@ -560,6 +647,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
             type="primary"
             data-testid="import-wizard-confirm"
             loading={busy}
+            disabled={Boolean(summary?.conflicts.some((c) => c.level === 'BLOCK'))}
             onClick={() => void handleConfirm()}
           >
             确认导入
