@@ -197,3 +197,84 @@ export const configAssetTransitionHandlers = [
   http.post('/api/v1/config/assets/:asset_id/obsolete', ({ request, params }) =>
     transition(request, params.asset_id as string, 'obsolete')),
 ];
+
+/** 生成详情里的版本历史（当前版本 + 上一版本，供审批面板做对比）。 */
+function detailVersions(row: ConfigAsset): Array<{
+  version_id: string;
+  asset_id: string;
+  version_code: string;
+  status: string;
+  content_json: Record<string, unknown>;
+  parent_version_id: null;
+  change_note: string | null;
+  created_by: string;
+  created_at: string;
+}> {
+  const current = row.current_version ?? 'v1';
+  const num = Number(current.replace(/^v/i, ''));
+  const codes = Number.isFinite(num) && num > 1 ? [current, `v${num - 1}`] : [current];
+  return codes.map((code, i) => ({
+    version_id: `${row.asset_id}-${code}`,
+    asset_id: row.asset_id,
+    version_code: code,
+    status: i === 0 ? row.status : 'APPROVED',
+    content_json: { name: row.name, version: code },
+    parent_version_id: null,
+    change_note: i === 0 ? '当前版本' : '上一版本',
+    created_by: 'mock-user',
+    created_at: i === 0 ? '2026-12-20T10:00:00' : '2026-12-19T10:00:00',
+  }));
+}
+
+/** 详情端点 + 驳回端点（审批面板用；不在 OpenAPI 快照 ⇒ 走 dev-only 组）。 */
+export const configApprovalMockHandlers = [
+  http.get('/api/v1/config/assets/:asset_id', ({ request, params }) => {
+    const denied = requireMockRole(request, ASSET_EDIT_ROLES);
+    if (denied) return denied;
+    const row = rows.find((r) => r.asset_id === params.asset_id);
+    if (!row) {
+      return HttpResponse.json(
+        errorEnvelope(CONFIG_ERROR_CODES.not_found, `未找到 asset ${params.asset_id}`),
+        { status: 404 },
+      );
+    }
+    const count = approvals.get(row.asset_id) ?? 0;
+    const approvalRows = Array.from({ length: count }, (_, i) => ({
+      approval_id: `${row.asset_id}-approval-${i + 1}`,
+      version_id: `${row.asset_id}-${row.current_version ?? 'v1'}`,
+      approver_id: `approver-${i + 1}`,
+      approver_role: 'PROCESS_CONTROLLER',
+      decision: 'APPROVED',
+      comment: null,
+      created_at: '2026-12-20T11:00:00',
+    }));
+    return HttpResponse.json({
+      asset: row,
+      versions: detailVersions(row),
+      approvals: approvalRows,
+    });
+  }),
+  http.post('/api/v1/config/assets/:asset_id/reject', ({ request, params }) => {
+    const denied = requireMockRole(request, ASSET_APPROVE_ROLES);
+    if (denied) return denied;
+    const row = rows.find((r) => r.asset_id === params.asset_id);
+    if (!row) {
+      return HttpResponse.json(
+        errorEnvelope(CONFIG_ERROR_CODES.not_found, `未找到 asset ${params.asset_id}`),
+        { status: 404 },
+      );
+    }
+    if (row.status !== 'PENDING') {
+      return HttpResponse.json(
+        errorEnvelope(
+          CONFIG_ERROR_CODES.bad_transition,
+          `${row.status} → REJECT 不允许`,
+        ),
+        { status: 409 },
+      );
+    }
+    const updated: ConfigAsset = { ...row, status: 'DRAFT' };
+    rows = rows.map((r) => (r.asset_id === row.asset_id ? updated : r));
+    return HttpResponse.json(updated);
+  }),
+];

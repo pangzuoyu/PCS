@@ -22,6 +22,37 @@ export type ConfigAssetResponse = components['schemas']['AssetResponse'];
 /** 四个流转动作（= 状态机的转移名 · **单一真相源**在 `constants/configStateMachine`）。 */
 export type ConfigAssetAction = ConfigFlowAction;
 
+/** 配置资产版本行（`GET /config/assets/{id}` 的 `versions[]`）。 */
+export interface ConfigVersionRecord {
+  version_id: string;
+  asset_id: string;
+  version_code: string;
+  status: string;
+  content_json: Record<string, unknown>;
+  parent_version_id?: string | null;
+  change_note?: string | null;
+  created_by?: string | null;
+  created_at?: string | null;
+}
+
+/** 配置资产审批记录（`GET /config/assets/{id}` 的 `approvals[]`）。 */
+export interface ConfigApprovalRecord {
+  approval_id: string;
+  version_id?: string | null;
+  approver_id?: string | null;
+  approver_role: string;
+  decision: string;
+  comment?: string | null;
+  created_at?: string | null;
+}
+
+/** 配置资产详情（资产 + 版本历史 + 当前版本审批记录）。 */
+export interface ConfigAssetDetail {
+  asset: ConfigAssetResponse;
+  versions: ConfigVersionRecord[];
+  approvals: ConfigApprovalRecord[];
+}
+
 export const configAssetsApi = {
   transition: (
     assetId: string,
@@ -29,5 +60,24 @@ export const configAssetsApi = {
   ): Promise<ConfigAssetResponse> =>
     api
       .post<ConfigAssetResponse>(`/config/assets/${assetId}/${action}`)
+      .then((r) => r.data),
+
+  detail: (assetId: string): Promise<ConfigAssetDetail> =>
+    api.get<ConfigAssetDetail>(`/config/assets/${assetId}`).then((r) => r.data),
+
+  approve: (assetId: string, comment?: string): Promise<ConfigAssetResponse> =>
+    api
+      .post<ConfigAssetResponse>(
+        `/config/assets/${assetId}/approve`,
+        comment ? { comment } : undefined,
+      )
+      .then((r) => r.data),
+
+  reject: (assetId: string, comment?: string): Promise<ConfigAssetResponse> =>
+    api
+      .post<ConfigAssetResponse>(
+        `/config/assets/${assetId}/reject`,
+        comment ? { comment } : undefined,
+      )
       .then((r) => r.data),
 };

@@ -37,7 +37,14 @@ export interface PendingApproval {
   approval_id: string;
   asset_id: string;
   asset_name: string;
-  asset_category: 'formula' | 'template' | 'coefficient' | 'standard_db' | 'project_template' | 'equipment_lib';
+  asset_category:
+    | 'formula'
+    | 'template'
+    | 'coefficient'
+    | 'standard_db'
+    | 'project_template'
+    | 'pipe_class'
+    | 'equipment_lib';
   module: string;
   submitted_by: string;
   submitted_at: string;
@@ -64,6 +71,7 @@ const CATEGORY_LABEL: Record<PendingApproval['asset_category'], string> = {
   coefficient: '系数表',
   standard_db: '标准数据库',
   project_template: '项目模板',
+  pipe_class: '管道等级/符号',
   equipment_lib: '复用设备库',
 };
 

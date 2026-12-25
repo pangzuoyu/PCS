@@ -15,8 +15,9 @@ import { Alert, Input, Modal, Typography } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { handleSessionOver } from '../api/client';
-import { describePcsError } from '../api/errors';
+import { describePcsError, extractPcsError, isPermissionError } from '../api/errors';
 import { streamApi } from '../api/stream';
+import { configAssetsApi, type ConfigAssetDetail } from '../api/configAssets';
 import { useProjectScope } from '../hooks/useProjectScope';
 
 import type { AllowableStress, ComponentProperty, ToxicityClass } from '../types/common';
@@ -24,7 +25,7 @@ import type { UiSchemaResponse } from '../components/common/SchemaForm';
 import type { Stream } from '../types/stream';
 import type { PipeClass } from '../types/pipeClass';
 import type { PipeNetGraph } from '../types/pipeNet';
-import type { ConfigAsset } from '../types/configAsset';
+import type { ConfigAsset, ConfigCategory } from '../types/configAsset';
 import type { PipeInput, PipeLineListRow, PipeResult } from '../types/pipe';
 import { DEV_BEARER } from '../constants/env';
 import { STREAM_101 } from '../mocks/seed/ids';
@@ -54,7 +55,7 @@ import { ToxicityExplosivityPage } from './common/ToxicityExplosivityPage';
 import { CvComputePage } from './cv/CvComputePage';
 import { MerkelPage } from './cool_tower/MerkelPage';
 import { SaturationWaterContentPage } from './psychro/SaturationWaterContentPage';
-import { ApprovalPanelPage } from './config/ApprovalPanelPage';
+import { ApprovalPanelPage, type PendingApproval } from './config/ApprovalPanelPage';
 import { AssetListPage } from './config/AssetListPage';
 import { CoefficientTableEditorPage } from './config/CoefficientTableEditorPage';
 import { FormulaEditor, FormulaEditorPage } from './config/FormulaEditorPage';
@@ -212,8 +213,167 @@ function useFetch<T>(path: string, initial: T, enabled = true): FetchState<T> & 
 }
 
 // === 基础配置 ===
+/** 后端 `ConfigCategory` → 审批面板展示类别（SPEC §7.10.7）。 */
+const APPROVAL_CATEGORY: Record<ConfigCategory, PendingApproval['asset_category']> = {
+  CATEGORY_1: 'project_template',
+  CATEGORY_2: 'formula',
+  CATEGORY_3: 'coefficient',
+  CATEGORY_4: 'template',
+  CATEGORY_5: 'pipe_class',
+  CATEGORY_6: 'equipment_lib',
+};
+
+/** ISO 时间 → `YYYY-MM-DD HH:mm`（只用于展示）。 */
+function formatApprovalTime(value?: string | null): string {
+  if (!value) return '—';
+  return value.replace('T', ' ').slice(0, 16);
+}
+
+function approvalContentOf(content?: Record<string, unknown> | null): string {
+  return content ? JSON.stringify(content, null, 2) : '';
+}
+
+/** 资产详情 → 审批面板条目（当前版本 + 上一版本用于对比）。 */
+function toPendingApproval(detail: ConfigAssetDetail): PendingApproval {
+  const asset = detail.asset;
+  const versions = detail.versions ?? [];
+  const currentIdx = versions.findIndex((v) => v.version_code === asset.current_version);
+  const current = currentIdx >= 0 ? versions[currentIdx] : versions[0];
+  const previous = currentIdx >= 0 ? versions[currentIdx + 1] : versions[1];
+  return {
+    approval_id: asset.asset_id,
+    asset_id: asset.asset_id,
+    asset_name: asset.name,
+    asset_category: APPROVAL_CATEGORY[asset.category],
+    module: asset.asset_subtype ?? asset.category,
+    submitted_by: current?.created_by ?? '—',
+    submitted_at: formatApprovalTime(current?.created_at),
+    current_version: asset.current_version ?? current?.version_code ?? '',
+    current_content: approvalContentOf(current?.content_json),
+    previous_version: previous?.version_code,
+    previous_content: previous ? approvalContentOf(previous.content_json) : undefined,
+    double_approval: asset.category === 'CATEGORY_2',
+    approvals: (detail.approvals ?? [])
+      .filter((a) => a.decision === 'APPROVED')
+      .map((a) => ({
+        approver: a.approver_id ?? a.approver_role,
+        approved_at: formatApprovalTime(a.created_at),
+      })),
+  };
+}
+
 export function ApprovalPanelRoute(): JSX.Element {
-  return <ApprovalPanelPage items={[]} />;
+  const {
+    data: assets,
+    error: listError,
+    loading: listLoading,
+    reload,
+  } = useFetch<ConfigAsset[]>('/api/v1/config/assets', []);
+  const [items, setItems] = useState<PendingApproval[]>([]);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+
+  const pendingIds = useMemo(
+    () => assets.filter((a) => a.status === 'PENDING').map((a) => a.asset_id),
+    [assets],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    if (pendingIds.length === 0) {
+      setItems([]);
+      setDetailError(null);
+      setLoadingDetails(false);
+      return;
+    }
+    setLoadingDetails(true);
+    setDetailError(null);
+    void (async () => {
+      try {
+        const details = await Promise.all(pendingIds.map((id) => configAssetsApi.detail(id)));
+        if (cancelled) return;
+        setItems(details.map(toPendingApproval));
+      } catch (err) {
+        if (cancelled) return;
+        const env = extractPcsError(err);
+        setDetailError(
+          isPermissionError(err)
+            ? (env?.message ?? '权限不足：无法查看审批详情')
+            : (env?.message ?? '加载审批详情失败'),
+        );
+        setItems([]);
+      } finally {
+        if (!cancelled) setLoadingDetails(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingIds]);
+
+  async function decide(
+    assetId: string,
+    action: 'approve' | 'reject',
+    comment?: string,
+  ): Promise<void> {
+    setActionError(null);
+    try {
+      if (action === 'approve') {
+        await configAssetsApi.approve(assetId, comment);
+      } else {
+        await configAssetsApi.reject(assetId, comment);
+      }
+      reload();
+    } catch (err) {
+      const env = extractPcsError(err);
+      setActionError(
+        isPermissionError(err)
+          ? (env?.message ?? '权限不足：该操作需要更高角色')
+          : (env?.message ?? '审批操作失败'),
+      );
+    }
+  }
+
+  return (
+    <div>
+      {listError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={`加载配置资产失败：${listError}`}
+        />
+      )}
+      {detailError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={detailError}
+        />
+      )}
+      {actionError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          data-testid="approval-action-error"
+          message={actionError}
+        />
+      )}
+      {(listLoading || loadingDetails) && (
+        <Typography.Text type="secondary" data-testid="approval-loading">
+          加载中…
+        </Typography.Text>
+      )}
+      <ApprovalPanelPage
+        items={items}
+        onApprove={(id, comment) => void decide(id, 'approve', comment)}
+        onReject={(id, comment) => void decide(id, 'reject', comment)}
+      />
+    </div>
+  );
 }
 export function AssetListRoute(): JSX.Element {
   // 端点已补上（2026-10-19，TODO-040）：SPEC `…Web版 P2.md §3.1.2` 第一行

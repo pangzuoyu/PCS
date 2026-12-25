@@ -55,10 +55,13 @@ from app.core.commit_or_rollback import commit_or_rollback
 from app.core.enums import ConfigStatus, ConfigTransition
 from app.core.errors import PcsError
 from app.db.session import get_db
-from app.models.config_domain import ConfigAsset, ConfigVersion
+from app.models.config_domain import ConfigApproval, ConfigAsset, ConfigVersion
 from app.schemas.config import (
     AssetResponse,
+    ConfigApprovalRecord,
+    ConfigAssetDetailResponse,
     ConfigCategory,
+    ConfigDecisionRequest,
     CreateAssetRequest,
     CreateVersionRequest,
     DiffResponse,
@@ -332,6 +335,7 @@ async def approve(
     asset_id: UUID,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
+    payload: ConfigDecisionRequest | None = None,
 ) -> AssetResponse:
     """PENDING → APPROVED（CATEGORY_2 走 record_approval 双行；其它单层）。
 
@@ -341,9 +345,12 @@ async def approve(
     require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     asset = await _load_asset(db, asset_id)
     current = await _load_current_version(db, asset)
+    comment = payload.comment if payload else None
     sm = ConfigStateMachine(db)
     async with commit_or_rollback(db):
         try:
+            if asset.status != ConfigStatus.PENDING.value:
+                raise InvalidTransitionError(f"{asset.status} → approve 不允许")
             await sm.record_approval(
                 asset,
                 current,
@@ -351,6 +358,40 @@ async def approve(
                 role=user.role,
                 decision="APPROVED",
                 actor=user,
+                reason=comment,
+                comment=comment,
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return AssetResponse.model_validate(asset)
+
+
+@router.post("/assets/{asset_id}/reject", response_model=AssetResponse)
+async def reject(
+    asset_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    payload: ConfigDecisionRequest | None = None,
+) -> AssetResponse:
+    """PENDING → DRAFT（驳回；记录 decision=REJECTED 与意见）。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    asset = await _load_asset(db, asset_id)
+    current = await _load_current_version(db, asset)
+    comment = payload.comment if payload else None
+    sm = ConfigStateMachine(db)
+    async with commit_or_rollback(db):
+        try:
+            if asset.status != ConfigStatus.PENDING.value:
+                raise InvalidTransitionError(f"{asset.status} → reject 不允许")
+            await sm.record_approval(
+                asset,
+                current,
+                approver_id=user.user_id,
+                role=user.role,
+                decision="REJECTED",
+                actor=user,
+                reason=comment,
+                comment=comment,
             )
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(status_code=409, detail=str(exc)) from exc
@@ -478,6 +519,44 @@ async def diff(
             actor=user.user_id,
         )
     return DiffResponse(**delta)
+
+
+@router.get("/assets/{asset_id}", response_model=ConfigAssetDetailResponse)
+async def get_asset_detail(
+    asset_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ConfigAssetDetailResponse:
+    """资产详情：基础信息 + 全部版本（新→旧）+ 当前版本审批记录。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    asset = await _load_asset(db, asset_id)
+    versions = (
+        await db.execute(
+            select(ConfigVersion)
+            .where(ConfigVersion.asset_id == asset.asset_id)
+            .order_by(ConfigVersion.created_at.desc(), ConfigVersion.version_code.desc())
+        )
+    ).scalars().all()
+    current_id = next(
+        (v.version_id for v in versions if v.version_code == asset.current_version),
+        None,
+    )
+    approvals: list[ConfigApproval] = []
+    if current_id is not None:
+        approvals = list(
+            (
+                await db.execute(
+                    select(ConfigApproval)
+                    .where(ConfigApproval.version_id == current_id)
+                    .order_by(ConfigApproval.created_at.asc())
+                )
+            ).scalars().all()
+        )
+    return ConfigAssetDetailResponse(
+        asset=AssetResponse.model_validate(asset),
+        versions=[VersionResponse.model_validate(v) for v in versions],
+        approvals=[ConfigApprovalRecord.model_validate(a) for a in approvals],
+    )
 
 
 @router.get("/toe-conversion")

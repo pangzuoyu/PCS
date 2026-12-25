@@ -39,7 +39,7 @@ import { MOCK_TOKEN } from "./seed/meta";
 import { signatureMatrixHandlers } from "./signatureMatrices";
 import { changeNoticeHandlers } from "./changeNotices";
 import { projectTemplateHandlers } from "./projectTemplates";
-import { configAssetTransitionHandlers } from "./configAssets";
+import { configApprovalMockHandlers, configAssetTransitionHandlers } from "./configAssets";
 import { streamSymbolHandlers } from "./domains/streamSymbols";
 import { pipeCodeHandlers } from "./domains/pipeCodes";
 import { flashHandlers } from "./domains/flash";
@@ -73,6 +73,7 @@ export const devOnlyMockHandlers = [
   ...authHandlers,
   ...streamHandlers,
   ...configHandlers,
+  ...configApprovalMockHandlers,
   ...notificationHandlers,
   ...assetVersionHandlers,
   ...calcHandlers,

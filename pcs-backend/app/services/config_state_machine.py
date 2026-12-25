@@ -131,6 +131,7 @@ class ConfigStateMachine:
         decision: str,  # "APPROVED" | "REJECTED"
         actor: _ActorLike,
         reason: str | None = None,
+        comment: str | None = None,
     ) -> ConfigApproval:
         """插入 config_approvals 行 + 状态判定 + 审计落库。
 
@@ -143,6 +144,7 @@ class ConfigStateMachine:
             approver_id=approver_id,
             approver_role=role,
             decision=decision,
+            comment=comment,
         )
         self.session.add(approval)
         await self.session.flush()  # 让 approval 立即可查，避免脏读

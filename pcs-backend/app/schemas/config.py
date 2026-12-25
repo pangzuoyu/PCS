@@ -7,6 +7,7 @@ ForkVersionRequest / VersionResponse / DiffResponse。Pydantic v2 的
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -107,8 +108,38 @@ class VersionResponse(BaseModel):
     content_json: dict[str, JsonValue] = Field(..., description="版本内容 JSON")
     parent_version_id: UUID | None = Field(None, description="父版本 ID（分叉时记录）")
     change_note: str | None = Field(None, description="变更说明")
+    created_by: UUID | None = Field(None, description="版本创建人")
+    created_at: datetime | None = Field(None, description="版本创建时间")
 
     model_config = {"from_attributes": True}
+
+
+class ConfigApprovalRecord(BaseModel):
+    """配置资产审批记录（config_approvals 行）。"""
+
+    approval_id: UUID
+    version_id: UUID | None = None
+    approver_id: UUID | None = None
+    approver_role: str
+    decision: str
+    comment: str | None = None
+    created_at: datetime | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class ConfigAssetDetailResponse(BaseModel):
+    """GET /assets/{id}：资产 + 版本历史 + 当前版本审批记录。"""
+
+    asset: AssetResponse
+    versions: list[VersionResponse]
+    approvals: list[ConfigApprovalRecord]
+
+
+class ConfigDecisionRequest(BaseModel):
+    """POST /assets/{id}/approve|reject 可选意见体。"""
+
+    comment: str | None = Field(None, max_length=500, description="审批意见")
 
 
 class DiffResponse(BaseModel):

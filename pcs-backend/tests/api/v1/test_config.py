@@ -338,3 +338,74 @@ async def test_status_report_export_returns_xlsx_streaming(
     )
     # xlsx 文件头（PK\x03\x04 zip magic）
     assert r.content[:4] == b"PK\x03\x04"
+
+# ---------------------------------------------------------------------------
+# POST /assets/{id}/reject · 带意见的 approve · GET /assets/{id}
+# ---------------------------------------------------------------------------
+
+
+async def test_reject_pending_returns_draft_and_records_decision(
+    strict_client, sample_pc_token, sample_pending_asset_c3, db
+):
+    r = await strict_client.post(
+        f"/api/v1/config/assets/{sample_pending_asset_c3.asset_id}/reject",
+        json={"comment": "系数来源不充分"},
+        headers={"Authorization": f"Bearer {sample_pc_token}"},
+    )
+    assert r.status_code == 200
+    assert r.json()["status"] == "DRAFT"
+
+    from app.models.config_domain import ConfigApproval
+
+    approval = (
+        await db.execute(
+            select(ConfigApproval).where(
+                ConfigApproval.version_id.is_not(None)
+            )
+        )
+    ).scalars().one()
+    assert approval.decision == "REJECTED"
+    assert approval.comment == "系数来源不充分"
+
+
+async def test_reject_requires_process_controller(
+    strict_client, sample_designer_token, sample_pending_asset_c3
+):
+    r = await strict_client.post(
+        f"/api/v1/config/assets/{sample_pending_asset_c3.asset_id}/reject",
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 403
+
+
+async def test_approve_stores_comment_and_detail_exposes_versions_approvals(
+    strict_client, sample_pc_token, sample_pending_asset_c3,
+):
+    aid = sample_pending_asset_c3.asset_id
+    r = await strict_client.post(
+        f"/api/v1/config/assets/{aid}/approve",
+        json={"comment": "复核通过"},
+        headers={"Authorization": f"Bearer {sample_pc_token}"},
+    )
+    assert r.status_code == 200
+    assert r.json()["status"] == "APPROVED"
+
+    detail = await strict_client.get(
+        f"/api/v1/config/assets/{aid}",
+        headers={"Authorization": f"Bearer {sample_pc_token}"},
+    )
+    assert detail.status_code == 200
+    body = detail.json()
+    assert body["asset"]["asset_id"] == str(aid)
+    assert body["asset"]["status"] == "APPROVED"
+    assert body["versions"][0]["version_code"] == "v1"
+    assert body["approvals"][0]["decision"] == "APPROVED"
+    assert body["approvals"][0]["comment"] == "复核通过"
+
+
+async def test_asset_detail_unknown_returns_404(strict_client, sample_pc_token):
+    r = await strict_client.get(
+        "/api/v1/config/assets/00000000-0000-0000-0000-000000000000",
+        headers={"Authorization": f"Bearer {sample_pc_token}"},
+    )
+    assert r.status_code == 404
