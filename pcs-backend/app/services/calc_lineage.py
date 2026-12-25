@@ -66,6 +66,7 @@ from app.models.calc import (
 )
 from app.models.pms import PmsItem
 from app.models.psv_standards import ProjectCalculationStandardProfile
+from app.models.util import UtilityEnergySummary, UtilityHeatExchange
 from app.services.lineage import LineageTracker, _compute_hash
 from app.services.lineage_extension import attach_lineage_d45
 
@@ -182,6 +183,9 @@ RECORD_TYPE_REGISTRY: dict[str, type] = {
     # ⚠️ 其余 7 个来源模块（PUMP / VESSEL / HEAT / CV / COOL_TOWER /
     #    PSYCHRO / OPEN_CHANNEL）此前**已**在表里 ⇒ ⇒ ⇒ 只补缺的那一个。
     "PsvResult": PsvResult,
+    # 公用工程校审批：冷却水 / 综合能耗记录接入通用 9 态工作流
+    "UtilityHeatExchange": UtilityHeatExchange,
+    "UtilityEnergySummary": UtilityEnergySummary,
 }
 
 # record_hash 截断长度（16 hex = 64 bit，与 cia_engine._CONTENT_HASH_PREFIX 一致）

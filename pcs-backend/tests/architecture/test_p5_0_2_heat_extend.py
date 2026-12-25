@@ -167,9 +167,10 @@ def test_record_type_registry_count_is_10():
     `_load_record` 按类名找不到模型 ⇒ PSV 的 STALE 记录进不去）。
     **BEDD 导入批修订**：+BeddRevision → 24 类（BEDD / BOD 版本审批）。
     **COMMON 热值保存批修订**：+HeatingValueResult → 25 类（气体热值保存/校审）。
+    **公用工程校审批修订**：+UtilityHeatExchange / +UtilityEnergySummary → 27 类。
     """
-    assert len(RECORD_TYPE_REGISTRY) == 25, (
-        f"REGISTRY 应 25 类（COMMON 热值保存批 +HeatingValueResult），"
+    assert len(RECORD_TYPE_REGISTRY) == 27, (
+        f"REGISTRY 应 27 类（公用工程校审批 +2 类），"
         f"实际 {len(RECORD_TYPE_REGISTRY)}: {list(RECORD_TYPE_REGISTRY.keys())}"
     )
 

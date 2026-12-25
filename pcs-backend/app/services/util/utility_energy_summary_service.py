@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.config import ConfigEnergyConversionFactor
 from app.models.util import (
     UtilityEnergySummary,
@@ -924,6 +925,10 @@ async def summarize_energy_year(
             tolerance_status=tolerance_status,
             electricity_value_type=electricity_value_type,
             r1_classification_json=_build_r1_classification(agg),
+            sign_status=RecordSignStatus9.DRAFT,
+            record_hash="",
+            approval_depth=1,
+            locked_by_deliverable=False,
         )
     else:
         from sqlalchemy.dialects.postgresql import insert as pg_insert  # noqa: PLC0415
@@ -947,6 +952,10 @@ async def summarize_energy_year(
             tolerance_status=tolerance_status,
             electricity_value_type=electricity_value_type,
             r1_classification_json=_build_r1_classification(agg),
+            sign_status=RecordSignStatus9.DRAFT,
+            record_hash="",
+            approval_depth=1,
+            locked_by_deliverable=False,
         )
     # ON CONFLICT DO UPDATE: 同 (project_id, business_year, source) 行 → UPDATE SET
     upsert_stmt = insert_stmt.on_conflict_do_update(

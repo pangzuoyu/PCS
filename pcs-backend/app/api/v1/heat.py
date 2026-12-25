@@ -93,6 +93,7 @@ class ImportHtriResponse(BaseModel):
     outlet_stream_name: str | None = Field(
         None, description="出口流名称（HEAT_EXCHANGE 后缀）"
     )
+    sign_status: str = Field(..., description="记录签审状态（RecordSignStatus9）")
 
 
 class HeatResultResponse(BaseModel):
@@ -119,6 +120,7 @@ class HeatResultResponse(BaseModel):
         default_factory=HeatResultOutput,
         description="计算输出 + total_weight_kg（P7 UTIL 消费）",
     )
+    sign_status: str = Field(..., description="记录签审状态（RecordSignStatus9）")
 
 
 class WeightEstimateRequest(BaseModel):
@@ -322,6 +324,7 @@ async def import_htri(
         output_json=record.output_json or {},  # OPEN-7：透传 HTRI 摘录
         outlet_stream_id=outlet.stream_id if outlet else None,
         outlet_stream_name=outlet.stream_name if outlet else None,
+        sign_status=record.sign_status.value,
     )
 
 
@@ -370,6 +373,7 @@ async def get_heat(
         record_hash=record.record_hash,
         input_json=dict(record.input_json or {}),
         output_json=dict(record.output_json or {}),
+        sign_status=record.sign_status.value,
     )
 
 

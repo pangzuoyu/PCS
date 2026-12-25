@@ -29,6 +29,7 @@ import {
   InputNumber,
   Radio,
   Select,
+  Space,
   Spin,
   Table,
   Tag,
@@ -40,6 +41,7 @@ import { UploadOutlined } from '@ant-design/icons';
 import { PageHeader } from '../../components/common/PageHeader';
 import { StateBadge } from '../../components/common/StateBadge';
 import { heatApi } from '../../api/heat';
+import { recordActionsApi } from '../../api/recordActions';
 import type {
   ExchangerCategory,
   HeatResultResponse,
@@ -51,6 +53,7 @@ import type {
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { isCalcSelectableStreamStatus, resolveStreamPhase, type StreamPhase } from '../../types/stream';
+import type { RecordSignStatus } from '../../types/records';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
 
 /**
@@ -116,6 +119,8 @@ export function HeatComputePage(): JSX.Element {
   const [importResult, setImportResult] = useState<ImportHtriResponse | null>(null);
   const [heatDetail, setHeatDetail] = useState<HeatResultResponse | null>(null);
   const [weightResult, setWeightResult] = useState<WeightEstimateResponse | null>(null);
+  const [signStatus, setSignStatus] = useState<RecordSignStatus>('DRAFT');
+  const [submitting, setSubmitting] = useState(false);
   const [streamOptions, setStreamOptions] = useState<{ value: string; label: JSX.Element }[]>([]);
   const [streamsLoading, setStreamsLoading] = useState(false);
 
@@ -191,6 +196,7 @@ export function HeatComputePage(): JSX.Element {
         source_stream_id: values.source_stream_id || undefined,
       });
       setImportResult(resp);
+      setSignStatus((resp.sign_status ?? 'DRAFT') as RecordSignStatus);
       // OPEN-7：import() 透传 equipment_name + output_json，免去 get() roundtrip
       // 直接用 resp 构造 HeatResultResponse 占位（input_json 用 form 值 + import 元数据填充，
       // 不再置空对象 → 后端详情页与 record_hash 校验可对照原始 import 输入）
@@ -200,6 +206,7 @@ export function HeatComputePage(): JSX.Element {
         project_id: resp.project_id,
         workspace_id: workspaceId,
         tag_number: resp.tag_number,
+        sign_status: resp.sign_status ?? 'DRAFT',
         equipment_no: resp.equipment_no,
         equipment_name: resp.equipment_name,
         exchanger_category: resp.exchanger_category,
@@ -230,6 +237,23 @@ export function HeatComputePage(): JSX.Element {
       }
     } finally {
       setImporting(false);
+    }
+  };
+
+  const onSubmitReview = async () => {
+    if (!heatDetail || submitting) return;
+    if (!['DRAFT', 'CHECK_REJECTED'].includes(signStatus)) return;
+    setSubmitting(true);
+    try {
+      const resp = await recordActionsApi.submitApproval('HeatResult', heatDetail.calc_id);
+      const next = (resp.to_status || 'IN_APPROVAL') as RecordSignStatus;
+      setSignStatus(next);
+      setHeatDetail((prev) => (prev ? { ...prev, sign_status: next } : prev));
+      message.success('已提交校审');
+    } catch (err: unknown) {
+      message.error(extractPcsError(err).message ?? '提交校审失败');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -297,24 +321,40 @@ export function HeatComputePage(): JSX.Element {
   }
 
   return (
-    <Spin spinning={importing || estimating}>
+    <Spin spinning={importing || estimating || submitting}>
       <div data-testid="heat-compute-page">
         <PageHeader
           title="换热器计算"
           module="HEAT"
         actions={
-          <Button
-            onClick={() => {
-              setImportResult(null);
-              setHeatDetail(null);
-              setWeightResult(null);
-              setImportFile(null);
-              importForm.resetFields();
-              weightForm.resetFields();
-            }}
-          >
-            重置
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              onClick={() => void onSubmitReview()}
+              loading={submitting}
+              disabled={
+                !heatDetail ||
+                !['DRAFT', 'CHECK_REJECTED'].includes(signStatus) ||
+                importing ||
+                estimating
+              }
+            >
+              {signStatus === 'IN_APPROVAL' ? '审批中' : '提交校审'}
+            </Button>
+            <Button
+              onClick={() => {
+                setImportResult(null);
+                setHeatDetail(null);
+                setWeightResult(null);
+                setImportFile(null);
+                setSignStatus('DRAFT');
+                importForm.resetFields();
+                weightForm.resetFields();
+              }}
+            >
+              重置
+            </Button>
+          </Space>
         }
       />
 
@@ -386,7 +426,7 @@ export function HeatComputePage(): JSX.Element {
       {heatDetail && (
         <Card
           title="计算结果"
-          extra={<StateBadge module="HEAT" status="DRAFT" />}
+          extra={<StateBadge module="HEAT" status={signStatus} />}
           style={{ marginBottom: 16 }}
         >
           <Descriptions column={2} bordered size="small">

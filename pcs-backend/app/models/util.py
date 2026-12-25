@@ -46,7 +46,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
-from app.models.mixins import TimestampMixin
+from app.models.mixins import RecordMixin, TimestampMixin
 
 
 class UtilResults(TimestampMixin, Base):
@@ -379,7 +379,7 @@ class UtilityFuelGas(Base):
     )
 
 
-class UtilityHeatExchange(Base):
+class UtilityHeatExchange(RecordMixin, Base):
     """蒸汽 / 冷凝水 (P7 Sprint 2 T3 / P7-OPEN-009 §1 #3).
 
     业务 (P7 SPEC V1.4 §3.2.2(5) + §4.6):
@@ -394,7 +394,7 @@ class UtilityHeatExchange(Base):
     - annual_consumption_t = steam_consumption_t_h × operating_hours_per_year
       (service 层计算 + DB 存结果)。
 
-    不继承 TaggedRecordMixin (公用工程记录)。
+    继承 RecordMixin（通用 9 态校审工作流）；不继承 TaggedRecordMixin (公用工程记录)。
     """
 
     __tablename__ = "utility_heat_exchange"
@@ -522,7 +522,7 @@ class UtilityHeatExchange(Base):
     )
 
 
-class UtilityEnergySummary(Base):
+class UtilityEnergySummary(RecordMixin, Base):
     """综合能耗汇总 (P7 Sprint 2 T5 / P7-OPEN-009 §1 #4).
 
     业务 (P7 SPEC V1.4 §3.2.2(5) + §4.6):
@@ -539,7 +539,7 @@ class UtilityEnergySummary(Base):
     - 容差校验 ≤2% per P7-OPEN-009 §6.
     - FK project_id / workspace_id CASCADE.
     - UNIQUE(project_id, business_year, source) 同源同年防重复.
-    - 不继承 TaggedRecordMixin.
+    - 继承 RecordMixin（通用 9 态校审工作流）；不继承 TaggedRecordMixin.
     """
 
     __tablename__ = "utility_energy_summary"

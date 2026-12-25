@@ -32,6 +32,9 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import { StateBadge } from '../../components/common/StateBadge';
+import { recordActionsApi } from '../../api/recordActions';
+import type { RecordSignStatus } from '../../types/records';
 import { utilApi, WATER_TYPE_OPTIONS } from '../../api/util';
 import type { components } from '../../types/api';
 import { useProjectScope } from '../../hooks/useProjectScope';
@@ -81,6 +84,7 @@ export function CoolingWaterPage({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [submittingId, setSubmittingId] = useState<string | null>(null);
 
   const load = async (): Promise<void> => {
     setLoading(true);
@@ -199,6 +203,35 @@ export function CoolingWaterPage({
     }
   };
 
+  const handleSubmitReview = async (
+    row: UtilHeatExchangeResponse,
+  ): Promise<void> => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setSubmittingId(row.id);
+    try {
+      const resp = await recordActionsApi.submitApproval(
+        'UtilityHeatExchange',
+        row.id,
+      );
+      const next = (resp.to_status || 'IN_APPROVAL') as RecordSignStatus;
+      setData((prev) =>
+        prev.map((item) =>
+          item.id === row.id ? { ...item, sign_status: next } : item,
+        ),
+      );
+      setInfoMsg(`已提交校审：${row.equipment_tag}`);
+    } catch (err: unknown) {
+      setErrorMsg(
+        `${extractPcsError(err).code ?? 'HTTP_500'}: ${
+          extractPcsError(err).message ?? '提交校审失败'
+        }`,
+      );
+    } finally {
+      setSubmittingId(null);
+    }
+  };
+
   const columns: StrictColumns<UtilHeatExchangeResponse> = [
     {
       title: '设备位号',
@@ -248,6 +281,40 @@ export function CoolingWaterPage({
         const opt = WATER_TYPE_OPTIONS.find((o) => o.value === row.medium_type);
         const toe = (opt?.toe_factor ?? 0) * coerceNum(row.annual_consumption_t);
         return (toe / 1000).toFixed(4);
+      },
+    },
+    {
+      title: '签审状态',
+      dataIndex: 'sign_status',
+      width: 110,
+      render: (_: unknown, row: UtilHeatExchangeResponse) => (
+        <StateBadge
+          status={(row.sign_status ?? 'DRAFT') as RecordSignStatus}
+        />
+      ),
+    },
+    {
+      title: '操作',
+      key: 'actions',
+      width: 120,
+      render: (_: unknown, row: UtilHeatExchangeResponse) => {
+        const status = (row.sign_status ?? 'DRAFT') as RecordSignStatus;
+        const canSubmit = status === 'DRAFT' || status === 'CHECK_REJECTED';
+        return (
+          <Button
+            size="small"
+            type="primary"
+            loading={submittingId === row.id}
+            disabled={!canSubmit || submittingId !== null}
+            onClick={() => void handleSubmitReview(row)}
+          >
+            {status === 'IN_APPROVAL'
+              ? '审批中'
+              : status === 'CHECKED'
+                ? '已核验'
+                : '提交校审'}
+          </Button>
+        );
       },
     },
   ];
@@ -399,7 +466,7 @@ export function CoolingWaterPage({
                   <Table.Summary.Cell index={1} align="right">
                     <Typography.Text strong>{total.toFixed(3)}</Typography.Text>
                   </Table.Summary.Cell>
-                  <Table.Summary.Cell index={2} />
+                  <Table.Summary.Cell index={2} colSpan={3} />
                 </Table.Summary.Row>
               </Table.Summary>
             );

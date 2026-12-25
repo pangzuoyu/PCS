@@ -5398,6 +5398,100 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfigDecisionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/assets/{asset_id}/reject": {
+      "post": {
+        "tags": [
+          "config"
+        ],
+        "summary": "Reject",
+        "description": "PENDING → DRAFT（驳回；记录 decision=REJECTED 与意见）。",
+        "operationId": "reject_api_v1_config_assets__asset_id__reject_post",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfigDecisionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -5724,6 +5818,66 @@
         }
       }
     },
+    "/api/v1/config/assets/{asset_id}": {
+      "get": {
+        "tags": [
+          "config"
+        ],
+        "summary": "Get Asset Detail",
+        "description": "资产详情：基础信息 + 全部版本（新→旧）+ 当前版本审批记录。",
+        "operationId": "get_asset_detail_api_v1_config_assets__asset_id__get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigAssetDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/config/toe-conversion": {
       "get": {
         "tags": [
@@ -5761,6 +5915,120 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Get Toe Conversion Api V1 Config Toe Conversion Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/templates": {
+      "get": {
+        "tags": [
+          "config"
+        ],
+        "summary": "List Templates",
+        "description": "列出模板文件（按所属配置资产/模板分组，最新版本在前）。",
+        "operationId": "list_templates_api_v1_config_templates_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateFileItem"
+                  },
+                  "title": "Response List Templates Api V1 Config Templates Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/templates/upload": {
+      "post": {
+        "tags": [
+          "config"
+        ],
+        "summary": "Upload Template",
+        "description": "上传 .dotx/.xltx 模板：落盘、解析占位符、同模板追加版本。",
+        "operationId": "upload_template_api_v1_config_templates_upload_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_template_api_v1_config_templates_upload_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateFileItem"
                 }
               }
             }
@@ -10741,6 +11009,66 @@
         }
       }
     },
+    "/api/v1/flash/results": {
+      "post": {
+        "tags": [
+          "flash"
+        ],
+        "summary": "Create Flash Result",
+        "description": "POST /api/v1/flash/results：计算并落库（保存计算结果）。",
+        "operationId": "create_flash_result_api_v1_flash_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__flash__CalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__flash__CalculateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/flash/bubble": {
       "post": {
         "tags": [
@@ -10801,6 +11129,66 @@
         }
       }
     },
+    "/api/v1/flash/bubble/results": {
+      "post": {
+        "tags": [
+          "flash"
+        ],
+        "summary": "Create Bubble Result",
+        "description": "POST /api/v1/flash/bubble/results：泡点计算并落库。",
+        "operationId": "create_bubble_result_api_v1_flash_bubble_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BubbleDewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BubbleDewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/flash/dew": {
       "post": {
         "tags": [
@@ -10844,6 +11232,66 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BubbleDewComputeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flash/dew/results": {
+      "post": {
+        "tags": [
+          "flash"
+        ],
+        "summary": "Create Dew Result",
+        "description": "POST /api/v1/flash/dew/results：露点计算并落库。",
+        "operationId": "create_dew_result_api_v1_flash_dew_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BubbleDewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BubbleDewResponse"
                 }
               }
             }
@@ -25916,186 +26364,6 @@
           }
         }
       }
-    },
-    "/api/v1/flash/results": {
-      "post": {
-        "tags": [
-          "flash"
-        ],
-        "summary": "Create Flash Result",
-        "description": "POST /api/v1/flash/results：计算并落库（保存计算结果）。",
-        "operationId": "create_flash_result_api_v1_flash_results_post",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/app__api__v1__flash__CalculateRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/app__api__v1__flash__CalculateResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/flash/bubble/results": {
-      "post": {
-        "tags": [
-          "flash"
-        ],
-        "summary": "Create Bubble Result",
-        "description": "POST /api/v1/flash/bubble/results：泡点计算并落库。",
-        "operationId": "create_bubble_result_api_v1_flash_bubble_results_post",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BubbleDewRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BubbleDewResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/flash/dew/results": {
-      "post": {
-        "tags": [
-          "flash"
-        ],
-        "summary": "Create Dew Result",
-        "description": "POST /api/v1/flash/dew/results：露点计算并落库。",
-        "operationId": "create_dew_result_api_v1_flash_dew_results_post",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BubbleDewRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BubbleDewResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -28931,6 +29199,95 @@
         ],
         "title": "Body_preview_proii_api_v1_projects__project_id__imports_proii_preview_post"
       },
+      "Body_upload_template_api_v1_config_templates_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_template_api_v1_config_templates_upload_post"
+      },
+      "BubbleDewComputeResponse": {
+        "properties": {
+          "calc_type": {
+            "type": "string",
+            "title": "Calc Type"
+          },
+          "stream_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stream Id"
+          },
+          "bubble_T_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bubble T K"
+          },
+          "bubble_P_Pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bubble P Pa"
+          },
+          "dew_T_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dew T K"
+          },
+          "dew_P_Pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dew P Pa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calc_type",
+          "stream_id"
+        ],
+        "title": "BubbleDewComputeResponse",
+        "description": "POST /flash/bubble 与 POST /flash/dew 只算不落库响应（200）。"
+      },
       "BubbleDewRequest": {
         "properties": {
           "stream_id": {
@@ -28957,7 +29314,7 @@
           "value"
         ],
         "title": "BubbleDewRequest",
-        "description": "POST /flash/bubble 与 POST /flash/dew 请求体。"
+        "description": "POST /flash/bubble、/flash/dew 及其 /results 保存端点请求体。"
       },
       "BubbleDewResponse": {
         "properties": {
@@ -29055,7 +29412,7 @@
           "stream_id"
         ],
         "title": "BubbleDewResponse",
-        "description": "POST /flash/bubble 与 POST /flash/dew 响应。"
+        "description": "POST /flash/bubble/results 与 POST /flash/dew/results 保存响应。"
       },
       "CepciAdjustmentCalcRequest": {
         "properties": {
@@ -30042,6 +30399,107 @@
         "title": "ComponentStatus",
         "description": "单个组件的状态。"
       },
+      "ConfigApprovalRecord": {
+        "properties": {
+          "approval_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Approval Id"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          },
+          "approver_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Id"
+          },
+          "approver_role": {
+            "type": "string",
+            "title": "Approver Role"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "approval_id",
+          "approver_role",
+          "decision"
+        ],
+        "title": "ConfigApprovalRecord",
+        "description": "配置资产审批记录（config_approvals 行）。"
+      },
+      "ConfigAssetDetailResponse": {
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetResponse"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/VersionResponse"
+            },
+            "type": "array",
+            "title": "Versions"
+          },
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/ConfigApprovalRecord"
+            },
+            "type": "array",
+            "title": "Approvals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset",
+          "versions",
+          "approvals"
+        ],
+        "title": "ConfigAssetDetailResponse",
+        "description": "GET /assets/{id}：资产 + 版本历史 + 当前版本审批记录。"
+      },
       "ConfigAssetReport": {
         "properties": {
           "category": {
@@ -30080,6 +30538,26 @@
         ],
         "title": "ConfigAssetReport",
         "description": "按 category 聚合的 status 计数（按 version 算，不取 latest）。"
+      },
+      "ConfigDecisionRequest": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment",
+            "description": "审批意见"
+          }
+        },
+        "type": "object",
+        "title": "ConfigDecisionRequest",
+        "description": "POST /assets/{id}/approve|reject 可选意见体。"
       },
       "ConfigStatus": {
         "type": "string",
@@ -31852,6 +32330,21 @@
             "minLength": 1,
             "title": "Name",
             "description": "资产名称（公司内唯一）"
+          },
+          "content_json": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Json",
+            "description": "首个版本的内容 JSON（缺省为空对象）"
           }
         },
         "type": "object",
@@ -37525,6 +38018,32 @@
         "title": "FlashCalculateResultPayload",
         "description": "PT/PH/PS/SATURATION 四种结果形状的并集（未出现的键不输出）。"
       },
+      "FlashComputeResponse": {
+        "properties": {
+          "calc_type": {
+            "type": "string",
+            "title": "Calc Type",
+            "description": "回显计算类型"
+          },
+          "stream_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stream Id",
+            "description": "输入流 UUID"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FlashCalculateResultPayload",
+            "description": "计算结果（PT/PH/PS/SATURATION 形状并集）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calc_type",
+          "stream_id"
+        ],
+        "title": "FlashComputeResponse",
+        "description": "POST /flash/calculate 只算不落库响应（200）。"
+      },
       "FlueGasComposition": {
         "properties": {
           "CO2": {
@@ -37628,6 +38147,21 @@
             ],
             "title": "Change Note",
             "description": "分叉说明"
+          },
+          "content_json": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Json",
+            "description": "新版本内容 JSON（缺省复制当前版本）"
           }
         },
         "type": "object",
@@ -38653,6 +39187,11 @@
           "output_json": {
             "$ref": "#/components/schemas/HeatResultOutput",
             "description": "计算输出 + total_weight_kg（P7 UTIL 消费）"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "记录签审状态（RecordSignStatus9）"
           }
         },
         "type": "object",
@@ -38661,7 +39200,8 @@
           "project_id",
           "workspace_id",
           "tag_number",
-          "exchanger_category"
+          "exchanger_category",
+          "sign_status"
         ],
         "title": "HeatResultResponse",
         "description": "GET /heat/{heat_id} 响应。"
@@ -39521,6 +40061,11 @@
             ],
             "title": "Outlet Stream Name",
             "description": "出口流名称（HEAT_EXCHANGE 后缀）"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "记录签审状态（RecordSignStatus9）"
           }
         },
         "type": "object",
@@ -39530,7 +40075,8 @@
           "project_id",
           "equipment_no",
           "tag_number",
-          "exchanger_category"
+          "exchanger_category",
+          "sign_status"
         ],
         "title": "ImportHtriResponse",
         "description": "POST /heat/import-htri 响应。"
@@ -56059,6 +56605,108 @@
         "type": "object",
         "title": "TableStyle"
       },
+      "TemplateFileItem": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Template Id",
+            "description": "模板稳定 ID（资产 ID 或首行模板 ID）"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "模板文件名"
+          },
+          "ext": {
+            "type": "string",
+            "enum": [
+              "dotx",
+              "xltx"
+            ],
+            "title": "Ext",
+            "description": "模板扩展名"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes",
+            "description": "当前版本文件大小（字节）"
+          },
+          "placeholders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Placeholders",
+            "description": "解析到的占位符"
+          },
+          "known_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Known Fields",
+            "description": "项目侧已知字段"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateVersionItem"
+            },
+            "type": "array",
+            "title": "Versions",
+            "description": "版本列表"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "name",
+          "ext",
+          "size_bytes"
+        ],
+        "title": "TemplateFileItem",
+        "description": "模板文件（按模板分组，含占位符与版本列表）。"
+      },
+      "TemplateVersionItem": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "版本号（如 v1、v2）"
+          },
+          "uploaded_by": {
+            "type": "string",
+            "title": "Uploaded By",
+            "description": "上传人（用户 ID 或 system）"
+          },
+          "uploaded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uploaded At",
+            "description": "上传时间"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes",
+            "description": "文件大小（字节）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "uploaded_by",
+          "size_bytes"
+        ],
+        "title": "TemplateVersionItem",
+        "description": "模板文件版本行（版本列表展示）。"
+      },
       "ThermosiphonCalculateRequest": {
         "properties": {
           "circulation_type": {
@@ -57738,6 +58386,10 @@
             "type": "string",
             "title": "Tolerance Status"
           },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status"
+          },
           "electricity_value_type": {
             "anyOf": [
               {
@@ -57812,7 +58464,8 @@
           "standard_coal_factor",
           "total_toe",
           "total_standard_coal_kg",
-          "tolerance_status"
+          "tolerance_status",
+          "sign_status"
         ],
         "title": "UtilEnergySummaryResponse",
         "description": "UtilityEnergySummary 单条响应 (T5)."
@@ -58450,6 +59103,10 @@
             "type": "string",
             "title": "Source"
           },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status"
+          },
           "created_at": {
             "anyOf": [
               {
@@ -58486,7 +59143,8 @@
           "steam_consumption_t_h",
           "operating_hours_per_year",
           "annual_consumption_t",
-          "source"
+          "source",
+          "sign_status"
         ],
         "title": "UtilHeatExchangeResponse",
         "description": "UtilityHeatExchange 单条响应 (T3).\n\nR1 §7.1 + §7.2 (P7-6B 冷却水落地): 加 pressure_level (蒸汽 9 档)\n+ medium_type (10 类介质: STEAM + 9 类水) 同步前端 page."
@@ -59640,6 +60298,32 @@
             ],
             "title": "Change Note",
             "description": "变更说明"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By",
+            "description": "版本创建人"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "版本创建时间"
           }
         },
         "type": "object",
@@ -60986,7 +61670,7 @@
           "stream_id"
         ],
         "title": "CalculateRequest",
-        "description": "POST /flash/calculate 请求体。"
+        "description": "POST /flash/calculate 与 /flash/results 请求体。"
       },
       "app__api__v1__flash__CalculateResponse": {
         "properties": {
@@ -61059,7 +61743,7 @@
           "stream_id"
         ],
         "title": "CalculateResponse",
-        "description": "POST /flash/calculate 响应：calc_id + record_hash + lineage_ids + outlet。"
+        "description": "POST /flash/results 保存响应：calc_id + record_hash + lineage_ids + outlet。"
       },
       "app__api__v1__pipe__CalcChainRequest": {
         "properties": {
@@ -61940,96 +62624,6 @@
         ],
         "title": "CalculateResponse",
         "description": "POST /vessel/calculate 响应：vessel_id + record_hash + lineage_ids + outlet。"
-      },
-      "FlashComputeResponse": {
-        "properties": {
-          "calc_type": {
-            "type": "string",
-            "title": "Calc Type",
-            "description": "回显计算类型"
-          },
-          "stream_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Stream Id",
-            "description": "输入流 UUID"
-          },
-          "result": {
-            "$ref": "#/components/schemas/FlashCalculateResultPayload",
-            "description": "计算结果（PT/PH/PS/SATURATION 形状并集）"
-          }
-        },
-        "type": "object",
-        "required": [
-          "calc_type",
-          "stream_id"
-        ],
-        "title": "FlashComputeResponse",
-        "description": "POST /flash/calculate 只算不落库响应（200）。"
-      },
-      "BubbleDewComputeResponse": {
-        "properties": {
-          "calc_type": {
-            "type": "string",
-            "title": "Calc Type"
-          },
-          "stream_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Stream Id"
-          },
-          "bubble_T_K": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bubble T K"
-          },
-          "bubble_P_Pa": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bubble P Pa"
-          },
-          "dew_T_K": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dew T K"
-          },
-          "dew_P_Pa": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dew P Pa"
-          }
-        },
-        "type": "object",
-        "required": [
-          "calc_type",
-          "stream_id"
-        ],
-        "title": "BubbleDewComputeResponse",
-        "description": "POST /flash/bubble 与 POST /flash/dew 只算不落库响应（200）。"
       }
     }
   }

@@ -78,38 +78,66 @@ def _orm_record_tables() -> set[str]:
 
 
 def _tables_created_with_the_column() -> set[str]:
-    """哪些表是「`create_table` 时就**自带** `approval_chain_snapshot`」的。
+    """哪些表由 p9_014 **之外**的迁移提供 `approval_chain_snapshot` 列。
 
     ⚠️ **为什么需要这个豁免**（2026-11-23 · P10-H · T2 · TODO-195）：
     `pms_items`（PMS 管道材料规格）由 **p10_004** 建 ⇒ ⇒ 建表时**自带**这一列
     ⇒ ⇒ 它**不能**出现在 p9_014 的硬编码清单里（p9_014 跑的时候那张表
     **还不存在** ⇒ ⇒ `op.add_column` 会直接炸 ⇒ ⇒ 迁移链断掉）。
+    同理，已有表后来继承 `RecordMixin`（如公用工程两张表）⇒ ⇒ 由新迁移
+    `add_column` 提供该列 ⇒ ⇒ 也不该塞进 p9_014。
 
     ⇒ ⇒ 判定**从迁移文件推导**（不是手写名单 ⇒ ⇒ 不会漂）：
-    凡是在某个迁移的 `create_table` 调用里**带着这一列**的表 ⇒ ⇒ 豁免。
+    凡是在某个迁移的 `create_table` 或 `add_column` 调用里**带着这一列**的表
+    ⇒ ⇒ 豁免。
     """
     import ast
 
     versions_dir = MIGRATION.parent
     out: set[str] = set()
     for path in sorted(versions_dir.glob("*.py")):
+        if path.resolve() == MIGRATION.resolve():
+            continue
         try:
             tree = ast.parse(path.read_text(encoding="utf8"))
         except SyntaxError:  # pragma: no cover —— 迁移文件不该有语法错
             continue
+        # 模块级字符串常量列表，供 `for table in _TABLES` 展开
+        string_lists: dict[str, list[str]] = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                target = node.targets[0]
+                value = node.value
+                if (
+                    isinstance(target, ast.Name)
+                    and isinstance(value, (ast.Tuple, ast.List))
+                    and all(
+                        isinstance(el, ast.Constant) and isinstance(el.value, str)
+                        for el in value.elts
+                    )
+                ):
+                    string_lists[target.id] = [el.value for el in value.elts]
+        # 循环里按变量逐表加列 ⇒ 展开为具体表名
+        loop_tables: dict[str, list[str]] = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.For) and isinstance(node.target, ast.Name):
+                if isinstance(node.iter, ast.Name) and node.iter.id in string_lists:
+                    loop_tables[node.target.id] = string_lists[node.iter.id]
         for node in ast.walk(tree):
             if not (
                 isinstance(node, ast.Call)
                 and isinstance(node.func, ast.Attribute)
-                and node.func.attr == "create_table"
+                and node.func.attr in ("create_table", "add_column")
                 and node.args
             ):
                 continue
-            first = node.args[0]
-            if not (isinstance(first, ast.Constant) and isinstance(first.value, str)):
+            if "approval_chain_snapshot" not in ast.dump(node):
                 continue
-            if "approval_chain_snapshot" in ast.dump(node):
+            first = node.args[0]
+            if isinstance(first, ast.Constant) and isinstance(first.value, str):
                 out.add(first.value)
+            elif isinstance(first, ast.Name) and first.id in loop_tables:
+                out.update(loop_tables[first.id])
     return out
 
 

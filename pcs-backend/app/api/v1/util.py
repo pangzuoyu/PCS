@@ -428,6 +428,7 @@ def _heat_exchange_to_response(record) -> UtilHeatExchangeResponse:
         operating_hours_per_year=record.operating_hours_per_year,
         annual_consumption_t=record.annual_consumption_t,
         source=record.source,
+        sign_status=record.sign_status.value,
         created_at=record.created_at.isoformat() if record.created_at else None,
         updated_at=record.updated_at.isoformat() if record.updated_at else None,
     )
@@ -453,6 +454,7 @@ def _energy_summary_to_response(record) -> UtilEnergySummaryResponse:
         total_standard_coal_kg=record.total_standard_coal_kg,
         tolerance_pct=record.tolerance_pct,
         tolerance_status=record.tolerance_status,
+        sign_status=record.sign_status.value,
         computed_at=record.computed_at.isoformat() if record.computed_at else None,
         created_at=record.created_at.isoformat() if record.created_at else None,
         updated_at=record.updated_at.isoformat() if record.updated_at else None,

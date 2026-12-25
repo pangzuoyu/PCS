@@ -30,7 +30,7 @@ def golden_fixture() -> dict:
 
 
 def test_orm_tablename_and_columns():
-    """UtilityHeatExchange ORM 定义正确 (表名 + 16 列).
+    """UtilityHeatExchange ORM 定义正确 (表名 + 业务列 + 校审工作流列).
 
     R1 §7.1 + §7.2 新增 pressure_level 9 档 + medium_type 10 类.
     """
@@ -43,6 +43,16 @@ def test_orm_tablename_and_columns():
         "pressure_level", "medium_type",
         "steam_consumption_t_h", "operating_hours_per_year",
         "annual_consumption_t", "source", "created_at", "updated_at",
+        # RecordMixin + TimestampMixin（通用 9 态校审工作流）
+        "tag_number", "sign_status", "record_hash", "approval_step",
+        "approval_depth", "approval_role", "approval_chain_snapshot",
+        "locked_by_deliverable", "change_pending_since", "change_resolved_by",
+        "change_resolved_at", "change_abandoned_at", "change_abandoned_reason",
+        "obsoleted_reason", "obsoleted_by", "obsoleted_at",
+        "obsoleted_via_deliverable_id", "reversal_requested_at",
+        "reversal_requested_by", "reversal_reason", "reversal_approved_by",
+        "reversal_approved_at", "stale_resolution_path", "hash_changed",
+        "changed_fields", "created_by",
     }
     assert set(col_names) == expected
 

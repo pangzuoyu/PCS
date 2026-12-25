@@ -1785,6 +1785,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/config/assets/{asset_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject
+         * @description PENDING → DRAFT（驳回；记录 decision=REJECTED 与意见）。
+         */
+        post: operations["reject_api_v1_config_assets__asset_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/config/assets/{asset_id}/publish": {
         parameters: {
             query?: never;
@@ -1893,6 +1913,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/config/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Asset Detail
+         * @description 资产详情：基础信息 + 全部版本（新→旧）+ 当前版本审批记录。
+         */
+        get: operations["get_asset_detail_api_v1_config_assets__asset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/config/toe-conversion": {
         parameters: {
             query?: never;
@@ -1907,6 +1947,46 @@ export interface paths {
         get: operations["get_toe_conversion_api_v1_config_toe_conversion_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/config/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Templates
+         * @description 列出模板文件（按所属配置资产/模板分组，最新版本在前）。
+         */
+        get: operations["list_templates_api_v1_config_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/config/templates/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Template
+         * @description 上传 .dotx/.xltx 模板：落盘、解析占位符、同模板追加版本。
+         */
+        post: operations["upload_template_api_v1_config_templates_upload_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3475,6 +3555,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flash/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Flash Result
+         * @description POST /api/v1/flash/results：计算并落库（保存计算结果）。
+         */
+        post: operations["create_flash_result_api_v1_flash_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flash/bubble": {
         parameters: {
             query?: never;
@@ -3495,6 +3595,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flash/bubble/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Bubble Result
+         * @description POST /api/v1/flash/bubble/results：泡点计算并落库。
+         */
+        post: operations["create_bubble_result_api_v1_flash_bubble_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flash/dew": {
         parameters: {
             query?: never;
@@ -3509,6 +3629,26 @@ export interface paths {
          * @description POST /api/v1/flash/dew：露点只算不落库。
          */
         post: operations["calculate_dew_api_v1_flash_dew_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flash/dew/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Dew Result
+         * @description POST /api/v1/flash/dew/results：露点计算并落库。
+         */
+        post: operations["create_dew_result_api_v1_flash_dew_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7836,66 +7976,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/flash/results": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Flash Result
-         * @description POST /api/v1/flash/results：计算并落库（保存计算结果）。
-         */
-        post: operations["create_flash_result_api_v1_flash_results_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/flash/bubble/results": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Bubble Result
-         * @description POST /api/v1/flash/bubble/results：泡点计算并落库。
-         */
-        post: operations["create_bubble_result_api_v1_flash_bubble_results_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/flash/dew/results": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Dew Result
-         * @description POST /api/v1/flash/dew/results：露点计算并落库。
-         */
-        post: operations["create_dew_result_api_v1_flash_dew_results_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9004,9 +9084,37 @@ export interface components {
              */
             file_out: string;
         };
+        /** Body_upload_template_api_v1_config_templates_upload_post */
+        Body_upload_template_api_v1_config_templates_upload_post: {
+            /** File */
+            file: string;
+            /** File Name */
+            file_name?: string | null;
+        };
+        /**
+         * BubbleDewComputeResponse
+         * @description POST /flash/bubble 与 POST /flash/dew 只算不落库响应（200）。
+         */
+        BubbleDewComputeResponse: {
+            /** Calc Type */
+            calc_type: string;
+            /**
+             * Stream Id
+             * Format: uuid
+             */
+            stream_id: string;
+            /** Bubble T K */
+            bubble_T_K?: number | null;
+            /** Bubble P Pa */
+            bubble_P_Pa?: number | null;
+            /** Dew T K */
+            dew_T_K?: number | null;
+            /** Dew P Pa */
+            dew_P_Pa?: number | null;
+        };
         /**
          * BubbleDewRequest
-         * @description POST /flash/bubble 与 POST /flash/dew 请求体。
+         * @description POST /flash/bubble、/flash/dew 及其 /results 保存端点请求体。
          */
         BubbleDewRequest: {
             /**
@@ -9028,7 +9136,7 @@ export interface components {
         };
         /**
          * BubbleDewResponse
-         * @description POST /flash/bubble 与 POST /flash/dew 响应。
+         * @description POST /flash/bubble/results 与 POST /flash/dew/results 保存响应。
          */
         BubbleDewResponse: {
             /**
@@ -9624,6 +9732,40 @@ export interface components {
             latency_ms?: number | null;
         };
         /**
+         * ConfigApprovalRecord
+         * @description 配置资产审批记录（config_approvals 行）。
+         */
+        ConfigApprovalRecord: {
+            /**
+             * Approval Id
+             * Format: uuid
+             */
+            approval_id: string;
+            /** Version Id */
+            version_id?: string | null;
+            /** Approver Id */
+            approver_id?: string | null;
+            /** Approver Role */
+            approver_role: string;
+            /** Decision */
+            decision: string;
+            /** Comment */
+            comment?: string | null;
+            /** Created At */
+            created_at?: string | null;
+        };
+        /**
+         * ConfigAssetDetailResponse
+         * @description GET /assets/{id}：资产 + 版本历史 + 当前版本审批记录。
+         */
+        ConfigAssetDetailResponse: {
+            asset: components["schemas"]["AssetResponse"];
+            /** Versions */
+            versions: components["schemas"]["VersionResponse"][];
+            /** Approvals */
+            approvals: components["schemas"]["ConfigApprovalRecord"][];
+        };
+        /**
          * ConfigAssetReport
          * @description 按 category 聚合的 status 计数（按 version 算，不取 latest）。
          */
@@ -9655,6 +9797,17 @@ export interface components {
              * @default 0
              */
             obsolete: number;
+        };
+        /**
+         * ConfigDecisionRequest
+         * @description POST /assets/{id}/approve|reject 可选意见体。
+         */
+        ConfigDecisionRequest: {
+            /**
+             * Comment
+             * @description 审批意见
+             */
+            comment?: string | null;
         };
         /**
          * ConfigStatus
@@ -10608,6 +10761,13 @@ export interface components {
              * @description 资产名称（公司内唯一）
              */
             name: string;
+            /**
+             * Content Json
+             * @description 首个版本的内容 JSON（缺省为空对象）
+             */
+            content_json?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
         };
         /**
          * CreateProjectConfigRequest
@@ -13820,6 +13980,25 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * FlashComputeResponse
+         * @description POST /flash/calculate 只算不落库响应（200）。
+         */
+        FlashComputeResponse: {
+            /**
+             * Calc Type
+             * @description 回显计算类型
+             */
+            calc_type: string;
+            /**
+             * Stream Id
+             * Format: uuid
+             * @description 输入流 UUID
+             */
+            stream_id: string;
+            /** @description 计算结果（PT/PH/PS/SATURATION 形状并集） */
+            result?: components["schemas"]["FlashCalculateResultPayload"];
+        };
+        /**
          * FlueGasComposition
          * @description 烟气体积分数（各组分摩尔分数；归一化和 = 1）。
          *
@@ -13893,6 +14072,13 @@ export interface components {
              * @description 分叉说明
              */
             change_note?: string | null;
+            /**
+             * Content Json
+             * @description 新版本内容 JSON（缺省复制当前版本）
+             */
+            content_json?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
         };
         /**
          * GasMedium
@@ -14613,6 +14799,11 @@ export interface components {
             input_json?: components["schemas"]["HeatResultInput"];
             /** @description 计算输出 + total_weight_kg（P7 UTIL 消费） */
             output_json?: components["schemas"]["HeatResultOutput"];
+            /**
+             * Sign Status
+             * @description 记录签审状态（RecordSignStatus9）
+             */
+            sign_status: string;
         };
         /**
          * HeatWeightSegments
@@ -15181,6 +15372,11 @@ export interface components {
              * @description 出口流名称（HEAT_EXCHANGE 后缀）
              */
             outlet_stream_name?: string | null;
+            /**
+             * Sign Status
+             * @description 记录签审状态（RecordSignStatus9）
+             */
+            sign_status: string;
         };
         /**
          * IssuanceMatrixBindingOut
@@ -24441,6 +24637,75 @@ export interface components {
             max_cell_chars: number;
         };
         /**
+         * TemplateFileItem
+         * @description 模板文件（按模板分组，含占位符与版本列表）。
+         */
+        TemplateFileItem: {
+            /**
+             * Template Id
+             * Format: uuid
+             * @description 模板稳定 ID（资产 ID 或首行模板 ID）
+             */
+            template_id: string;
+            /**
+             * Name
+             * @description 模板文件名
+             */
+            name: string;
+            /**
+             * Ext
+             * @description 模板扩展名
+             * @enum {string}
+             */
+            ext: "dotx" | "xltx";
+            /**
+             * Size Bytes
+             * @description 当前版本文件大小（字节）
+             */
+            size_bytes: number;
+            /**
+             * Placeholders
+             * @description 解析到的占位符
+             */
+            placeholders?: string[];
+            /**
+             * Known Fields
+             * @description 项目侧已知字段
+             */
+            known_fields?: string[];
+            /**
+             * Versions
+             * @description 版本列表
+             */
+            versions?: components["schemas"]["TemplateVersionItem"][];
+        };
+        /**
+         * TemplateVersionItem
+         * @description 模板文件版本行（版本列表展示）。
+         */
+        TemplateVersionItem: {
+            /**
+             * Version
+             * @description 版本号（如 v1、v2）
+             */
+            version: string;
+            /**
+             * Uploaded By
+             * @description 上传人（用户 ID 或 system）
+             */
+            uploaded_by: string;
+            /**
+             * Uploaded At
+             * @description 上传时间
+             */
+            uploaded_at?: string | null;
+            /**
+             * Size Bytes
+             * @description 文件大小（字节）
+             */
+            size_bytes: number;
+        };
+        /**
          * ThermosiphonCalculateRequest
          * @description POST /api/v1/thermosiphon/calculate 请求体（SUP-010 §3.5）。
          */
@@ -25371,6 +25636,8 @@ export interface components {
             tolerance_pct?: number | null;
             /** Tolerance Status */
             tolerance_status: string;
+            /** Sign Status */
+            sign_status: string;
             /** Electricity Value Type */
             electricity_value_type?: string | null;
             /** R1 Classification */
@@ -25721,6 +25988,8 @@ export interface components {
             annual_consumption_t: number;
             /** Source */
             source: string;
+            /** Sign Status */
+            sign_status: string;
             /** Created At */
             created_at?: string | null;
             /** Updated At */
@@ -26338,6 +26607,16 @@ export interface components {
              * @description 变更说明
              */
             change_note?: string | null;
+            /**
+             * Created By
+             * @description 版本创建人
+             */
+            created_by?: string | null;
+            /**
+             * Created At
+             * @description 版本创建时间
+             */
+            created_at?: string | null;
         };
         /**
          * VersionSequenceConfig
@@ -27114,7 +27393,7 @@ export interface components {
         };
         /**
          * CalculateRequest
-         * @description POST /flash/calculate 请求体。
+         * @description POST /flash/calculate 与 /flash/results 请求体。
          */
         app__api__v1__flash__CalculateRequest: {
             /**
@@ -27156,7 +27435,7 @@ export interface components {
         };
         /**
          * CalculateResponse
-         * @description POST /flash/calculate 响应：calc_id + record_hash + lineage_ids + outlet。
+         * @description POST /flash/results 保存响应：calc_id + record_hash + lineage_ids + outlet。
          */
         app__api__v1__flash__CalculateResponse: {
             /**
@@ -27716,46 +27995,6 @@ export interface components {
              * @description 出口流名称
              */
             outlet_stream_name: string;
-        };
-        /**
-         * FlashComputeResponse
-         * @description POST /flash/calculate 只算不落库响应（200）。
-         */
-        FlashComputeResponse: {
-            /**
-             * Calc Type
-             * @description 回显计算类型
-             */
-            calc_type: string;
-            /**
-             * Stream Id
-             * Format: uuid
-             * @description 输入流 UUID
-             */
-            stream_id: string;
-            /** @description 计算结果（PT/PH/PS/SATURATION 形状并集） */
-            result?: components["schemas"]["FlashCalculateResultPayload"];
-        };
-        /**
-         * BubbleDewComputeResponse
-         * @description POST /flash/bubble 与 POST /flash/dew 只算不落库响应（200）。
-         */
-        BubbleDewComputeResponse: {
-            /** Calc Type */
-            calc_type: string;
-            /**
-             * Stream Id
-             * Format: uuid
-             */
-            stream_id: string;
-            /** Bubble T K */
-            bubble_T_K?: number | null;
-            /** Bubble P Pa */
-            bubble_P_Pa?: number | null;
-            /** Dew T K */
-            dew_T_K?: number | null;
-            /** Dew P Pa */
-            dew_P_Pa?: number | null;
         };
     };
     responses: never;
@@ -30893,7 +31132,48 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfigDecisionRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reject_api_v1_config_assets__asset_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfigDecisionRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -31079,6 +31359,39 @@ export interface operations {
             };
         };
     };
+    get_asset_detail_api_v1_config_assets__asset_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigAssetDetailResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_toe_conversion_api_v1_config_toe_conversion_get: {
         parameters: {
             query: {
@@ -31100,6 +31413,72 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_config_templates_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateFileItem"][];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    upload_template_api_v1_config_templates_upload_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_template_api_v1_config_templates_upload_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateFileItem"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
@@ -33753,6 +34132,41 @@ export interface operations {
             };
         };
     };
+    create_flash_result_api_v1_flash_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__v1__flash__CalculateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__api__v1__flash__CalculateResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     calculate_bubble_api_v1_flash_bubble_post: {
         parameters: {
             query?: never;
@@ -33788,6 +34202,41 @@ export interface operations {
             };
         };
     };
+    create_bubble_result_api_v1_flash_bubble_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BubbleDewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BubbleDewResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     calculate_dew_api_v1_flash_dew_post: {
         parameters: {
             query?: never;
@@ -33810,6 +34259,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BubbleDewComputeResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_dew_result_api_v1_flash_dew_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BubbleDewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BubbleDewResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
@@ -41999,111 +42483,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MockLoginResponse"];
-                };
-            };
-            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    create_flash_result_api_v1_flash_results_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["app__api__v1__flash__CalculateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__flash__CalculateResponse"];
-                };
-            };
-            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    create_bubble_result_api_v1_flash_bubble_results_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BubbleDewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BubbleDewResponse"];
-                };
-            };
-            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    create_dew_result_api_v1_flash_dew_results_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BubbleDewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BubbleDewResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

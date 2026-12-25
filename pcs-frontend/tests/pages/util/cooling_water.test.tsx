@@ -11,6 +11,7 @@
  */
 import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 
@@ -34,6 +35,7 @@ const heatExchangeFixtures = [
     operating_hours_per_year: 8000,
     annual_consumption_t: 80000.0,
     source: 'MANUAL',
+    sign_status: 'DRAFT',
   },
   {
     id: '00000000-0000-0000-0000-000000000002',
@@ -50,6 +52,7 @@ const heatExchangeFixtures = [
     operating_hours_per_year: 8000,
     annual_consumption_t: 4000.0,
     source: 'MANUAL',
+    sign_status: 'DRAFT',
   },
   {
     id: '00000000-0000-0000-0000-000000000003',
@@ -66,10 +69,12 @@ const heatExchangeFixtures = [
     operating_hours_per_year: 8000,
     annual_consumption_t: 40000.0,
     source: 'MANUAL',
+    sign_status: 'DRAFT',
   },
 ];
 
 let lastPostedBody: Record<string, unknown> | null = null;
+const submittedIds: string[] = [];
 
 const handlers = [
   http.get('/api/v1/util/heat-exchange-items', () => {
@@ -94,9 +99,22 @@ const handlers = [
         operating_hours_per_year: lastPostedBody.operating_hours_per_year,
         annual_consumption_t: lastPostedBody.annual_consumption_t,
         source: 'MANUAL',
+        sign_status: 'DRAFT',
       },
       { status: 201 },
     );
+  }),
+  http.post('/api/v1/records/UtilityHeatExchange/:id/submit-approval', ({ params }) => {
+    submittedIds.push(String(params.id));
+    return HttpResponse.json({
+      record_type: 'UtilityHeatExchange',
+      record_id: String(params.id),
+      from_status: 'DRAFT',
+      to_status: 'IN_APPROVAL',
+      approval_step: 1,
+      approval_depth: 2,
+      approval_role: 'CHECKER',
+    });
   }),
 ];
 
@@ -108,6 +126,7 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   lastPostedBody = null;
+  submittedIds.length = 0;
 });
 afterAll(() => {
   server.close();
@@ -189,5 +208,21 @@ describe('CoolingWaterPage — R1 §7.2 9 类水 (P7-6B frontend)', () => {
     expect(screen.getAllByText(/R1.*7\.2/).length).toBeGreaterThan(0);
     // 操作 button (刷新列表 + 新增)
     expect(screen.getByRole('button', { name: /刷新列表/ })).toBeTruthy();
+  });
+
+  it('提交校审：POST records/UtilityHeatExchange/{id}/submit-approval 并更新状态', async () => {
+    const user = userEvent.setup();
+    render(<CoolingWaterPage />);
+    await waitFor(() => {
+      expect(screen.getByText('CW-001')).toBeTruthy();
+    });
+    const submitButtons = screen.getAllByRole('button', { name: '提交校审' });
+    expect(submitButtons).toHaveLength(2);
+    await user.click(submitButtons[0]);
+    await waitFor(() => {
+      expect(submittedIds).toEqual(['00000000-0000-0000-0000-000000000001']);
+      expect(screen.getByText('已提交校审：CW-001')).toBeTruthy();
+    });
+    expect(screen.getAllByText('审批中').length).toBeGreaterThan(0);
   });
 });

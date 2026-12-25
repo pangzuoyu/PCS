@@ -36,6 +36,7 @@ const energySummaryFixture = {
   total_standard_coal_kg: 16866801.9,
   tolerance_pct: null,
   tolerance_status: 'NA',
+  sign_status: 'DRAFT',
   electricity_value_type: 'EQUIVALENT',
   r1_classification: {
     steam_by_pressure_level: {
@@ -54,6 +55,7 @@ const energySummaryFixture = {
 
 let postCalledTimes = 0;
 let lastPostedBody: Record<string, unknown> | null = null;
+const submittedIds: string[] = [];
 
 const handlers = [
   http.post('/api/v1/util/energy-summary/aggregate', async ({ request }) => {
@@ -63,6 +65,18 @@ const handlers = [
       ...energySummaryFixture,
       business_year: Number(lastPostedBody.business_year ?? 2026),
       electricity_value_type: String(lastPostedBody.electricity_value_type ?? 'EQUIVALENT'),
+    });
+  }),
+  http.post('/api/v1/records/UtilityEnergySummary/:id/submit-approval', ({ params }) => {
+    submittedIds.push(String(params.id));
+    return HttpResponse.json({
+      record_type: 'UtilityEnergySummary',
+      record_id: String(params.id),
+      from_status: 'DRAFT',
+      to_status: 'IN_APPROVAL',
+      approval_step: 1,
+      approval_depth: 2,
+      approval_role: 'CHECKER',
     });
   }),
 ];
@@ -76,6 +90,7 @@ afterEach(() => {
   server.resetHandlers();
   postCalledTimes = 0;
   lastPostedBody = null;
+  submittedIds.length = 0;
 });
 afterAll(() => {
   server.close();
@@ -176,5 +191,20 @@ describe('EnergySummaryAggregatePage — T5 综合能耗 (P7 Sprint 2 frontend)'
     const clearBtn = screen.getByRole('button', { name: '清空结果' });
     expect(clearBtn).toBeTruthy();
     expect((clearBtn as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('聚合后可提交校审，状态更新为审批中', async () => {
+    const user = userEvent.setup();
+    render(<EnergySummaryAggregatePage />);
+    await user.click(screen.getByRole('button', { name: '触发聚合' }));
+    await waitFor(() => {
+      expect(screen.getByText('NA')).toBeTruthy();
+      expect(screen.getByText('草稿')).toBeTruthy();
+    });
+    await user.click(screen.getByRole('button', { name: '提交校审' }));
+    await waitFor(() => {
+      expect(submittedIds).toEqual(['00000000-0000-0000-0000-000000000010']);
+      expect(screen.getAllByText('审批中').length).toBeGreaterThan(0);
+    });
   });
 });

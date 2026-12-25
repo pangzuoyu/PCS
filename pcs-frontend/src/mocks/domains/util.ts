@@ -36,6 +36,7 @@ export const utilHandlers = [
       operating_hours_per_year: Number(body.operating_hours_per_year ?? 8000),
       annual_consumption_t: Number(body.annual_consumption_t ?? 0),
       source: 'MANUAL',
+      sign_status: 'DRAFT',
     };
     return HttpResponse.json(created, { status: 201 });
   }),
@@ -47,6 +48,7 @@ export const utilHandlers = [
     const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({
       ...utilSeedEnergySummary,
+      sign_status: 'DRAFT',
       business_year: Number(body.business_year ?? 2026),
       electricity_value_type: String(body.electricity_value_type ?? 'EQUIVALENT'),
     });

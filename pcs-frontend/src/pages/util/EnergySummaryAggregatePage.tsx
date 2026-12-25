@@ -26,6 +26,7 @@ import {
   InputNumber,
   Row,
   Select,
+  Space,
   Statistic,
   Table,
   Tag,
@@ -33,6 +34,9 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import { StateBadge } from '../../components/common/StateBadge';
+import { recordActionsApi } from '../../api/recordActions';
+import type { RecordSignStatus } from '../../types/records';
 import { utilApi } from '../../api/util';
 import type { components } from '../../types/api';
 import { useProjectScope } from '../../hooks/useProjectScope';
@@ -127,6 +131,7 @@ export function EnergySummaryAggregatePage({
   const [result, setResult] = useState<UtilEnergySummaryResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleAggregate = async (
     values: Record<string, unknown>,
@@ -168,6 +173,33 @@ export function EnergySummaryAggregatePage({
     }
   };
 
+  const signStatus = (result?.sign_status ?? 'DRAFT') as RecordSignStatus;
+  const canSubmit =
+    Boolean(result) &&
+    (signStatus === 'DRAFT' || signStatus === 'CHECK_REJECTED');
+
+  const handleSubmitReview = async (): Promise<void> => {
+    if (!result || !canSubmit || submitting) return;
+    setErrorMsg(null);
+    setSubmitting(true);
+    try {
+      const resp = await recordActionsApi.submitApproval(
+        'UtilityEnergySummary',
+        result.id,
+      );
+      const next = (resp.to_status || 'IN_APPROVAL') as RecordSignStatus;
+      setResult((prev) => (prev ? { ...prev, sign_status: next } : prev));
+    } catch (err: unknown) {
+      setErrorMsg(
+        `${extractPcsError(err).code ?? 'HTTP_500'}: ${
+          extractPcsError(err).message ?? '提交校审失败'
+        }`,
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   // R1 分类聚合 5+3+9 + 9 = 22 dict 行 (P7-6B water_by_type 待 P7-6B 冷却水子表落地)
   const r1Rows: R1ClassRow[] = flattenR1Classification(
     result?.r1_classification as Record<string, Record<string, number>> | undefined,
@@ -204,9 +236,19 @@ export function EnergySummaryAggregatePage({
       <PageHeader
         title="综合能耗聚合（P7 Sprint 2 T5 / R1 §7）"
         actions={
-          <Button onClick={() => setResult(null)} disabled={!result}>
-            清空结果
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              onClick={() => void handleSubmitReview()}
+              loading={submitting}
+              disabled={!canSubmit || loading}
+            >
+              {signStatus === 'IN_APPROVAL' ? '审批中' : '提交校审'}
+            </Button>
+            <Button onClick={() => setResult(null)} disabled={!result}>
+              清空结果
+            </Button>
+          </Space>
         }
       />
 
@@ -273,6 +315,10 @@ export function EnergySummaryAggregatePage({
 
       {result && (
         <>
+          <Space style={{ marginBottom: 12 }}>
+            <Typography.Text type="secondary">签审状态：</Typography.Text>
+            <StateBadge status={signStatus} />
+          </Space>
           <Row gutter={16}>
             <Col span={6}>
               <Card>
