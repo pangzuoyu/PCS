@@ -45,6 +45,7 @@ import {
   configAssetTransitionHandlers,
 } from "./configAssets";
 import { streamSymbolHandlers } from "./domains/streamSymbols";
+import { configTemplateMockHandlers } from "./configTemplates";
 import { pipeCodeHandlers } from "./domains/pipeCodes";
 import { flashHandlers } from "./domains/flash";
 
@@ -79,6 +80,7 @@ export const devOnlyMockHandlers = [
   ...configHandlers,
   ...configApprovalMockHandlers,
   ...configAssetAuthoringMockHandlers,
+  ...configTemplateMockHandlers,
   ...notificationHandlers,
   ...assetVersionHandlers,
   ...calcHandlers,

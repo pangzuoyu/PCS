@@ -38,13 +38,18 @@
 
 from __future__ import annotations
 
+import io
+import re
 import uuid as _uuid
+import zipfile
 from collections.abc import Iterable
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated, Any, get_args
 from uuid import UUID
 
 import jwt as _jwt
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,7 +60,7 @@ from app.core.commit_or_rollback import commit_or_rollback
 from app.core.enums import ConfigStatus, ConfigTransition
 from app.core.errors import PcsError
 from app.db.session import get_db
-from app.models.config_domain import ConfigApproval, ConfigAsset, ConfigVersion
+from app.models.config_domain import ConfigApproval, ConfigAsset, ConfigVersion, TemplateFile
 from app.schemas.config import (
     AssetResponse,
     ConfigApprovalRecord,
@@ -66,6 +71,8 @@ from app.schemas.config import (
     CreateVersionRequest,
     DiffResponse,
     ForkVersionRequest,
+    TemplateFileItem,
+    TemplateVersionItem,
     VersionResponse,
 )
 from app.services.actors import Actor
@@ -78,7 +85,9 @@ from app.services.config_state_machine import (
 from app.services.export_service import ExportService
 from app.services.formula_engine import FormulaEngine
 from app.services.formula_service import FormulaService
+from app.services.report.blocks import KNOWN_PLACEHOLDERS
 from app.services.report_service import ConfigAssetReport, ReportService
+from app.services.template_service import TemplateService
 from app.services.toe_conversion_service import ToeConversionService
 from app.services.user_status_service import is_account_disabled
 
@@ -676,5 +685,180 @@ async def current_actor(
         )
     return _Actor(user_id=user_id, username=sub, role=role)
 
+
+
+# ---------------------------------------------------------------------------
+# 模板文件（CATEGORY_4 资产的可上传/版本视图；TemplateFilePage 数据源）
+# ---------------------------------------------------------------------------
+
+_TEMPLATE_EXTS = {"dotx", "xltx"}
+_MAX_TEMPLATE_UPLOAD_BYTES = 20 * 1024 * 1024
+_TEMPLATE_PLACEHOLDER_RE = re.compile(r"\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}")
+
+
+def _templates_storage_root() -> Path:
+    """模板物理文件存储根（与报告存储同父目录下的 templates/）。"""
+    from app.core.config import get_settings
+
+    return Path(get_settings().report_storage_dir).resolve().parent / "templates"
+
+
+def _template_file_size(path_str: str) -> int:
+    try:
+        return Path(path_str).stat().st_size
+    except OSError:
+        return 0
+
+
+def _extract_template_text(data: bytes) -> str:
+    """从 .dotx/.xltx（zip+XML）提取可读文本；非 zip 时按纯文本回退。"""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            parts: list[str] = []
+            for name in zf.namelist():
+                if name.endswith((".xml", ".rels")):
+                    raw = zf.read(name).decode("utf-8", errors="ignore")
+                    parts.append(re.sub(r"<[^>]+>", "", raw))
+            if parts:
+                return "\n".join(parts)
+    except zipfile.BadZipFile:
+        pass
+    return data.decode("utf-8", errors="ignore")
+
+
+def _parse_template_placeholders(data: bytes) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
+    for match in _TEMPLATE_PLACEHOLDER_RE.finditer(_extract_template_text(data)):
+        token = "{{" + match.group(1) + "}}"
+        if token not in seen:
+            seen.add(token)
+            out.append(token)
+    return out
+
+
+def _template_file_item(rows: list[TemplateFile]) -> TemplateFileItem:
+    ordered = sorted(rows, key=lambda r: (r.template_version_seq or 0, str(r.template_id)))
+    latest = ordered[-1]
+    ext = (latest.file_type or Path(latest.name).suffix.lstrip(".")).lower()
+    if ext not in _TEMPLATE_EXTS:
+        ext = "dotx"
+    placeholders = list((latest.placeholders_json or {}).get("vars") or [])
+    versions = [
+        TemplateVersionItem(
+            version=row.version,
+            uploaded_by=str(row.created_by) if row.created_by else "system",
+            uploaded_at=row.created_at,
+            size_bytes=_template_file_size(row.file_path),
+        )
+        for row in reversed(ordered)
+    ]
+    return TemplateFileItem(
+        template_id=ordered[0].asset_id or ordered[0].template_id,
+        name=latest.name,
+        ext=ext,  # type: ignore[arg-type]
+        size_bytes=_template_file_size(latest.file_path),
+        placeholders=placeholders,
+        known_fields=sorted(KNOWN_PLACEHOLDERS),
+        versions=versions,
+    )
+
+
+@router.get("/templates", response_model=list[TemplateFileItem])
+async def list_templates(
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> list[TemplateFileItem]:
+    """列出模板文件（按所属配置资产/模板分组，最新版本在前）。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    rows = (
+        await db.execute(
+            select(TemplateFile).order_by(
+                TemplateFile.template_version_seq.asc(), TemplateFile.created_at.asc()
+            )
+        )
+    ).scalars().all()
+    groups: dict[UUID, list[TemplateFile]] = {}
+    for row in rows:
+        key = row.asset_id or row.template_id
+        groups.setdefault(key, []).append(row)
+    return [
+        _template_file_item(group)
+        for group in sorted(groups.values(), key=lambda g: g[-1].name)
+    ]
+
+
+@router.post("/templates/upload", status_code=201, response_model=TemplateFileItem)
+async def upload_template(
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    file: UploadFile = File(...),
+    file_name: str | None = Form(None),
+) -> TemplateFileItem:
+    """上传 .dotx/.xltx 模板：落盘、解析占位符、同模板追加版本。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    raw_name = (file_name or file.filename or "").replace("\\", "/").split("/")[-1].strip()
+    ext = Path(raw_name).suffix.lower().lstrip(".")
+    if ext not in _TEMPLATE_EXTS:
+        raise PcsError(
+            "TEMPLATE_INVALID_EXTENSION",
+            "仅支持 .dotx / .xltx 模板文件",
+            status=422,
+        )
+    data = await file.read()
+    if not data:
+        raise PcsError("TEMPLATE_EMPTY_FILE", "模板文件为空", status=422)
+    if len(data) > _MAX_TEMPLATE_UPLOAD_BYTES:
+        raise PcsError(
+            "TEMPLATE_TOO_LARGE", "模板文件超过 20 MB 上限", status=413
+        )
+
+    placeholders = _parse_template_placeholders(data)
+    async with commit_or_rollback(db):
+        asset = (
+            await db.execute(
+                select(ConfigAsset)
+                .where(
+                    ConfigAsset.category == "CATEGORY_4",
+                    ConfigAsset.name == raw_name,
+                )
+                .order_by(ConfigAsset.created_at.asc())
+            )
+        ).scalars().first()
+        if asset is None:
+            asset = await ConfigService(db).create_asset(
+                category="CATEGORY_4",
+                name=raw_name,
+                actor=user.user_id,
+                content_json={
+                    "file_name": raw_name,
+                    "ext": ext,
+                    "placeholders": placeholders,
+                },
+            )
+        existing_rows = (
+            await db.execute(
+                select(TemplateFile).where(TemplateFile.asset_id == asset.asset_id)
+            )
+        ).scalars().all()
+        next_index = len(existing_rows) + 1
+        tpl = await TemplateService(db, _templates_storage_root()).upload(
+            asset_id=asset.asset_id,
+            file_bytes=data,
+            file_name=raw_name,
+            file_type=ext,
+        )
+        tpl.version = f"v{next_index}"
+        tpl.placeholders_json = {"vars": placeholders}
+        tpl.created_by = user.user_id
+        tpl.created_at = datetime.now(UTC)
+        await db.flush()
+        rows = (
+            await db.execute(
+                select(TemplateFile).where(TemplateFile.asset_id == asset.asset_id)
+            )
+        ).scalars().all()
+        item = _template_file_item(list(rows))
+    return item
 
 __all__ = ["ALLOWED_ROLES", "current_actor", "router", "require_roles"]

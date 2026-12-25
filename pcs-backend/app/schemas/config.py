@@ -160,3 +160,23 @@ class DiffResponse(BaseModel):
     changed: dict[str, JsonValue] = Field(
         default_factory=dict, description="修改字段 {path: {from, to}}"
     )
+
+class TemplateVersionItem(BaseModel):
+    """模板文件版本行（版本列表展示）。"""
+
+    version: str = Field(..., description="版本号（如 v1、v2）")
+    uploaded_by: str = Field(..., description="上传人（用户 ID 或 system）")
+    uploaded_at: datetime | None = Field(None, description="上传时间")
+    size_bytes: int = Field(..., description="文件大小（字节）")
+
+
+class TemplateFileItem(BaseModel):
+    """模板文件（按模板分组，含占位符与版本列表）。"""
+
+    template_id: UUID = Field(..., description="模板稳定 ID（资产 ID 或首行模板 ID）")
+    name: str = Field(..., description="模板文件名")
+    ext: Literal["dotx", "xltx"] = Field(..., description="模板扩展名")
+    size_bytes: int = Field(..., description="当前版本文件大小（字节）")
+    placeholders: list[str] = Field(default_factory=list, description="解析到的占位符")
+    known_fields: list[str] = Field(default_factory=list, description="项目侧已知字段")
+    versions: list[TemplateVersionItem] = Field(default_factory=list, description="版本列表")

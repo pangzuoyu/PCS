@@ -18,6 +18,7 @@ import { handleSessionOver } from '../api/client';
 import { describePcsError, extractPcsError, isPermissionError } from '../api/errors';
 import { streamApi } from '../api/stream';
 import { configAssetsApi, type ConfigAssetDetail } from '../api/configAssets';
+import { configTemplatesApi, type ConfigTemplateItem } from '../api/configTemplates';
 import { useProjectScope } from '../hooks/useProjectScope';
 
 import type { AllowableStress, ComponentProperty, ToxicityClass } from '../types/common';
@@ -758,7 +759,72 @@ export function FormulaEditorRoute(): JSX.Element {
   );
 }
 export function TemplateFileRoute(): JSX.Element {
-  return <TemplateFilePage templates={[]} />;
+  const {
+    data: templates,
+    error: loadError,
+    reload,
+  } = useFetch<ConfigTemplateItem[]>('/api/v1/config/templates', []);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadNote, setUploadNote] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  async function upload(file: File, ext: 'dotx' | 'xltx'): Promise<void> {
+    setUploadError(null);
+    setUploadNote(null);
+    setUploading(true);
+    try {
+      const item = await configTemplatesApi.upload(file);
+      setUploadNote(`已上传 ${item.name}（${ext.toUpperCase()} · ${item.versions[0]?.version ?? 'v1'}）`);
+      reload();
+    } catch (err) {
+      const env = extractPcsError(err);
+      setUploadError(
+        isPermissionError(err)
+          ? (env?.message ?? '权限不足：无法上传模板')
+          : (env?.message ?? '模板上传失败'),
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <div>
+      {loadError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          data-testid="template-load-error"
+          message={loadError}
+        />
+      )}
+      {uploadError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          data-testid="template-route-upload-error"
+          message={uploadError}
+        />
+      )}
+      {uploadNote && (
+        <Alert
+          type="success"
+          showIcon
+          style={{ marginBottom: 12 }}
+          data-testid="template-upload-note"
+          message={uploadNote}
+        />
+      )}
+      <TemplateFilePage
+        templates={templates}
+        onUpload={(file, ext) => {
+          if (!uploading) void upload(file, ext);
+        }}
+      />
+    </div>
+  );
 }
 
 /**
