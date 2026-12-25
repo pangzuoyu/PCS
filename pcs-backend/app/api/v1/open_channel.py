@@ -1,10 +1,10 @@
 """P6-3 OPEN_CHANNEL API（SPEC §3.2.6 + Task 32）。
 
 端点（9 个）：
-- POST /api/v1/open-channel/manning/calculate   POST §3.2.6 Manning 流量（201）
-- POST /api/v1/open-channel/section/calculate   POST §3.2.6 最优水力断面（201）
-- POST /api/v1/open-channel/critical/calculate  POST §3.2.6 临界水深 + Fr（201）
-- POST /api/v1/open-channel/jump/calculate      POST §3.2.6 水跃 Bélanger（201）
+- POST /api/v1/open-channel/manning/calculate   POST §3.2.6 Manning 流量（200）
+- POST /api/v1/open-channel/section/calculate   POST §3.2.6 最优水力断面（200）
+- POST /api/v1/open-channel/critical/calculate  POST §3.2.6 临界水深 + Fr（200）
+- POST /api/v1/open-channel/jump/calculate      POST §3.2.6 水跃 Bélanger（200）
 - POST   /api/v1/open-channel/results         创建 OpenChannelResult（201）
 - GET    /api/v1/open-channel/results         列出（分页）
 - GET    /api/v1/open-channel/results/{id}    详情
@@ -15,8 +15,7 @@
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN（6 endpoints 用
   ``require_roles``，CRUD 5 endpoints 同样）
 - 业务异常 → 走 core.errors.PcsError envelope
-- 4 calc 端点：endpoint 调 calc_* → save_*_result service 层构造 record，
-  禁止 endpoint 直构 OpenChannelResult（红线 #1）
+- 4 calc 端点：只算不落库（200）；保存走 POST /results
 - PATCH 锁定态：CHECKED / IN_APPROVAL 等拒绝 PATCH（OPEN_CHANNEL_LOCKED）
 """
 from __future__ import annotations
@@ -63,10 +62,6 @@ from app.services.open_channel import (  # P6-3 Task 32
     create_open_channel_result_direct,
     get_open_channel_result_service,
     list_open_channel_results_service,
-    save_critical_result,
-    save_jump_result,
-    save_manning_result,
-    save_section_result,
     soft_delete_open_channel_result_service,
     update_open_channel_result_service,
 )
@@ -85,27 +80,22 @@ router = APIRouter(prefix="/open-channel", tags=["open-channel"])
 @router.post(
     "/manning/calculate",
     response_model=ManningCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_manning(
     req: ManningCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ManningCalcResponse:
-    """Manning 流量计算（§3.2.6 第一项）。
-
-    流程：endpoint 调 ``calc_manning_flow`` → save_manning_result service
-    落 OpenChannelResult 行；禁止 endpoint 直构 ORM（红线 #1）。
+    """Manning 流量计算（§3.2.6 第一项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-    BLOCKER-3 守卫：user 必须是 req.project_id 的有效 UserProject 成员。
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=req.project_id, actor_roles=user.roles,
     )
     try:
-        # 1. 调 calc（ManningInput）
         inp = ManningInput(
             channel_type=req.channel_type,
             bottom_width=req.cross_section_json.bottom_width or 0.0,
@@ -119,62 +109,34 @@ async def calculate_manning(
     except ManningInputError as e:
         raise _to_http(e) from e
 
-    # 2. save 服务层构造 record（endpoint 不直构 ORM）
-    actor_id = getattr(user, "user_id", None) or getattr(user, "id", None)
-    try:
-        record = await save_manning_result(
-            db,
-            project_id=req.project_id,
-            workspace_id=req.workspace_id,
-            tag_number=req.tag_number,
-            channel_type=req.channel_type,
-            cross_section_json=req.cross_section_json.model_dump(),
-            flow_rate=calc_r.flow_rate,
-            depth=req.depth,
-            velocity=calc_r.velocity,
-            slope=req.slope,
-            hydraulic_radius=calc_r.hydraulic_radius,
-            manning_n=req.manning_n,
-            created_by=actor_id,
-        )
-    except OpenChannelPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return ManningCalcResponse(
-        project_id=record.project_id,
-        workspace_id=record.workspace_id,
-        tag_number=record.tag_number,
-        channel_type=record.channel_type,
-        cross_section_json=record.cross_section_json,
-        flow_rate=record.flow_rate,
-        depth=record.depth,
-        velocity=record.velocity,
-        slope=record.slope,
-        manning_n=record.manning_n,
-        hydraulic_radius=record.hydraulic_radius,
-        result_id=record.open_channel_id,
-        record_hash=record.record_hash,
-        sign_status=record.sign_status.value,
-        created_at=record.created_at,
+        project_id=req.project_id,
+        workspace_id=req.workspace_id,
+        tag_number=req.tag_number,
+        channel_type=req.channel_type,
+        cross_section_json=req.cross_section_json.model_dump(),
+        flow_rate=calc_r.flow_rate,
+        depth=req.depth,
+        velocity=calc_r.velocity,
+        slope=req.slope,
+        manning_n=req.manning_n,
+        hydraulic_radius=calc_r.hydraulic_radius,
     )
 
 
 @router.post(
     "/section/calculate",
     response_model=SectionCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_section(
     req: SectionCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> SectionCalcResponse:
-    """最优水力断面（§3.2.6 第二项）。
+    """最优水力断面（§3.2.6 第二项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-    BLOCKER-3 守卫：user 必须是 req.project_id 的有效 UserProject 成员。
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     await check_project_access_or_404(
@@ -193,63 +155,36 @@ async def calculate_section(
     except SectionInputError as e:
         raise _to_http(e) from e
 
-    actor_id = getattr(user, "user_id", None) or getattr(user, "id", None)
-    try:
-        record = await save_section_result(
-            db,
-            project_id=req.project_id,
-            workspace_id=req.workspace_id,
-            tag_number=req.tag_number,
-            channel_type=req.channel_type,
-            cross_section_json=req.cross_section_json.model_dump(),
-            flow_rate=calc_r.flow_rate_check,
-            depth=calc_r.depth,
-            velocity=(
-                calc_r.flow_rate_check / calc_r.area if calc_r.area > 0 else 0.0
-            ),
-            slope=req.slope,
-            manning_n=req.manning_n,
-            hydraulic_radius=calc_r.hydraulic_radius,
-            created_by=actor_id,
-        )
-    except OpenChannelPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return SectionCalcResponse(
-        project_id=record.project_id,
-        workspace_id=record.workspace_id,
-        tag_number=record.tag_number,
-        channel_type=record.channel_type,
-        cross_section_json=record.cross_section_json,
-        flow_rate=record.flow_rate,
-        depth=record.depth,
-        velocity=record.velocity,
-        slope=record.slope,
-        manning_n=record.manning_n,
-        hydraulic_radius=record.hydraulic_radius,
-        result_id=record.open_channel_id,
-        record_hash=record.record_hash,
-        sign_status=record.sign_status.value,
-        created_at=record.created_at,
+        project_id=req.project_id,
+        workspace_id=req.workspace_id,
+        tag_number=req.tag_number,
+        channel_type=req.channel_type,
+        cross_section_json=req.cross_section_json.model_dump(),
+        flow_rate=calc_r.flow_rate_check,
+        depth=calc_r.depth,
+        velocity=(
+            calc_r.flow_rate_check / calc_r.area if calc_r.area > 0 else 0.0
+        ),
+        slope=req.slope,
+        manning_n=req.manning_n,
+        hydraulic_radius=calc_r.hydraulic_radius,
     )
 
 
 @router.post(
     "/critical/calculate",
     response_model=CriticalCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_critical(
     req: CriticalCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> CriticalCalcResponse:
-    """临界水深 + Froude 数（§3.2.6 第三项）。
+    """临界水深 + Froude 数（§3.2.6 第三项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-    BLOCKER-3 守卫：user 必须是 req.project_id 的有效 UserProject 成员。
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     await check_project_access_or_404(
@@ -264,65 +199,36 @@ async def calculate_critical(
     except CriticalInputError as e:
         raise _to_http(e) from e
 
-    actor_id = getattr(user, "user_id", None) or getattr(user, "id", None)
-    try:
-        record = await save_critical_result(
-            db,
-            project_id=req.project_id,
-            workspace_id=req.workspace_id,
-            tag_number=req.tag_number,
-            channel_type=req.channel_type,
-            cross_section_json=req.cross_section_json.model_dump(),
-            flow_rate=req.flow_rate,
-            depth=req.depth,
-            velocity=v_calc,
-            slope=req.slope,
-            critical_depth=h_c,
-            froude_number=fr,
-            manning_n=req.manning_n,
-            hydraulic_radius=req.hydraulic_radius,
-            created_by=actor_id,
-        )
-    except OpenChannelPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return CriticalCalcResponse(
-        project_id=record.project_id,
-        workspace_id=record.workspace_id,
-        tag_number=record.tag_number,
-        channel_type=record.channel_type,
-        cross_section_json=record.cross_section_json,
-        flow_rate=record.flow_rate,
-        depth=record.depth,
-        velocity=record.velocity,
-        slope=record.slope,
-        critical_depth=record.critical_depth,
-        froude_number=record.froude_number,
-        manning_n=record.manning_n,
-        hydraulic_radius=record.hydraulic_radius,
-        result_id=record.open_channel_id,
-        record_hash=record.record_hash,
-        sign_status=record.sign_status.value,
-        created_at=record.created_at,
+        project_id=req.project_id,
+        workspace_id=req.workspace_id,
+        tag_number=req.tag_number,
+        channel_type=req.channel_type,
+        cross_section_json=req.cross_section_json.model_dump(),
+        flow_rate=req.flow_rate,
+        depth=req.depth,
+        velocity=v_calc,
+        slope=req.slope,
+        critical_depth=h_c,
+        froude_number=fr,
+        manning_n=req.manning_n,
+        hydraulic_radius=req.hydraulic_radius,
     )
 
 
 @router.post(
     "/jump/calculate",
     response_model=JumpCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_jump(
     req: JumpCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> JumpCalcResponse:
-    """水跃 Bélanger + 能量损失 + 跃型判定（§3.2.6 第四项）。
+    """水跃 Bélanger + 能量损失 + 跃型判定（§3.2.6 第四项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-    BLOCKER-3 守卫：user 必须是 req.project_id 的有效 UserProject 成员。
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     await check_project_access_or_404(
@@ -334,50 +240,21 @@ async def calculate_jump(
     except JumpInputError as e:
         raise _to_http(e) from e
 
-    actor_id = getattr(user, "user_id", None) or getattr(user, "id", None)
-    try:
-        record = await save_jump_result(
-            db,
-            project_id=req.project_id,
-            workspace_id=req.workspace_id,
-            tag_number=req.tag_number,
-            channel_type=req.channel_type,
-            cross_section_json=req.cross_section_json.model_dump(),
-            flow_rate=req.flow_rate,
-            depth=req.depth,
-            velocity=req.velocity,
-            slope=req.slope,
-            jump_type=calc_r.jump_type,
-            conjugate_depth=calc_r.h2,
-            energy_loss=calc_r.energy_loss,
-            manning_n=req.manning_n,
-            hydraulic_radius=req.hydraulic_radius,
-            created_by=actor_id,
-        )
-    except OpenChannelPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return JumpCalcResponse(
-        project_id=record.project_id,
-        workspace_id=record.workspace_id,
-        tag_number=record.tag_number,
-        channel_type=record.channel_type,
-        cross_section_json=record.cross_section_json,
-        flow_rate=record.flow_rate,
-        depth=record.depth,
-        velocity=record.velocity,
-        slope=record.slope,
-        jump_type=record.jump_type,
-        conjugate_depth=record.conjugate_depth,
-        energy_loss=record.energy_loss,
-        manning_n=record.manning_n,
-        hydraulic_radius=record.hydraulic_radius,
-        result_id=record.open_channel_id,
-        record_hash=record.record_hash,
-        sign_status=record.sign_status.value,
-        created_at=record.created_at,
+        project_id=req.project_id,
+        workspace_id=req.workspace_id,
+        tag_number=req.tag_number,
+        channel_type=req.channel_type,
+        cross_section_json=req.cross_section_json.model_dump(),
+        flow_rate=req.flow_rate,
+        depth=req.depth,
+        velocity=req.velocity,
+        slope=req.slope,
+        jump_type=calc_r.jump_type,
+        conjugate_depth=calc_r.h2,
+        energy_loss=calc_r.energy_loss,
+        manning_n=req.manning_n,
+        hydraulic_radius=req.hydraulic_radius,
     )
 
 

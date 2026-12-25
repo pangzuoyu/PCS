@@ -90,3 +90,9 @@ export type OpenChannelCreateRequest = components['schemas']['OpenChannelCreateR
 
 /** DELETE /open-channel/results/{result_id} 响应：result_id + tag_number（含 __OBSOLETE_<ts> 后缀）+ sign_status（OBSOLETE）+ deleted_at。 */
 export type OpenChannelDeleteResponse = components['schemas']['OpenChannelDeleteResponse'];
+
+/** GET/POST /open-channel/results 单条响应（契约 OpenChannelResultResponse）。 */
+export type OpenChannelResultResponse = components['schemas']['OpenChannelResultResponse'];
+
+/** 明渠断面几何（RECT/TRAP 用 bottom_width/side_slope，CIRC 用 diameter）。 */
+export type OpenChannelCrossSection = components['schemas']['OpenChannelCrossSection'];

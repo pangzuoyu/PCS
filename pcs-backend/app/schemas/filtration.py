@@ -83,18 +83,7 @@ class RuthConstantPressureCalcRequest(FiltrationCalcBase):
 
 
 class RuthConstantPressureCalcResponse(FiltrationCalcBase):
-    """POST /filtration/ruth-constant-pressure/calculate 响应（201）。
-
-    额外含：result_id / record_hash / sign_status / created_at。
-    """
-
-    result_id: uuid.UUID = Field(..., description="filter_id（PK）")
-    record_hash: str | None = Field(
-        default=None,
-        description="record_hash（ADR-0028 §决策 4 reflection；16 hex）",
-    )
-    sign_status: str = Field(..., description="签审状态 9 态")
-    created_at: datetime = Field(..., description="创建时间")
+    """POST /filtration/ruth-constant-pressure/calculate 响应（200，只算不落库）。"""
 
 
 class RuthConstantRateCalcRequest(FiltrationCalcBase):
@@ -105,12 +94,7 @@ class RuthConstantRateCalcRequest(FiltrationCalcBase):
 
 
 class RuthConstantRateCalcResponse(FiltrationCalcBase):
-    """POST /filtration/ruth-constant-rate/calculate 响应（201）。"""
-
-    result_id: uuid.UUID = Field(..., description="filter_id（PK）")
-    record_hash: str | None = Field(default=None, description="record_hash（16 hex）")
-    sign_status: str = Field(..., description="签审状态 9 态")
-    created_at: datetime = Field(..., description="创建时间")
+    """POST /filtration/ruth-constant-rate/calculate 响应（200，只算不落库）。"""
 
 
 class ErgunCalcRequest(FiltrationCalcBase):
@@ -123,15 +107,7 @@ class ErgunCalcRequest(FiltrationCalcBase):
 
 
 class ErgunCalcResponse(FiltrationCalcBase):
-    """POST /filtration/ergun/calculate 响应（201）。
-
-    额外填 permeability_k / porosity_eps（calc 派生）。
-    """
-
-    result_id: uuid.UUID = Field(..., description="filter_id（PK）")
-    record_hash: str | None = Field(default=None, description="record_hash（16 hex）")
-    sign_status: str = Field(..., description="签审状态 9 态")
-    created_at: datetime = Field(..., description="创建时间")
+    """POST /filtration/ergun/calculate 响应（200，只算不落库）。"""
 
 
 # ───────────────────────────── 5 CRUD schemas ─────────────────────────

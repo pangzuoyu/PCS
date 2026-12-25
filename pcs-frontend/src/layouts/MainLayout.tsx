@@ -136,6 +136,11 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           { key: '/psychro/saturation-water-content', label: '饱和水含量' },
           // 批 R · TODO-270：冷却塔 Merkel 冷却数（独立新页面）
           { key: '/cool-tower/merkel', label: '冷却塔冷却数' },
+          // 计算模块补齐：火炬系统 / 过滤 / 明渠 / 成本估算
+          { key: '/flare', label: '火炬系统' },
+          { key: '/filtration', label: '过滤计算' },
+          { key: '/open-channel', label: '明渠计算' },
+          { key: '/cost-est', label: '成本估算' },
         ]),
         group('公用工程', 'util', [
           { key: '/util/cooling-water', label: '冷却水子表' },

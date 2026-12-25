@@ -1,9 +1,9 @@
 """P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。
 
 端点（8 个）：
-- POST /api/v1/filtration/ruth-constant-pressure/calculate   POST §3.2.7 Ruth 恒压（201）
-- POST /api/v1/filtration/ruth-constant-rate/calculate       POST §3.2.7 Ruth 恒速（201）
-- POST /api/v1/filtration/ergun/calculate                     POST §3.2.7 Ergun 介质阻力（201）
+- POST /api/v1/filtration/ruth-constant-pressure/calculate   POST §3.2.7 Ruth 恒压（200）
+- POST /api/v1/filtration/ruth-constant-rate/calculate       POST §3.2.7 Ruth 恒速（200）
+- POST /api/v1/filtration/ergun/calculate                     POST §3.2.7 Ergun 介质阻力（200）
 - POST   /api/v1/filtration/results         创建 FiltrationResult（201）
 - GET    /api/v1/filtration/results         列出（分页）
 - GET    /api/v1/filtration/results/{id}    详情
@@ -14,8 +14,7 @@
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN（8 endpoints 全部用
   ``require_roles``，与 Task 32 OPEN_CHANNEL 一致）
 - 业务异常 → 走 core.errors.PcsError envelope
-- 3 calc 端点：endpoint 调 calc_* → save_*_result service 层构造 record，
-  禁止 endpoint 直构 FiltrationResult（红线 #1）
+- 3 calc 端点：只算不落库（200）；保存走 POST /results
 - PATCH 锁定态：CHECKED / IN_APPROVAL 等拒绝 PATCH（FILTRATION_LOCKED）
 """
 from __future__ import annotations
@@ -60,9 +59,6 @@ from app.services.filtration import (  # P6-3 Task 34
     create_filtration_result_direct,
     get_filtration_result_service,
     list_filtration_results_service,
-    save_ergun_result,
-    save_ruth_constant_pressure_result,
-    save_ruth_constant_rate_result,
     soft_delete_filtration_result_service,
     update_filtration_result_service,
 )
@@ -78,32 +74,23 @@ router = APIRouter(prefix="/filtration", tags=["filtration"])
 @router.post(
     "/ruth-constant-pressure/calculate",
     response_model=RuthConstantPressureCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_ruth_constant_pressure(
     req: RuthConstantPressureCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> RuthConstantPressureCalcResponse:
-    """Ruth 恒压过滤计算（§3.2.7 第一项）。
-
-    流程：endpoint 调 ``calc_ruth_constant_pressure`` → save_ruth_constant_
-    pressure_result service 落 FiltrationResult 行；禁止 endpoint 直构 ORM
-    （红线 #1）。
+    """Ruth 恒压过滤计算（§3.2.7 第一项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
-    # BLOCKER-3 P7-7+: project_id 守卫 (SYSTEM_ADMIN bypass)
-    actor_roles_list = list(user.roles)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=req.project_id,
-        actor_roles=actor_roles_list,
+        actor_roles=list(user.roles),
     )
     try:
-        # 1. 调 calc（RuthConstantPressureInput）
-        #    恒压路径：默认 viscosity=1e-3（水），solid_concentration=10
-        #    （介质含固量 kg/m³）；cake / R₀ 用户未传则用占位 1e10。
         inp = RuthConstantPressureInput(
             filtration_area=req.area,
             delta_pressure=req.pressure_drop,
@@ -117,73 +104,44 @@ async def calculate_ruth_constant_pressure(
     except RuthConstantPressureInputError as e:
         raise _to_http(e) from e
 
-    # 2. save 服务层构造 record（endpoint 不直构 ORM）
-    actor_id = getattr(user, "user_id", None) or getattr(user, "id", None)
-    try:
-        record = await save_ruth_constant_pressure_result(
-            db,
-            project_id=req.project_id,
-            workspace_id=req.workspace_id,
-            tag_number=req.tag_number,
-            media_type=req.media_type,
-            area=req.area,
-            cycle_time=req.cycle_time,
-            pressure_drop=req.pressure_drop,
-            cake_resistance_alpha=req.cake_resistance_alpha,
-            specific_resistance_r0=req.specific_resistance_r0,
-            filter_velocity=(
-                calc_r.average_flow_rate / req.area if req.area > 0 else 0.0
-            ),
-            created_by=actor_id,
-        )
-    except FiltrationPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return RuthConstantPressureCalcResponse(
-        project_id=record.project_id,
-        workspace_id=record.workspace_id,
-        tag_number=record.tag_number,
-        media_type=record.media_type,
-        area=record.area,
-        cycle_time=record.cycle_time,
-        pressure_drop=record.pressure_drop,
-        cake_resistance_alpha=record.cake_resistance_alpha,
-        specific_resistance_r0=record.specific_resistance_r0,
-        permeability_k=record.permeability_k,
-        porosity_eps=record.porosity_eps,
-        filter_velocity=record.filter_velocity,
-        result_id=record.filter_id,
-        record_hash=record.record_hash,
-        sign_status=record.sign_status.value,
-        created_at=record.created_at,
+        project_id=req.project_id,
+        workspace_id=req.workspace_id,
+        tag_number=req.tag_number,
+        media_type=req.media_type,
+        area=req.area,
+        cycle_time=req.cycle_time,
+        pressure_drop=req.pressure_drop,
+        cake_resistance_alpha=req.cake_resistance_alpha,
+        specific_resistance_r0=req.specific_resistance_r0,
+        permeability_k=req.permeability_k,
+        porosity_eps=req.porosity_eps,
+        filter_velocity=(
+            calc_r.average_flow_rate / req.area if req.area > 0 else 0.0
+        ),
     )
 
 
 @router.post(
     "/ruth-constant-rate/calculate",
     response_model=RuthConstantRateCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_ruth_constant_rate(
     req: RuthConstantRateCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> RuthConstantRateCalcResponse:
-    """Ruth 恒速过滤计算（§3.2.7 第二项）。
+    """Ruth 恒速过滤计算（§3.2.7 第二项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
-    # BLOCKER-3 P7-7+: project_id 守卫 (SYSTEM_ADMIN bypass)
-    actor_roles_list = list(user.roles)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=req.project_id,
-        actor_roles=actor_roles_list,
+        actor_roles=list(user.roles),
     )
     try:
-        # 恒速：默认流速 Q = filter_velocity * area（m/s × m² = m³/s）
         q_default = (req.filter_velocity or 1e-4) * req.area
         inp = RuthConstantRateInput(
             constant_flow_rate=q_default if q_default > 0 else 1e-3,
@@ -198,70 +156,42 @@ async def calculate_ruth_constant_rate(
     except RuthConstantRateInputError as e:
         raise _to_http(e) from e
 
-    actor_id = getattr(user, "user_id", None) or getattr(user, "id", None)
-    try:
-        record = await save_ruth_constant_rate_result(
-            db,
-            project_id=req.project_id,
-            workspace_id=req.workspace_id,
-            tag_number=req.tag_number,
-            media_type=req.media_type,
-            area=req.area,
-            cycle_time=req.cycle_time,
-            pressure_drop=req.pressure_drop,
-            cake_resistance_alpha=req.cake_resistance_alpha,
-            specific_resistance_r0=req.specific_resistance_r0,
-            filter_velocity=req.filter_velocity,
-            created_by=actor_id,
-        )
-    except FiltrationPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return RuthConstantRateCalcResponse(
-        project_id=record.project_id,
-        workspace_id=record.workspace_id,
-        tag_number=record.tag_number,
-        media_type=record.media_type,
-        area=record.area,
-        cycle_time=record.cycle_time,
-        pressure_drop=record.pressure_drop,
-        cake_resistance_alpha=record.cake_resistance_alpha,
-        specific_resistance_r0=record.specific_resistance_r0,
-        permeability_k=record.permeability_k,
-        porosity_eps=record.porosity_eps,
-        filter_velocity=record.filter_velocity,
-        result_id=record.filter_id,
-        record_hash=record.record_hash,
-        sign_status=record.sign_status.value,
-        created_at=record.created_at,
+        project_id=req.project_id,
+        workspace_id=req.workspace_id,
+        tag_number=req.tag_number,
+        media_type=req.media_type,
+        area=req.area,
+        cycle_time=req.cycle_time,
+        pressure_drop=req.pressure_drop,
+        cake_resistance_alpha=req.cake_resistance_alpha,
+        specific_resistance_r0=req.specific_resistance_r0,
+        permeability_k=req.permeability_k,
+        porosity_eps=req.porosity_eps,
+        filter_velocity=req.filter_velocity,
     )
 
 
 @router.post(
     "/ergun/calculate",
     response_model=ErgunCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_ergun(
     req: ErgunCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ErgunCalcResponse:
-    """Ergun 介质阻力计算（§3.2.7 第三项 — 深层过滤）。
+    """Ergun 介质阻力计算（§3.2.7 第三项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
-    # BLOCKER-3 P7-7+: project_id 守卫 (SYSTEM_ADMIN bypass)
-    actor_roles_list = list(user.roles)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=req.project_id,
-        actor_roles=actor_roles_list,
+        actor_roles=list(user.roles),
     )
     try:
-        # Ergun 默认：dp=0.5e-3（砂 0.5mm），μ=1e-3，ρ=1000，L=1m
         inp = ErgunInput(
             superficial_velocity=req.filter_velocity or 1e-3,
             bed_porosity=req.porosity_eps or 0.4,
@@ -274,44 +204,19 @@ async def calculate_ergun(
     except ErgunInputError as e:
         raise _to_http(e) from e
 
-    actor_id = getattr(user, "user_id", None) or getattr(user, "id", None)
-    try:
-        record = await save_ergun_result(
-            db,
-            project_id=req.project_id,
-            workspace_id=req.workspace_id,
-            tag_number=req.tag_number,
-            media_type=req.media_type,
-            area=req.area,
-            cycle_time=req.cycle_time,
-            pressure_drop=req.pressure_drop,
-            permeability_k=req.permeability_k,
-            porosity_eps=req.porosity_eps,
-            filter_velocity=req.filter_velocity,
-            created_by=actor_id,
-        )
-    except FiltrationPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return ErgunCalcResponse(
-        project_id=record.project_id,
-        workspace_id=record.workspace_id,
-        tag_number=record.tag_number,
-        media_type=record.media_type,
-        area=record.area,
-        cycle_time=record.cycle_time,
-        pressure_drop=record.pressure_drop,
-        cake_resistance_alpha=record.cake_resistance_alpha,
-        specific_resistance_r0=record.specific_resistance_r0,
-        permeability_k=record.permeability_k,
-        porosity_eps=record.porosity_eps,
-        filter_velocity=record.filter_velocity,
-        result_id=record.filter_id,
-        record_hash=record.record_hash,
-        sign_status=record.sign_status.value,
-        created_at=record.created_at,
+        project_id=req.project_id,
+        workspace_id=req.workspace_id,
+        tag_number=req.tag_number,
+        media_type=req.media_type,
+        area=req.area,
+        cycle_time=req.cycle_time,
+        pressure_drop=req.pressure_drop,
+        cake_resistance_alpha=req.cake_resistance_alpha,
+        specific_resistance_r0=req.specific_resistance_r0,
+        permeability_k=req.permeability_k,
+        porosity_eps=req.porosity_eps,
+        filter_velocity=req.filter_velocity,
     )
 
 

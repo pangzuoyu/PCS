@@ -64,6 +64,10 @@ import { ToxicityExplosivityPage } from './common/ToxicityExplosivityPage';
 import { CvComputePage } from './cv/CvComputePage';
 import { MerkelPage } from './cool_tower/MerkelPage';
 import { SaturationWaterContentPage } from './psychro/SaturationWaterContentPage';
+import { FlareComputePage } from './flare/FlareComputePage';
+import { FiltrationComputePage } from './filtration/FiltrationComputePage';
+import { OpenChannelComputePage } from './open_channel/OpenChannelComputePage';
+import { CostEstComputePage } from './cost_est/CostEstComputePage';
 import { ApprovalPanelPage, type PendingApproval } from './config/ApprovalPanelPage';
 import { AssetListPage } from './config/AssetListPage';
 import { CoefficientTableEditorPage, type CoefficientRow } from './config/CoefficientTableEditorPage';
@@ -1336,6 +1340,23 @@ export function CvRoute(): JSX.Element {
 // === 批 R · TODO-270：冷却塔 Merkel 冷却数（独立新页面）===
 export function MerkelRoute(): JSX.Element {
   return <MerkelPage />;
+}
+
+// === 计算模块补齐：火炬系统 / 过滤 / 明渠 / 成本估算 ===
+export function FlareRoute(): JSX.Element {
+  return <FlareComputePage />;
+}
+
+export function FiltrationRoute(): JSX.Element {
+  return <FiltrationComputePage />;
+}
+
+export function OpenChannelRoute(): JSX.Element {
+  return <OpenChannelComputePage />;
+}
+
+export function CostEstRoute(): JSX.Element {
+  return <CostEstComputePage />;
 }
 
 // === P5-2 SEP_EQUIP ===

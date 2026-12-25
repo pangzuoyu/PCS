@@ -1,9 +1,9 @@
 """P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。
 
 端点（8 个）：
-- POST /api/v1/cost-est/six-tenths-rule/calculate    POST §3.2.8 六十法则+CEPCI（201）
-- POST /api/v1/cost-est/cepci-adjustment/calculate    POST §3.2.8 CEPCI 调整（201）
-- POST /api/v1/cost-est/cost-correlation/calculate    POST §3.2.8 成本关联式（201）
+- POST /api/v1/cost-est/six-tenths-rule/calculate    POST §3.2.8 六十法则+CEPCI（200）
+- POST /api/v1/cost-est/cepci-adjustment/calculate    POST §3.2.8 CEPCI 调整（200）
+- POST /api/v1/cost-est/cost-correlation/calculate    POST §3.2.8 成本关联式（200）
 - POST   /api/v1/cost-est/results         创建 CostEstResult（201，不走 calc）
 - GET    /api/v1/cost-est/results         列表（按 equipment_id 过滤）
 - GET    /api/v1/cost-est/results/{id}    详情
@@ -14,8 +14,7 @@
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN（8 endpoints 全部用
   ``require_roles``，与 Task 32 OPEN_CHANNEL / Task 34 FILTRATION 一致）
 - 业务异常 → 走 core.errors.PcsError envelope
-- 3 calc 端点：endpoint 调 calc_* → save_*_result service 层构造 record，
-  禁止 endpoint 直构 CostEstResult（红线 #1）
+- 3 calc 端点：只算不落库（200）；保存走 POST /results
 - CostEstResult 不继承 TaggedRecordMixin / RecordMixin → 无 sign_status /
   tag_number / project_id 列；**有 record_hash**（P9A-4 D0 新增，ADR-0048 §⑥
   的并发令牌 —— cost_est 是唯一「可编辑 ∧ 无任何并发令牌」的结果表），
@@ -69,9 +68,6 @@ from app.services.cost_est import (  # 8 persist（Task 36）
     get_cost_est_result_service,
     list_cost_est_results_service,
     lookup_cost_correlation,
-    save_cepci_adjustment_result,
-    save_cost_correlation_result,
-    save_six_tenths_rule_result,
     soft_delete_cost_est_result_service,
     update_cost_est_result_service,
 )
@@ -121,9 +117,7 @@ async def _guard_by_equipment(
 
     ⚠️ 4 个**创建**端点（3 calc + direct）都只有 `equipment_id`
     ⇒ 「这条记录属于哪个项目」只能从 equipment 反查。
-    ⚠️ equipment_id 不存在时这里**放行**（不是 404）：存在性由 service 的
-    `COST_EST_EQUIPMENT_NOT_FOUND`（422）报，那是本模块既有的语义，
-    不在这里改。
+    ⚠️ equipment_id 不存在 → 422 `COST_EST_EQUIPMENT_NOT_FOUND`（本模块既有语义）。
     """
     from sqlalchemy import select as _sa_select
 
@@ -137,7 +131,11 @@ async def _guard_by_equipment(
         )
     ).scalar_one_or_none()
     if project_id is None:
-        return
+        raise CorePcsError(
+            code="COST_EST_EQUIPMENT_NOT_FOUND",
+            message=f"equipment_id {equipment_id} 不存在（FK 必填）",
+            status=422,
+        )
     await check_project_access_or_404(
         db, user_id=user_id, project_id=project_id, actor_roles=roles
     )
@@ -158,21 +156,14 @@ async def _prefetch_for_guard(db: AsyncSession, result_id: uuid.UUID):
 @router.post(
     "/six-tenths-rule/calculate",
     response_model=SixTenthsRuleCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_six_tenths_rule(
     req: SixTenthsRuleCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> SixTenthsRuleCalcResponse:
-    """六十法则 + CEPCI 联合计算（§3.2.8 第一项 + 第二项）。
-
-    流程：
-    1. endpoint 调 ``calc_six_tenths_rule``（输入 reference_cost + ratio +
-       scaling_exponent → target_cost）
-    2. 调 ``calc_cepci_adjustment``（CEPCI 时间/通胀调整 → final estimated_cost）
-    3. ``save_six_tenths_rule_result`` service 层构造 CostEstResult 行；
-       禁止 endpoint 直构 ORM（红线 #1）
+    """六十法则 + CEPCI 联合计算（§3.2.8 第一、二项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
     """
@@ -182,15 +173,12 @@ async def calculate_six_tenths_rule(
         equipment_id=req.equipment_id, roles=user.roles,
     )
     try:
-        # 1. 六十法则（reference_cost × ratio^n；reference_scale/target_scale
-        #    取 1.0 → ratio=1，仅用 scaling_exponent 表达）
         six_inp = SixTenthsRuleInput(
             reference_cost=req.reference_cost,
             reference_scale=1.0,
             target_scale=1.0,
         )
         six_r = calc_six_tenths_rule(six_inp, scaling_exponent=req.scaling_exponent)
-        # 2. CEPCI 调整（六法则 C₂ 作为 CEPCI 调整的 reference_cost）
         cepci_inp = CepciAdjustmentInput(
             reference_cost=six_r.target_cost,
             reference_cepci=req.reference_cepci,
@@ -200,52 +188,30 @@ async def calculate_six_tenths_rule(
     except (SixTenthsRuleInputError, CepciAdjustmentInputError) as e:
         raise _to_http(e) from e
 
-    # 3. 落库（service 层校验 equipment_id 存在 + 1:1 唯一约束）
-    try:
-        record = await save_six_tenths_rule_result(
-            db,
-            equipment_id=req.equipment_id,
-            reference_cost=req.reference_cost,
-            reference_cepci=req.reference_cepci,
-            target_cepci=req.target_cepci,
-            scaling_exponent=req.scaling_exponent,
-            estimated_cost=cepci_r.target_cost,
-            currency=req.currency,
-            cost_index_year=req.cost_index_year,
-            base_cost=req.base_cost,
-            base_year=req.base_year,
-        )
-    except CostEstPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return SixTenthsRuleCalcResponse(
-        estimated_cost=record.estimated_cost,
-        currency=record.currency,
-        cost_index_year=record.cost_index_year,
-        base_cost=record.base_cost,
-        base_year=record.base_year,
-        cepci_index_base=record.cepci_index_base,
-        cepci_index_target=record.cepci_index_target,
-        scaling_exponent=record.scaling_exponent,
-        result_id=record.cost_est_id,
-        equipment_id=record.equipment_id,
-        created_at=record.created_at,
+        estimated_cost=cepci_r.target_cost,
+        currency=req.currency,
+        cost_index_year=req.cost_index_year,
+        base_cost=req.base_cost,
+        base_year=req.base_year,
+        cepci_index_base=req.reference_cepci,
+        cepci_index_target=req.target_cepci,
+        scaling_exponent=req.scaling_exponent,
+        equipment_id=req.equipment_id,
     )
 
 
 @router.post(
     "/cepci-adjustment/calculate",
     response_model=CepciAdjustmentCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_cepci_adjustment(
     req: CepciAdjustmentCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> CepciAdjustmentCalcResponse:
-    """CEPCI 时间/通胀调整（§3.2.8 第二项 — 不含 60 法则）。
+    """CEPCI 时间/通胀调整（§3.2.8 第二项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
     """
@@ -264,53 +230,30 @@ async def calculate_cepci_adjustment(
     except CepciAdjustmentInputError as e:
         raise _to_http(e) from e
 
-    try:
-        record = await save_cepci_adjustment_result(
-            db,
-            equipment_id=req.equipment_id,
-            reference_cost=req.reference_cost,
-            reference_cepci=req.reference_cepci,
-            target_cepci=req.target_cepci,
-            estimated_cost=cepci_r.target_cost,
-            currency=req.currency,
-            cost_index_year=req.cost_index_year,
-            base_cost=req.base_cost,
-            base_year=req.base_year,
-        )
-    except CostEstPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return CepciAdjustmentCalcResponse(
-        estimated_cost=record.estimated_cost,
-        currency=record.currency,
-        cost_index_year=record.cost_index_year,
-        base_cost=record.base_cost,
-        base_year=record.base_year,
-        cepci_index_base=record.cepci_index_base,
-        cepci_index_target=record.cepci_index_target,
-        scaling_exponent=record.scaling_exponent,
-        result_id=record.cost_est_id,
-        equipment_id=record.equipment_id,
-        created_at=record.created_at,
+        estimated_cost=cepci_r.target_cost,
+        currency=req.currency,
+        cost_index_year=req.cost_index_year,
+        base_cost=req.base_cost,
+        base_year=req.base_year,
+        cepci_index_base=req.reference_cepci,
+        cepci_index_target=req.target_cepci,
+        scaling_exponent=None,
+        equipment_id=req.equipment_id,
     )
 
 
 @router.post(
     "/cost-correlation/calculate",
     response_model=CostCorrelationCalcResponse,
-    status_code=201,
+    status_code=200,
 )
 async def calculate_cost_correlation(
     req: CostCorrelationCalcRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> CostCorrelationCalcResponse:
-    """成本关联式查 CONFIG 表 + 计算（§3.2.8 第三项）。
-
-    流程：endpoint 调 ``lookup_cost_correlation`` → 返回 ``estimated_cost +
-    correlation_id`` → ``save_cost_correlation_result`` 落库。
+    """成本关联式查 CONFIG 表 + 计算（§3.2.8 第三项）—— 只算不落库。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
     """
@@ -328,34 +271,14 @@ async def calculate_cost_correlation(
     except CostCorrelationInputError as e:
         raise _to_http(e) from e
 
-    try:
-        record = await save_cost_correlation_result(
-            db,
-            equipment_id=req.equipment_id,
-            equipment_type=req.equipment_type,
-            scale_parameter=req.scale_parameter,
-            correlation_source=corr_r.correlation_id,
-            estimated_cost=corr_r.estimated_cost,
-            currency=req.currency,
-            cost_index_year=req.cost_index_year,
-            base_cost=req.base_cost,
-            base_year=req.base_year,
-        )
-    except CostEstPersistInputError as e:
-        raise _to_http(
-            CorePcsError(code=e.code, message=e.message, status=422)
-        ) from e
-
     return CostCorrelationCalcResponse(
-        estimated_cost=record.estimated_cost,
-        currency=record.currency,
-        cost_index_year=record.cost_index_year,
-        base_cost=record.base_cost,
-        base_year=record.base_year,
-        correlation_source=record.correlation_source,
-        result_id=record.cost_est_id,
-        equipment_id=record.equipment_id,
-        created_at=record.created_at,
+        estimated_cost=corr_r.estimated_cost,
+        currency=req.currency,
+        cost_index_year=req.cost_index_year,
+        base_cost=req.base_cost,
+        base_year=req.base_year,
+        correlation_source=corr_r.correlation_id,
+        equipment_id=req.equipment_id,
     )
 
 

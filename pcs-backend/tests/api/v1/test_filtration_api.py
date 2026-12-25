@@ -45,7 +45,7 @@ def _ruth_pressure_body(**overrides: Any) -> dict[str, Any]:
 async def test_ruth_constant_pressure_endpoint_201(
     grant_actor_project, strict_client, sample_user_token
 ) -> None:
-    """POST /ruth-constant-pressure/calculate 合法 body → 201 + record_hash。"""
+    """POST /ruth-constant-pressure/calculate 合法 body → 200（只算不落库）。"""
     body = _ruth_pressure_body()
 
     await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
@@ -55,17 +55,11 @@ async def test_ruth_constant_pressure_endpoint_201(
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
-    # 顶层字段
-    assert "result_id" in data and data["result_id"]
+    assert "result_id" not in data
     assert data["tag_number"] == "FIL-RP-001"
     assert data["media_type"] == "SAND"
-    assert data["sign_status"] == "DRAFT"
-    # record_hash 已 final（ADR-0028 §决策 4）
-    assert data["record_hash"] and len(data["record_hash"]) == 16, (
-        f"record_hash 应为 16 hex，实际={data['record_hash']!r}"
-    )
     # 业务字段 round-trip
     assert data["area"] == pytest.approx(1.0)
     assert data["cycle_time"] == pytest.approx(1.0)
@@ -110,7 +104,7 @@ def _ruth_rate_body(**overrides: Any) -> dict[str, Any]:
 async def test_ruth_constant_rate_endpoint_201(
     grant_actor_project, strict_client, sample_user_token
 ) -> None:
-    """POST /ruth-constant-rate/calculate 合法 body → 201 + record_hash。"""
+    """POST /ruth-constant-rate/calculate 合法 body → 200（只算不落库）。"""
     body = _ruth_rate_body()
 
     await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
@@ -120,11 +114,11 @@ async def test_ruth_constant_rate_endpoint_201(
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
+    assert "result_id" not in data
     assert data["tag_number"] == "FIL-RR-001"
     assert data["media_type"] == "ANTHRACITE"
-    assert data["record_hash"] and len(data["record_hash"]) == 16
 
 
 # ============================================================================
@@ -151,7 +145,7 @@ def _ergun_body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_ergun_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
-    """POST /ergun/calculate 合法 body → 201 + record_hash。"""
+    """POST /ergun/calculate 合法 body → 200（只算不落库）。"""
     body = _ergun_body()
 
     await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
@@ -161,12 +155,12 @@ async def test_ergun_endpoint_201(grant_actor_project, strict_client, sample_use
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
+    assert "result_id" not in data
     assert data["tag_number"] == "FIL-ERG-001"
     assert data["media_type"] == "ERGUN_PACKING"
     assert data["porosity_eps"] == pytest.approx(0.4)
-    assert data["record_hash"] and len(data["record_hash"]) == 16
 
 
 # ============================================================================

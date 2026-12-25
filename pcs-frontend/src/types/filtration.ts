@@ -81,3 +81,6 @@ export type FiltrationCreateRequest = components['schemas']['FiltrationCreateReq
 
 /** DELETE /filtration/results/{result_id} 响应：result_id + tag_number（含 __OBSOLETE_<ts> 后缀）+ sign_status（OBSOLETE）+ deleted_at。 */
 export type FiltrationDeleteResponse = components['schemas']['FiltrationDeleteResponse'];
+
+/** GET/POST /filtration/results 单条响应（契约 FiltrationResultResponse）。 */
+export type FiltrationResultResponse = components['schemas']['FiltrationResultResponse'];

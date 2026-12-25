@@ -110,3 +110,6 @@ export type FlareTipResponse = components['schemas']['FlareTipResponse'];
 /** POST /flare/results 请求体：溯源 + 隔离（mixin 必填）+ calc_type + sign_status + 18 业务字段（按 FlareSystemResult ORM 列名平铺；service ``**payload`` 喂给 ORM）。 */
 export type FlareResultCreateRequest = components['schemas']['FlareResultCreateRequest'];
 
+
+/** GET/POST /flare/results 单条响应（契约 FlareResultResponse）。 */
+export type FlareResultResponse = components['schemas']['FlareResultResponse'];

@@ -118,7 +118,7 @@ def test_cross_section_schema_documents_units() -> None:
 async def test_rect_request_still_accepted_and_extra_keys_preserved(
     grant_actor_project, strict_client, sample_user_token
 ) -> None:
-    """RECT 断面仍 201，且**未知键原样保留**（不许静默丢字段 ⇒ 不许改 hash）。"""
+    """RECT 断面仍 200，且**未知键原样保留**（未知键不许静默丢字段）。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
         "workspace_id": str(uuid.uuid4()),
@@ -138,7 +138,7 @@ async def test_rect_request_still_accepted_and_extra_keys_preserved(
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
     assert data["cross_section_json"]["bottom_width"] == 2.0
     assert data["cross_section_json"]["vendor_note"] == "keep-me", (
@@ -172,5 +172,5 @@ async def test_trap_and_circ_geometry_keys_survive(
             json=body,
             headers={"Authorization": f"Bearer {sample_user_token}"},
         )
-        assert r.status_code == 201, f"{tag} got {r.status_code}: {r.text}"
+        assert r.status_code == 200, f"{tag} got {r.status_code}: {r.text}"
         assert r.json()["cross_section_json"] == extra

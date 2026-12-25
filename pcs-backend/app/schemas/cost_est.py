@@ -102,16 +102,9 @@ class SixTenthsRuleCalcRequest(BaseModel):
 
 
 class SixTenthsRuleCalcResponse(CostEstCalcBase):
-    """POST /cost-est/six-tenths-rule/calculate 响应（201）。
+    """POST /cost-est/six-tenths-rule/calculate 响应（200，只算不落库）。"""
 
-    与 ``CostEstCalcBase`` 镜像（已含 estimated_cost/currency/cost_index_year
-    + 6 派生列）；额外填 result_id（cost_est_id）+ equipment_id +
-    created_at（CostEstResult 无 record_hash/sign_status 列）。
-    """
-
-    result_id: uuid.UUID = Field(..., description="cost_est_id（PK）")
     equipment_id: uuid.UUID = Field(..., description="设备 UUID")
-    created_at: datetime = Field(..., description="创建时间")
 
 
 class CepciAdjustmentCalcRequest(BaseModel):
@@ -131,15 +124,9 @@ class CepciAdjustmentCalcRequest(BaseModel):
 
 
 class CepciAdjustmentCalcResponse(CostEstCalcBase):
-    """POST /cost-est/cepci-adjustment/calculate 响应（201）。
+    """POST /cost-est/cepci-adjustment/calculate 响应（200，只算不落库）。"""
 
-    与 ``CostEstCalcBase`` 镜像（无 scaling_exponent 必填）；额外填
-    result_id + equipment_id + created_at。
-    """
-
-    result_id: uuid.UUID
     equipment_id: uuid.UUID
-    created_at: datetime
 
 
 class CostCorrelationCalcRequest(BaseModel):
@@ -161,11 +148,9 @@ class CostCorrelationCalcRequest(BaseModel):
 
 
 class CostCorrelationCalcResponse(CostCorrelationCalcBase):
-    """POST /cost-est/cost-correlation/calculate 响应（201）。"""
+    """POST /cost-est/cost-correlation/calculate 响应（200，只算不落库）。"""
 
-    result_id: uuid.UUID
     equipment_id: uuid.UUID
-    created_at: datetime
 
 
 # ───────────────────────────── 5 CRUD schemas ─────────────────────────

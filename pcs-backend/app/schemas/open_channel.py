@@ -129,19 +129,7 @@ class ManningCalcRequest(OpenChannelCalcBase):
 
 
 class ManningCalcResponse(OpenChannelCalcBase):
-    """POST /open-channel/manning/calculate 响应（201）。
-
-    额外含：result_id / record_hash / sign_status / created_at。
-    """
-
-    result_id: uuid.UUID = Field(..., description="open_channel_id（PK）")
-    record_hash: str | None = Field(
-        default=None,
-        description="record_hash（ADR-0028 §决策 4 reflection；16 hex）",
-    )
-    sign_status: str = Field(..., description="签审状态 9 态")
-    created_at: datetime = Field(..., description="创建时间")
-
+    """POST /open-channel/manning/calculate 响应（200，只算不落库）。"""
 
 class SectionCalcRequest(OpenChannelCalcBase):
     """POST /open-channel/section/calculate 请求。
@@ -152,13 +140,7 @@ class SectionCalcRequest(OpenChannelCalcBase):
 
 
 class SectionCalcResponse(OpenChannelCalcBase):
-    """POST /open-channel/section/calculate 响应（201）。"""
-
-    result_id: uuid.UUID = Field(..., description="open_channel_id（PK）")
-    record_hash: str | None = Field(default=None, description="record_hash（16 hex）")
-    sign_status: str = Field(..., description="签审状态 9 态")
-    created_at: datetime = Field(..., description="创建时间")
-
+    """POST /open-channel/section/calculate 响应（200，只算不落库）。"""
 
 class CriticalCalcRequest(OpenChannelCalcBase):
     """POST /open-channel/critical/calculate 请求。
@@ -168,16 +150,7 @@ class CriticalCalcRequest(OpenChannelCalcBase):
 
 
 class CriticalCalcResponse(OpenChannelCalcBase):
-    """POST /open-channel/critical/calculate 响应（201）。
-
-    额外填 critical_depth / froude_number（由 calc 派生）。
-    """
-
-    result_id: uuid.UUID = Field(..., description="open_channel_id（PK）")
-    record_hash: str | None = Field(default=None, description="record_hash（16 hex）")
-    sign_status: str = Field(..., description="签审状态 9 态")
-    created_at: datetime = Field(..., description="创建时间")
-
+    """POST /open-channel/critical/calculate 响应（200，只算不落库）。"""
 
 class JumpCalcRequest(OpenChannelCalcBase):
     """POST /open-channel/jump/calculate 请求。
@@ -188,16 +161,7 @@ class JumpCalcRequest(OpenChannelCalcBase):
 
 
 class JumpCalcResponse(OpenChannelCalcBase):
-    """POST /open-channel/jump/calculate 响应（201）。
-
-    额外填 jump_type / conjugate_depth / energy_loss。
-    """
-
-    result_id: uuid.UUID = Field(..., description="open_channel_id（PK）")
-    record_hash: str | None = Field(default=None, description="record_hash（16 hex）")
-    sign_status: str = Field(..., description="签审状态 9 态")
-    created_at: datetime = Field(..., description="创建时间")
-
+    """POST /open-channel/jump/calculate 响应（200，只算不落库）。"""
 
 # ───────────────────────────── 5 CRUD schemas ─────────────────────────
 

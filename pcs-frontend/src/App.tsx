@@ -20,6 +20,10 @@ import {
   FormulaEditorRoute,
   HeatRoute,
   MerkelRoute,
+  FlareRoute,
+  FiltrationRoute,
+  OpenChannelRoute,
+  CostEstRoute,
   ReportDefinitionListRoute,
   ReportDefinitionEditorRoute,
   ReportReviewQueueRoute,
@@ -158,6 +162,12 @@ const router = createBrowserRouter([
 
       // 设备计算（批 R · TODO-270：冷却塔 Merkel 冷却数）
       { path: 'cool-tower/merkel', element: <MerkelRoute /> },
+
+      // 工艺计算补齐：火炬系统 / 过滤 / 明渠 / 成本估算
+      { path: 'flare', element: <FlareRoute /> },
+      { path: 'filtration', element: <FiltrationRoute /> },
+      { path: 'open-channel', element: <OpenChannelRoute /> },
+      { path: 'cost-est', element: <CostEstRoute /> },
 
       // 公用工程（P7-6B 冷却水子表 / R1 §7.2 9 类水）
       { path: 'util/cooling-water', element: <CoolingWaterRoute /> },

@@ -6055,13 +6055,9 @@ export interface paths {
         put?: never;
         /**
          * Calculate Manning
-         * @description Manning 流量计算（§3.2.6 第一项）。
-         *
-         *     流程：endpoint 调 ``calc_manning_flow`` → save_manning_result service
-         *     落 OpenChannelResult 行；禁止 endpoint 直构 ORM（红线 #1）。
+         * @description Manning 流量计算（§3.2.6 第一项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-         *     BLOCKER-3 守卫：user 必须是 req.project_id 的有效 UserProject 成员。
          */
         post: operations["calculate_manning_api_v1_open_channel_manning_calculate_post"];
         delete?: never;
@@ -6081,10 +6077,9 @@ export interface paths {
         put?: never;
         /**
          * Calculate Section
-         * @description 最优水力断面（§3.2.6 第二项）。
+         * @description 最优水力断面（§3.2.6 第二项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-         *     BLOCKER-3 守卫：user 必须是 req.project_id 的有效 UserProject 成员。
          */
         post: operations["calculate_section_api_v1_open_channel_section_calculate_post"];
         delete?: never;
@@ -6104,10 +6099,9 @@ export interface paths {
         put?: never;
         /**
          * Calculate Critical
-         * @description 临界水深 + Froude 数（§3.2.6 第三项）。
+         * @description 临界水深 + Froude 数（§3.2.6 第三项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-         *     BLOCKER-3 守卫：user 必须是 req.project_id 的有效 UserProject 成员。
          */
         post: operations["calculate_critical_api_v1_open_channel_critical_calculate_post"];
         delete?: never;
@@ -6127,10 +6121,9 @@ export interface paths {
         put?: never;
         /**
          * Calculate Jump
-         * @description 水跃 Bélanger + 能量损失 + 跃型判定（§3.2.6 第四项）。
+         * @description 水跃 Bélanger + 能量损失 + 跃型判定（§3.2.6 第四项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-         *     BLOCKER-3 守卫：user 必须是 req.project_id 的有效 UserProject 成员。
          */
         post: operations["calculate_jump_api_v1_open_channel_jump_calculate_post"];
         delete?: never;
@@ -6221,11 +6214,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate Ruth Constant Pressure
-         * @description Ruth 恒压过滤计算（§3.2.7 第一项）。
-         *
-         *     流程：endpoint 调 ``calc_ruth_constant_pressure`` → save_ruth_constant_
-         *     pressure_result service 落 FiltrationResult 行；禁止 endpoint 直构 ORM
-         *     （红线 #1）。
+         * @description Ruth 恒压过滤计算（§3.2.7 第一项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
          */
@@ -6247,7 +6236,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate Ruth Constant Rate
-         * @description Ruth 恒速过滤计算（§3.2.7 第二项）。
+         * @description Ruth 恒速过滤计算（§3.2.7 第二项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
          */
@@ -6269,7 +6258,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate Ergun
-         * @description Ergun 介质阻力计算（§3.2.7 第三项 — 深层过滤）。
+         * @description Ergun 介质阻力计算（§3.2.7 第三项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
          */
@@ -6357,14 +6346,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate Six Tenths Rule
-         * @description 六十法则 + CEPCI 联合计算（§3.2.8 第一项 + 第二项）。
-         *
-         *     流程：
-         *     1. endpoint 调 ``calc_six_tenths_rule``（输入 reference_cost + ratio +
-         *        scaling_exponent → target_cost）
-         *     2. 调 ``calc_cepci_adjustment``（CEPCI 时间/通胀调整 → final estimated_cost）
-         *     3. ``save_six_tenths_rule_result`` service 层构造 CostEstResult 行；
-         *        禁止 endpoint 直构 ORM（红线 #1）
+         * @description 六十法则 + CEPCI 联合计算（§3.2.8 第一、二项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
          */
@@ -6386,7 +6368,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate Cepci Adjustment
-         * @description CEPCI 时间/通胀调整（§3.2.8 第二项 — 不含 60 法则）。
+         * @description CEPCI 时间/通胀调整（§3.2.8 第二项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
          */
@@ -6408,10 +6390,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate Cost Correlation
-         * @description 成本关联式查 CONFIG 表 + 计算（§3.2.8 第三项）。
-         *
-         *     流程：endpoint 调 ``lookup_cost_correlation`` → 返回 ``estimated_cost +
-         *     correlation_id`` → ``save_cost_correlation_result`` 落库。
+         * @description 成本关联式查 CONFIG 表 + 计算（§3.2.8 第三项）—— 只算不落库。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
          */
@@ -9201,10 +9180,7 @@ export interface components {
         };
         /**
          * CepciAdjustmentCalcResponse
-         * @description POST /cost-est/cepci-adjustment/calculate 响应（201）。
-         *
-         *     与 ``CostEstCalcBase`` 镜像（无 scaling_exponent 必填）；额外填
-         *     result_id + equipment_id + created_at。
+         * @description POST /cost-est/cepci-adjustment/calculate 响应（200，只算不落库）。
          */
         CepciAdjustmentCalcResponse: {
             /**
@@ -9250,20 +9226,10 @@ export interface components {
              */
             scaling_exponent?: number | null;
             /**
-             * Result Id
-             * Format: uuid
-             */
-            result_id: string;
-            /**
              * Equipment Id
              * Format: uuid
              */
             equipment_id: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
         };
         /**
          * ChangeActionRequest
@@ -10464,7 +10430,7 @@ export interface components {
         };
         /**
          * CostCorrelationCalcResponse
-         * @description POST /cost-est/cost-correlation/calculate 响应（201）。
+         * @description POST /cost-est/cost-correlation/calculate 响应（200，只算不落库）。
          */
         CostCorrelationCalcResponse: {
             /** Estimated Cost */
@@ -10486,20 +10452,10 @@ export interface components {
             /** Correlation Source */
             correlation_source?: string | null;
             /**
-             * Result Id
-             * Format: uuid
-             */
-            result_id: string;
-            /**
              * Equipment Id
              * Format: uuid
              */
             equipment_id: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
         };
         /**
          * CostEstCreateRequest
@@ -10985,9 +10941,7 @@ export interface components {
         };
         /**
          * CriticalCalcResponse
-         * @description POST /open-channel/critical/calculate 响应（201）。
-         *
-         *     额外填 critical_depth / froude_number（由 calc 派生）。
+         * @description POST /open-channel/critical/calculate 响应（200，只算不落库）。
          */
         CriticalCalcResponse: {
             /**
@@ -11069,28 +11023,6 @@ export interface components {
              * @description m 水跃能量损失
              */
             energy_loss?: number | null;
-            /**
-             * Result Id
-             * Format: uuid
-             * @description open_channel_id（PK）
-             */
-            result_id: string;
-            /**
-             * Record Hash
-             * @description record_hash（16 hex）
-             */
-            record_hash?: string | null;
-            /**
-             * Sign Status
-             * @description 签审状态 9 态
-             */
-            sign_status: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description 创建时间
-             */
-            created_at: string;
         };
         /**
          * CurvePointRequest
@@ -12815,9 +12747,7 @@ export interface components {
         };
         /**
          * ErgunCalcResponse
-         * @description POST /filtration/ergun/calculate 响应（201）。
-         *
-         *     额外填 permeability_k / porosity_eps（calc 派生）。
+         * @description POST /filtration/ergun/calculate 响应（200，只算不落库）。
          */
         ErgunCalcResponse: {
             /**
@@ -12882,28 +12812,6 @@ export interface components {
              * @description m/s 过滤速率
              */
             filter_velocity?: number | null;
-            /**
-             * Result Id
-             * Format: uuid
-             * @description filter_id（PK）
-             */
-            result_id: string;
-            /**
-             * Record Hash
-             * @description record_hash（16 hex）
-             */
-            record_hash?: string | null;
-            /**
-             * Sign Status
-             * @description 签审状态 9 态
-             */
-            sign_status: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description 创建时间
-             */
-            created_at: string;
         };
         /**
          * ErrorCodeItem
@@ -15565,9 +15473,7 @@ export interface components {
         };
         /**
          * JumpCalcResponse
-         * @description POST /open-channel/jump/calculate 响应（201）。
-         *
-         *     额外填 jump_type / conjugate_depth / energy_loss。
+         * @description POST /open-channel/jump/calculate 响应（200，只算不落库）。
          */
         JumpCalcResponse: {
             /**
@@ -15649,28 +15555,6 @@ export interface components {
              * @description m 水跃能量损失
              */
             energy_loss?: number | null;
-            /**
-             * Result Id
-             * Format: uuid
-             * @description open_channel_id（PK）
-             */
-            result_id: string;
-            /**
-             * Record Hash
-             * @description record_hash（16 hex）
-             */
-            record_hash?: string | null;
-            /**
-             * Sign Status
-             * @description 签审状态 9 态
-             */
-            sign_status: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description 创建时间
-             */
-            created_at: string;
         };
         /**
          * KodInfo
@@ -16187,9 +16071,7 @@ export interface components {
         };
         /**
          * ManningCalcResponse
-         * @description POST /open-channel/manning/calculate 响应（201）。
-         *
-         *     额外含：result_id / record_hash / sign_status / created_at。
+         * @description POST /open-channel/manning/calculate 响应（200，只算不落库）。
          */
         ManningCalcResponse: {
             /**
@@ -16271,28 +16153,6 @@ export interface components {
              * @description m 水跃能量损失
              */
             energy_loss?: number | null;
-            /**
-             * Result Id
-             * Format: uuid
-             * @description open_channel_id（PK）
-             */
-            result_id: string;
-            /**
-             * Record Hash
-             * @description record_hash（ADR-0028 §决策 4 reflection；16 hex）
-             */
-            record_hash?: string | null;
-            /**
-             * Sign Status
-             * @description 签审状态 9 态
-             */
-            sign_status: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description 创建时间
-             */
-            created_at: string;
         };
         /**
          * ManualAdjustRequest
@@ -20992,9 +20852,7 @@ export interface components {
         };
         /**
          * RuthConstantPressureCalcResponse
-         * @description POST /filtration/ruth-constant-pressure/calculate 响应（201）。
-         *
-         *     额外含：result_id / record_hash / sign_status / created_at。
+         * @description POST /filtration/ruth-constant-pressure/calculate 响应（200，只算不落库）。
          */
         RuthConstantPressureCalcResponse: {
             /**
@@ -21059,28 +20917,6 @@ export interface components {
              * @description m/s 过滤速率
              */
             filter_velocity?: number | null;
-            /**
-             * Result Id
-             * Format: uuid
-             * @description filter_id（PK）
-             */
-            result_id: string;
-            /**
-             * Record Hash
-             * @description record_hash（ADR-0028 §决策 4 reflection；16 hex）
-             */
-            record_hash?: string | null;
-            /**
-             * Sign Status
-             * @description 签审状态 9 态
-             */
-            sign_status: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description 创建时间
-             */
-            created_at: string;
         };
         /**
          * RuthConstantRateCalcRequest
@@ -21154,7 +20990,7 @@ export interface components {
         };
         /**
          * RuthConstantRateCalcResponse
-         * @description POST /filtration/ruth-constant-rate/calculate 响应（201）。
+         * @description POST /filtration/ruth-constant-rate/calculate 响应（200，只算不落库）。
          */
         RuthConstantRateCalcResponse: {
             /**
@@ -21219,28 +21055,6 @@ export interface components {
              * @description m/s 过滤速率
              */
             filter_velocity?: number | null;
-            /**
-             * Result Id
-             * Format: uuid
-             * @description filter_id（PK）
-             */
-            result_id: string;
-            /**
-             * Record Hash
-             * @description record_hash（16 hex）
-             */
-            record_hash?: string | null;
-            /**
-             * Sign Status
-             * @description 签审状态 9 态
-             */
-            sign_status: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description 创建时间
-             */
-            created_at: string;
         };
         /**
          * SafetyResult
@@ -21488,7 +21302,7 @@ export interface components {
         };
         /**
          * SectionCalcResponse
-         * @description POST /open-channel/section/calculate 响应（201）。
+         * @description POST /open-channel/section/calculate 响应（200，只算不落库）。
          */
         SectionCalcResponse: {
             /**
@@ -21570,28 +21384,6 @@ export interface components {
              * @description m 水跃能量损失
              */
             energy_loss?: number | null;
-            /**
-             * Result Id
-             * Format: uuid
-             * @description open_channel_id（PK）
-             */
-            result_id: string;
-            /**
-             * Record Hash
-             * @description record_hash（16 hex）
-             */
-            record_hash?: string | null;
-            /**
-             * Sign Status
-             * @description 签审状态 9 态
-             */
-            sign_status: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description 创建时间
-             */
-            created_at: string;
         };
         /**
          * SegmentReq
@@ -22258,11 +22050,7 @@ export interface components {
         };
         /**
          * SixTenthsRuleCalcResponse
-         * @description POST /cost-est/six-tenths-rule/calculate 响应（201）。
-         *
-         *     与 ``CostEstCalcBase`` 镜像（已含 estimated_cost/currency/cost_index_year
-         *     + 6 派生列）；额外填 result_id（cost_est_id）+ equipment_id +
-         *     created_at（CostEstResult 无 record_hash/sign_status 列）。
+         * @description POST /cost-est/six-tenths-rule/calculate 响应（200，只算不落库）。
          */
         SixTenthsRuleCalcResponse: {
             /**
@@ -22308,23 +22096,11 @@ export interface components {
              */
             scaling_exponent?: number | null;
             /**
-             * Result Id
-             * Format: uuid
-             * @description cost_est_id（PK）
-             */
-            result_id: string;
-            /**
              * Equipment Id
              * Format: uuid
              * @description 设备 UUID
              */
             equipment_id: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description 创建时间
-             */
-            created_at: string;
         };
         /**
          * SizingInputSchema
@@ -39465,7 +39241,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -39500,7 +39276,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -39535,7 +39311,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -39570,7 +39346,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -39788,7 +39564,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -39823,7 +39599,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -39858,7 +39634,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -40076,7 +39852,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -40111,7 +39887,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -40146,7 +39922,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -83,7 +83,7 @@ def _six_tenths_body(equipment_id: uuid.UUID, **overrides: Any) -> dict[str, Any
 async def test_six_tenths_rule_endpoint_201(
     strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
-    """POST /six-tenths-rule/calculate 合法 body → 201 + result_id。"""
+    """POST /six-tenths-rule/calculate 合法 body → 200（只算不落库）。"""
     equipment_id = uuid.uuid4()
     eq = await _ensure_equipment(db, equipment_id)
     await grant_actor_project("test-user", eq.project_id)
@@ -93,10 +93,9 @@ async def test_six_tenths_rule_endpoint_201(
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
-    # 顶层字段
-    assert "result_id" in data and data["result_id"]
+    assert "result_id" not in data
     assert data["equipment_id"] == str(equipment_id)
     # 业务字段 round-trip
     assert data["estimated_cost"] == pytest.approx(10909.09)
@@ -143,7 +142,7 @@ def _cepci_body(equipment_id: uuid.UUID, **overrides: Any) -> dict[str, Any]:
 async def test_cepci_adjustment_endpoint_201(
     strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
-    """POST /cepci-adjustment/calculate 合法 body → 201 + result_id。"""
+    """POST /cepci-adjustment/calculate 合法 body → 200（只算不落库）。"""
     equipment_id = uuid.uuid4()
     eq = await _ensure_equipment(db, equipment_id)
     await grant_actor_project("test-user", eq.project_id)
@@ -153,9 +152,9 @@ async def test_cepci_adjustment_endpoint_201(
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
-    assert "result_id" in data and data["result_id"]
+    assert "result_id" not in data
     assert data["equipment_id"] == str(equipment_id)
     assert data["cepci_index_base"] == pytest.approx(550.0)
     assert data["cepci_index_target"] == pytest.approx(600.0)
@@ -186,7 +185,7 @@ def _cost_correlation_body(
 async def test_cost_correlation_endpoint_201(
     strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
-    """POST /cost-correlation/calculate 合法 body → 201 + result_id。"""
+    """POST /cost-correlation/calculate 合法 body → 200（只算不落库）。"""
     equipment_id = uuid.uuid4()
     eq = await _ensure_equipment(db, equipment_id)
     await grant_actor_project("test-user", eq.project_id)
@@ -196,9 +195,9 @@ async def test_cost_correlation_endpoint_201(
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
-    assert "result_id" in data and data["result_id"]
+    assert "result_id" not in data
     assert data["equipment_id"] == str(equipment_id)
     assert data["correlation_source"] == "CC-TOWER-v1"
 

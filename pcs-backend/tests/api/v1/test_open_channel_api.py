@@ -44,7 +44,7 @@ def _manning_body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_manning_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
-    """POST /manning/calculate 合法 body → 201 + ManningCalcResponse（record_hash 已设）。"""
+    """POST /manning/calculate 合法 body → 200（只算不落库）。"""
     body = _manning_body()
 
     await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
@@ -54,17 +54,11 @@ async def test_manning_endpoint_201(grant_actor_project, strict_client, sample_u
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
-    # 顶层字段
-    assert "result_id" in data and data["result_id"]
+    assert "result_id" not in data
     assert data["tag_number"] == "OC-M-001"
     assert data["channel_type"] == "RECT"
-    assert data["sign_status"] == "DRAFT"
-    # record_hash 已 final（ADR-0028 §决策 4）
-    assert data["record_hash"] and len(data["record_hash"]) == 16, (
-        f"record_hash 应为 16 hex，实际={data['record_hash']!r}"
-    )
     # 业务字段 round-trip（calc 派生值）
     assert data["flow_rate"] == pytest.approx(3.0648, abs=1e-3)
     assert data["depth"] == pytest.approx(1.0)
@@ -110,7 +104,7 @@ def _section_body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_section_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
-    """POST /section/calculate 合法 body → 201 + record_hash。"""
+    """POST /section/calculate 合法 body → 200（只算不落库）。"""
     body = _section_body()
 
     await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
@@ -120,10 +114,10 @@ async def test_section_endpoint_201(grant_actor_project, strict_client, sample_u
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
+    assert "result_id" not in data
     assert data["tag_number"] == "OC-S-001"
-    assert data["record_hash"] and len(data["record_hash"]) == 16
 
 
 # ============================================================================
@@ -150,7 +144,7 @@ def _critical_body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_critical_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
-    """POST /critical/calculate → 201 + critical_depth / froude_number 派生。"""
+    """POST /critical/calculate → 200 + critical_depth / froude_number 派生。"""
     body = _critical_body()
 
     await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
@@ -160,7 +154,7 @@ async def test_critical_endpoint_201(grant_actor_project, strict_client, sample_
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
     assert data["critical_depth"] is not None
     assert data["froude_number"] is not None
@@ -190,7 +184,7 @@ def _jump_body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_jump_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
-    """POST /jump/calculate → 201 + jump_type / conjugate_depth / energy_loss。"""
+    """POST /jump/calculate → 200 + jump_type / conjugate_depth / energy_loss。"""
     body = _jump_body()
 
     await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
@@ -200,8 +194,9 @@ async def test_jump_endpoint_201(grant_actor_project, strict_client, sample_user
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
+    assert "result_id" not in data
     assert data["jump_type"] == "WEAK"
     assert data["conjugate_depth"] is not None
     assert data["energy_loss"] is not None

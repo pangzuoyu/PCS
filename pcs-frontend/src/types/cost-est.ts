@@ -84,3 +84,6 @@ export type CostEstCreateRequest = components['schemas']['CostEstCreateRequest']
 
 /** DELETE /cost-est/results/{result_id} 响应：物理删除（无 OBSOLETE 态）；含 result_id + equipment_id + deleted_at。 */
 export type CostEstDeleteResponse = components['schemas']['CostEstDeleteResponse'];
+
+/** GET/POST /cost-est/results 单条响应（契约 CostEstResultResponse）。 */
+export type CostEstResultResponse = components['schemas']['CostEstResultResponse'];

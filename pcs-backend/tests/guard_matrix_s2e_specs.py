@@ -337,7 +337,7 @@ def _cost_est_specs() -> list[S2Spec]:
     ⚠️ **守卫从「别的记录」反查项目**（`_guard_by_equipment` ⇒
     `EquipmentList.project_id`）⇒ ⇒ ⇒ 主记录 = `EquipmentList`
     ⇒ ⇒ ⇒ 请求体里的 `equipment_id` = **主记录的 PK**（`body_from_pk`）。
-    ⚠️ **设备不存在 ⇒ 守卫放行**（存在性是 service 的 422）
+    ⚠️ **设备不存在 ⇒ 422 `COST_EST_EQUIPMENT_NOT_FOUND`**
     ⇒ ⇒ ⇒ 设备**必须**真的在 ⇒ ⇒ ⇒ 否则守卫**恒绿**（断言假绿）。
     ⚠️ **写面是 `CostEstResult`**（不是种子那张表）⇒ ⇒ ⇒
     `zero_write_model=CostEstResult` + `row+count`。
@@ -358,13 +358,13 @@ def _cost_est_specs() -> list[S2Spec]:
         "body_from_pk": ("equipment_id",),
         "zero_write": "row+count",
         "zero_write_model": CostEstResult,
-        "positive_status": 201,
     }
     return [
         S2Spec(
             method="POST",
             path="/cost-est/six-tenths-rule/calculate",
             param="",
+            positive_status=200,
             body={
                 "reference_cost": 1000.0,
                 "reference_cepci": 100.0,
@@ -378,6 +378,7 @@ def _cost_est_specs() -> list[S2Spec]:
             method="POST",
             path="/cost-est/cepci-adjustment/calculate",
             param="",
+            positive_status=200,
             body={
                 "reference_cost": 1000.0,
                 "reference_cepci": 100.0,
@@ -390,6 +391,7 @@ def _cost_est_specs() -> list[S2Spec]:
             method="POST",
             path="/cost-est/cost-correlation/calculate",
             param="",
+            positive_status=200,
             body={
                 "equipment_type": "PUMP",
                 "scale_parameter": 1.5,
@@ -402,6 +404,7 @@ def _cost_est_specs() -> list[S2Spec]:
             method="POST",
             path="/cost-est/results",
             param="",
+            positive_status=201,
             body={"estimated_cost": 1000.0},
             **common,
         ),
