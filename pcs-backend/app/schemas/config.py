@@ -54,6 +54,9 @@ class CreateAssetRequest(BaseModel):
     name: str = Field(
         ..., min_length=1, max_length=200, description="资产名称（公司内唯一）"
     )
+    content_json: dict[str, JsonValue] | None = Field(
+        None, description="首个版本的内容 JSON（缺省为空对象）"
+    )
 
 
 class AssetResponse(BaseModel):
@@ -96,6 +99,9 @@ class ForkVersionRequest(BaseModel):
     """POST /assets/{id}/fork 请求体。"""
 
     change_note: str | None = Field(None, max_length=500, description="分叉说明")
+    content_json: dict[str, JsonValue] | None = Field(
+        None, description="新版本内容 JSON（缺省复制当前版本）"
+    )
 
 
 class VersionResponse(BaseModel):

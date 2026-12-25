@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import { Alert, Input, Modal, Typography } from 'antd';
+import { Alert, Button, Input, Modal, Select, Space, Typography } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { handleSessionOver } from '../api/client';
@@ -59,6 +59,7 @@ import { ApprovalPanelPage, type PendingApproval } from './config/ApprovalPanelP
 import { AssetListPage } from './config/AssetListPage';
 import { CoefficientTableEditorPage } from './config/CoefficientTableEditorPage';
 import { FormulaEditor, FormulaEditorPage } from './config/FormulaEditorPage';
+import { contentToFormula, emptyFormula, formulaToContent } from './config/formulaMapping';
 import { ProjectTemplatePage } from './config/ProjectTemplatePage';
 import { TemplateFilePage } from './config/TemplateFilePage';
 import { FlashComputePage } from './flash/FlashComputePage';
@@ -397,21 +398,174 @@ export function ProjectTemplateRoute(): JSX.Element {
 export function CoefficientEditorRoute(): JSX.Element {
   return <CoefficientTableEditorPage rows={[]} />;
 }
+const EMPTY_FORMULA: FormulaEditor = emptyFormula();
+
 export function FormulaEditorRoute(): JSX.Element {
-  // 曾经写 `const stub = {} as FormulaEditor` —— `as` 骗过 TS 编译，但运行时
-  // expression 是 undefined，页面渲染时 `.replace` 抛错，整块落进 ErrorBoundary。
-  // 这里给一个**形状完整**的空公式：类型诚实，页面也能正常渲染出待填状态。
-  const empty: FormulaEditor = {
-    formula_id: '',
-    name: '',
-    module: '',
-    expression: '',
-    params: [],
-    preconditions: [],
-    standard_source: '',
-    test_cases: [],
-  };
-  return <FormulaEditorPage formula={empty} />;
+  const {
+    data: assets,
+    error: listError,
+    reload: reloadAssets,
+  } = useFetch<ConfigAsset[]>('/api/v1/config/assets?category=CATEGORY_2', []);
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [creatingNew, setCreatingNew] = useState(false);
+  const [loadedStatus, setLoadedStatus] = useState<string>('');
+  const [detailTick, setDetailTick] = useState(0);
+  const [pageKey, setPageKey] = useState(0);
+  const [formula, setFormula] = useState<FormulaEditor>(EMPTY_FORMULA);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // 列表到位后默认选中第一条公式（用户点「新建公式」时不自动选）。
+  useEffect(() => {
+    if (!creatingNew && !selectedId && assets.length > 0) {
+      setSelectedId(assets[0].asset_id);
+    }
+  }, [assets, selectedId, creatingNew]);
+
+  useEffect(() => {
+    if (creatingNew || !selectedId) return;
+    let cancelled = false;
+    setLoadError(null);
+    void (async () => {
+      try {
+        const detail = await configAssetsApi.detail(selectedId);
+        if (cancelled) return;
+        const current =
+          detail.versions.find((v) => v.version_code === detail.asset.current_version) ??
+          detail.versions[0];
+        setFormula(contentToFormula(selectedId, detail.asset.name, current?.content_json));
+        setLoadedStatus(detail.asset.status);
+        setPageKey((k) => k + 1);
+      } catch (err) {
+        if (cancelled) return;
+        const env = extractPcsError(err);
+        setLoadError(env?.message ?? '加载公式失败');
+        setFormula(EMPTY_FORMULA);
+        setLoadedStatus('');
+        setPageKey((k) => k + 1);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, creatingNew, detailTick]);
+
+  async function save(next: FormulaEditor): Promise<void> {
+    setSaveError(null);
+    setSavedNote(null);
+    const name = next.name.trim();
+    if (!name) {
+      setSaveError('请填写公式名称');
+      return;
+    }
+    setSaving(true);
+    try {
+      const content = formulaToContent(next);
+      if (creatingNew || !selectedId) {
+        const created = await configAssetsApi.createAsset('CATEGORY_2', name, content);
+        setCreatingNew(false);
+        setSelectedId(created.asset_id);
+        setLoadedStatus(created.status);
+        setSavedNote(`已创建公式 ${name}（${created.current_version ?? 'v1'}）`);
+      } else if (loadedStatus === 'PUBLISHED') {
+        const version = await configAssetsApi.forkVersion(selectedId, content);
+        setSavedNote(`已分叉新版本 ${version.version_code}`);
+        setDetailTick((t) => t + 1);
+      } else {
+        const version = await configAssetsApi.createVersion(selectedId, content);
+        setSavedNote(`已保存为 ${version.version_code}`);
+        setDetailTick((t) => t + 1);
+      }
+      reloadAssets();
+    } catch (err) {
+      const env = extractPcsError(err);
+      setSaveError(
+        isPermissionError(err)
+          ? (env?.message ?? '权限不足：无法保存公式')
+          : (env?.message ?? '保存失败'),
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div>
+      <Space style={{ marginBottom: 12 }} wrap>
+        <Select
+          data-testid="formula-asset-select"
+          style={{ width: 280 }}
+          placeholder="选择公式"
+          value={creatingNew ? undefined : selectedId || undefined}
+          onChange={(id: string) => {
+            setCreatingNew(false);
+            setSelectedId(id);
+            setFormula(EMPTY_FORMULA);
+            setSaveError(null);
+            setSavedNote(null);
+          }}
+          options={assets.map((a) => ({ value: a.asset_id, label: a.name }))}
+        />
+        <Button
+          data-testid="formula-new-btn"
+          onClick={() => {
+            setCreatingNew(true);
+            setSelectedId('');
+            setFormula(EMPTY_FORMULA);
+            setLoadedStatus('');
+            setLoadError(null);
+            setSaveError(null);
+            setSavedNote(null);
+            setPageKey((k) => k + 1);
+          }}
+        >
+          新建公式
+        </Button>
+        {!creatingNew && selectedId && loadedStatus && (
+          <Typography.Text type="secondary" data-testid="formula-status">
+            当前状态：{loadedStatus}
+          </Typography.Text>
+        )}
+        {saving && <Typography.Text type="secondary">保存中…</Typography.Text>}
+      </Space>
+      {listError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={`加载公式列表失败：${listError}`}
+        />
+      )}
+      {loadError && (
+        <Alert type="error" showIcon style={{ marginBottom: 12 }} message={loadError} />
+      )}
+      {saveError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          data-testid="formula-save-error"
+          message={saveError}
+        />
+      )}
+      {savedNote && (
+        <Alert
+          type="success"
+          showIcon
+          style={{ marginBottom: 12 }}
+          data-testid="formula-saved-note"
+          message={savedNote}
+        />
+      )}
+      <FormulaEditorPage
+        key={`${creatingNew ? 'new' : selectedId}:${pageKey}`}
+        formula={formula}
+        onSave={(f) => void save(f)}
+      />
+    </div>
+  );
 }
 export function TemplateFileRoute(): JSX.Element {
   return <TemplateFilePage templates={[]} />;

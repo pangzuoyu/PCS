@@ -239,6 +239,7 @@ async def create_asset(
             category=req.category,
             name=req.name,
             actor=user.user_id,
+            content_json=req.content_json,
         )
     return AssetResponse.model_validate(asset)
 
@@ -302,6 +303,7 @@ async def fork_version(
             change_note=req.change_note,
             formula_version=src_formula_version,
             actor=user.user_id,
+            content_json=req.content_json,
         )
     return VersionResponse.model_validate(version)
 

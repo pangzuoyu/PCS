@@ -108,10 +108,26 @@ let rows: ConfigAsset[] = seedAssets.map((r) => ({ ...r }));
  */
 const approvals = new Map<string, number>();
 
+/** 各版本内容（`assetId:versionCode` → content_json；保存/分叉时写入）。 */
+const contents = new Map<string, Record<string, unknown>>();
+
 /** 复位（测试用 · 与 `src/mocks/store.ts::resetMockStores` 同一份纪律）。 */
 export function resetConfigAssetMocks(): void {
   rows = seedAssets.map((r) => ({ ...r }));
   approvals.clear();
+  contents.clear();
+}
+
+/** 取某资产某版本的内容（缺省给可读占位）。 */
+function contentOf(row: ConfigAsset, code: string): Record<string, unknown> {
+  return contents.get(`${row.asset_id}:${code}`) ?? { name: row.name, version: code };
+}
+
+/** 生成新版本号（v1/v2/... 续号）。 */
+function nextVersionCode(row: ConfigAsset): string {
+  const current = row.current_version ?? 'v1';
+  const num = Number(current.replace(/^v/i, ''));
+  return `v${Number.isFinite(num) && num >= 1 ? num + 1 : 1}`;
 }
 
 /** 当前行（**只读快照**）—— 供 `GET /api/v1/config/assets` 的 handler 读取。 */
@@ -218,7 +234,7 @@ function detailVersions(row: ConfigAsset): Array<{
     asset_id: row.asset_id,
     version_code: code,
     status: i === 0 ? row.status : 'APPROVED',
-    content_json: { name: row.name, version: code },
+    content_json: contentOf(row, code),
     parent_version_id: null,
     change_note: i === 0 ? '当前版本' : '上一版本',
     created_by: 'mock-user',
@@ -276,5 +292,112 @@ export const configApprovalMockHandlers = [
     const updated: ConfigAsset = { ...row, status: 'DRAFT' };
     rows = rows.map((r) => (r.asset_id === row.asset_id ? updated : r));
     return HttpResponse.json(updated);
+  }),
+];
+
+/** 公式编辑器等页面的保存端点（新建资产 / 新版本 / 分叉；dev-only）。 */
+export const configAssetAuthoringMockHandlers = [
+  http.post('/api/v1/config/assets', async ({ request }) => {
+    const denied = requireMockRole(request, ASSET_EDIT_ROLES);
+    if (denied) return denied;
+    const body = (await request.json().catch(() => ({}))) as {
+      category?: ConfigAsset['category'];
+      name?: string;
+      content_json?: Record<string, unknown>;
+    };
+    const assetId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `00000000-0000-4000-8000-${crypto.randomUUID().slice(-12)}`
+        : `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, '0')}`;
+    const row: ConfigAsset = {
+      asset_id: assetId,
+      category: body.category ?? 'CATEGORY_2',
+      asset_subtype: null,
+      name: body.name ?? '未命名资产',
+      status: 'DRAFT',
+      current_version: 'v1',
+    };
+    rows = [...rows, row];
+    contents.set(`${assetId}:v1`, body.content_json ?? {});
+    return HttpResponse.json(row, { status: 201 });
+  }),
+  http.post('/api/v1/config/assets/:asset_id/versions', async ({ request, params }) => {
+    const denied = requireMockRole(request, ASSET_EDIT_ROLES);
+    if (denied) return denied;
+    const row = rows.find((r) => r.asset_id === params.asset_id);
+    if (!row) {
+      return HttpResponse.json(
+        errorEnvelope(CONFIG_ERROR_CODES.not_found, `未找到 asset ${params.asset_id}`),
+        { status: 404 },
+      );
+    }
+    if (row.status === 'PUBLISHED') {
+      return HttpResponse.json(
+        errorEnvelope(CONFIG_ERROR_CODES.bad_transition, 'PUBLISHED asset 必须用 /fork 创建新版本'),
+        { status: 409 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      content_json?: Record<string, unknown>;
+    };
+    const code = nextVersionCode(row);
+    contents.set(`${row.asset_id}:${code}`, body.content_json ?? {});
+    const updated: ConfigAsset = { ...row, current_version: code };
+    rows = rows.map((r) => (r.asset_id === row.asset_id ? updated : r));
+    return HttpResponse.json(
+      {
+        version_id: `${row.asset_id}-${code}`,
+        asset_id: row.asset_id,
+        version_code: code,
+        status: 'DRAFT',
+        content_json: body.content_json ?? {},
+        parent_version_id: `${row.asset_id}-${row.current_version ?? 'v1'}`,
+        change_note: null,
+        created_by: 'mock-user',
+        created_at: new Date().toISOString(),
+      },
+      { status: 201 },
+    );
+  }),
+  http.post('/api/v1/config/assets/:asset_id/fork', async ({ request, params }) => {
+    const denied = requireMockRole(request, ASSET_EDIT_ROLES);
+    if (denied) return denied;
+    const row = rows.find((r) => r.asset_id === params.asset_id);
+    if (!row) {
+      return HttpResponse.json(
+        errorEnvelope(CONFIG_ERROR_CODES.not_found, `未找到 asset ${params.asset_id}`),
+        { status: 404 },
+      );
+    }
+    if (row.status !== 'PUBLISHED') {
+      return HttpResponse.json(
+        errorEnvelope(CONFIG_ERROR_CODES.bad_transition, '只能 fork PUBLISHED 版本'),
+        { status: 409 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      content_json?: Record<string, unknown>;
+      change_note?: string | null;
+    };
+    const code = nextVersionCode(row);
+    const content =
+      body.content_json ?? contentOf(row, row.current_version ?? 'v1');
+    contents.set(`${row.asset_id}:${code}`, content);
+    const updated: ConfigAsset = { ...row, current_version: code, status: 'DRAFT' };
+    rows = rows.map((r) => (r.asset_id === row.asset_id ? updated : r));
+    return HttpResponse.json(
+      {
+        version_id: `${row.asset_id}-${code}`,
+        asset_id: row.asset_id,
+        version_code: code,
+        status: 'DRAFT',
+        content_json: content,
+        parent_version_id: `${row.asset_id}-${row.current_version ?? 'v1'}`,
+        change_note: body.change_note ?? null,
+        created_by: 'mock-user',
+        created_at: new Date().toISOString(),
+      },
+      { status: 201 },
+    );
   }),
 ];

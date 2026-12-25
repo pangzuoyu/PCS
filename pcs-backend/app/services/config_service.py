@@ -83,6 +83,7 @@ class ConfigService:
         category: str,
         name: str,
         actor: UUID,
+        content_json: dict[str, Any] | None = None,
     ) -> ConfigAsset:
         """插入一行 DRAFT ConfigAsset + 首个 ConfigVersion。
 
@@ -99,7 +100,7 @@ class ConfigService:
         version = ConfigVersion(
             asset_id=asset.asset_id,
             version_code="v1",
-            content_json={},
+            content_json=content_json if content_json is not None else {},
             status=ConfigStatus.DRAFT.value,
         )
         self.session.add(version)
@@ -180,6 +181,7 @@ class ConfigService:
         change_note: str | None = None,
         formula_version: str | None = None,
         actor: UUID,
+        content_json: dict[str, Any] | None = None,
     ) -> ConfigVersion:
         """从 PUBLISHED asset 的当前版本 fork 出新 DRAFT ConfigVersion。
 
@@ -209,7 +211,11 @@ class ConfigService:
             version_code=new_code,
             parent_version_id=current_row.version_id if current_row else None,
             change_note=change_note,
-            content_json=dict(current_row.content_json or {}) if current_row else {},
+            content_json=(
+                content_json
+                if content_json is not None
+                else (dict(current_row.content_json or {}) if current_row else {})
+            ),
             status=ConfigStatus.DRAFT.value,
         )
         self.session.add(new_version)

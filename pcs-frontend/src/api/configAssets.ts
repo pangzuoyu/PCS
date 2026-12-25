@@ -16,6 +16,7 @@
 import { api } from './client';
 import type { ConfigFlowAction } from '../constants/configStateMachine';
 import type { components } from '../types/api';
+import type { ConfigCategory } from '../types/configAsset';
 
 export type ConfigAssetResponse = components['schemas']['AssetResponse'];
 
@@ -79,5 +80,43 @@ export const configAssetsApi = {
         `/config/assets/${assetId}/reject`,
         comment ? { comment } : undefined,
       )
+      .then((r) => r.data),
+
+  /** 新建配置资产（首版内容随请求写入）。 */
+  createAsset: (
+    category: ConfigCategory,
+    name: string,
+    contentJson?: Record<string, unknown>,
+  ): Promise<ConfigAssetResponse> =>
+    api
+      .post<ConfigAssetResponse>('/config/assets', {
+        category,
+        name,
+        content_json: contentJson,
+      })
+      .then((r) => r.data),
+
+  /** 为现有资产追加新版本（PUBLISHED 需改走 fork）。 */
+  createVersion: (
+    assetId: string,
+    contentJson: Record<string, unknown>,
+  ): Promise<ConfigVersionRecord> =>
+    api
+      .post<ConfigVersionRecord>(`/config/assets/${assetId}/versions`, {
+        content_json: contentJson,
+      })
+      .then((r) => r.data),
+
+  /** 从 PUBLISHED 资产分叉新版本（可同时写入新内容）。 */
+  forkVersion: (
+    assetId: string,
+    contentJson: Record<string, unknown>,
+    changeNote?: string | null,
+  ): Promise<ConfigVersionRecord> =>
+    api
+      .post<ConfigVersionRecord>(`/config/assets/${assetId}/fork`, {
+        content_json: contentJson,
+        change_note: changeNote,
+      })
       .then((r) => r.data),
 };

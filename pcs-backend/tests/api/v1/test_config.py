@@ -409,3 +409,33 @@ async def test_asset_detail_unknown_returns_404(strict_client, sample_pc_token):
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
     assert r.status_code == 404
+
+
+async def test_create_asset_with_initial_content(strict_client, sample_designer_token):
+    r = await strict_client.post(
+        "/api/v1/config/assets",
+        json={
+            "category": "CATEGORY_2",
+            "name": "新公式",
+            "content_json": {"expression": "a + b"},
+        },
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 201
+    aid = r.json()["asset_id"]
+    detail = await strict_client.get(
+        f"/api/v1/config/assets/{aid}",
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert detail.json()["versions"][0]["content_json"] == {"expression": "a + b"}
+
+
+async def test_fork_accepts_new_content(strict_client, sample_pc_token, sample_two_version_asset):
+    aid = sample_two_version_asset.asset_id
+    r = await strict_client.post(
+        f"/api/v1/config/assets/{aid}/fork",
+        json={"content_json": {"expression": "x * 2"}},
+        headers={"Authorization": f"Bearer {sample_pc_token}"},
+    )
+    assert r.status_code == 201
+    assert r.json()["content_json"] == {"expression": "x * 2"}
