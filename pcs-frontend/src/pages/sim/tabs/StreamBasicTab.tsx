@@ -130,6 +130,9 @@ export function StreamBasicTab({
                 schema={uiSchema}
                 value={{
                   stream_name: stream.stream_name,
+                  case_type: stream.case_type,
+                  data_mode: stream.data_mode,
+                  description: stream.description,
                   phase: stream.phase,
                   // 键名随数据一起对齐契约 StreamResponse（SchemaForm 的 value
                   // 是自由键值对象，键名应与实际数据同源，否则表单显示空值）

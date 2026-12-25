@@ -39,8 +39,15 @@ let current: Stream = makeStream();
 let submitCalls: string[] = [];
 let submitShouldFail = false;
 
+const streamUiSchema = {
+  schema_version: '1.0',
+  resource: 'stream',
+  fields: [{ path: 'stream_name', label: '管段物流号', widget: 'Input' }],
+};
+
 const server = setupServer(
   http.get('/api/v1/streams/:stream_id', () => HttpResponse.json(current)),
+  http.get('/api/v1/meta/ui-schema/stream', () => HttpResponse.json(streamUiSchema)),
   http.post('/api/v1/streams/:stream_id/submit', ({ params }) => {
     const id = String(params['stream_id']);
     submitCalls.push(id);
@@ -82,6 +89,14 @@ describe('StreamDetailRoute —— 返回 / 提交批准', () => {
     fireEvent.click(screen.getByTestId('stream-detail-back'));
 
     await waitFor(() => expect(screen.getByTestId('stream-list-page')).toBeTruthy());
+  });
+
+  it('路由取到 uiSchema ⇒ 详情页渲染只读表单 Schema', async () => {
+    renderDetail();
+    await waitFor(() => expect(screen.getByTestId('stream-detail-page')).toBeTruthy());
+
+    const card = await screen.findByTestId('stream-detail-schema-form');
+    expect(card.textContent).toContain('管段物流号');
   });
 
   it('点「提交批准」⇒ POST submit ⇒ 刷新后状态变为 IN_APPROVAL', async () => {

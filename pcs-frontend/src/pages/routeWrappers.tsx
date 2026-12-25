@@ -20,6 +20,7 @@ import { streamApi } from '../api/stream';
 import { useProjectScope } from '../hooks/useProjectScope';
 
 import type { AllowableStress, ComponentProperty, ToxicityClass } from '../types/common';
+import type { UiSchemaResponse } from '../components/common/SchemaForm';
 import type { Stream } from '../types/stream';
 import type { PipeClass } from '../types/pipeClass';
 import type { PipeNetGraph } from '../types/pipeNet';
@@ -321,9 +322,10 @@ export function StreamDetailRoute(): JSX.Element {
   // `payload.stream` 是 undefined ⇒ 详情页生产上是坏的，
   // 一直是 mocks 的 `buildStreamDetail` 在替它遮着（bug-180 同一形态）。
   //
-  // 另外那 7 块**后端根本没有端点**（streams 下只有 `/properties`
-  // 与 `/state-points` 两个子资源），所以 props 全部留空 —— 页面用
-  // 自己的 DEFAULT_* 兜底。要显示真实数据得先补端点，见 TODOS.md。
+  // 另外 6 块（matrix / signatures / approvalSteps / conflicts /
+  // changeImpact）**后端根本没有端点**（streams 下只有 `/properties`
+  // 与 `/state-points` 两个子资源），props 仍留空；`uiSchema` 已有
+  // `GET /meta/ui-schema/stream`，在本组件取数后传入。
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const role = useAuth((s) => s.role);
@@ -340,6 +342,15 @@ export function StreamDetailRoute(): JSX.Element {
     `/api/v1/streams/${streamId}`,
     null,
   );
+  // 表单 Schema（`GET /meta/ui-schema/stream`）是详情页唯一**后端已有端点**
+  // 的可选块；其余 matrix / signatures / approvalSteps / conflicts /
+  // changeImpact 仍无 GET 端点，保持留空。
+  const { data: uiSchemaRaw } = useFetch<UiSchemaResponse | null>(
+    '/api/v1/meta/ui-schema/stream',
+    null,
+  );
+  const uiSchema =
+    uiSchemaRaw && Array.isArray(uiSchemaRaw.fields) ? uiSchemaRaw : undefined;
   const [obsoleteOpen, setObsoleteOpen] = useState(false);
   const [obsoleteReason, setObsoleteReason] = useState('');
   const [obsoleting, setObsoleting] = useState(false);
@@ -425,6 +436,7 @@ export function StreamDetailRoute(): JSX.Element {
       <StreamDetailPage
         stream={stream}
         readOnly={readOnly}
+        uiSchema={uiSchema}
         onBack={() => navigate('/sim/streams')}
         onSubmit={() => void confirmSubmit()}
         onObsolete={() => {

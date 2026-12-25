@@ -37,8 +37,15 @@ function makeStream(over: Partial<Stream> = {}): Stream {
 let current: Stream = makeStream();
 let obsoleteCalls: { id: string; reason: string }[] = [];
 
+const streamUiSchema = {
+  schema_version: '1.0',
+  resource: 'stream',
+  fields: [{ path: 'stream_name', label: '管段物流号', widget: 'Input' }],
+};
+
 const server = setupServer(
   http.get('/api/v1/streams/:stream_id', () => HttpResponse.json(current)),
+  http.get('/api/v1/meta/ui-schema/stream', () => HttpResponse.json(streamUiSchema)),
   http.post('/api/v1/streams/:stream_id/obsolete', async ({ request, params }) => {
     const body = (await request.json()) as { reason?: string };
     if (!body.reason || body.reason.trim().length === 0) {
