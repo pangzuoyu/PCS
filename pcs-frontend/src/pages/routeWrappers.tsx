@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { Alert, Input, Modal, Typography } from 'antd';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { handleSessionOver } from '../api/client';
 import { describePcsError } from '../api/errors';
@@ -326,6 +326,7 @@ export function StreamDetailRoute(): JSX.Element {
   // 与 `/state-points` 两个子资源），所以 props 全部留空 —— 页面用
   // 自己的 DEFAULT_* 兜底。要显示真实数据得先补端点，见 TODOS.md。
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const role = useAuth((s) => s.role);
   const readOnly =
     role !== null && !['DESIGNER', 'PROCESS_CONTROLLER', 'SYSTEM_ADMIN'].includes(role);
@@ -348,6 +349,22 @@ export function StreamDetailRoute(): JSX.Element {
   const [reviewReason, setReviewReason] = useState('');
   const [reviewing, setReviewing] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  async function confirmSubmit(): Promise<void> {
+    if (!stream || submitting || stream.sign_status !== 'DRAFT') return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await streamApi.submitForReview(stream.stream_id);
+      reload();
+    } catch (err) {
+      setSubmitError(describePcsError(err, '提交批准失败'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function confirmReview(): Promise<void> {
     if (!reviewAction || !stream) return;
@@ -397,9 +414,20 @@ export function StreamDetailRoute(): JSX.Element {
   if (!stream) return <Alert type="warning" message="该物流不存在或返回为空" />;
   return (
     <>
+      {submitError && (
+        <Alert
+          type="error"
+          showIcon
+          message={submitError}
+          data-testid="stream-detail-submit-error"
+          style={{ marginBottom: 12 }}
+        />
+      )}
       <StreamDetailPage
         stream={stream}
         readOnly={readOnly}
+        onBack={() => navigate('/sim/streams')}
+        onSubmit={() => void confirmSubmit()}
         onObsolete={() => {
           setObsoleteError(null);
           setObsoleteOpen(true);
