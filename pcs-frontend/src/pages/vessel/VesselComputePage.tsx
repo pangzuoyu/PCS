@@ -22,6 +22,7 @@ import {
   Descriptions,
   Form,
   InputNumber,
+  message,
   Radio,
   Row,
   Select,
@@ -34,12 +35,14 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { vesselApi } from '../../api/vessel';
+import { recordActionsApi } from '../../api/recordActions';
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type {
   VesselCalculateRequest,
   VesselCalculateResponse,
+  VesselCalculateResultResponse,
   VesselHydraulics,
   VesselOrientation,
   VesselSizing,
@@ -66,7 +69,7 @@ interface Props {
   /**可选：父组件注入时优先用（向后兼容 P5-1 测试）；未注入则走 vesselApi。*/
   onCalculate?: (
     req: VesselCalculateRequest,
-  ) => VesselCalculateResponse | undefined;
+  ) => VesselCalculateResultResponse | VesselCalculateResponse | undefined;
 }
 
 /**后端 PcsError envelope 解析（与 HeatComputePage 同模式）。*/
@@ -128,7 +131,16 @@ export function VesselComputePage({
   const [streamId, setStreamId] = useState<string | undefined>();
   const [sizing, setSizing] = useState<VesselSizing>(DEFAULT_SIZING);
   const [hydraulics, setHydraulics] = useState<VesselHydraulics>(DEFAULT_HYDRAULICS);
-  const [result, setResult] = useState<VesselCalculateResponse | null>(null);
+  const [result, setResult] = useState<VesselCalculateResultResponse | null>(null);
+  const [calcBody, setCalcBody] = useState<VesselCalculateRequest | null>(null);
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    outletStreamId: string;
+    recordHash: string;
+    status: 'DRAFT' | 'IN_APPROVAL';
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [fetchedStreams, setFetchedStreams] = useState<StreamLite[] | null>(null);
@@ -189,7 +201,7 @@ export function VesselComputePage({
       hydraulics,
     };
     try {
-      let r: VesselCalculateResponse | undefined;
+      let r: VesselCalculateResultResponse | VesselCalculateResponse | undefined;
       if (onCalculateProp) {
         r = onCalculateProp(req);
       } else {
@@ -198,9 +210,13 @@ export function VesselComputePage({
       if (!r) {
         setError('计算失败：返回空');
         setResult(null);
+        setCalcBody(null);
+        setSavedInfo(null);
         return;
       }
-      setResult(r);
+      setResult({ result: r.result });
+      setCalcBody(req);
+      setSavedInfo(null);
     } catch (err: unknown) {
       const env = extractPcsError(err);
       const code = env.code ?? '';
@@ -210,8 +226,54 @@ export function VesselComputePage({
         setError(env.message ?? '计算失败');
       }
       setResult(null);
+      setCalcBody(null);
+      setSavedInfo(null);
     } finally {
       setCalculating(false);
+    }
+  };
+
+  const handleSave = async (): Promise<typeof savedInfo> => {
+    if (savedInfo) return savedInfo;
+    if (!calcBody) return null;
+    setSaving(true);
+    setError(null);
+    try {
+      const data = await vesselApi.saveResult(calcBody);
+      const info = {
+        id: data.calc_id,
+        outletStreamId: data.outlet_stream_id,
+        recordHash: data.record_hash,
+        status: 'DRAFT' as const,
+      };
+      setSavedInfo(info);
+      message.success('计算结果已保存');
+      return info;
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '保存失败');
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!calcBody) return;
+    if (savedInfo?.status === 'IN_APPROVAL') return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const info = await handleSave();
+      if (!info) return;
+      await recordActionsApi.submitApproval('VesselResult', info.id);
+      setSavedInfo({ ...info, status: 'IN_APPROVAL' });
+      message.success('已提交校审');
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '提交校审失败');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -238,14 +300,46 @@ export function VesselComputePage({
         title="VESSEL 容器计算"
         module="VESSEL"
         actions={
-          <Button
-            type="primary"
-            data-testid="vessel-calculate"
-            onClick={handleCalculate}
-            loading={calculating}
-          >
-            计算
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              data-testid="vessel-calculate"
+              onClick={handleCalculate}
+              loading={calculating}
+            >
+              计算
+            </Button>
+            <Button
+              data-testid="vessel-save"
+              loading={saving}
+              disabled={!result || !calcBody || Boolean(savedInfo) || submitting}
+              onClick={() => void handleSave()}
+            >
+              保存
+            </Button>
+            <Button
+              type="primary"
+              data-testid="vessel-submit-review"
+              loading={submitting}
+              disabled={
+                !result ||
+                !calcBody ||
+                savedInfo?.status === 'IN_APPROVAL' ||
+                saving
+              }
+              onClick={() => void handleSubmitReview()}
+            >
+              提交校审
+            </Button>
+            {savedInfo && (
+              <Tag
+                data-testid="vessel-save-status"
+                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'default'}
+              >
+                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+              </Tag>
+            )}
+          </Space>
         }
       />
 
@@ -458,13 +552,22 @@ export function VesselComputePage({
             {!result && !error && (
               <Typography.Text type="secondary">点击「计算」开始</Typography.Text>
             )}
-            {result && (
+            {result && (() => {
+              const sizingResult = (
+                (result.result.sizing as Record<string, unknown> | undefined) ??
+                result.result
+              );
+              const hydraulicsResult = (
+                (result.result.hydraulics as Record<string, unknown> | undefined) ??
+                result.result
+              );
+              return (
               <Space direction="vertical" size={16} style={{ width: '100%' }}>
                 <Row gutter={16}>
                   <Col span={8}>
                     <Statistic
                       title="V_max (m/s)"
-                      value={coerceNum(result.result['V_max_ms'])}
+                      value={coerceNum(sizingResult['V_max_ms'])}
                       precision={3}
                       data-testid="vessel-v-max"
                     />
@@ -472,7 +575,7 @@ export function VesselComputePage({
                   <Col span={8}>
                     <Statistic
                       title="D_min (m)"
-                      value={coerceNum(result.result['D_min_m'])}
+                      value={coerceNum(sizingResult['D_min_m'])}
                       precision={3}
                       data-testid="vessel-d-min"
                     />
@@ -480,7 +583,7 @@ export function VesselComputePage({
                   <Col span={8}>
                     <Statistic
                       title="持液量 (m³)"
-                      value={coerceNum(result.result['liquid_volume_m3'])}
+                      value={coerceNum(sizingResult['liquid_volume_m3'])}
                       precision={2}
                     />
                   </Col>
@@ -488,33 +591,34 @@ export function VesselComputePage({
 
                 <Descriptions size="small" column={2}>
                   <Descriptions.Item label="check">
-                    {renderCheckTag(result.result['check_result'])}
+                    {renderCheckTag(sizingResult['check_result'])}
                   </Descriptions.Item>
                   <Descriptions.Item label="置信度">
                     <Tag color="blue">
-                      {String(result.result['confidence'] ?? 'MEDIUM')}
+                      {String(sizingResult['confidence'] ?? 'MEDIUM')}
                     </Tag>
                   </Descriptions.Item>
                   <Descriptions.Item label="Q_orifice (m³/s)">
-                    {coerceNum(result.result['Q_orifice_m3_s']).toPrecision(3)}
+                    {coerceNum(hydraulicsResult['Q_orifice_m3_s']).toPrecision(3)}
                   </Descriptions.Item>
                   <Descriptions.Item label="Q_overflow (m³/s)">
-                    {coerceNum(result.result['Q_overflow_m3_s']).toPrecision(3)}
+                    {coerceNum(hydraulicsResult['Q_overflow_m3_s']).toPrecision(3)}
                   </Descriptions.Item>
                   <Descriptions.Item label="t_drainage (min)">
-                    {coerceNum(result.result['t_drainage_min']).toFixed(2)}
+                    {coerceNum(hydraulicsResult['t_drainage_min'] ?? sizingResult['t_drainage_min']).toFixed(2)}
                   </Descriptions.Item>
                 </Descriptions>
 
-                {typeof result.result['orientation_warning'] === 'string' && (
+                {typeof hydraulicsResult['orientation_warning'] === 'string' && (
                   <Alert
                     type="warning"
-                    message={String(result.result['orientation_warning'])}
+                    message={String(hydraulicsResult['orientation_warning'])}
                     data-testid="vessel-orientation-warning"
                   />
                 )}
               </Space>
-            )}
+              );
+            })()}
             </Spin>
           </Card>
         </Col>

@@ -19,12 +19,28 @@
  * ⇒ ⇒ **登记 SPEC 修订**（见本批的 NOTE）。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Empty, Input, Select, Space, Spin, Table, Tag, Typography } from 'antd';
+import {
+  Alert,
+  Button,
+  Descriptions,
+  Empty,
+  Input,
+  Modal,
+  Select,
+  Space,
+  Spin,
+  Table,
+  Tag,
+  Typography,
+  message,
+} from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { StateBadge } from '../../components/common/StateBadge';
 import { equipListApi } from '../../api/equipList';
 import type { EquipListItem, EquipmentStatusCode } from '../../api/equipList';
+import { beddApi } from '../../api/pms';
+import type { ElectricalSpec } from '../bedd/UtilityEditors';
 import { errorText } from '../../api/errors';
 import EQUIPMENT_STATUS_LABELS from '../../constants/equipmentStatus.json';
 import EQUIP_SOURCE_MODULES from '../../constants/equipSourceModules.json';
@@ -156,6 +172,11 @@ export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [powerRow, setPowerRow] = useState<EquipListItem | null>(null);
+  const [powerSpecs, setPowerSpecs] = useState<ElectricalSpec[]>([]);
+  const [powerSpecsLoading, setPowerSpecsLoading] = useState(false);
+  const [powerSaving, setPowerSaving] = useState(false);
+  const [selectedSpecKey, setSelectedSpecKey] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (!projectId) return;
@@ -193,6 +214,50 @@ export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
         (r.tag_number ?? '').toLowerCase().includes(kw),
     );
   }, [rows, typeFilter]);
+
+  async function openPowerModal(row: EquipListItem): Promise<void> {
+    setPowerRow(row);
+    setSelectedSpecKey(row.power_reference?.electrical_spec_key ?? undefined);
+    setPowerSpecs([]);
+    if (!projectId) return;
+    setPowerSpecsLoading(true);
+    try {
+      const res = await beddApi.get(projectId);
+      const doc = (res.document ?? {}) as Record<string, unknown>;
+      const utilities =
+        doc.utilities && typeof doc.utilities === 'object'
+          ? (doc.utilities as Record<string, unknown>)
+          : {};
+      const rawSpecs = utilities.electrical_specs;
+      setPowerSpecs(Array.isArray(rawSpecs) ? (rawSpecs as ElectricalSpec[]) : []);
+    } catch (err: unknown) {
+      setPowerSpecs([]);
+      message.warning(errorText(err, '未能读取 BEDD 电力规格定义'));
+    } finally {
+      setPowerSpecsLoading(false);
+    }
+  }
+
+  async function savePowerReference(): Promise<void> {
+    if (!powerRow) return;
+    setPowerSaving(true);
+    try {
+      const updated = await equipListApi.setPowerReference(powerRow.equipment_id, {
+        electrical_spec_key: selectedSpecKey ?? null,
+      });
+      setRows((prev) =>
+        prev.map((item) => (item.equipment_id === updated.equipment_id ? updated : item)),
+      );
+      setPowerRow(null);
+      message.success(
+        selectedSpecKey ? `已引用电力规格 ${selectedSpecKey}` : '已清除动力配置引用',
+      );
+    } catch (err: unknown) {
+      message.error(errorText(err, '动力配置保存失败'));
+    } finally {
+      setPowerSaving(false);
+    }
+  }
 
   const columns: StrictColumns<EquipListItem> = [
     {
@@ -276,12 +341,53 @@ export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
       title: '同步',
       dataIndex: 'source_sign_status',
       width: 110,
+      onCell: () => ({ className: 'equipment-sync-cell' }),
       // ⚠️ ADR-0025 的中间态 =「**来源**已 STALE / CHANGE_PENDING / CHANGED，
       //    但**设备**记录仍为 CHECKED」⇒ ⇒ ⇒ 必须**同时**看两个事实。
       //    `source_sign_status` 为 null = 来源行不存在 / 来源模块不受支持 ⇒
       //    ⇒ ⇒ **不显示任何标记**（不是「同步中」，是「不知道」）。
       render: (v: RecordSignStatus | null | undefined, row: EquipListItem) =>
         syncTag(v, row),
+    },
+    {
+      title: '动力配置',
+      width: 190,
+      render: (_, row) => {
+        const ref = row.power_reference;
+        if (!ref) {
+          return <Typography.Text type="secondary">—</Typography.Text>;
+        }
+        const electrical = [
+          ref.voltage_v != null ? `${ref.voltage_v}V` : null,
+          ref.frequency_hz != null ? `${ref.frequency_hz}Hz` : null,
+          ref.phases != null ? `${ref.phases}相` : null,
+        ]
+          .filter(Boolean)
+          .join(' / ');
+        return (
+          <Space size={4} wrap data-testid="equipment-power-reference">
+            <Tag color="cyan">{ref.electrical_spec_key}</Tag>
+            {electrical ? <Typography.Text>{electrical}</Typography.Text> : null}
+          </Space>
+        );
+      },
+    },
+    {
+      title: '操作',
+      width: 110,
+      render: (_, row) => (
+        <Button
+          size="small"
+          type="link"
+          data-testid="equipment-power-config"
+          onClick={(e) => {
+            e.stopPropagation();
+            void openPowerModal(row);
+          }}
+        >
+          配置动力
+        </Button>
+      ),
     },
   ];
 
@@ -366,6 +472,100 @@ export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
           })}
         />
       )}
+
+      <Modal
+        open={powerRow !== null}
+        title={`动力配置${powerRow?.tag_number ? ` — ${powerRow.tag_number}` : ''}`}
+        okText="保存"
+        cancelText="取消"
+        confirmLoading={powerSaving}
+        okButtonProps={{ disabled: powerSpecsLoading, 'data-testid': 'equipment-power-save' }}
+        cancelButtonProps={{ 'data-testid': 'equipment-power-cancel' }}
+        onOk={() => void savePowerReference()}
+        onCancel={() => setPowerRow(null)}
+        destroyOnHidden
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Typography.Text type="secondary">
+            选择当前生效 BEDD 中定义的电力规格；选择后设备动力配置引用该电压/频率/相数定义。
+          </Typography.Text>
+          {powerSpecsLoading ? (
+            <Spin data-testid="equipment-power-specs-loading" />
+          ) : (
+            <Select
+              data-testid="equipment-power-spec-select"
+              allowClear
+              placeholder={
+                powerSpecs.length > 0
+                  ? '选择电力规格定义（清空则解除引用）'
+                  : '当前 BEDD 尚未批准任何电力规格定义'
+              }
+              value={selectedSpecKey}
+              onChange={(value: string | undefined) => setSelectedSpecKey(value)}
+              style={{ width: '100%' }}
+              options={powerSpecs.map((spec) => ({
+                value: spec.key,
+                label: [
+                  spec.key,
+                  spec.name,
+                  spec.voltage_v != null
+                    ? `${spec.voltage_v}${spec.secondary_voltage_v != null ? `/${spec.secondary_voltage_v}` : ''}V`
+                    : null,
+                  spec.frequency_hz != null ? `${spec.frequency_hz}Hz` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              }))}
+            />
+          )}
+          {selectedSpecKey ? (
+            (() => {
+              const selected = powerSpecs.find((spec) => spec.key === selectedSpecKey);
+              if (!selected) {
+                return (
+                  <Typography.Text type="secondary">
+                    已引用规格 {selectedSpecKey}（当前生效 BEDD 中未找到该定义，可能已被修改）
+                  </Typography.Text>
+                );
+              }
+              return (
+                <Descriptions size="small" column={2} bordered data-testid="equipment-power-preview">
+                  <Descriptions.Item label="Key">{selected.key}</Descriptions.Item>
+                  <Descriptions.Item label="名称">{selected.name}</Descriptions.Item>
+                  <Descriptions.Item label="负荷类别">
+                    {selected.load_type ?? '—'}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="电压">
+                    {selected.voltage_v == null
+                      ? '—'
+                      : selected.secondary_voltage_v == null
+                        ? `${selected.voltage_v} V`
+                        : `${selected.voltage_v}/${selected.secondary_voltage_v} V`}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="相/线制">
+                    {[selected.phases, selected.wires].filter((v) => v != null).join(' / ') || '—'}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="频率">
+                    {selected.frequency_hz == null ? '—' : `${selected.frequency_hz} Hz`}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="接地系统" span={2}>
+                    {selected.earthing ?? '—'}
+                  </Descriptions.Item>
+                </Descriptions>
+              );
+            })()
+          ) : null}
+          {powerSpecs.length === 0 && !powerSpecsLoading ? (
+            <Alert
+              type="info"
+              showIcon
+              data-testid="equipment-power-empty"
+              message="没有可引用的电力规格定义"
+              description="请先在 BEDD → 公用工程 → 电力规格定义中维护并批准生效版本。"
+            />
+          ) : null}
+        </Space>
+      </Modal>
     </div>
   );
 }

@@ -89,44 +89,15 @@ def _dataclass_to_dict(dc: Any) -> dict:
 # ---------------------------------------------------------------------------
 
 
-async def persist_vessel_calculate(
+async def compute_vessel_calculate(
     db: AsyncSession,
     *,
     source_stream_id: uuid.UUID,
     sizing_input: VesselSizingInput,
     hydraulics_input: VesselHydraulicsInput,
     sizing_spec_input: TwoPhaseSeparatorSizingInput | None = None,
-    data_sheet_json: dict[str, Any] | None = None,
-    actor: uuid.UUID | None = None,
 ) -> dict[str, Any]:
-    """vessel 计算落库：sizing + hydraulics + 可选 sizing_spec（C-08 V1.2）。
-
-    Args:
-        db: async session
-        source_stream_id: 源流 UUID（提供 project_id/workspace_id + 三步守卫）
-        sizing_input: VesselSizingInput dataclass
-        hydraulics_input: VesselHydraulicsInput dataclass
-        sizing_spec_input: P6-4 T2 TwoPhaseSeparatorSizingInput（None = V1.0 兼容）
-        data_sheet_json: PCS-DICT-007 第二部分 §2.2 数据表子结构（批 4b · TODO-026）
-            —— **客户端透传容器**（服务端不解释、不组装）⇒ None = 该行不带数据表
-
-    Returns:
-        {
-            "calc_id": VesselResult.vessel_id,
-            "record_hash": 16 hex,
-            "stream_id": source_stream_id,
-            "result": {
-                "sizing": dict,
-                "hydraulics": dict,
-                "sizing_spec": dict | None,
-            },
-            "outlet_stream_id": outlet.stream_id,
-            "outlet_stream_name": outlet.stream_name,
-        }
-
-    Raises:
-        PcsError: 三步守卫失败 / 源流不存在 / 输入非法（vessel_service 内部）
-    """
+    """vessel 计算（只算不落库）：三步守卫 + sizing/hydraulics + 可选 sizing_spec。"""
     # 1. 三步守卫（源流 CHECKED 状态）
     await check_calc_inputs(db, [source_stream_id])
 
@@ -150,7 +121,6 @@ async def persist_vessel_calculate(
     if sizing_spec_input is not None:
         sizing_spec_result = calc_two_phase_separator_sizing(sizing_spec_input)
 
-    # 4. 构造 VesselResult ORM（input_json + output_json 三轨；6 列 nullable）
     input_json: dict[str, Any] = {
         "sizing": _dataclass_to_dict(sizing_input),
         "hydraulics": _dataclass_to_dict(hydraulics_input),
@@ -159,27 +129,73 @@ async def persist_vessel_calculate(
         "sizing": _dataclass_to_dict(sizing_result),
         "hydraulics": _dataclass_to_dict(hydraulics_result),
     }
-    record_kwargs: dict[str, Any] = {
-        "tag_number": _generate_tag_number(stream.project_id),
-        "project_id": stream.project_id,
-        "workspace_id": stream.workspace_id,
-        "input_json": input_json,
-        "output_json": output_json,
-        # 批 4b（TODO-026）：数据表子结构逐字落库（None = 该行不带数据表）
-        "data_sheet_json": data_sheet_json,
-    }
+    sizing_columns: dict[str, Any] = {}
     if sizing_spec_input is not None:
         input_json["sizing_spec"] = _dataclass_to_dict(sizing_spec_input)
         output_json["sizing_spec"] = _dataclass_to_dict(sizing_spec_result)
         # P6-4 T2 填充 6 列 sizing
-        record_kwargs.update(
-            vmax_m_s=sizing_spec_result.vmax_m_s,
-            csa_min_m2=sizing_spec_result.csa_min_m2,
-            csa_actual_m2=sizing_spec_result.csa_actual_m2,
-            nozzle_min_id_m=sizing_spec_result.nozzle_inlet_min_id_m,
-            control_height_m=sizing_spec_result.control_height_m,
-            residence_time_s=sizing_spec_result.residence_time_s,
-        )
+        sizing_columns = {
+            "vmax_m_s": sizing_spec_result.vmax_m_s,
+            "csa_min_m2": sizing_spec_result.csa_min_m2,
+            "csa_actual_m2": sizing_spec_result.csa_actual_m2,
+            "nozzle_min_id_m": sizing_spec_result.nozzle_inlet_min_id_m,
+            "control_height_m": sizing_spec_result.control_height_m,
+            "residence_time_s": sizing_spec_result.residence_time_s,
+        }
+    return {
+        "stream": stream,
+        "sizing_result": sizing_result,
+        "hydraulics_result": hydraulics_result,
+        "sizing_spec_result": sizing_spec_result,
+        "input_json": input_json,
+        "output_json": output_json,
+        "sizing_columns": sizing_columns,
+        "result": {
+            "sizing": _dataclass_to_dict(sizing_result),
+            "hydraulics": _dataclass_to_dict(hydraulics_result),
+            "sizing_spec": (
+                _dataclass_to_dict(sizing_spec_result)
+                if sizing_spec_result is not None
+                else None
+            ),
+        },
+    }
+
+
+async def persist_vessel_calculate(
+    db: AsyncSession,
+    *,
+    source_stream_id: uuid.UUID,
+    sizing_input: VesselSizingInput,
+    hydraulics_input: VesselHydraulicsInput,
+    sizing_spec_input: TwoPhaseSeparatorSizingInput | None = None,
+    data_sheet_json: dict[str, Any] | None = None,
+    actor: uuid.UUID | None = None,
+) -> dict[str, Any]:
+    """vessel 计算落库：sizing + hydraulics + 可选 sizing_spec（C-08 V1.2）。"""
+    core = await compute_vessel_calculate(
+        db,
+        source_stream_id=source_stream_id,
+        sizing_input=sizing_input,
+        hydraulics_input=hydraulics_input,
+        sizing_spec_input=sizing_spec_input,
+    )
+    stream = core["stream"]
+    sizing_result = core["sizing_result"]
+    hydraulics_result = core["hydraulics_result"]
+    sizing_spec_result = core["sizing_spec_result"]
+
+    # 4. 构造 VesselResult ORM（input_json + output_json 三轨；6 列 nullable）
+    record_kwargs: dict[str, Any] = {
+        "tag_number": _generate_tag_number(stream.project_id),
+        "project_id": stream.project_id,
+        "workspace_id": stream.workspace_id,
+        "input_json": core["input_json"],
+        "output_json": core["output_json"],
+        # 批 4b（TODO-026）：数据表子结构逐字落库（None = 该行不带数据表）
+        "data_sheet_json": data_sheet_json,
+        **core["sizing_columns"],
+    }
     record = VesselResult(**record_kwargs)
     db.add(record)
     await db.flush()  # 让 vessel_id 落库（finalize 内 LineageTracker 需要 PK）
@@ -235,18 +251,10 @@ async def persist_vessel_calculate(
         "calc_type": "VESSEL",
         "record_hash": record.record_hash,
         "stream_id": source_stream_id,
-        "result": {
-            "sizing": _dataclass_to_dict(sizing_result),
-            "hydraulics": _dataclass_to_dict(hydraulics_result),
-            "sizing_spec": (
-                _dataclass_to_dict(sizing_spec_result)
-                if sizing_spec_result is not None
-                else None
-            ),
-        },
+        "result": core["result"],
         "outlet_stream_id": outlet.stream_id,
         "outlet_stream_name": outlet.stream_name,
     }
 
 
-__all__ = ["persist_vessel_calculate"]
+__all__ = ["compute_vessel_calculate", "persist_vessel_calculate"]

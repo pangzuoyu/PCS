@@ -163,4 +163,26 @@ class CvCalculateResponse(BaseModel):
     outlet_stream_id: uuid.UUID = Field(..., description="出口流 UUID（DEVICE_CALCULATED）")
 
 
-__all__ = ["CvCalculateRequest", "CvCalculateResponse"]
+class CvCalculateResultResponse(BaseModel):
+    """调节阀 Cv 只算不落库响应（POST /api/v1/cv/calculate 200）。"""
+
+    model_config = ConfigDict(protected_namespaces=())
+
+    fluid_phase: Literal["LIQUID", "GAS", "TWO_PHASE"] = Field(
+        ..., description="流体相态 LIQUID/GAS/TWO_PHASE"
+    )
+    Cv_calculated: float = Field(..., description="计算 Cv（流量系数，US 单位制 GPM/psi）")
+    Cv_selected: float | None = Field(None, description="圆整到标准系列的 Cv")
+    choked: bool = Field(..., description="是否阻塞流（IEC 60534-2-1 §5.2.1/§6.3）")
+    cavitation: bool = Field(False, description="液体空化标记（IEC 60534-2-1 §5.3，LIQUID 路径）")
+    flashing: bool = Field(False, description="液体闪蒸标记（IEC 60534-2-1 §5.4，LIQUID 路径）")
+    noise_sil_db: float | None = Field(None, description="简化法噪音估算 dB（IEC 60534-8-3）")
+    fl: float | None = Field(None, description="Masonelian fl 修正系数")
+    flash_steam_rate_kg_s: float | None = Field(None, description="闪蒸蒸汽量估算 kg/s")
+    masonelian_model: str | None = Field(None, description="Masonelian fl 模型口径")
+    approximation_note: str | None = Field(None, description="两相流近似说明")
+    standard_profile_code: str = Field(..., description="执行标准 profile code")
+    design_stage: Literal["BASIC", "DETAIL"] = Field(..., description="设计阶段 BASIC/DETAIL")
+
+
+__all__ = ["CvCalculateRequest", "CvCalculateResponse", "CvCalculateResultResponse"]

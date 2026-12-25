@@ -15,6 +15,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 
 import { EquipmentListPage } from '../../../src/pages/equip/EquipmentListPage';
 import { equipListApi } from '../../../src/api/equipList';
+import { beddApi } from '../../../src/api/pms';
 import { useProjectScope } from '../../../src/hooks/useProjectScope';
 import { seedEquipmentList } from '../../../src/mocks/seed/equipment';
 import type { components } from '../../../src/types/api';
@@ -22,7 +23,11 @@ import type { components } from '../../../src/types/api';
 type EquipListResponse = components['schemas']['EquipListResponse'];
 
 vi.mock('../../../src/api/equipList', () => ({
-  equipListApi: { list: vi.fn(), get: vi.fn() },
+  equipListApi: { list: vi.fn(), get: vi.fn(), setPowerReference: vi.fn() },
+}));
+
+vi.mock('../../../src/api/pms', () => ({
+  beddApi: { get: vi.fn() },
 }));
 
 vi.mock('../../../src/hooks/useProjectScope', () => ({
@@ -30,10 +35,14 @@ vi.mock('../../../src/hooks/useProjectScope', () => ({
 }));
 
 const list = vi.mocked(equipListApi.list);
+const setPowerReference = vi.mocked(equipListApi.setPowerReference);
+const beddGet = vi.mocked(beddApi.get);
 const scope = vi.mocked(useProjectScope);
 
 beforeEach(() => {
   list.mockReset();
+  setPowerReference.mockReset();
+  beddGet.mockReset();
   scope.mockReset();
   scope.mockReturnValue({
     projectId: '00000000-0000-0000-0000-000000000001',
@@ -193,7 +202,12 @@ describe('EquipmentListPage — 「同步」列（ADR-0025 · TODO-014）', () =
    */
   function syncCellOf(tagNumber: string): HTMLElement | null {
     const row = document.querySelector(`[data-tag-number="${tagNumber}"]`);
-    return row ? row.querySelector('td:last-child') : null;
+    if (!row) return null;
+    const cell = row.querySelector('td.equipment-sync-cell');
+    if (cell) return cell as HTMLElement;
+    // 兼容未标记 data-testid 的旧渲染：取同步列（倒数第 3 列）
+    const cells = row.querySelectorAll('td');
+    return (cells[cells.length - 3] as HTMLElement) ?? null;
   }
 
   it('`actual_data_status == NEED_RECALC` ⇒ 「需重算」（**优先于**「同步中」）', async () => {
@@ -257,6 +271,110 @@ describe('EquipmentListPage — 「同步」列（ADR-0025 · TODO-014）', () =
     expect(cell?.textContent).toContain('—');
     expect(cell?.querySelector('[data-testid="equipment-sync-in-progress"]')).toBeFalsy();
     expect(cell?.querySelector('[data-testid="equipment-sync-needs-recalc"]')).toBeFalsy();
+  });
+});
+
+describe('EquipmentListPage — 动力配置引用 BEDD 电力规格', () => {
+  const spec = {
+    key: 'elec_1',
+    name: '低压电机 380V',
+    load_type: 'MOTOR',
+    min_power_kw: 1,
+    max_power_kw: 160,
+    voltage_v: 380,
+    secondary_voltage_v: null,
+    phases: 3,
+    wires: 3,
+    frequency_hz: 50,
+    earthing: 'TN-S',
+    notes: null,
+  };
+
+  it('表格显示已引用的电力规格 key 与电压/频率/相数', async () => {
+    const row: EquipListResponse = {
+      ...seedEquipmentList[0],
+      power_reference: {
+        electrical_spec_key: 'elec_1',
+        load_type: 'MOTOR',
+        voltage_v: 380,
+        secondary_voltage_v: null,
+        phases: 3,
+        wires: 3,
+        frequency_hz: 50,
+        earthing: 'TN-S',
+        notes: null,
+      },
+    };
+    list.mockResolvedValue({ items: [row], total: 1, limit: 200, offset: 0 });
+    render(<EquipmentListPage />);
+    await waitFor(() => expect(screen.getByTestId('equipment-power-reference')).toBeTruthy());
+    expect(screen.getByTestId('equipment-power-reference').textContent).toContain('elec_1');
+    expect(screen.getByTestId('equipment-power-reference').textContent).toContain('380V');
+    expect(screen.getByTestId('equipment-power-reference').textContent).toContain('50Hz');
+  });
+
+  it('打开动力配置弹窗 → 选择 BEDD 电力规格 → PATCH 引用并更新行', async () => {
+    beddGet.mockResolvedValue({
+      project_id: '00000000-0000-0000-0000-000000000001',
+      document: { utilities: { electrical_specs: [spec] } },
+      updated_at: null,
+      active_version_no: 1,
+      active_applied_at: null,
+      pending_revision: null,
+    } as unknown as Awaited<ReturnType<typeof beddApi.get>>);
+    const updated: EquipListResponse = {
+      ...seedEquipmentList[0],
+      power_reference: {
+        electrical_spec_key: 'elec_1',
+        load_type: 'MOTOR',
+        voltage_v: 380,
+        secondary_voltage_v: null,
+        phases: 3,
+        wires: 3,
+        frequency_hz: 50,
+        earthing: 'TN-S',
+        notes: null,
+      },
+    };
+    setPowerReference.mockResolvedValue(updated);
+
+    render(<EquipmentListPage />);
+    await waitFor(() => expect(screen.getAllByTestId('equipment-power-config').length).toBe(3));
+    fireEvent.click(screen.getAllByTestId('equipment-power-config')[0]);
+    await waitFor(() =>
+      expect(document.querySelector('[data-testid="equipment-power-spec-select"]')).toBeTruthy(),
+    );
+    const select = document.querySelector('[data-testid="equipment-power-spec-select"]') as HTMLElement;
+    fireEvent.mouseDown(select.querySelector('.ant-select-selector') as HTMLElement);
+    await waitFor(() => expect(document.querySelector('.ant-select-dropdown')).toBeTruthy());
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    const option = within(dropdown)
+      .getByText(/低压电机 380V/)
+      .closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+    const preview = await screen.findByTestId('equipment-power-preview');
+    expect(preview.textContent).toContain('380 V');
+    fireEvent.click(screen.getByText(/保\s*存/));
+    await waitFor(() =>
+      expect(setPowerReference).toHaveBeenCalledWith(seedEquipmentList[0].equipment_id, {
+        electrical_spec_key: 'elec_1',
+      }),
+    );
+  });
+
+  it('当前 BEDD 无电力规格 ⇒ 显示空状态提示', async () => {
+    beddGet.mockResolvedValue({
+      project_id: '00000000-0000-0000-0000-000000000001',
+      document: { utilities: {} },
+      updated_at: null,
+      active_version_no: null,
+      active_applied_at: null,
+      pending_revision: null,
+    } as unknown as Awaited<ReturnType<typeof beddApi.get>>);
+    render(<EquipmentListPage />);
+    await waitFor(() => expect(screen.getAllByTestId('equipment-power-config').length).toBe(3));
+    fireEvent.click(screen.getAllByTestId('equipment-power-config')[0]);
+    await waitFor(() => expect(screen.getByTestId('equipment-power-empty')).toBeTruthy());
   });
 });
 

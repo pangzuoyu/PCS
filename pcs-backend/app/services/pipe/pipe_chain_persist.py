@@ -277,7 +277,9 @@ async def persist_pipe_chain_result(
     # 解释它 ⇒ ⇒ ⇒ 绝对压力偏一个常数。
     outlet.atmosphere_pa = atmosphere_pa
     outlet.temp = (
-        inp.inlet_temperature_K if inp.inlet_temperature_K is not None else outlet.temp
+        inp.inlet_temperature_K - 273.15
+        if inp.inlet_temperature_K is not None
+        else outlet.temp
     )
     await db.flush()
 

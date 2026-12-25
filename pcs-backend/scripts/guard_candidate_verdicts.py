@@ -201,6 +201,22 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "同上 · 全局库版本比对",
     ),
+    "GET /config/assets/{asset_id}": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局配置资产详情",
+    ),
+    "POST /config/assets/{asset_id}/reject": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库状态机（驳回）",
+    ),
+    "GET /config/templates": (
+        NO_GUARD_NEEDED,
+        "全局模板文件列表 · `template_files` 无 `project_id`",
+    ),
+    "POST /config/templates/upload": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局模板上传",
+    ),
     "GET /config/toe-conversion": (
         NO_GUARD_NEEDED,
         "纯换算表 · **不碰项目表**",
@@ -431,8 +447,9 @@ VERDICTS: dict[str, tuple[str, str]] = {
     ),
     # ---- psv / psychro / thermosiphon / vessel（11）· 纯计算 -------------
     "POST /psv/calculate": (
-        NO_GUARD_NEEDED,
-        "纯计算 · **不落库**",
+        RESOLVED,
+        "拆分 calculate/results 时补上源流项目访问守卫"
+        "（原仅角色闸，审计工具判 role_only）",
     ),
     "POST /psychro/humidity-ratio": (
         NO_GUARD_NEEDED,
@@ -467,8 +484,9 @@ VERDICTS: dict[str, tuple[str, str]] = {
         "纯计算 · **不落库**",
     ),
     "POST /vessel/calculate": (
-        NO_GUARD_NEEDED,
-        "纯计算 · **不落库**",
+        RESOLVED,
+        "拆分 calculate/results 时补上源流项目访问守卫"
+        "（原仅角色闸，审计工具判 role_only）",
     ),
     # ---- report（6）------------------------------------------------------
     "GET /report/verify/{report_file_id}": (

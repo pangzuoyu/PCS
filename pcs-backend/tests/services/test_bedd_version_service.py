@@ -72,7 +72,7 @@ class TestDocumentHelpers:
         sparse = sparse_document(
             {
                 "meteorology": {"temperature": 0, "rainfall": "", "wind": None},
-                "utilities": {"steam": "  "},
+                "utilities": {"steam": "  ", "utility_streams": [], "electrical_specs": {}},
             }
         )
         assert sparse == {"meteorology": {"temperature": 0}}
@@ -278,3 +278,116 @@ class TestRevisionLifecycle:
         await db_session.commit()
         assert second.version_no == 2
         assert second.base_version_no == 1
+
+    async def test_publish_syncs_utility_streams_and_obsoletes_removed(
+        self, db_session
+    ):
+        from app.core.enums import StreamSignStatus
+        from app.models.project import Stream
+
+        actor_id = uuid.uuid4()
+        project = await _mk_project(db_session, actor_id)
+        await _bind_matrix(db_session, project.project_id)
+        actor = Actor(user_id=actor_id, username="designer", role="DESIGNER")
+        steam = {
+            "key": "steam",
+            "stream_name": "BEDD-UTL-STEAM",
+            "name": "LP Steam",
+            "category": "STEAM",
+            "phase": "VAPOR",
+            "temp": 250,
+            "press": 0.5,
+            "mass_flow": 1000,
+            "composition_json": {"H2O": 1.0},
+        }
+        revision = await create_revision_and_submit(
+            db_session,
+            project,
+            {"utilities": {"utility_streams": [steam]}},
+            BeddRevisionSource(),
+            actor,
+        )
+        revision.sign_status = RecordSignStatus9.CHECKED
+        await publish_approved_bedd_revision(
+            db_session, revision, actor_user_id=actor_id
+        )
+        await db_session.commit()
+
+        rows = (
+            await db_session.execute(
+                Stream.__table__.select().where(Stream.project_id == project.project_id)
+            )
+        ).all()
+        assert len(rows) == 1
+        row = rows[0]
+        assert row.stream_name == "BEDD-UTL-STEAM"
+        assert row.sign_status == StreamSignStatus.CHECKED
+        assert row.source_file == f"BEDD:{revision.revision_id}"
+        assert row.temp == 250
+        assert row.press == 0.5
+        assert row.composition_json == {"H2O": 1.0}
+        assert row.record_hash
+
+        second = await create_revision_and_submit(
+            db_session,
+            project,
+            {"utilities": {"utility_streams": []}},
+            BeddRevisionSource(),
+            actor,
+        )
+        second.sign_status = RecordSignStatus9.CHECKED
+        await publish_approved_bedd_revision(
+            db_session, second, actor_user_id=actor_id
+        )
+        await db_session.commit()
+        stream = (
+            await db_session.execute(
+                Stream.__table__.select().where(
+                    Stream.stream_name == "BEDD-UTL-STEAM"
+                )
+            )
+        ).one()
+        assert stream.sign_status == StreamSignStatus.OBSOLETE
+
+    async def test_publish_utility_stream_name_conflict_409(self, db_session):
+        from app.models.project import Stream
+
+        actor_id = uuid.uuid4()
+        project = await _mk_project(db_session, actor_id)
+        await _bind_matrix(db_session, project.project_id)
+        actor = Actor(user_id=actor_id, username="designer", role="DESIGNER")
+        existing = Stream(
+            project_id=project.project_id,
+            workspace_id=project.workspace_id,
+            stream_name="BEDD-UTL-STEAM",
+            case_type="NORMAL",
+            data_mode="CHEMICAL",
+            source_type="MANUAL",
+            approval_depth=1,
+            record_hash="x",
+        )
+        db_session.add(existing)
+        await db_session.commit()
+        revision = await create_revision_and_submit(
+            db_session,
+            project,
+            {
+                "utilities": {
+                    "utility_streams": [
+                        {
+                            "key": "steam",
+                            "stream_name": "BEDD-UTL-STEAM",
+                            "name": "LP Steam",
+                            "category": "STEAM",
+                        }
+                    ]
+                }
+            },
+            BeddRevisionSource(),
+            actor,
+        )
+        revision.sign_status = RecordSignStatus9.CHECKED
+        with pytest.raises(PcsError) as exc:
+            await publish_approved_bedd_revision(db_session, revision)
+        assert exc.value.status == 409
+        assert exc.value.code == "BEDD_UTILITY_STREAM_CONFLICT"

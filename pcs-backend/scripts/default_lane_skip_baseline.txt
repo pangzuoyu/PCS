@@ -1,4 +1,19 @@
-395
+404
+# 404（2026-12-25 · 最终实测）：**+3 = 上一批已存在但 395 基线漏记的 skip**
+#    （HEAD 实测 S2_SPECS 117；395 基线未含其新增的 3 条互斥断言 skip）。
+#    本批 +6 = S2_SPECS 117 → 123（+2 sep-equip +4 S2O）⇒ 395 + 6 + 3 = 404。
+#    实测：**8467 passed / 404 skipped / 0 failed**（2026-12-25 · 修完 9 failed 后复跑）。
+# 401（2026-12-24 · 计算/结果拆分 · 守卫矩阵补台账）：**+6 = 新增的 6 个受守卫端点**
+#    ⇒ ⇒ ⇒ **全部是「加覆盖」** ⇒ ⇒ ⇒ **不是**「有用例从跑过变成跳过」的退化。
+#    `S2_SPECS` 114 → **120**（+6：`POST /sep-equip/calculate`、
+#    `PATCH /equipment-list/{equipment_id}/power-reference`、PSV/Vessel 的
+#    `calculate` 与 `results` 共 4 条）⇒ ⇒ ⇒ `test_guard_matrix_s2.py` 两条
+#    互斥断言（单对象 / 批量）⇒ ⇒ ⇒ 非批量分组 **112 → 118**（+6）。
+#    ⚠️ 这 6 个端点**在「无权 ⇒ 404」那条里真跑**（守卫已被验证）。
+#    ⚠️ **实测**：拆分后默认车道首跑 = **8409 passed / 395 skipped / 7 failed**
+#    ⇒ 7 failed 已在本批修掉（守卫/台账/依赖图）；补项目守卫后 39 条
+#    PSV/Vessel API 用例因 fixture 未授权报 404，已补 `grant_actor_project`。
+#    ⚠️ 最终复跑 = **8428 passed / 401 skipped / 0 failed**（2026-12-24）。
 # 395（2026-12-20 · ce-code-review 修复批 R3 · #13）：**+1 = 新增的 PG 专属用例**
 #    `tests/services/equip_list/test_publish_lock_order_pg.py`（发布请求与最终签署
 #    并发的锁序无死锁测试）⇒ 默认车道按设计跳过（`pg` 标记）⇒ **不是退化**；

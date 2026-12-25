@@ -34,14 +34,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
+from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.models.project import Stream
 from app.schemas.calc_results import VesselCalculateResultPayload
 from app.schemas.data_sheet import VesselDataSheetAny
-from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.vessel import vessel_persist
 from app.services.vessel.two_phase_separator_sizing_service import (
@@ -187,6 +189,14 @@ class CalculateResponse(BaseModel):
     outlet_stream_name: str = Field(..., description="出口流名称")
 
 
+class CalculateResultResponse(BaseModel):
+    """POST /vessel/calculate 响应（纯计算，不落库）。"""
+
+    result: VesselCalculateResultPayload = Field(
+        default_factory=dict, description="合并 sizing + hydraulics + sizing_spec 结果"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -214,40 +224,76 @@ async def _lineage_ids(db: AsyncSession, calc_id: uuid.UUID) -> list[uuid.UUID]:
 # ---------------------------------------------------------------------------
 
 
+def _build_vessel_inputs(req: CalculateRequest):
+    """Pydantic schema → dataclass 转换（calc/results 共用，保证服务端重算一致）。"""
+    sizing_inp = VesselSizingInput(**req.sizing.model_dump())
+    hydraulics_inp = VesselHydraulicsInput(**req.hydraulics.model_dump())
+    sizing_spec_inp: TwoPhaseSeparatorSizingInput | None = None
+    if req.sizing_spec is not None:
+        sizing_spec_inp = TwoPhaseSeparatorSizingInput(
+            **req.sizing_spec.model_dump()
+        )
+    return sizing_inp, hydraulics_inp, sizing_spec_inp
+
+
+async def _guard_vessel_access(
+    req: CalculateRequest, user: _Actor, db: AsyncSession
+) -> None:
+    """角色 + 源流项目访问守卫（calculate/results 共用）。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    stream = (
+        await db.execute(
+            select(Stream).where(Stream.stream_id == req.source_stream_id)
+        )
+    ).scalar_one_or_none()
+    if stream is not None and stream.project_id is not None:
+        await check_project_access_or_404(
+            db,
+            user_id=user.user_id,
+            project_id=stream.project_id,
+            actor_roles=list(user.roles),
+        )
+
+
 @router.post(
     "/calculate",
-    status_code=201,
-    response_model=CalculateResponse,
+    response_model=CalculateResultResponse,
 )
 async def calculate_vessel(
     req: CalculateRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
-) -> CalculateResponse:
-    """POST /api/v1/vessel/calculate：vessel 尺寸 + 流体力学 + 两相 sizing 一次计算。
-
-    P6-4 T2：可选 sizing_spec 触发 two_phase_separator_sizing_service（C-08 V1.2
-    重写），填充 vessel_results 6 列 sizing；sizing_spec=None 时保持 V1.0 兼容。
-
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-    """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
-
-    # 0. 三步守卫（物流存在 → CHECKED → 不可靠流）
-    await check_calc_inputs(db, [req.source_stream_id])
-
+) -> CalculateResultResponse:
+    """POST /api/v1/vessel/calculate：只计算不落库。"""
+    await _guard_vessel_access(req, user, db)
+    sizing_inp, hydraulics_inp, sizing_spec_inp = _build_vessel_inputs(req)
     try:
-        # 1. Pydantic schema → dataclass 转换
-        sizing_inp = VesselSizingInput(**req.sizing.model_dump())
-        hydraulics_inp = VesselHydraulicsInput(**req.hydraulics.model_dump())
-        # P6-4 T2 可选 sizing_spec → TwoPhaseSeparatorSizingInput
-        sizing_spec_inp: TwoPhaseSeparatorSizingInput | None = None
-        if req.sizing_spec is not None:
-            sizing_spec_inp = TwoPhaseSeparatorSizingInput(
-                **req.sizing_spec.model_dump()
-            )
+        core = await vessel_persist.compute_vessel_calculate(
+            db,
+            source_stream_id=req.source_stream_id,
+            sizing_input=sizing_inp,
+            hydraulics_input=hydraulics_inp,
+            sizing_spec_input=sizing_spec_inp,
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return CalculateResultResponse(result=core["result"])
 
-        # 2. service 层落库
+
+@router.post(
+    "/results",
+    status_code=201,
+    response_model=CalculateResponse,
+)
+async def save_vessel_result(
+    req: CalculateRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> CalculateResponse:
+    """POST /api/v1/vessel/results：服务端重算并落库。"""
+    await _guard_vessel_access(req, user, db)
+    sizing_inp, hydraulics_inp, sizing_spec_inp = _build_vessel_inputs(req)
+    try:
         data = await vessel_persist.persist_vessel_calculate(
             db,
             source_stream_id=req.source_stream_id,
@@ -263,7 +309,6 @@ async def calculate_vessel(
         )
     except PcsError as e:
         raise _to_http(e) from e
-
     lineage_ids = await _lineage_ids(db, data["calc_id"])
     return CalculateResponse(
         calc_id=data["calc_id"],
@@ -275,6 +320,5 @@ async def calculate_vessel(
         outlet_stream_id=data["outlet_stream_id"],
         outlet_stream_name=data["outlet_stream_name"],
     )
-
 
 __all__ = ["router"]

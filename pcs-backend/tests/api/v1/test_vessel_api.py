@@ -62,12 +62,15 @@ async def make_project(db: AsyncSession):
 
 
 @pytest_asyncio.fixture
-async def checked_stream(db: AsyncSession, make_project) -> Stream:
+async def checked_stream(
+    db: AsyncSession, make_project, grant_actor_project
+) -> Stream:
     """Workspace + Project + Stream（LIQUID，CHECKED）。
 
     vessel calc 入口要求源流 CHECKED。
     """
     proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
     sp, _ = await StreamService.create(
         db,
         StreamCreate(
@@ -144,7 +147,7 @@ async def test_calculate_vessel_happy_path(
 ):
     """vessel 计算 happy path：sizing + hydraulics 联动 → 201 + 完整响应结构。"""
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=_calc_body(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -177,7 +180,7 @@ async def test_calculate_vessel_vessel_result_in_db(
 ):
     """VesselResult ORM 落库：input_json + output_json 双轨 + record_hash 16 hex。"""
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=_calc_body(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -206,7 +209,7 @@ async def test_calculate_vessel_lineage_in_db(
 ):
     """finalize_calc_record：DataLineage.record_type=VesselResult + source_ref_id=stream_id。"""
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=_calc_body(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -234,10 +237,12 @@ async def test_calculate_vessel_lineage_in_db(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_in_approval_stream_403(
-    strict_client, db: AsyncSession, make_project, designer_headers
+    strict_client, db: AsyncSession, make_project, grant_actor_project,
+    designer_headers,
 ):
     """IN_APPROVAL 状态源流 → 403 STREAM_NOT_CHECKED（三步守卫）。"""
     proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
     sp, _ = await StreamService.create(
         db,
         StreamCreate(
@@ -261,7 +266,7 @@ async def test_calculate_vessel_in_approval_stream_403(
     await db.refresh(sp)
 
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=_calc_body(sp.stream_id),
         headers=designer_headers,
     )
@@ -273,7 +278,7 @@ async def test_calculate_vessel_in_approval_stream_403(
 async def test_calculate_vessel_stream_not_found_404(strict_client, designer_headers):
     """源流 UUID 不存在 → 404 SIM_STREAM_NOT_FOUND。"""
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=_calc_body(uuid.uuid4()),
         headers=designer_headers,
     )
@@ -300,7 +305,7 @@ async def test_calculate_vessel_invalid_input_422(
     body["sizing"]["rho_L_kg_m3"] = 1.0
     body["sizing"]["rho_V_kg_m3"] = 10.0  # ρ_L < ρ_V 物理不合理
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=body,
         headers=designer_headers,
     )
@@ -323,7 +328,7 @@ async def test_calculate_vessel_horizontal_orientation_warning(
 
     # httpx 默认会把 warnings 收敛，但 TestClient 不直接抛；断言响应结构
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=body,
         headers=designer_headers,
     )
@@ -331,3 +336,22 @@ async def test_calculate_vessel_horizontal_orientation_warning(
     resp = r.json()
     assert resp["result"]["hydraulics"]["applicable_orientation"] == "vertical"
     # applicable_orientation 固定为 vertical（数据可追溯适用边界）
+
+
+@pytest.mark.asyncio
+async def test_calculate_vessel_compute_only_no_persist(
+    strict_client, db: AsyncSession, checked_stream, designer_headers
+):
+    """POST /vessel/calculate 只算不落库：200 + {result} + 无 VesselResult 行。"""
+    r = await strict_client.post(
+        "/api/v1/vessel/calculate",
+        json=_calc_body(checked_stream.stream_id),
+        headers=designer_headers,
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert set(body) == {"result"}
+    assert body["result"]["sizing"]["V_max_ms"] > 0
+    assert body["result"]["hydraulics"]["empty_time_s"] > 0
+    rows = (await db.execute(select(VesselResult))).scalars().all()
+    assert rows == []

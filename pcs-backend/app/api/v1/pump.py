@@ -1,19 +1,25 @@
 """P4-4-4 PUMP 链 API。
 
 端点：
-- POST /api/v1/pump/calc-chain
+- POST /api/v1/pump/calc-chain（只计算，不落库）
     body: PumpChainRequest
-    response: { "pump_result_id": uuid, "outlet_stream_id": uuid, "result": dict }
+    response: { "result": dict }
+- POST /api/v1/pump/results（保存计算结果）
+    body: PumpChainRequest（服务端重算后落库 pump_results + outlet_stream）
+    response: { "pump_result_id": uuid, "outlet_stream_id": uuid,
+                "record_hash": str, "sign_status": "DRAFT", "result": dict }
 
 设计要点：
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
 - 三步守卫复用 P4-0-3 ``check_calc_inputs``：非 DRAFT/CHECKED → 403 / 不可靠 → 422 /
   不存在 → 404
-- 落库走 ``persist_pump_chain_result``：pump_results + outlet_stream
+- 落库只走 ``POST /results`` ⇒ ``persist_pump_chain_result``：pump_results + outlet_stream
+- 提交校审复用通用 ``POST /records/PumpResult/{id}/submit-approval``
 - 业务异常 → 走 core.errors.PcsError envelope
 """
 from __future__ import annotations
 
+import dataclasses
 import uuid
 from typing import Annotated, Any
 
@@ -24,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import to_value
 from app.db.session import get_db
 from app.schemas.calc_results import PumpChainResultPayload
 from app.schemas.data_sheet import TurbineDataSheet
@@ -116,11 +123,18 @@ class CalcChainRequest(BaseModel):
 
 
 class CalcChainResponse(BaseModel):
-    """POST /pump/calc-chain 响应。"""
+    """POST /pump/calc-chain 响应（只计算，不落库）。"""
+
+    result: PumpChainResultPayload
+
+
+class PumpChainSaveResponse(BaseModel):
+    """POST /pump/results 响应（保存计算结果）。"""
 
     pump_result_id: uuid.UUID
     outlet_stream_id: uuid.UUID
     record_hash: str
+    sign_status: str
     result: PumpChainResultPayload
 
 
@@ -218,17 +232,12 @@ def _pipe_chain_ref_to_dc(
 # ---------------------------------------------------------------------------
 
 
-@router.post(
-    "/calc-chain",
-    status_code=201,
-    response_model=CalcChainResponse,
-)
-async def calc_pump_chain(
+async def _compute_pump_chain(
     req: CalcChainRequest,
-    user: Annotated[_Actor, Depends(current_actor)],
-    db: Annotated[AsyncSession, Depends(get_db)],
-) -> CalcChainResponse:
-    """POST /api/v1/pump/calc-chain：PUMP 链计算 + 落库 + outlet 流。"""
+    user: _Actor,
+    db: AsyncSession,
+) -> tuple[PumpChainInput, object]:
+    """校验 + 计算泵链输入；只读，不落库。"""
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     # BLOCKER-3 P7-7+: project_id 守卫（SYSTEM_ADMIN bypass via actor_roles 双写兼容）
     actor_roles_list = list(user.roles)
@@ -285,8 +294,35 @@ async def calc_pump_chain(
         chain_res = _calc_pump_chain(chain_inp)
     except PcsError as e:
         raise _to_http(e) from e
+    return chain_inp, chain_res
 
-    # 4. 落库 + outlet
+
+@router.post(
+    "/calc-chain",
+    response_model=CalcChainResponse,
+)
+async def calc_pump_chain(
+    req: CalcChainRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> CalcChainResponse:
+    """POST /api/v1/pump/calc-chain：PUMP 链计算（只计算，不落库）。"""
+    _chain_inp, chain_res = await _compute_pump_chain(req, user, db)
+    return CalcChainResponse(result=dataclasses.asdict(chain_res))
+
+
+@router.post(
+    "/results",
+    status_code=201,
+    response_model=PumpChainSaveResponse,
+)
+async def save_pump_chain_result(
+    req: CalcChainRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> PumpChainSaveResponse:
+    """POST /api/v1/pump/results：保存计算结果（重算后写 pump_results + outlet 流）。"""
+    chain_inp, chain_res = await _compute_pump_chain(req, user, db)
     try:
         row, outlet = await persist_pump_chain_result(
             db,
@@ -301,16 +337,12 @@ async def calc_pump_chain(
         )
     except PcsError as e:
         raise _to_http(e) from e
-
     await db.commit()
-
-    # 5. 响应
-    import dataclasses
-
-    return CalcChainResponse(
+    return PumpChainSaveResponse(
         pump_result_id=row.pump_id,
         outlet_stream_id=outlet.stream_id,
         record_hash=row.record_hash,
+        sign_status=to_value(row.sign_status),
         result=dataclasses.asdict(chain_res),
     )
 

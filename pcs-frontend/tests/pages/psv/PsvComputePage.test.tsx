@@ -26,9 +26,27 @@ import { PsvComputePage } from '../../../src/pages/psv/PsvComputePage';
 
 // mock psvApi（多工况核心）
 const calculateMock = vi.fn();
+const saveResultMock = vi.fn().mockResolvedValue({
+  calc_id: 'calc-FIRE',
+  calc_type: 'PSV',
+  record_hash: 'hash-FIRE',
+  stream_id: 's-1',
+  lineage_ids: [],
+  outlet_stream_id: 'out-fire',
+  outlet_stream_name: 'OUT-FIRE',
+  relief_scenario: 'FIRE',
+  result: {},
+});
+const submitApprovalMock = vi.fn().mockResolvedValue(undefined);
 vi.mock('../../../src/api/psv', () => ({
   psvApi: {
     calculate: (...args: unknown[]) => calculateMock(...args),
+    saveResult: (...args: unknown[]) => saveResultMock(...args),
+  },
+}));
+vi.mock('../../../src/api/recordActions', () => ({
+  recordActionsApi: {
+    submitApproval: (...args: unknown[]) => submitApprovalMock(...args),
   },
 }));
 
@@ -189,6 +207,43 @@ describe('PsvComputePage — 多工况 P5-3-7', () => {
     //    `makeResponse('CLOSED_VALVE', 0.005, 'F')` ⇒ 孔口尺寸 = 'F'
     //    ⇒ ⇒ ⇒ 它只可能来自 `['result','orifice','selected_size']` 这条路径。
     expect(within(tableCard).getByText('F')).toBeTruthy();
+  }, 15000);
+});
+
+describe('PsvComputePage — 保存与提交校审', () => {
+  it('计算后保存工况结果并提交校审（PsvResult）', async () => {
+    calculateMock.mockReset();
+    saveResultMock.mockClear();
+    submitApprovalMock.mockClear();
+    calculateMock.mockImplementation(async () => makeResponse('FIRE', 0.001));
+
+    render(<PsvComputePage streams={streams} />);
+    const streamSelect = screen.getByTestId('psv-stream-select');
+    fireEvent.mouseDown(streamSelect.querySelector('.ant-select-selector') as HTMLElement);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    const opt = within(dropdown).getByText('FEED-101').closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(opt);
+    fireEvent.click(screen.getByTestId('psv-calculate'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('psv-save')).toBeTruthy();
+      expect((screen.getByTestId('psv-save') as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    fireEvent.click(screen.getByTestId('psv-save'));
+    await waitFor(() => {
+      expect(saveResultMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('psv-save-status').textContent).toContain('已保存');
+    });
+
+    fireEvent.click(screen.getByTestId('psv-submit-review'));
+    await waitFor(() => {
+      expect(submitApprovalMock).toHaveBeenCalledWith('PsvResult', 'calc-FIRE');
+      expect(screen.getByTestId('psv-save-status').textContent).toContain('已提交校审');
+    });
   }, 15000);
 });
 

@@ -33,6 +33,8 @@ class Widget(str, Enum):
     AUTO_COMPLETE = "AutoComplete"
     CASCADER = "Cascader"
     TAG_PICKER = "TagPicker"
+    UTILITY_STREAMS = "UtilityStreams"
+    ELECTRICAL_SPECS = "ElectricalSpecs"
 
 
 SCHEMA_VERSION = "1.0.0"
@@ -49,7 +51,7 @@ def _bedd_fields() -> list[dict[str, Any]]:
     path 形如 `meteorology.temperature` ⇒ ⇒ 前端按前缀分组（SPEC §7.5
     「分组 Tab 编辑」⇒ ⇒ 一个分组一个 Tab）。
     """
-    from app.schemas.bedd import BEDD_FIELDS
+    from app.schemas.bedd import BEDD_FIELDS, LEGACY_UTILITY_FIELDS
     from app.services.unit_conversion import unit_display_for
 
     out: list[dict[str, Any]] = []
@@ -62,6 +64,8 @@ def _bedd_fields() -> list[dict[str, Any]]:
                 "widget": widget,
                 "order": i * 10,
             }
+            if group_key == "utilities" and field_key in LEGACY_UTILITY_FIELDS:
+                field["visible"] = False
             # ⚠️ **单位随字段下发**（P10-K · W-1）⇒ ⇒ ⇒ 前端**没有换算表**
             # ⇒ ⇒ ⇒ canonical 单位（SI）· `None` = 无单位
             if unit:

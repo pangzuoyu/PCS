@@ -198,11 +198,13 @@ describe('BeddPage — 导入与差异预览', () => {
     expect(screen.getByText('修改')).toBeTruthy();
     expect(screen.getByTestId('bedd-import-warnings')).toBeTruthy();
 
-    // 变化行高亮（changed=黄 / added=绿）
+    // 变化行高亮（changed=暗黄 / added=暗绿；深色主题下文字必须保持浅色）
     const changedRow = document.querySelector('tr[data-row-key="meteorology.temperature"]');
     const addedRow = document.querySelector('tr[data-row-key="hydrology_geology.groundwater_depth"]');
-    expect((changedRow as HTMLElement).style.background).toBe('rgb(255, 251, 230)');
-    expect((addedRow as HTMLElement).style.background).toBe('rgb(246, 255, 237)');
+    expect((changedRow as HTMLElement).style.background).toBe('rgba(250, 173, 20, 0.18)');
+    expect((addedRow as HTMLElement).style.background).toBe('rgba(82, 196, 26, 0.18)');
+    expect((changedRow as HTMLElement).style.color).toBe('rgb(230, 237, 243)');
+    expect((addedRow as HTMLElement).style.color).toBe('rgb(230, 237, 243)');
 
     fireEvent.click(screen.getByTestId('bedd-import-confirm'));
     await waitFor(() =>

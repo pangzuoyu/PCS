@@ -282,7 +282,12 @@ export interface PsvResultBody {
   warnings?: string[];
 }
 
-/** POST /psv/calculate 响应：calc_id + calc_type + 完整 result body + 出口流 ID + record_hash + 签名状态。 */
+/** POST /psv/calculate 响应（只算不落库）：只含 result body。 */
+export interface PsvCalculateResultResponse {
+  result: PsvResultBody;
+}
+
+/** POST /psv/results 响应：calc_id + calc_type + 完整 result body + 出口流 ID + record_hash + 签名状态。 */
 export interface PsvCalculateResponse {
   calc_id: string;
   calc_type: 'PSV';

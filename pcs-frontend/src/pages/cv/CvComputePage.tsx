@@ -20,7 +20,9 @@ import {
   Col,
   Form,
   InputNumber,
+  message,
   Row,
+  Space,
   Select,
   Statistic,
   Tag,
@@ -29,6 +31,7 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { cvApi } from '../../api/cv';
+import { recordActionsApi } from '../../api/recordActions';
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
@@ -37,6 +40,7 @@ import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type {
   CvCalculateRequest,
   CvCalculateResponse,
+  CvCalculateResultResponse,
   CvFluidPhase,
 } from '../../types/cv';
 
@@ -73,7 +77,7 @@ interface StreamLite {
 
 interface Props {
   /**可选：测试注入；未注入则走 cvApi。*/
-  onCalculate?: (req: CvCalculateRequest) => CvCalculateResponse | undefined;
+  onCalculate?: (req: CvCalculateRequest) => CvCalculateResultResponse | undefined;
   /**可选：测试注入物流列表；未注入则走 streamApi。*/
   streams?: StreamLite[];
 }
@@ -145,7 +149,16 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
   const [dpPa, setDpPa] = useState(200000);
   const [xT, setXT] = useState(0.7);
 
-  const [result, setResult] = useState<CvCalculateResponse | null>(null);
+  const [result, setResult] = useState<CvCalculateResultResponse | null>(null);
+  const [calcBody, setCalcBody] = useState<CvCalculateRequest | null>(null);
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    outletStreamId: string;
+    recordHash: string;
+    status: 'DRAFT' | 'IN_APPROVAL';
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
 
@@ -236,15 +249,65 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
       if (!r) {
         setError('计算失败：返回空');
         setResult(null);
+        setCalcBody(null);
+        setSavedInfo(null);
         return;
       }
       setResult(r);
+      setCalcBody(req);
+      setSavedInfo(null);
     } catch (err: unknown) {
       const env = extractPcsError(err);
       setError(env.message ?? '计算失败');
       setResult(null);
+      setCalcBody(null);
+      setSavedInfo(null);
     } finally {
       setCalculating(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (savedInfo) return savedInfo;
+    if (!calcBody) return null;
+    setSaving(true);
+    setError(null);
+    try {
+      const data: CvCalculateResponse = await cvApi.saveResult(calcBody);
+      const info = {
+        id: data.cv_result_id,
+        outletStreamId: data.outlet_stream_id,
+        recordHash: data.record_hash,
+        status: 'DRAFT' as const,
+      };
+      setSavedInfo(info);
+      message.success('计算结果已保存');
+      return info;
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '保存失败');
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!calcBody) return;
+    if (savedInfo?.status === 'IN_APPROVAL') return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const info = await handleSave();
+      if (!info) return;
+      await recordActionsApi.submitApproval('CvResult', info.id);
+      setSavedInfo({ ...info, status: 'IN_APPROVAL' });
+      message.success('已提交校审');
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '提交校审失败');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -270,14 +333,46 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
       <PageHeader
         title="CV 控制阀计算"
         actions={
-          <Button
-            type="primary"
-            data-testid="cv-calculate"
-            onClick={handleCalculate}
-            loading={calculating}
-          >
-            计算
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              data-testid="cv-calculate"
+              onClick={handleCalculate}
+              loading={calculating}
+            >
+              计算
+            </Button>
+            <Button
+              data-testid="cv-save"
+              loading={saving}
+              disabled={!result || !calcBody || Boolean(savedInfo) || submitting}
+              onClick={() => void handleSave()}
+            >
+              保存
+            </Button>
+            <Button
+              type="primary"
+              data-testid="cv-submit-review"
+              loading={submitting}
+              disabled={
+                !result ||
+                !calcBody ||
+                savedInfo?.status === 'IN_APPROVAL' ||
+                saving
+              }
+              onClick={() => void handleSubmitReview()}
+            >
+              提交校审
+            </Button>
+            {savedInfo && (
+              <Tag
+                data-testid="cv-save-status"
+                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'default'}
+              >
+                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+              </Tag>
+            )}
+          </Space>
         }
       />
 
@@ -411,8 +506,16 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                 </Row>
 
                 <Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>
-                  记录 {result.tag_number} · {result.standard_profile_code} ·{' '}
-                  {result.design_stage} · hash {result.record_hash}
+                  {savedInfo ? (
+                    <>
+                      记录 {savedInfo.id} · {result.standard_profile_code} ·{' '}
+                      {result.design_stage} · hash {savedInfo.recordHash}
+                    </>
+                  ) : (
+                    <>
+                      {result.standard_profile_code} · {result.design_stage}（未保存）
+                    </>
+                  )}
                 </Typography.Paragraph>
 
                 {/* ⚠️ **近似说明**（TODO-274）—— TWO_PHASE 走的是**气相近似分支**

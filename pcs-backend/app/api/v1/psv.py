@@ -29,15 +29,17 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
+from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.models.project import Stream
 from app.schemas.calc_results import PsvCalculateResultPayload
-from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
-from app.services.psv import persist_psv_calculate
+from app.services.psv import compute_psv_calculate, persist_psv_calculate
 
 router = APIRouter(prefix="/psv", tags=["psv"])
 
@@ -200,8 +202,17 @@ class CalculateRequest(BaseModel):
     )
 
 
+class CalculateResultResponse(BaseModel):
+    """POST /psv/calculate 响应（只算不落库）。"""
+
+    result: PsvCalculateResultPayload = Field(
+        default_factory=dict,
+        description="完整 PSV 计算结果（scenario + aggregate + area + orifice + formula_ref）",
+    )
+
+
 class CalculateResponse(BaseModel):
-    """POST /psv/calculate 响应。"""
+    """POST /psv/results 响应（落库）。"""
 
     calc_id: uuid.UUID = Field(
         ..., description="PsvResult 主键 psv_id（PSV 计算记录 UUID）"
@@ -249,59 +260,103 @@ async def _lineage_ids(
 # ---------------------------------------------------------------------------
 
 
+def _psv_kwargs(req: CalculateRequest) -> dict:
+    return {
+        "source_stream_id": req.source_stream_id,
+        "relief_scenario": req.relief_scenario,
+        "scenario_params": req.scenario_params,
+        "sizing_params": req.sizing_params,
+        "standard_code": req.standard_code,
+        "standard_version": req.standard_version,
+        "blowdown_fraction": req.blowdown_fraction,
+        "inlet_size": req.inlet_size,
+        "outlet_size": req.outlet_size,
+        "valve_type": req.valve_type,
+        "body_material": req.body_material,
+        "bellows_material": req.bellows_material,
+        "flange_class": req.flange_class,
+        "back_pressure_type": req.back_pressure_type,
+        "back_pressure_pct": req.back_pressure_pct,
+        "superimposed_pressure_pa": req.superimposed_pressure_pa,
+        "set_pressure_pa": req.set_pressure_pa,
+        "overpressure_pct": req.overpressure_pct,
+        "orifice_override": req.orifice_override,
+        "valve_brand": req.valve_brand,
+        "rupture_disc_position": req.rupture_disc_position,
+        "pilot_temperature_c": req.pilot_temperature_c,
+        "pilot_temp_class": req.pilot_temp_class,
+        "fire_protection": req.fire_protection,
+        "medium": req.medium,
+        "service_note": req.service_note,
+        "fluid_temperature_c": req.fluid_temperature_c,
+        "molecular_weight": req.molecular_weight,
+        "calculated_area_m2": req.calculated_area_m2,
+    }
+
+
+async def _guard_psv_access(
+    req: CalculateRequest, user: _Actor, db: AsyncSession
+) -> None:
+    """角色 + 源流项目访问守卫（calculate/results 共用）。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    stream = (
+        await db.execute(
+            select(Stream).where(Stream.stream_id == req.source_stream_id)
+        )
+    ).scalar_one_or_none()
+    if stream is not None and stream.project_id is not None:
+        await check_project_access_or_404(
+            db,
+            user_id=user.user_id,
+            project_id=stream.project_id,
+            actor_roles=list(user.roles),
+        )
+
+
 @router.post(
     "/calculate",
-    status_code=201,
-    response_model=CalculateResponse,
+    response_model=CalculateResultResponse,
 )
 async def calculate_psv(
     req: CalculateRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
-) -> CalculateResponse:
-    """POST /api/v1/psv/calculate：PSV 单工况计算落库。
+) -> CalculateResultResponse:
+    """POST /api/v1/psv/calculate：PSV 单工况计算（只算不落库）。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await _guard_psv_access(req, user, db)
 
-    # 0. 三步守卫（物流存在 → CHECKED → 不可靠流）
-    await check_calc_inputs(db, [req.source_stream_id])
+    try:
+        core = await compute_psv_calculate(db, **_psv_kwargs(req))
+    except PcsError as e:
+        raise _to_http(e) from e
+
+    return CalculateResultResponse(result=core["out_result"])
+
+
+@router.post(
+    "/results",
+    status_code=201,
+    response_model=CalculateResponse,
+)
+async def create_psv_result(
+    req: CalculateRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> CalculateResponse:
+    """POST /api/v1/psv/results：PSV 单工况计算并落库（保存结果）。
+
+    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    """
+    await _guard_psv_access(req, user, db)
 
     try:
         data = await persist_psv_calculate(
             db,
-            source_stream_id=req.source_stream_id,
-            relief_scenario=req.relief_scenario,
-            scenario_params=req.scenario_params,
-            sizing_params=req.sizing_params,
-            standard_code=req.standard_code,
-            standard_version=req.standard_version,
-            blowdown_fraction=req.blowdown_fraction,
-            inlet_size=req.inlet_size,
-            outlet_size=req.outlet_size,
             actor=user.user_id,
-            # ===== P5-OPEN-10 V1.14 §4.1 选型 18 字段透传 =====
-            valve_type=req.valve_type,
-            body_material=req.body_material,
-            bellows_material=req.bellows_material,
-            flange_class=req.flange_class,
-            back_pressure_type=req.back_pressure_type,
-            back_pressure_pct=req.back_pressure_pct,
-            superimposed_pressure_pa=req.superimposed_pressure_pa,
-            set_pressure_pa=req.set_pressure_pa,
-            overpressure_pct=req.overpressure_pct,
-            orifice_override=req.orifice_override,
-            valve_brand=req.valve_brand,
-            rupture_disc_position=req.rupture_disc_position,
-            pilot_temperature_c=req.pilot_temperature_c,
-            pilot_temp_class=req.pilot_temp_class,
-            fire_protection=req.fire_protection,
-            medium=req.medium,
-            service_note=req.service_note,
-            fluid_temperature_c=req.fluid_temperature_c,
-            molecular_weight=req.molecular_weight,
-            calculated_area_m2=req.calculated_area_m2,
+            **_psv_kwargs(req),
         )
     except PcsError as e:
         raise _to_http(e) from e
@@ -317,6 +372,5 @@ async def calculate_psv(
         outlet_stream_id=data["outlet_stream_id"],
         outlet_stream_name=data["outlet_stream_name"],
     )
-
 
 __all__ = ["router"]

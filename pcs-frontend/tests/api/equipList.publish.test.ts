@@ -71,6 +71,46 @@ const server = setupServer(
       { status: 409 },
     );
   }),
+  http.patch('/api/v1/equipment-list/:equipmentId/power-reference', async ({ request }) => {
+    lastUrl = request.url;
+    lastMethod = request.method;
+    lastBody = await request.json();
+    return HttpResponse.json({
+      equipment_id: '33333333-3333-4333-8333-333333333333',
+      equipment_type_project_id: '00000000-0000-0000-0000-000000000001',
+      type_code: 'PUMP',
+      equipment_name: 'E2E 种子泵',
+      equipment_description: null,
+      tag_number: 'P-101A/B',
+      vendor: null,
+      vendor_model: null,
+      source_module: 'PUMP',
+      source_service: null,
+      source_record_id: null,
+      procurement_status: null,
+      installation_location: null,
+      net_weight: null,
+      equipment_status: 'N',
+      sign_status: 'DRAFT',
+      actual_data_status: 'NOT_ENTERED',
+      source_sign_status: null,
+      project_id: PROJECT_ID,
+      workspace_id: '00000000-0000-0000-0000-000000000002',
+      created_at: '2026-11-19T02:00:00Z',
+      updated_at: '2026-11-19T02:00:00Z',
+      power_reference: {
+        electrical_spec_key: 'elec_1',
+        load_type: 'MOTOR',
+        voltage_v: 380,
+        secondary_voltage_v: null,
+        phases: 3,
+        wires: 3,
+        frequency_hz: 50,
+        earthing: 'TN-S',
+        notes: null,
+      },
+    });
+  }),
 );
 
 describe('equipListApi.publish —— 端点形状 + 请求体逐字', () => {
@@ -139,5 +179,36 @@ describe('equipListApi.preview —— 预览端点形状（TODO-353）', () => {
     expect(new URL(lastUrl).searchParams.get('project_id')).toBe(PROJECT_ID);
     expect(res.unknown_source_count).toBe(0);
     expect(res.total_equipment_count).toBe(3);
+  });
+});
+
+describe('equipListApi.setPowerReference —— 电力规格引用端点形状', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    lastUrl = '';
+    lastMethod = '';
+    lastBody = null;
+  });
+
+  it('PATCH /equipment-list/:id/power-reference，请求体为 electrical_spec_key', async () => {
+    const res = await equipListApi.setPowerReference(
+      '33333333-3333-4333-8333-333333333333',
+      { electrical_spec_key: 'elec_1' },
+    );
+
+    expect(lastMethod).toBe('PATCH');
+    expect(lastUrl).toContain(
+      '/api/v1/equipment-list/33333333-3333-4333-8333-333333333333/power-reference',
+    );
+    expect(lastBody).toEqual({ electrical_spec_key: 'elec_1' });
+    expect(res.power_reference?.voltage_v).toBe(380);
+  });
+
+  it('清空引用 ⇒ 请求体发送 null', async () => {
+    await equipListApi.setPowerReference('33333333-3333-4333-8333-333333333333', {
+      electrical_spec_key: null,
+    });
+    expect(lastBody).toEqual({ electrical_spec_key: null });
   });
 });

@@ -39,7 +39,6 @@ from app.db.session import get_db
 from app.models.project import Stream
 from app.schemas.calc_results import SepEquipCalculateResult
 from app.schemas.data_sheet import SepEquipDataSheet
-from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.sep_equip import sep_equip_persist
 
@@ -90,6 +89,14 @@ class CalculateResponse(BaseModel):
     outlet_stream_name: str = Field(..., description="出口流名称")
 
 
+class CalculateResultResponse(BaseModel):
+    """POST /sep-equip/calculate 响应（纯计算，不落库）。"""
+
+    result: SepEquipCalculateResult = Field(
+        default_factory=dict, description="设备类型对应 result"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -119,23 +126,9 @@ async def _lineage_ids(
 # ---------------------------------------------------------------------------
 
 
-@router.post(
-    "/calculate",
-    status_code=201,
-    response_model=CalculateResponse,
-)
-async def calculate_sep_equip(
-    req: CalculateRequest,
-    user: Annotated[_Actor, Depends(current_actor)],
-    db: Annotated[AsyncSession, Depends(get_db)],
-) -> CalculateResponse:
-    """POST /api/v1/sep-equip/calculate：5 类型 sep_equip 一次计算。
-
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-    """
+async def _guard_sep_equip(req: CalculateRequest, user: _Actor, db: AsyncSession) -> None:
+    """角色 + 源流项目访问守卫（calc/results 共用）。"""
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
-    # BLOCKER-3 P7-7+: 拉源流拿 project_id, 验证 actor 访问权
-    actor_roles_list = list(user.roles)
     _src_stream = (
         await db.execute(
             select(Stream).where(Stream.stream_id == req.source_stream_id)
@@ -144,12 +137,45 @@ async def calculate_sep_equip(
     if _src_stream is not None and _src_stream.project_id is not None:
         await check_project_access_or_404(
             db, user_id=user.user_id, project_id=_src_stream.project_id,
-            actor_roles=actor_roles_list,
+            actor_roles=list(user.roles),
         )
 
-    # 0. 三步守卫（物流存在 → CHECKED → 不可靠流）
-    await check_calc_inputs(db, [req.source_stream_id])
 
+@router.post(
+    "/calculate",
+    response_model=CalculateResultResponse,
+)
+async def calculate_sep_equip(
+    req: CalculateRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> CalculateResultResponse:
+    """POST /api/v1/sep-equip/calculate：只计算不落库。"""
+    await _guard_sep_equip(req, user, db)
+    try:
+        core = await sep_equip_persist.compute_sep_equip_calculate(
+            db,
+            source_stream_id=req.source_stream_id,
+            device_type=req.device_type,  # type: ignore[arg-type]
+            params=req.params,
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return CalculateResultResponse(result=core["result_dc_dict"])
+
+
+@router.post(
+    "/results",
+    status_code=201,
+    response_model=CalculateResponse,
+)
+async def save_sep_equip_result(
+    req: CalculateRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> CalculateResponse:
+    """POST /api/v1/sep-equip/results：服务端重算并落库。"""
+    await _guard_sep_equip(req, user, db)
     try:
         data = await sep_equip_persist.persist_sep_equip_calculate(
             db,
@@ -165,7 +191,6 @@ async def calculate_sep_equip(
         )
     except PcsError as e:
         raise _to_http(e) from e
-
     lineage_ids = await _lineage_ids(db, data["calc_id"])
     return CalculateResponse(
         calc_id=data["calc_id"],
@@ -177,6 +202,5 @@ async def calculate_sep_equip(
         outlet_stream_id=data["outlet_stream_id"],
         outlet_stream_name=data["outlet_stream_name"],
     )
-
 
 __all__ = ["router"]

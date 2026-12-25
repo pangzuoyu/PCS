@@ -33,44 +33,18 @@ from app.api.v1.config import _Actor, current_actor
 from app.core.errors import PcsError
 from app.db.session import get_db
 from app.models.project import Stream
-from app.schemas.cv import CvCalculateRequest, CvCalculateResponse
+from app.schemas.cv import (
+    CvCalculateRequest,
+    CvCalculateResponse,
+    CvCalculateResultResponse,
+)
 from app.services.cv.cv_persist import CvService
 from app.services.cv.cv_phase_rules import missing_phase_params
 
 router = APIRouter(prefix="/cv", tags=["cv"])
 
 
-@router.post(
-    "/calculate",
-    status_code=201,
-    response_model=CvCalculateResponse,
-)
-async def cv_calculate(
-    req: CvCalculateRequest,
-    user: Annotated[_Actor, Depends(current_actor)],
-    db: AsyncSession = Depends(get_db),
-) -> CvCalculateResponse:
-    """POST /api/v1/cv/calculate：调节阀 Cv 单工况计算落库。
-
-    流程：
-    0. BLOCKER-3 P7-7+ 守卫: actor 必须有 req.project_id 访问权 (防 IDOR)
-    1. CvService.persist_calculate（调 CvEngine + 落 cv_results + outlet stream）
-    2. 查 outlet stream（upstream_stream_id == source_stream_id）
-    3. 组装 CvCalculateResponse 返回
-
-    Returns:
-        201 + cv_result_id + outlet_stream_id + 关键计算字段
-    """
-    # BLOCKER-3 P7-7+ IDOR 防护: project_id 来自 body, 必须 actor 验证访问权
-    await check_project_access_or_404(
-        db, user_id=user.user_id, project_id=req.project_id,
-        actor_roles=user.roles,
-    )
-    # ⚠️ **按相态的必填参数聚合判定**（TODO-274 · 清理计划 §1.4 · D8-A）
-    # ⇒ ⇒ ⇒ 一次列出**全部**缺项（不是「修一个报一个」）
-    # ⇒ ⇒ ⇒ 且**只列不合格的那些**（不把别相态的参数混进文案）
-    # ⇒ ⇒ ⇒ 放端点层（而非 Pydantic model_validator）⇒ ⇒ ⇒ 信封沿用
-    #     cv 端点既有约定 `code="CV_INVALID_INPUT"`（TODO-272）
+def _validate_missing_phase(req: CvCalculateRequest) -> dict:
     payload_in = req.model_dump()
     missing = missing_phase_params(req.fluid_phase, payload_in)
     if missing:
@@ -82,6 +56,72 @@ async def cv_calculate(
             ),
             status=422,
         )
+    return payload_in
+
+
+def _approximation_note(fluid_phase: str) -> str | None:
+    return (
+        "两相流（TWO_PHASE）当前按**气相近似分支**计算"
+        "（IEC 60534-2-1 §6.3 单相气体公式）⇒ 结果为**近似值**；"
+        "两相流详细法待 P6+。"
+        if fluid_phase == "TWO_PHASE"
+        else None
+    )
+
+
+@router.post(
+    "/calculate",
+    response_model=CvCalculateResultResponse,
+)
+async def cv_calculate(
+    req: CvCalculateRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: AsyncSession = Depends(get_db),
+) -> CvCalculateResultResponse:
+    """POST /api/v1/cv/calculate：调节阀 Cv 单工况计算（只算不落库）。"""
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=req.project_id,
+        actor_roles=user.roles,
+    )
+    payload_in = _validate_missing_phase(req)
+    try:
+        payload = CvService.compute_calculate(payload_in)
+    except ValueError as e:
+        raise PcsError(code="CV_INVALID_INPUT", message=str(e), status=422) from e
+
+    return CvCalculateResultResponse(
+        fluid_phase=payload["fluid_phase"],
+        Cv_calculated=payload["Cv_calculated"],
+        Cv_selected=payload["Cv_selected"],
+        choked=payload["choked"],
+        cavitation=payload["cavitation"],
+        flashing=payload["flashing"],
+        noise_sil_db=payload["noise_sil_db"],
+        fl=payload.get("fl"),
+        flash_steam_rate_kg_s=payload.get("flash_steam_rate_kg_s"),
+        masonelian_model=payload.get("masonelian_model"),
+        approximation_note=_approximation_note(req.fluid_phase),
+        standard_profile_code=payload["standard_profile_code"],
+        design_stage=payload["design_stage"],
+    )
+
+
+@router.post(
+    "/results",
+    status_code=201,
+    response_model=CvCalculateResponse,
+)
+async def cv_create_result(
+    req: CvCalculateRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: AsyncSession = Depends(get_db),
+) -> CvCalculateResponse:
+    """POST /api/v1/cv/results：调节阀 Cv 单工况计算并落库。"""
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=req.project_id,
+        actor_roles=user.roles,
+    )
+    payload_in = _validate_missing_phase(req)
     try:
         cv_result = await CvService.persist_calculate(
             db,
@@ -95,26 +135,8 @@ async def cv_calculate(
             ),
         )
     except ValueError as e:
-        # CvEngine 参数异常（SG<=0 / Pc<=Pv / Q<=0 等）→ 422 envelope
-        # ⚠️ **不用 `HTTPException`**（TODO-272）：全局 handler 把它渲染成
-        #    `code = "HTTP_422"` + `message = str(exc.detail)`
-        # ⇒ ⇒ ⇒ 而 `detail` 是**整个 dict** ⇒ ⇒ ⇒ 用户看到的是
-        #    `"{'code': 'CV_INVALID_INPUT', 'message': ...}"`（dict 的 repr）
-        # ⇒ ⇒ ⇒ 不可读 ⇒ ⇒ ⇒ 改抛 `PcsError` ⇒ ⇒ ⇒ 信封是
-        #    `{code: "CV_INVALID_INPUT", message: <可读中文>}`。
         raise PcsError(code="CV_INVALID_INPUT", message=str(e), status=422) from e
 
-    # ⚠️ **查 outlet stream 必须按「本次计算那一条」定位**（2026-12-13 修）。
-    #
-    # ⇒ 旧写法：**只**按 `upstream_stream_id` 查 + `.scalar_one()`
-    # ⇒ ⇒ ⇒ 它假设「**一条源流只对应一条出口流**」
-    # ⇒ ⇒ ⇒ 而 pipe / pump / psv / cv **各算一次各建一条** ⇒ 同一条源流本来
-    #       就可以有多条出口流 ⇒ ⇒ ⇒ 第二次算同一源流 ⇒ 查到 2 行
-    # ⇒ ⇒ ⇒ `MultipleResultsFound` ⇒ ⇒ ⇒ **未捕获 ⇒ 500**
-    # ⇒ ⇒ ⇒ 「换个工况再算一遍」是**正常业务动作** ⇒ ⇒ ⇒ 端点必须照样成功。
-    #
-    # ⇒ 改按**本次计算独有**的 `device`（= `CV-{tag_number}`）定位
-    # ⇒ ⇒ ⇒ 精确到「这一条」⇒ ⇒ ⇒ 与源流有多少条出口流**无关**。
     outlet = (
         await db.execute(
             select(Stream)
@@ -128,7 +150,6 @@ async def cv_calculate(
         )
     ).scalar_one_or_none()
     if outlet is None:
-        # ⚠️ 不可达（service 层刚建完就 commit 了）⇒ ⇒ ⇒ 真发生 = 内部状态坏了
         raise PcsError(
             code="CV_CALC_FAILED",
             message="出口流未落库（内部错误）",
@@ -145,23 +166,10 @@ async def cv_calculate(
         cavitation=cv_result.cavitation,
         flashing=cv_result.flashing,
         noise_sil_db=cv_result.noise_sil_db,
-        # P6-4 Task 5（C-24 Masonelian fl / SPEC §3.2.1.5）3 字段透传
-        # V1.2 D3：masonelian_model 走 ORM 列；fl/flash_steam_rate_kg_s 走
-        # output_json JSONB 容器（cerebrum.md Do-Not-Repeat）。
-        # Optional 默认 None：仅 LIQUID 路径填充；GAS/VAPOR 路径保持 V1.0 兼容。
         fl=(cv_result.output_json or {}).get("fl"),
         flash_steam_rate_kg_s=(cv_result.output_json or {}).get("flash_steam_rate_kg_s"),
         masonelian_model=cv_result.masonelian_model,
-        # ⚠️ **TODO-274 · 人裁点默认口径①**：`TWO_PHASE` 走的是**同一条气相分支**
-        # ⇒ ⇒ ⇒ 放开 GAS 会顺带放出两相流的**近似**结果 ⇒ ⇒ ⇒ 响应里**标注**，
-        #      否则用户会把近似值当精确值用（**静默降级**）。
-        approximation_note=(
-            "两相流（TWO_PHASE）当前按**气相近似分支**计算"
-            "（IEC 60534-2-1 §6.3 单相气体公式）⇒ 结果为**近似值**；"
-            "两相流详细法待 P6+。"
-            if req.fluid_phase == "TWO_PHASE"
-            else None
-        ),
+        approximation_note=_approximation_note(req.fluid_phase),
         standard_profile_code=cv_result.standard_profile_code,
         design_stage=cv_result.design_stage.value
         if hasattr(cv_result.design_stage, "value")
@@ -169,6 +177,5 @@ async def cv_calculate(
         record_hash=cv_result.record_hash,
         outlet_stream_id=outlet.stream_id,
     )
-
 
 __all__ = ["router"]

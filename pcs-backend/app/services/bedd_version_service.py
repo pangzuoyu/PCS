@@ -36,7 +36,13 @@ class BeddRevisionSource:
 
 
 def _is_empty(value: Any) -> bool:
-    return value is None or (isinstance(value, str) and not value.strip())
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return not value.strip()
+    if isinstance(value, (list, dict, tuple, set)):
+        return len(value) == 0
+    return False
 
 
 def _clean_value(value: Any) -> Any:
@@ -310,9 +316,11 @@ async def create_revision_and_submit(
 
 
 async def publish_approved_bedd_revision(
-    db: AsyncSession, revision: BeddRevision
+    db: AsyncSession,
+    revision: BeddRevision,
+    actor_user_id: uuid.UUID | None = None,
 ) -> None:
-    """最后一步审批通过：把版本快照发布到 `projects.bedd_json`。"""
+    """最后一步审批通过：把版本快照发布到 `projects.bedd_json`，并同事务批准公用工程物流。"""
     project = await db.get(Project, revision.project_id)
     if project is None:
         raise PcsError(
@@ -320,6 +328,16 @@ async def publish_approved_bedd_revision(
             status=404,
             message=f"Project not found: {revision.project_id}",
         )
-    project.bedd_json = dict(revision.document_json or {})
+    document = dict(revision.document_json or {})
+    project.bedd_json = document
     revision.applied_at = datetime.now(UTC)
     await db.flush()
+    from app.services.bedd_utility_streams import sync_bedd_utility_streams
+
+    await sync_bedd_utility_streams(
+        db,
+        project=project,
+        document=document,
+        revision_id=revision.revision_id,
+        actor_user_id=actor_user_id,
+    )

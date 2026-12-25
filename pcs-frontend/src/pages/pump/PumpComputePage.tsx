@@ -16,6 +16,7 @@ import {
   Form,
   Input,
   InputNumber,
+  message,
   Row,
   Select,
   Space,
@@ -29,6 +30,7 @@ import {
 import { PageHeader } from '../../components/common/PageHeader';
 import { api } from '../../api/client';
 import { errorText } from '../../api/errors';
+import { recordActionsApi } from '../../api/recordActions';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
 import {
   computeStreamLabel,
@@ -527,6 +529,15 @@ export function PumpComputePage({
   const [result, setResult] = useState<PumpResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
+  const [calcBody, setCalcBody] = useState<Record<string, unknown> | null>(null);
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    outletStreamId: string;
+    recordHash: string;
+    status: 'DRAFT' | 'IN_APPROVAL';
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!projectId) return;
@@ -746,6 +757,8 @@ export function PumpComputePage({
           setResult(null);
           return;
         }
+        setCalcBody(null);
+        setSavedInfo(null);
         setResult(r);
         return;
       }
@@ -772,9 +785,6 @@ export function PumpComputePage({
         );
       const body = buildPumpBody(finalInput, est, tag);
       const { data } = await api.post<{
-        pump_result_id: string;
-        outlet_stream_id: string;
-        record_hash: string;
         result: PumpBackendResult;
       }>('/pump/calc-chain', body);
       const r = data.result ?? {};
@@ -827,20 +837,78 @@ export function PumpComputePage({
           { segment: '控制阀', dp_kpa: finalInput.control_valve_dp_kpa },
         ],
         backend: r,
-        pump_result_id: data.pump_result_id,
-        outlet_stream_id: data.outlet_stream_id,
-        record_hash: data.record_hash,
         overall_check_result: r.overall_check_result,
         overall_check_result_reason: r.overall_check_result_reason,
         overall_confidence: r.overall_confidence,
         curve_points: curvePoints,
       };
+      setCalcBody(body);
+      setSavedInfo(null);
       setResult(out);
     } catch (e: unknown) {
       setError(errorText(e, e instanceof Error ? e.message : '未知错误'));
+      setCalcBody(null);
+      setSavedInfo(null);
       setResult(null);
     } finally {
       setCalculating(false);
+    }
+  };
+
+  const handleSave = async (): Promise<typeof savedInfo> => {
+    if (savedInfo) return savedInfo;
+    if (!calcBody) return null;
+    setSaving(true);
+    setError(null);
+    try {
+      const { data } = await api.post<{
+        pump_result_id: string;
+        outlet_stream_id: string;
+        record_hash: string;
+        sign_status: string;
+      }>('/pump/results', calcBody);
+      const info = {
+        id: data.pump_result_id,
+        outletStreamId: data.outlet_stream_id,
+        recordHash: data.record_hash,
+        status: 'DRAFT' as const,
+      };
+      setSavedInfo(info);
+      setResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              pump_result_id: data.pump_result_id,
+              outlet_stream_id: data.outlet_stream_id,
+              record_hash: data.record_hash,
+            }
+          : prev,
+      );
+      message.success('计算结果已保存');
+      return info;
+    } catch (e: unknown) {
+      setError(errorText(e, e instanceof Error ? e.message : '保存失败'));
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!calcBody) return;
+    if (savedInfo?.status === 'IN_APPROVAL') return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const info = await handleSave();
+      if (!info) return;
+      await recordActionsApi.submitApproval('PumpResult', info.id);
+      setSavedInfo({ ...info, status: 'IN_APPROVAL' });
+      message.success('已提交校审');
+    } catch (e: unknown) {
+      setError(errorText(e, e instanceof Error ? e.message : '提交校审失败'));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -909,13 +977,42 @@ export function PumpComputePage({
               计算
             </Button>
             <Button
+              data-testid="pump-save"
+              loading={saving}
+              disabled={!result || !calcBody || Boolean(savedInfo) || submitting}
+              onClick={() => void handleSave()}
+            >
+              保存
+            </Button>
+            <Button
               type="primary"
+              data-testid="pump-submit-review"
+              loading={submitting}
+              disabled={
+                !result ||
+                !calcBody ||
+                savedInfo?.status === 'IN_APPROVAL' ||
+                saving
+              }
+              onClick={() => void handleSubmitReview()}
+            >
+              提交校审
+            </Button>
+            <Button
               data-testid="pump-create-outlet"
               disabled={!result}
               onClick={() => result && onCreateOutletStream?.(input as PumpInput, result)}
             >
               创建出口物流
             </Button>
+            {savedInfo && (
+              <Tag
+                data-testid="pump-save-status"
+                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'default'}
+              >
+                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+              </Tag>
+            )}
           </Space>
         }
       />

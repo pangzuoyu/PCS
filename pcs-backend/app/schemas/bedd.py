@@ -46,8 +46,76 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
-#: 字段类型：数字 / 文本。
-BeddFieldKind = Literal["number", "text"]
+#: 字段类型：数字 / 文本 / 公用工程物流清单 / 电力规格清单。
+BeddFieldKind = Literal["number", "text", "utility_streams", "electrical_specs"]
+
+UtilityCategory = Literal[
+    "STEAM",
+    "CONDENSATE",
+    "WATER",
+    "AIR",
+    "NITROGEN",
+    "FUEL_GAS",
+    "NATURAL_GAS",
+    "FUEL_OIL",
+    "HYDROGEN",
+    "CAUSTIC",
+    "MDEA",
+    "HOT_OIL",
+    "OTHER",
+]
+
+
+class UtilityStreamSpec(BaseModel):
+    """BEDD 公用工程条件 → 批准后生成/同步为项目物流的规格。
+
+    `key` 是稳定引用键；批准发布时生成物流号 `stream_name`（缺省为
+    `BEDD-UTL-{key}`），BEDD 表/设备可按该物流号引用。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    key: str = Field(..., min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+    name: str = Field(..., min_length=1, max_length=120)
+    category: UtilityCategory = "OTHER"
+    stream_name: str | None = Field(default=None, max_length=100)
+    phase: Literal["VAPOR", "LIQUID", "MIXED", "SOLID"] | None = None
+    temp: float | None = Field(default=None, description="操作温度 °C")
+    press: float | None = Field(default=None, description="操作压力 MPaG")
+    temp_design: float | None = Field(default=None, description="设计温度 °C")
+    press_design: float | None = Field(default=None, description="设计压力 MPaG")
+    mass_flow: float | None = Field(default=None, description="质量流量 kg/h")
+    standard_flow: float | None = Field(default=None, description="标况体积流量 Nm³/h")
+    volumetric_flow: float | None = Field(default=None, description="工况体积流量 m³/h")
+    molecular_weight: float | None = Field(default=None, description="分子量 kg/kmol")
+    density: float | None = Field(default=None, description="密度 kg/m³")
+    composition_json: dict[str, float] | None = Field(default=None, description="组成（组分→分数）")
+    quality: str | None = Field(default=None, max_length=2000, description="质量/品质指标")
+    notes: str | None = Field(default=None, max_length=2000)
+    extra_specs: dict[str, float] | None = Field(
+        default=None, description="扩展设计条件（如温度/压力上下限）"
+    )
+
+
+class ElectricalSpec(BaseModel):
+    """BEDD 电力规格定义；设备动力配置可直接按 `key` 引用。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    key: str = Field(..., min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+    name: str = Field(..., min_length=1, max_length=120)
+    load_type: str | None = Field(
+        default=None, max_length=120, description="负荷类别（电机/照明/仪表/UPS 等）"
+    )
+    min_power_kw: float | None = None
+    max_power_kw: float | None = None
+    voltage_v: float | None = Field(default=None, description="主电压 V")
+    secondary_voltage_v: float | None = Field(default=None, description="次电压 V")
+    phases: int | None = Field(default=None, ge=1, le=3)
+    wires: int | None = Field(default=None, ge=1, le=5)
+    frequency_hz: float | None = None
+    earthing: str | None = Field(default=None, max_length=120)
+    notes: str | None = Field(default=None, max_length=2000)
 
 #: 分组 key → ((字段 key, 中文标签, 控件类型, 字段类型, **canonical 单位**), ...)
 #:
@@ -83,9 +151,18 @@ BEDD_FIELDS: dict[str, tuple[tuple[str, str, str, BeddFieldKind, BeddFieldUnit],
         ("temperature_min", "极端最低气温", "NumberInput", "number", "degC"),
         ("temperature_coldest_month", "最冷月平均气温", "NumberInput", "number", "degC"),
         ("temperature_hottest_month", "最热月平均气温", "NumberInput", "number", "degC"),
-        ("humidity_hottest_month", "最热月平均湿度", "NumberInput", "number", "%"),
+        ("humidity_hottest_month", "最热月平均相对湿度", "NumberInput", "number", "%"),
+        ("humidity_coldest_month", "最冷月平均相对湿度", "NumberInput", "number", "%"),
+        ("humidity_max_monthly", "月平均相对湿度最大值", "NumberInput", "number", "%"),
+        ("humidity_min_monthly", "月平均相对湿度最小值", "NumberInput", "number", "%"),
+        ("dry_bulb_temp_summer", "夏季空调室外计算干球温度", "NumberInput", "number", "degC"),
+        ("humidity_design_summer", "夏季空调室外计算相对湿度", "NumberInput", "number", "%"),
+        ("dry_bulb_temp_winter", "冬季空调室外计算干球温度", "NumberInput", "number", "degC"),
+        ("humidity_design_winter", "冬季空调室外计算相对湿度", "NumberInput", "number", "%"),
         ("pressure_max", "极端最高气压", "NumberInput", "number", "kPa"),
         ("pressure_min", "极端最低气压", "NumberInput", "number", "kPa"),
+        ("pressure_summer", "夏季平均气压", "NumberInput", "number", "kPa"),
+        ("pressure_winter", "冬季平均气压", "NumberInput", "number", "kPa"),
         ("rainfall_24h", "24小时最大降雨", "NumberInput", "number", "mm"),
         ("rainfall_1h", "1小时最大降雨", "NumberInput", "number", "mm"),
         ("snow_pressure", "基本雪压", "NumberInput", "number", "kPa"),
@@ -108,7 +185,23 @@ BEDD_FIELDS: dict[str, tuple[tuple[str, str, str, BeddFieldKind, BeddFieldUnit],
         ("site_category", "场地类别", "Input", "text", None),
     ),
     "utilities": (
-        ("steam", "蒸汽", "TextArea", "text", None),
+        ("utility_streams", "公用工程物流", "UtilityStreams", "utility_streams", None),
+        ("electrical_specs", "电力规格定义", "ElectricalSpecs", "electrical_specs", None),
+        ("electrical_frequency", "供电频率", "NumberInput", "number", "Hz"),
+        ("electrical_voltage_variation", "电压允许波动", "NumberInput", "number", "%"),
+        ("electrical_frequency_variation", "频率允许波动", "NumberInput", "number", "%"),
+        ("motor_hv_threshold_kw", "高压电机功率阈值", "NumberInput", "number", "kW"),
+        ("motor_hv_voltage", "高压电机电压", "NumberInput", "number", "V"),
+        ("motor_lv_voltage", "低压电机电压", "NumberInput", "number", "V"),
+        ("motor_small_threshold_kw", "小功率电机阈值", "NumberInput", "number", "kW"),
+        ("motor_small_voltage", "小功率电机电压", "NumberInput", "number", "V"),
+        ("lighting_voltage", "照明电压", "NumberInput", "number", "V"),
+        ("instrument_ac_voltage", "仪表交流电压", "NumberInput", "number", "V"),
+        ("instrument_dc_voltage", "仪表直流电压", "NumberInput", "number", "V"),
+        ("ups_output_voltage", "UPS/EPS 输出电压", "NumberInput", "number", "V"),
+        ("control_dc_voltage", "控制直流电压", "NumberInput", "number", "V"),
+        ("motor_environment", "电机环境条件", "TextArea", "text", None),
+        ("steam", "蒸汽（原始文本）", "TextArea", "text", None),
         ("water", "水", "TextArea", "text", None),
         ("air", "空气", "TextArea", "text", None),
         ("nitrogen", "氮气", "TextArea", "text", None),
@@ -179,6 +272,15 @@ BEDD_FIELDS: dict[str, tuple[tuple[str, str, str, BeddFieldKind, BeddFieldUnit],
     ),
 }
 
+#: 旧版粗粒度公用工程文本字段：仍接收（兼容历史/导入原文），但界面改为结构化编辑。
+LEGACY_UTILITY_FIELDS: frozenset[str] = frozenset({
+    "steam", "water", "air", "nitrogen", "fuel_gas", "fuel_oil", "hydrogen",
+    "chemicals", "heat_transfer_oil", "condensate", "electrical", "raw_water",
+    "process_water", "cooling_water", "potable_water", "fire_water",
+    "demineralized_water", "deaerated_water", "natural_gas", "caustic", "mdea",
+    "instrument_air", "process_fluids",
+})
+
 #: 分组 key → 中文 Tab 名（SPEC §7.5 的 Tab 表）。
 BEDD_GROUP_LABELS: dict[str, str] = {
     "meteorology": "气象",
@@ -196,12 +298,22 @@ BEDD_GROUP_LABELS: dict[str, str] = {
 BEDD_GROUP_ORDER: tuple[str, ...] = tuple(BEDD_GROUP_LABELS)
 
 
+def _field_annotation(kind: BeddFieldKind) -> Any:
+    if kind == "number":
+        return float | None
+    if kind == "utility_streams":
+        return list[UtilityStreamSpec] | None
+    if kind == "electrical_specs":
+        return list[ElectricalSpec] | None
+    return str | None
+
+
 def _group_model(group_key: str) -> type[BaseModel]:
     """按字段表生成一个分组模型（`extra="forbid"` ⇒ ⇒ 未知字段 ⇒ 422）。"""
     fields: dict[str, Any] = {}
     for field_key, _label, _widget, kind, _unit in BEDD_FIELDS[group_key]:
-        annotation = float | None if kind == "number" else str | None
-        fields[field_key] = (annotation | None, Field(default=None))
+        annotation = _field_annotation(kind)
+        fields[field_key] = (annotation, Field(default=None))
     model = create_model(
         f"Bedd{_camel(group_key)}",
         __config__=ConfigDict(extra="forbid"),

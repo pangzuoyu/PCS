@@ -12,6 +12,17 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { SepEquipComputePage } from '../../../src/pages/sep_equip/SepEquipComputePage';
 
 // mock sepEquipApi + streamApi（OPEN-4-2：Props 注入 OR 自取两条路都覆盖）
+const saveResultMock = vi.fn().mockResolvedValue({
+  calc_id: 'se-1',
+  calc_type: 'CYCLONE',
+  record_hash: 'rh-se-1',
+  stream_id: 's-1',
+  lineage_ids: [],
+  result: { pressure_drop_pa: 540, method: 'LAPPLE' },
+  outlet_stream_id: 'out-se',
+  outlet_stream_name: 'OUT-SEP-301',
+});
+const submitApprovalMock = vi.fn().mockResolvedValue(undefined);
 vi.mock('../../../src/api/sepEquip', () => ({
   sepEquipApi: {
     calculate: vi.fn().mockResolvedValue({
@@ -24,6 +35,12 @@ vi.mock('../../../src/api/sepEquip', () => ({
       outlet_stream_id: 'out-se',
       outlet_stream_name: 'OUT-SEP-301',
     }),
+    saveResult: (...args: unknown[]) => saveResultMock(...args),
+  },
+}));
+vi.mock('../../../src/api/recordActions', () => ({
+  recordActionsApi: {
+    submitApproval: (...args: unknown[]) => submitApprovalMock(...args),
   },
 }));
 
@@ -121,6 +138,36 @@ describe('SepEquipComputePage — OPEN-4-2: 无 Props 时自取 streams + sepEqu
     fireEvent.click(screen.getByTestId('sep-equip-calculate'));
     await waitFor(() => {
       expect(screen.getByTestId('sep-equip-result-table')).toBeTruthy();
+    });
+  });
+
+  it('计算后保存结果并提交校审（SepEquipResult）', async () => {
+    saveResultMock.mockClear();
+    submitApprovalMock.mockClear();
+    render(<SepEquipComputePage streams={streams} />);
+    const selector = document.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    const option = within(dropdown).getByText('FEED-101').closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+    fireEvent.click(screen.getByTestId('sep-equip-calculate'));
+    await waitFor(() => {
+      expect(screen.getByTestId('sep-equip-result-table')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByTestId('sep-equip-save'));
+    await waitFor(() => {
+      expect(saveResultMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('sep-equip-save-status').textContent).toContain('已保存');
+    });
+
+    fireEvent.click(screen.getByTestId('sep-equip-submit-review'));
+    await waitFor(() => {
+      expect(submitApprovalMock).toHaveBeenCalledWith('SepEquipResult', 'se-1');
+      expect(screen.getByTestId('sep-equip-save-status').textContent).toContain('已提交校审');
     });
   });
 });

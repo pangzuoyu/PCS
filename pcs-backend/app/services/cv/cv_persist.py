@@ -104,6 +104,16 @@ class CvService:
     """调节阀 Cv 计算落库 service（P6-1 Task 9 / ADR-0022）。"""
 
     @staticmethod
+    def compute_calculate(request: dict[str, Any]) -> dict[str, Any]:
+        """只算不落库：调 CvEngine 返回 21 键 payload。"""
+        engine_kwargs = {
+            k: v
+            for k, v in request.items()
+            if k not in ("project_id", "workspace_id", "tag_number", "data_sheet_json")
+        }
+        return CvEngine().calculate(**engine_kwargs)
+
+    @staticmethod
     async def persist_calculate(
         db: AsyncSession,
         *,
@@ -131,12 +141,7 @@ class CvService:
             CvResult ORM 实例（已 commit + refresh）
         """
         # 1. CvEngine.calculate → 21 键 payload
-        engine_kwargs = {
-            k: v
-            for k, v in request.items()
-            if k not in ("project_id", "workspace_id", "tag_number", "data_sheet_json")
-        }
-        payload = CvEngine().calculate(**engine_kwargs)
+        payload = CvService.compute_calculate(request)
 
         # 2. 解析必填上下文字段
         project_id: uuid.UUID = request["project_id"]

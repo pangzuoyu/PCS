@@ -14,14 +14,22 @@ import { api } from './client';
 import type {
   PsvCalculateRequest,
   PsvCalculateResponse,
+  PsvCalculateResultResponse,
   PsvStandardProfile,
   UpsertPsvStandardProfileRequest,
 } from '../types/psv';
 
 export const psvApi = {
+  /**只算不落库。*/
   calculate: (req: PsvCalculateRequest) =>
     api
-      .post<PsvCalculateResponse>('/psv/calculate', req)
+      .post<PsvCalculateResultResponse>('/psv/calculate', req)
+      .then((r) => r.data),
+
+  /**保存计算结果（入库 + 生成出口流）。*/
+  saveResult: (req: PsvCalculateRequest) =>
+    api
+      .post<PsvCalculateResponse>('/psv/results', req)
       .then((r) => r.data),
 
   getStandardProfile: (projectId: string) =>

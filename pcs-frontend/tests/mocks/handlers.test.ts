@@ -595,6 +595,8 @@ describe("通知 / 待办 mock 形状 ↔ OpenAPI（TODO-065）", () => {
       "/api/v1/cool-tower/results",
       "/api/v1/cost-est/results",
       "/api/v1/cv/calculate",
+      // 2026-12-24：计算只算不落库，新增 /results 保存端点
+      "/api/v1/cv/results",
       // P9B-1：交付物进度页的列表端点（2026-10-21 加入 ⇒ 棘轮同步）
       "/api/v1/deliverables",
       "/api/v1/equipment-deletion-audit",
@@ -608,15 +610,18 @@ describe("通知 / 待办 mock 形状 ↔ OpenAPI（TODO-065）", () => {
       // ⚠️ **它此前用 `:project_id` 写路径 ⇒ 这条棘轮看不见它** ⇒ 现在归一化后可见。
       "/api/v1/projects/{project_id}/pipe-line-list",
       "/api/v1/psv/calculate",
+      "/api/v1/psv/results",
       "/api/v1/psychro/results",
       "/api/v1/psychro/saturation-water-content/calculate",
       "/api/v1/sep-equip/calculate",
+      "/api/v1/sep-equip/results",
       // P9B-3b：批量提交校对（2026-11-03 加入 ⇒ 棘轮同步）
       "/api/v1/streams/batch-submit",
       "/api/v1/todos",
       "/api/v1/util/energy-summary/aggregate",
       "/api/v1/util/heat-exchange-items",
       "/api/v1/vessel/calculate",
+      "/api/v1/vessel/results",
       "/api/v1/workspaces",
       "/api/v1/workspaces/{workspace_id}",
       // P10-H · T3（2026-11-23 · TODO-193）：**14 条欠账已还**

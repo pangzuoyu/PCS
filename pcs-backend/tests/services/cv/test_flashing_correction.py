@@ -416,7 +416,7 @@ async def test_cv_api_response_includes_3_optional_fields(
     strict_client, sample_user_token, source_stream, project_id, workspace_id,
     grant_actor_project,
 ):
-    """POST /cv/calculate 响应含 3 Optional 字段（commit 4 验收）。
+    """POST /cv/results 响应含 3 Optional 字段（commit 4 验收）。
 
     V1.2 D3 + V1.0 兼容：3 字段全部 Optional 默认 None；LIQUID + P2_pa 路径填充。
     """
@@ -432,7 +432,7 @@ async def test_cv_api_response_includes_3_optional_fields(
     }
 
     r = await strict_client.post(
-        "/api/v1/cv/calculate",
+        "/api/v1/cv/results",
         json=req_api,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )

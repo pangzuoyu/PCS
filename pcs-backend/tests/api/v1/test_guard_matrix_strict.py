@@ -262,8 +262,10 @@ DEFERRED_POSITIVE: dict[tuple[str, str], str] = {
     ("POST", "/projects/{project_id}/imports/proii/commit"): "需导入记录种子（批 S2）",
     ("POST", "/projects/{project_id}/imports/excel/commit"): "需导入记录种子（批 S2）",
     ("POST", "/pipe/calc-chain"): "需物流（stream）种子（批 S2）",
+    ("POST", "/pipe/results"): "需物流（stream）种子（批 S2）",
     ("POST", "/pipe-net/solve"): "需物流（stream）种子（批 S2）",
     ("POST", "/pump/calc-chain"): "需物流（stream）种子（批 S2）",
+    ("POST", "/pump/results"): "需物流（stream）种子（批 S2）",
     ("POST", "/report-builder/definitions/{def_id}/execute"): "需报表定义种子（批 S2）",
     # —— ⚠️ **引擎炸了**（不是守卫问题）⇒ ⇒ ⇒ `fluid_phase=LIQUID` 且缺
     #    ⇒ ⇒ ⇒ `SG` / `dP_bar`（契约里是 **可空**）⇒ ⇒ ⇒ `cv_engine.py:107`
@@ -856,8 +858,8 @@ def test_deferred_positive_never_grow() -> None:
     ⇒ ⇒ ⇒ ⇒ 才变成 S1 端点）⇒ ⇒ ⇒ 正向对照**换了地方**（手写文件）
     ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不是**「没做」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
     """
-    assert len(DEFERRED_POSITIVE) <= 27, (
-        f"正向对照暂缓清单从 27 条变成了 {len(DEFERRED_POSITIVE)} 条 ⇒ ⇒ "
+    assert len(DEFERRED_POSITIVE) <= 29, (
+        f"正向对照暂缓清单从 29 条变成了 {len(DEFERRED_POSITIVE)} 条 ⇒ ⇒ "
         f"要么把端点补上，要么写清原因并更新棘轮基线"
     )
     for key, reason in DEFERRED_POSITIVE.items():

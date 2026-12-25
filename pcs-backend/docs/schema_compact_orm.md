@@ -1,7 +1,7 @@
 # PCS 紧凑对照表（ORM 版 · **生成物**）
-> 生成时间：2026-12-23 | 来源：app/models/*.py（**生成物，勿手改**）
+> 生成时间：2026-12-25 | 来源：app/models/*.py（**生成物，勿手改**）
 > 重新生成：`cd pcs-backend && uv run python scripts/gen_compact_orm.py`
-> 表数量：**110**（= ORM metadata 的全部表）
+> 表数量：**111**（= ORM metadata 的全部表）
 
 ⚠️ 本文件是 `SA_Base.metadata` 的**派生**产物 ⇒ 表/列不会过期。
 完整真值永远 = `app/models/*.py`；本文件只供「快速查一张表的字段」用。
@@ -130,7 +130,7 @@
 ### license_configs
   license_id|CHARPK!, license_key|str!, modules_json|jsonb!, issued_at|dt!, expires_at|dt, status|str!  [UNIQUE: license_key]
 
-## 其它(58)
+## 其它(59)
 ### bedd_revisions
   revision_id|CHARPK!, version_no|int!, document_json|jsonb!, base_version_no|int, change_summary_json|jsonb!, source_type|str!, source_filename|str, source_format|str, source_extract_json|jsonb, applied_at|dt, tag_number|str, sign_status|str!, record_hash|str!, approval_step|int, approval_depth|int!, approval_role|str, approval_chain_snapshot|jsonb, locked_by_deliverable|bool!, change_pending_since|dt, change_resolved_by|str, change_resolved_at|dt, change_abandoned_at|dt, change_abandoned_reason|str, obsoleted_reason|str, obsoleted_by|CHAR, obsoleted_at|dt, obsoleted_via_deliverable_id|CHAR, reversal_requested_at|dt, reversal_requested_by|CHAR, reversal_reason|str, reversal_approved_by|CHAR, reversal_approved_at|dt, stale_resolution_path|str, hash_changed|bool, changed_fields|jsonb, project_id|CHARFK!, workspace_id|CHARFK!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: project_id+version_no]
 ### cepci_index_series
@@ -167,6 +167,8 @@
   limit_id|CHARPK!, limit_type|str!, q_kw_m2_limit|float!, distance_m|float, effective_height_m|float, notes|str, source|str!, confirmed_by|str, confirmed_at|dt, created_at|dt!, updated_at|dt  [UNIQUE: limit_type]
 ### glycol_dehydration_full_system
   id|intPK!, parameter|str!, min_value|float!, max_value|float!, unit|str!, notes|str, source|str!, confirmed_by|str!, confirmed_at|dt, created_at|dt!, updated_at|dt  [UNIQUE: parameter]
+### heating_value_results
+  heating_value_id|CHARPK!, hash_snapshot|str, standard_profile_code|str!, calc_type|str!, excess_air_pct|float, feed_mw_kg_per_kmol|float, hhv_mj_per_sm3|float, hhv_btu_per_scf|float, lhv_mj_per_sm3|float, lhv_btu_per_scf|float, stoichiometric_air_sm3_per_sm3|float, flue_gas_sm3_per_sm3|float, flue_gas_mw_kg_per_kmol|float, flue_gas_composition|jsonb, formula_ref|jsonb, input_json|jsonb, output_json|jsonb, tag_number|str!, sign_status|str!, record_hash|str!, approval_step|int, approval_depth|int!, approval_role|str, approval_chain_snapshot|jsonb, locked_by_deliverable|bool!, change_pending_since|dt, change_resolved_by|str, change_resolved_at|dt, change_abandoned_at|dt, change_abandoned_reason|str, obsoleted_reason|str, obsoleted_by|CHAR, obsoleted_at|dt, obsoleted_via_deliverable_id|CHAR, reversal_requested_at|dt, reversal_requested_by|CHAR, reversal_reason|str, reversal_approved_by|CHAR, reversal_approved_at|dt, stale_resolution_path|str, hash_changed|bool, changed_fields|jsonb, project_id|CHARFK!, workspace_id|CHARFK!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: project_id+tag_number]
 ### htri_template_schemas
   schema_id|CHARPK!, device_type|str!, column_count|int!, columns_json|jsonb!, tema_type|str, version|str!, source_file_ref|str, created_by|CHAR, created_at|dt!, updated_at|dt
 ### mixer_results
@@ -234,13 +236,13 @@
 ### util_results
   util_result_id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, business_date|date, consumption_json|jsonb!, jsonb_deprecated|bool!, electrical_power_kwh_yr|float, fuel_gas_consumption_nm3_yr|float, steam_consumption_t_yr|float, cooling_water_consumption_t_yr|float, annual_total_energy|float, total_toe|float, total_standard_coal_kg|float, tolerance_status|str, source|str, created_by|CHAR, created_at|dt!, updated_at|dt
 ### utility_energy_summary
-  id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, business_year|int!, source|str!, electricity_kwh_yr|float, fuel_gas_nm3_yr|float, steam_t_yr|float, water_t_yr|float, gas_nm3_yr|float, low_temp_heat_gj_yr|float, annual_total_energy|float!, electricity_value_type|str, r1_classification_json|jsonb, toe_conversion_factor|float!, standard_coal_factor|float!, total_toe|float!, total_standard_coal_kg|float!, tolerance_pct|float, tolerance_status|str!, computed_at|dt!, created_at|dt!, updated_at|dt  [UNIQUE: project_id+business_year+source]
+  id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, business_year|int!, source|str!, electricity_kwh_yr|float, fuel_gas_nm3_yr|float, steam_t_yr|float, water_t_yr|float, gas_nm3_yr|float, low_temp_heat_gj_yr|float, annual_total_energy|float!, electricity_value_type|str, r1_classification_json|jsonb, toe_conversion_factor|float!, standard_coal_factor|float!, total_toe|float!, total_standard_coal_kg|float!, tolerance_pct|float, tolerance_status|str!, computed_at|dt!, created_at|dt!, updated_at|dt, tag_number|str, sign_status|str!, record_hash|str!, approval_step|int, approval_depth|int!, approval_role|str, approval_chain_snapshot|jsonb, locked_by_deliverable|bool!, change_pending_since|dt, change_resolved_by|str, change_resolved_at|dt, change_abandoned_at|dt, change_abandoned_reason|str, obsoleted_reason|str, obsoleted_by|CHAR, obsoleted_at|dt, obsoleted_via_deliverable_id|CHAR, reversal_requested_at|dt, reversal_requested_by|CHAR, reversal_reason|str, reversal_approved_by|CHAR, reversal_approved_at|dt, stale_resolution_path|str, hash_changed|bool, changed_fields|jsonb, created_by|CHAR  [UNIQUE: project_id+business_year+source]
 ### utility_fuel_gas
   id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, equipment_id|CHARFK, equipment_tag|str!, fuel_type|str!, gas_source|str, calorific_value_kcal_nm3|float!, consumption_nm3_h|float!, operating_phase|str!, operating_hours_per_year|float!, annual_consumption_nm3|float!, source|str!, created_at|dt!, updated_at|dt  [UNIQUE: project_id+equipment_tag+operating_phase]
 ### utility_gas_media
   id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, equipment_id|CHARFK, equipment_tag|str!, gas_medium|str!, consumption_nm3_h|float!, operating_hours_per_year|float!, annual_consumption_nm3|float!, source|str!, created_at|dt!, updated_at|dt  [UNIQUE: project_id+equipment_tag+gas_medium]
 ### utility_heat_exchange
-  id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, equipment_id|CHARFK, equipment_tag|str!, steam_pressure_mpa_gauge|float!, steam_quality_pct|float!, return_condensate_pct|float!, temperature_class|str!, pressure_level|str, medium_type|str, steam_consumption_t_h|float!, operating_hours_per_year|float!, annual_consumption_t|float!, source|str!, created_at|dt!, updated_at|dt  [UNIQUE: project_id+equipment_tag]
+  id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, equipment_id|CHARFK, equipment_tag|str!, steam_pressure_mpa_gauge|float!, steam_quality_pct|float!, return_condensate_pct|float!, temperature_class|str!, pressure_level|str, medium_type|str, steam_consumption_t_h|float!, operating_hours_per_year|float!, annual_consumption_t|float!, source|str!, created_at|dt!, updated_at|dt, tag_number|str, sign_status|str!, record_hash|str!, approval_step|int, approval_depth|int!, approval_role|str, approval_chain_snapshot|jsonb, locked_by_deliverable|bool!, change_pending_since|dt, change_resolved_by|str, change_resolved_at|dt, change_abandoned_at|dt, change_abandoned_reason|str, obsoleted_reason|str, obsoleted_by|CHAR, obsoleted_at|dt, obsoleted_via_deliverable_id|CHAR, reversal_requested_at|dt, reversal_requested_by|CHAR, reversal_reason|str, reversal_approved_by|CHAR, reversal_approved_at|dt, stale_resolution_path|str, hash_changed|bool, changed_fields|jsonb, created_by|CHAR  [UNIQUE: project_id+equipment_tag]
 ### utility_low_temp_heat
   id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, equipment_id|CHARFK, equipment_tag|str!, heat_recovery_gj_h|float!, operating_hours_per_year|float!, annual_recovered_heat_gj|float!, source|str!, created_at|dt!, updated_at|dt  [UNIQUE: project_id+equipment_tag]
 ### utility_power_items

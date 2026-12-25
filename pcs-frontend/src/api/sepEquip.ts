@@ -17,6 +17,7 @@ import type {
   CycloneParams,
   GravitySeparatorParams,
   MistEliminatorParams,
+  SepEquipCalculateResultResponse,
   SepEquipDeviceType,
 } from '../types/sepEquip';
 
@@ -41,7 +42,11 @@ export interface SepEquipCalculateResponse {
 }
 
 export const sepEquipApi = {
-  /**POST /api/v1/sep-equip/calculate。*/
-  calculate: (req: SepEquipCalculateRequest): Promise<SepEquipCalculateResponse> =>
-    api.post<SepEquipCalculateResponse>('/sep-equip/calculate', req).then((r) => r.data),
+  /**POST /api/v1/sep-equip/calculate（只算不落库）。*/
+  calculate: (req: SepEquipCalculateRequest): Promise<SepEquipCalculateResultResponse> =>
+    api.post<SepEquipCalculateResultResponse>('/sep-equip/calculate', req).then((r) => r.data),
+
+  /**POST /api/v1/sep-equip/results（保存计算结果）。*/
+  saveResult: (req: SepEquipCalculateRequest): Promise<SepEquipCalculateResponse> =>
+    api.post<SepEquipCalculateResponse>('/sep-equip/results', req).then((r) => r.data),
 };

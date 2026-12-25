@@ -1,19 +1,25 @@
 """P4-2-5 PIPE 计算链 API。
 
 端点：
-- POST /api/v1/pipe/calc-chain
+- POST /api/v1/pipe/calc-chain（只计算，不落库）
     body: PipeChainRequest
-    response: { "chain_result_id": uuid, "outlet_stream_id": uuid, "result": dict }
+    response: { "result": dict }
+- POST /api/v1/pipe/results（保存计算结果）
+    body: PipeChainRequest（服务端重算后落库 piping_results + outlet_stream）
+    response: { "chain_result_id": uuid, "outlet_stream_id": uuid,
+                "record_hash": str, "sign_status": "DRAFT", "result": dict }
 
 设计要点：
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
 - 三步守卫复用 P4-0-3 ``check_calc_inputs``：非 DRAFT/CHECKED → 403 / 不可靠 → 422 /
   不存在 → 404
-- 落库走 ``persist_pipe_chain_result``：piping_results + outlet_stream
+- 落库只走 ``POST /results`` ⇒ ``persist_pipe_chain_result``：piping_results + outlet_stream
+- 提交校审复用通用 ``POST /records/PipingResult/{id}/submit-approval``
 - 业务异常 → 走 core.errors.PcsError envelope
 """
 from __future__ import annotations
 
+import dataclasses
 import uuid
 from typing import Annotated
 
@@ -24,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import to_value
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.models.project import Stream
@@ -96,13 +103,22 @@ class CalcChainRequest(BaseModel):
 
 
 class CalcChainResponse(BaseModel):
-    """POST /pipe/calc-chain 响应。"""
+    """POST /pipe/calc-chain 响应（只计算，不落库）。"""
+
+    result: PipeChainResultPayload = Field(
+        default_factory=dict, description="链计算结果"
+    )
+
+
+class PipeChainSaveResponse(BaseModel):
+    """POST /pipe/results 响应（保存计算结果）。"""
 
     chain_result_id: uuid.UUID = Field(
         ..., description="PipingResult 主键 pipe_id（管段链计算结果 UUID）"
     )
     outlet_stream_id: uuid.UUID = Field(..., description="出口流 UUID")
     record_hash: str = Field(..., description="16 hex 数值规范化哈希")
+    sign_status: str = Field(..., description="记录签署状态（保存后为 DRAFT）")
     result: PipeChainResultPayload = Field(
         default_factory=dict, description="链计算结果"
     )
@@ -141,25 +157,12 @@ def _segment_req_to_dataclass(req: SegmentRequest) -> PipeSegmentInput:
 # ---------------------------------------------------------------------------
 
 
-@router.post(
-    "/calc-chain",
-    status_code=201,
-    response_model=CalcChainResponse,
-)
-async def calc_pipe_chain(
+async def _compute_pipe_chain(
     req: CalcChainRequest,
-    user: Annotated[_Actor, Depends(current_actor)],
-    db: Annotated[AsyncSession, Depends(get_db)],
-) -> CalcChainResponse:
-    """POST /api/v1/pipe/calc-chain：链式管道压降计算 + 落库 + outlet 流。
-
-    流程：
-    1. check_calc_inputs(db, [source_stream_id])：三步守卫
-    2. 读 source stream：取 press / temp 兜底
-    3. calc_chain → 链计算
-    4. persist_pipe_chain_result → piping_results + outlet_stream
-    5. commit + 返回响应
-    """
+    user: _Actor,
+    db: AsyncSession,
+) -> tuple[PipeChainInput, object]:
+    """校验 + 计算链输入；只读，不落库。"""
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     # BLOCKER-3 P7-7+: project_id 守卫（SYSTEM_ADMIN bypass via actor_roles 双写兼容）
     actor_roles_list = list(user.roles)
@@ -219,22 +222,45 @@ async def calc_pipe_chain(
         chain_res = calc_chain(chain_inp)
     except PcsError as e:
         raise _to_http(e) from e
+    return chain_inp, chain_res
 
-    # 4. 落库 + outlet
+
+@router.post(
+    "/calc-chain",
+    response_model=CalcChainResponse,
+)
+async def calc_pipe_chain(
+    req: CalcChainRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> CalcChainResponse:
+    """POST /api/v1/pipe/calc-chain：链式管道压降计算（只计算，不落库）。"""
+    _chain_inp, chain_res = await _compute_pipe_chain(req, user, db)
+    return CalcChainResponse(result=dataclasses.asdict(chain_res))
+
+
+@router.post(
+    "/results",
+    status_code=201,
+    response_model=PipeChainSaveResponse,
+)
+async def save_pipe_chain_result(
+    req: CalcChainRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> PipeChainSaveResponse:
+    """POST /api/v1/pipe/results：保存计算结果（重算后写 piping_results + outlet 流）。"""
+    chain_inp, chain_res = await _compute_pipe_chain(req, user, db)
     try:
         row, outlet = await persist_pipe_chain_result(db, chain_inp, chain_res)
     except PcsError as e:
         raise _to_http(e) from e
-
     await db.commit()
-
-    # 5. 响应
-    import dataclasses
-
-    return CalcChainResponse(
+    return PipeChainSaveResponse(
         chain_result_id=row.pipe_id,
         outlet_stream_id=outlet.stream_id,
         record_hash=row.record_hash,
+        sign_status=to_value(row.sign_status),
         result=dataclasses.asdict(chain_res),
     )
 

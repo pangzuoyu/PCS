@@ -12,10 +12,15 @@ import { api } from './client';
 import type {
   CvCalculateRequest,
   CvCalculateResponse,
+  CvCalculateResultResponse,
 } from '../types/cv';
 
 export const cvApi = {
-  /**POST /api/v1/cv/calculate（IEC 60534 Cv + Masonelian fl）。*/
-  calculate: (req: CvCalculateRequest): Promise<CvCalculateResponse> =>
-    api.post<CvCalculateResponse>('/cv/calculate', req).then((r) => r.data),
+  /**POST /api/v1/cv/calculate（只算不落库，IEC 60534 Cv + Masonelian fl）。*/
+  calculate: (req: CvCalculateRequest): Promise<CvCalculateResultResponse> =>
+    api.post<CvCalculateResultResponse>('/cv/calculate', req).then((r) => r.data),
+
+  /**POST /api/v1/cv/results（保存计算结果）。*/
+  saveResult: (req: CvCalculateRequest): Promise<CvCalculateResponse> =>
+    api.post<CvCalculateResponse>('/cv/results', req).then((r) => r.data),
 };

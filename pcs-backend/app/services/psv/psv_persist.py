@@ -253,7 +253,7 @@ def _dispatch_scenario_calc(
 # ---------- Core entry ----------
 
 
-async def persist_psv_calculate(
+async def compute_psv_calculate(
     db: AsyncSession,
     *,
     source_stream_id: uuid.UUID,
@@ -265,8 +265,6 @@ async def persist_psv_calculate(
     blowdown_fraction: float | None = None,
     inlet_size: str = _DEFAULT_INLET_SIZE,
     outlet_size: str = _DEFAULT_OUTLET_SIZE,
-    actor: uuid.UUID | None = None,
-    # ===== P5-OPEN-10 SUP-P5-PSV-002 V1.14 §4.1 选型 18 字段 =====
     valve_type: str = "SPRING_LOADED",
     body_material: str = "SS316",
     bellows_material: str | None = None,
@@ -288,30 +286,7 @@ async def persist_psv_calculate(
     molecular_weight: float | None = None,
     calculated_area_m2: float | None = None,
 ) -> dict[str, Any]:
-    """PSV 计算落库：scenario → aggregate → area → orifice → PsvResult + outlet。
-
-    P5-OPEN-10 V1.14：新增 18 选型字段 + validate_valve_params 校验（G7-G25）
-    + 派生字段落库（kb_factor / kb_source / cdtp_applied / rupture_disc_kc）
-
-    Args:
-        db: async session
-        source_stream_id: 源流 UUID（必填，触发 CHECKED 守卫）
-        relief_scenario: FIRE / CLOSED_VALVE / REACTION_RUNAWAY / THERMAL_EXPANSION
-        scenario_params: 4 种 Input dataclass 对应字段（FireCaseInput / ClosedValveInput /
-                         ReactionRunawayInput / ThermalExpansionInput）
-        sizing_params: ReliefAreaInput 对应字段（phase + P_back + P_set + ...）
-        standard_code: API / GB / CUSTOM（默认项目默认；待 P5-3-7 完整开放）
-        standard_version: 7th / 2011 / 2024 / CUSTOM（默认推断）
-
-    Returns:
-        {
-            "calc_id", "calc_type", "record_hash",
-            "stream_id", "result"（dict）, "outlet_stream_id", "outlet_stream_name",
-        }
-
-    Raises:
-        PcsError: 三步守卫失败 / 源流不存在 / 工况不支持 / standard 不支持 / 选型校验失败
-    """
+    """PSV 计算（只算不落库）：scenario → aggregate → area → orifice → validate。"""
     # 1. 三步守卫
     await check_calc_inputs(db, [source_stream_id])
 
@@ -349,10 +324,8 @@ async def persist_psv_calculate(
     )
 
     # 7.5 P5-OPEN-10 选型校验（G7-G25 全拦截/警告；可能 raise）
-    # 延迟 import：避免 service 层循环
     from app.services.psv.valve_validation import validate_valve_params
 
-    # 计算面积透传给 validate（G9 orifice_override < 计算面积 校验用）
     if calculated_area_m2 is None:
         calculated_area_m2 = area_result.area_required_m2
 
@@ -382,10 +355,6 @@ async def persist_psv_calculate(
         }
     )
 
-    # 8. 构造 PsvResult ORM（HIGH P5-123-2 — set_pressure_pa 取显式入参，
-    #    忽略 sizing_params 内的重复 P_set_pa 以避免下游语义漂移）
-    relief_scenario_list: list[str] = [relief_scenario]
-
     formula_ref_json: dict = {
         "fire_case_or_other": relief_case.formula_ref,
         "relief_area": _formula_ref_to_dict(area_result.formula_ref),
@@ -393,106 +362,12 @@ async def persist_psv_calculate(
         "dominant_scenario": aggregate.dominant_scenario,
     }
 
-    # 选型 blowdown：validate 派生（None → 默认）后写入
     blowdown_db = (
         blowdown_fraction
         if blowdown_fraction is not None
         else _get_default_blowdown(medium)
     )
 
-    record = PsvResult(
-        tag_number=_generate_tag_number(stream.project_id),
-        project_id=stream.project_id,
-        workspace_id=stream.workspace_id,
-        set_pressure=set_pressure_pa,
-        relief_capacity=aggregate.max_relief_mass_flow_kgs,
-        orifice_area=orifice_result.actual_area_m2,
-        blowdown=blowdown_db,
-        orifice_designation=orifice_result.selected_size,
-        inlet_size=inlet_size,
-        outlet_size=outlet_size,
-        relief_scenario=relief_scenario_list,
-        standard_profile_code=profile_code,
-        standard_refs_json=standard_refs,
-        formula_ref_json=formula_ref_json,
-        pending_review=False,
-        migrated_default=False,
-        # ===== P5-OPEN-10 选型 18 列 =====
-        valve_type=valve_type,
-        body_material=body_material,
-        bellows_material=bellows_material,
-        flange_class=flange_class,
-        back_pressure_type=back_pressure_type,
-        back_pressure_pct=back_pressure_pct,
-        overpressure_pct=overpressure_pct,
-        kb_factor=validated.kb_factor,
-        kb_source=validated.kb_source,
-        valve_brand=valve_brand,
-        cdtp_applied=validated.cdtp_applied,
-        orifice_overridden=orifice_override is not None,
-        orifice_manual=orifice_override,
-        rupture_disc_position=rupture_disc_position,
-        rupture_disc_kc=validated.rupture_disc_kc,
-        pilot_temperature_c=pilot_temperature_c,
-        pilot_temp_class=pilot_temp_class,
-        fire_protection=fire_protection,
-    )
-    db.add(record)
-    await db.flush()  # psv_id 落库（finalize 内 LineageTracker 需要 PK）
-
-    # 9. finalize_calc_record（record_hash + lineage）
-    await finalize_calc_record(
-        db,
-        record,
-        source_stream_ids=[source_stream_id],
-        formula_version=_FORMULA_VERSION,
-    )
-
-    # 10. outlet 流（source_type=PSV_CALCULATED；properties 含 V1.14 选型 18 字段）
-    outlet = await create_outlet_stream(
-        db,
-        source_stream_id=source_stream_id,
-        calc_type="PSV",
-        source_type="PSV_CALCULATED",
-        properties={
-            "_calc_type": "PSV",
-            "relief_scenario": relief_scenario,
-            "dominant_scenario": aggregate.dominant_scenario,
-            "set_pressure_pa": set_pressure_pa,
-            "relief_capacity_kgs": aggregate.max_relief_mass_flow_kgs,
-            "orifice_designation": orifice_result.selected_size,
-            "orifice_area_m2": orifice_result.actual_area_m2,
-            "blowdown_fraction": blowdown_db,
-            "standard_profile_code": profile_code,
-            "standard_version": version,
-            # ===== P5-OPEN-10 V1.14 选型派生字段透传 =====
-            "valve_type": valve_type,
-            "body_material": body_material,
-            "bellows_material": bellows_material,
-            "flange_class": flange_class,
-            "back_pressure_type": back_pressure_type,
-            "back_pressure_pct": back_pressure_pct,
-            "overpressure_pct": overpressure_pct,
-            "kb_factor": validated.kb_factor,
-            "kb_source": validated.kb_source,
-            "valve_brand": valve_brand,
-            "cdtp_applied": validated.cdtp_applied,
-            "cdtp_set_pressure_pa": validated.cdtp_set_pressure_pa,
-            "rupture_disc_position": rupture_disc_position,
-            "rupture_disc_kc": validated.rupture_disc_kc,
-            "fire_protection": fire_protection,
-            "candidates": validated.candidates,
-            "warnings": validated.warnings,
-        },
-        project_id=stream.project_id,
-        workspace_id=stream.workspace_id,
-    )
-    await db.flush()
-
-    # 11. commit
-    await db.commit()
-
-    # 12. 组装 OUT 详细结果（不入 DB）
     out_result: dict[str, Any] = {
         "relief_scenario": relief_scenario,
         "relief_case": {
@@ -516,7 +391,6 @@ async def persist_psv_calculate(
         "standard_profile_code": profile_code,
         "standard_version": version,
         "formula_ref_json": formula_ref_json,
-        # ===== P5-OPEN-10 V1.14 选型派生字段（§4.6 透传）=====
         "valve_type": valve_type,
         "body_material": body_material,
         "bellows_material": bellows_material,
@@ -535,16 +409,207 @@ async def persist_psv_calculate(
         "candidates": validated.candidates,
         "warnings": validated.warnings,
     }
+    return {
+        "stream": stream,
+        "relief_case": relief_case,
+        "aggregate": aggregate,
+        "area_result": area_result,
+        "orifice_result": orifice_result,
+        "validated": validated,
+        "profile_code": profile_code,
+        "version": version,
+        "standard_refs": standard_refs,
+        "formula_ref_json": formula_ref_json,
+        "blowdown_db": blowdown_db,
+        "out_result": out_result,
+        "relief_scenario": relief_scenario,
+        "set_pressure_pa": set_pressure_pa,
+        "inlet_size": inlet_size,
+        "outlet_size": outlet_size,
+        "valve_type": valve_type,
+        "body_material": body_material,
+        "bellows_material": bellows_material,
+        "flange_class": flange_class,
+        "back_pressure_type": back_pressure_type,
+        "back_pressure_pct": back_pressure_pct,
+        "overpressure_pct": overpressure_pct,
+        "orifice_override": orifice_override,
+        "valve_brand": valve_brand,
+        "rupture_disc_position": rupture_disc_position,
+        "pilot_temperature_c": pilot_temperature_c,
+        "pilot_temp_class": pilot_temp_class,
+        "fire_protection": fire_protection,
+    }
+
+
+async def persist_psv_calculate(
+    db: AsyncSession,
+    *,
+    source_stream_id: uuid.UUID,
+    relief_scenario: Scenario,
+    scenario_params: dict[str, Any],
+    sizing_params: dict[str, Any],
+    standard_code: str | None = None,
+    standard_version: str | None = None,
+    blowdown_fraction: float | None = None,
+    inlet_size: str = _DEFAULT_INLET_SIZE,
+    outlet_size: str = _DEFAULT_OUTLET_SIZE,
+    actor: uuid.UUID | None = None,
+    # ===== P5-OPEN-10 SUP-P5-PSV-002 V1.14 §4.1 选型 18 字段 =====
+    valve_type: str = "SPRING_LOADED",
+    body_material: str = "SS316",
+    bellows_material: str | None = None,
+    flange_class: str = "300#",
+    back_pressure_type: str = "BUILT_UP",
+    back_pressure_pct: float = 0.0,
+    superimposed_pressure_pa: float = 0.0,
+    set_pressure_pa: float = 200_000.0,
+    overpressure_pct: float = 0.10,
+    orifice_override: str | None = None,
+    valve_brand: str | None = None,
+    rupture_disc_position: str = "NONE",
+    pilot_temperature_c: float | None = None,
+    pilot_temp_class: str = "GENERAL",
+    fire_protection: bool = False,
+    medium: str = "GAS",
+    service_note: str | None = None,
+    fluid_temperature_c: float | None = None,
+    molecular_weight: float | None = None,
+    calculated_area_m2: float | None = None,
+) -> dict[str, Any]:
+    """PSV 计算落库：调用 compute_psv_calculate 后写入 PsvResult + outlet。"""
+    core = await compute_psv_calculate(
+        db,
+        source_stream_id=source_stream_id,
+        relief_scenario=relief_scenario,
+        scenario_params=scenario_params,
+        sizing_params=sizing_params,
+        standard_code=standard_code,
+        standard_version=standard_version,
+        blowdown_fraction=blowdown_fraction,
+        inlet_size=inlet_size,
+        outlet_size=outlet_size,
+        valve_type=valve_type,
+        body_material=body_material,
+        bellows_material=bellows_material,
+        flange_class=flange_class,
+        back_pressure_type=back_pressure_type,
+        back_pressure_pct=back_pressure_pct,
+        superimposed_pressure_pa=superimposed_pressure_pa,
+        set_pressure_pa=set_pressure_pa,
+        overpressure_pct=overpressure_pct,
+        orifice_override=orifice_override,
+        valve_brand=valve_brand,
+        rupture_disc_position=rupture_disc_position,
+        pilot_temperature_c=pilot_temperature_c,
+        pilot_temp_class=pilot_temp_class,
+        fire_protection=fire_protection,
+        medium=medium,
+        service_note=service_note,
+        fluid_temperature_c=fluid_temperature_c,
+        molecular_weight=molecular_weight,
+        calculated_area_m2=calculated_area_m2,
+    )
+    stream = core["stream"]
+    aggregate = core["aggregate"]
+    orifice_result = core["orifice_result"]
+    validated = core["validated"]
+    relief_scenario_list: list[str] = [relief_scenario]
+
+    record = PsvResult(
+        tag_number=_generate_tag_number(stream.project_id),
+        project_id=stream.project_id,
+        workspace_id=stream.workspace_id,
+        set_pressure=set_pressure_pa,
+        relief_capacity=aggregate.max_relief_mass_flow_kgs,
+        orifice_area=orifice_result.actual_area_m2,
+        blowdown=core["blowdown_db"],
+        orifice_designation=orifice_result.selected_size,
+        inlet_size=inlet_size,
+        outlet_size=outlet_size,
+        relief_scenario=relief_scenario_list,
+        standard_profile_code=core["profile_code"],
+        standard_refs_json=core["standard_refs"],
+        formula_ref_json=core["formula_ref_json"],
+        pending_review=False,
+        migrated_default=False,
+        valve_type=valve_type,
+        body_material=body_material,
+        bellows_material=bellows_material,
+        flange_class=flange_class,
+        back_pressure_type=back_pressure_type,
+        back_pressure_pct=back_pressure_pct,
+        overpressure_pct=overpressure_pct,
+        kb_factor=validated.kb_factor,
+        kb_source=validated.kb_source,
+        valve_brand=valve_brand,
+        cdtp_applied=validated.cdtp_applied,
+        orifice_overridden=orifice_override is not None,
+        orifice_manual=orifice_override,
+        rupture_disc_position=rupture_disc_position,
+        rupture_disc_kc=validated.rupture_disc_kc,
+        pilot_temperature_c=pilot_temperature_c,
+        pilot_temp_class=pilot_temp_class,
+        fire_protection=fire_protection,
+    )
+    db.add(record)
+    await db.flush()
+
+    await finalize_calc_record(
+        db,
+        record,
+        source_stream_ids=[source_stream_id],
+        formula_version=_FORMULA_VERSION,
+    )
+
+    outlet = await create_outlet_stream(
+        db,
+        source_stream_id=source_stream_id,
+        calc_type="PSV",
+        source_type="PSV_CALCULATED",
+        properties={
+            "_calc_type": "PSV",
+            "relief_scenario": relief_scenario,
+            "dominant_scenario": aggregate.dominant_scenario,
+            "set_pressure_pa": set_pressure_pa,
+            "relief_capacity_kgs": aggregate.max_relief_mass_flow_kgs,
+            "orifice_designation": orifice_result.selected_size,
+            "orifice_area_m2": orifice_result.actual_area_m2,
+            "blowdown_fraction": core["blowdown_db"],
+            "standard_profile_code": core["profile_code"],
+            "standard_version": core["version"],
+            "valve_type": valve_type,
+            "body_material": body_material,
+            "bellows_material": bellows_material,
+            "flange_class": flange_class,
+            "back_pressure_type": back_pressure_type,
+            "back_pressure_pct": back_pressure_pct,
+            "overpressure_pct": overpressure_pct,
+            "kb_factor": validated.kb_factor,
+            "kb_source": validated.kb_source,
+            "valve_brand": valve_brand,
+            "cdtp_applied": validated.cdtp_applied,
+            "cdtp_set_pressure_pa": validated.cdtp_set_pressure_pa,
+            "rupture_disc_position": rupture_disc_position,
+            "rupture_disc_kc": validated.rupture_disc_kc,
+            "fire_protection": fire_protection,
+            "candidates": validated.candidates,
+            "warnings": validated.warnings,
+        },
+        project_id=stream.project_id,
+        workspace_id=stream.workspace_id,
+    )
+    await db.flush()
+    await db.commit()
 
     return {
         "calc_id": record.psv_id,
         "calc_type": "PSV",
         "record_hash": record.record_hash,
         "stream_id": source_stream_id,
-        "result": out_result,
+        "result": core["out_result"],
         "outlet_stream_id": outlet.stream_id,
         "outlet_stream_name": outlet.stream_name,
     }
 
-
-__all__ = ["persist_psv_calculate", "Scenario"]
+__all__ = ["compute_psv_calculate", "persist_psv_calculate", "Scenario"]

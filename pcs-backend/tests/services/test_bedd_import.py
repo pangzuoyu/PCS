@@ -96,6 +96,69 @@ class TestParseXlsx:
         assert exc.value.status == 422
         assert exc.value.code == "BEDD_IMPORT_PARSE_FAILED"
 
+    async def test_humidity_and_dry_bulb_design_fields(self):
+        data = _xlsx_bytes(
+            [
+                ["4.2.2 湿度", None, None],
+                ["年平均相对湿度", 76.7, "%"],
+                ["月平均相对湿度最大值", 88, "%"],
+                ["月平均相对湿度最小值", 41, "%"],
+                ["Humidity of dry bulb temperature 28.6oC 80.5% (July)", None, None],
+                ["Humidity of dry bulb temperature 28.6oC 75.6% (Jan)", None, None],
+            ]
+        )
+        result = parse_bedd_file(data, "humidity.xlsx")
+        met = result.proposed_document["meteorology"]
+        assert met["humidity"] == 76.7
+        assert met["humidity_max_monthly"] == 88
+        assert met["humidity_min_monthly"] == 41
+        assert met["dry_bulb_temp_summer"] == 28.6
+        assert met["humidity_design_summer"] == 80.5
+        assert met["dry_bulb_temp_winter"] == 28.6
+        assert met["humidity_design_winter"] == 75.6
+
+    async def test_structured_utility_streams_and_electrical_specs(self):
+        data = _xlsx_bytes(
+            [
+                ["5.1 蒸汽 Steam", None],
+                ["Service", "P Norm", "T Norm", "P Design", "T Design", "Flow"],
+                ["LP Steam", "0.5 barg", "250 ℃", "1.0 MPaG", "300 ℃", "10 t/h"],
+                ["5.2 仪表空气 Instrument Air", None],
+                ["Service", "P Norm", "T Norm", "P Design", "T Design"],
+                ["Instrument Air", "0.7 MPaG", "40 ℃", "0.9 MPaG", "60 ℃"],
+                ["5.3 电气 Electrical", None],
+                ["Motor 380V 3ph 3 wire 50Hz ≤160kW", None],
+                ["HV Motor 10kV 3ph 3wire 50Hz TN-S above 160kW", None],
+            ]
+        )
+        result = parse_bedd_file(data, "utilities.xlsx")
+        utilities = result.proposed_document["utilities"]
+        streams = utilities["utility_streams"]
+        by_name = {s["name"]: s for s in streams}
+        assert by_name["LP Steam"]["category"] == "STEAM"
+        assert by_name["LP Steam"]["phase"] == "VAPOR"
+        assert by_name["LP Steam"]["press"] == pytest.approx(0.05)
+        assert by_name["LP Steam"]["temp"] == 250
+        assert by_name["LP Steam"]["press_design"] == pytest.approx(1.0)
+        assert by_name["LP Steam"]["mass_flow"] == 10000
+        assert by_name["Instrument Air"]["category"] == "AIR"
+        assert by_name["Instrument Air"]["press"] == pytest.approx(0.7)
+        assert by_name["Instrument Air"]["temp"] == 40
+
+        specs = utilities["electrical_specs"]
+        assert len(specs) == 2
+        first, second = specs
+        assert first["load_type"] == "MOTOR"
+        assert first["voltage_v"] == 380
+        assert first["phases"] == 3
+        assert first["wires"] == 3
+        assert first["frequency_hz"] == 50
+        assert first["max_power_kw"] == 160
+        assert "min_power_kw" not in first
+        assert second["voltage_v"] == 10000
+        assert second["min_power_kw"] == 160
+        assert second["earthing"] == "TN-S"
+
 
 class TestParseDocx:
     async def test_table_fields_and_section_text(self):

@@ -102,6 +102,39 @@ def _dispatch_calc(
 # ---------------------------------------------------------------------------
 
 
+async def compute_sep_equip_calculate(
+    db: AsyncSession,
+    *,
+    source_stream_id: uuid.UUID,
+    device_type: DeviceType,
+    params: dict[str, Any],
+) -> dict[str, Any]:
+    """sep_equip 计算（只算不落库）：三步守卫 + 5 类型分发。"""
+    await check_calc_inputs(db, [source_stream_id])
+    stream = await db.get(Stream, source_stream_id)
+    if stream is None:
+        raise PcsError(
+            f"Stream {source_stream_id} 不存在",
+            code="SIM_STREAM_NOT_FOUND",
+            status=404,
+        )
+    if device_type not in ("CYCLONE", "MIST_ELIMINATOR", "GRAVITY", "VANE", "FIBER"):
+        raise PcsError(
+            f"device_type={device_type} 不在 5 类支持范围",
+            code="SEP_EQUIP_INPUT_ERROR",
+            status=422,
+        )
+    input_dc, result_dc = _dispatch_calc(device_type, params)
+    return {
+        "stream": stream,
+        "input_dc": input_dc,
+        "result_dc": result_dc,
+        "input_dc_dict": _dataclass_to_dict(input_dc),
+        "result_dc_dict": _dataclass_to_dict(result_dc),
+        "device_type": device_type,
+    }
+
+
 async def persist_sep_equip_calculate(
     db: AsyncSession,
     *,
@@ -111,45 +144,16 @@ async def persist_sep_equip_calculate(
     data_sheet_json: dict[str, Any] | None = None,
     actor: uuid.UUID | None = None,
 ) -> dict[str, Any]:
-    """sep_equip 计算落库：5 类型分发 + 双轨 input_json + outlet 流。
-
-    Args:
-        db: async session
-        source_stream_id: 源流 UUID
-        device_type: CYCLONE / MIST_ELIMINATOR / GRAVITY / VANE / FIBER
-        params: 设备类型对应参数（key 名匹配对应 Input dataclass 字段名）
-        data_sheet_json: PCS-DICT-007 第八部分 数据表子结构（批 4b · TODO-026）
-            —— **客户端透传容器**（服务端不解释、不组装）⇒ None = 该行不带数据表
-
-    Returns:
-        {
-            "calc_id", "calc_type"（=device_type）, "record_hash",
-            "stream_id", "result"（dict）, "outlet_stream_id", "outlet_stream_name",
-        }
-
-    Raises:
-        PcsError: 三步守卫失败 / 源流不存在 / 设备类型不支持
-    """
-    # 1. 三步守卫
-    await check_calc_inputs(db, [source_stream_id])
-
-    # 2. 读源流
-    stream = await db.get(Stream, source_stream_id)
-    if stream is None:
-        raise PcsError(
-            f"Stream {source_stream_id} 不存在",
-            code="SIM_STREAM_NOT_FOUND",
-            status=404,
-        )
-
-    # 3. 设备类型校验 + dispatch
-    if device_type not in ("CYCLONE", "MIST_ELIMINATOR", "GRAVITY", "VANE", "FIBER"):
-        raise PcsError(
-            f"device_type={device_type} 不在 5 类支持范围",
-            code="SEP_EQUIP_INPUT_ERROR",
-            status=422,
-        )
-    input_dc, result_dc = _dispatch_calc(device_type, params)
+    """sep_equip 计算落库：5 类型分发 + 双轨 input_json + outlet 流。"""
+    core = await compute_sep_equip_calculate(
+        db,
+        source_stream_id=source_stream_id,
+        device_type=device_type,
+        params=params,
+    )
+    stream = core["stream"]
+    input_dc = core["input_dc"]
+    result_dc = core["result_dc"]
 
     # 4. 构造 SepEquipResult ORM
     record = SepEquipResult(
@@ -208,5 +212,4 @@ async def persist_sep_equip_calculate(
         "outlet_stream_name": outlet.stream_name,
     }
 
-
-__all__ = ["persist_sep_equip_calculate", "DeviceType"]
+__all__ = ["compute_sep_equip_calculate", "persist_sep_equip_calculate", "DeviceType"]

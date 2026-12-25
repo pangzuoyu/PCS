@@ -84,7 +84,9 @@ def test_every_record_hash_column_in_the_repo_has_the_same_shape():
     # ⚠️ **2026-11-23 · P10-H · T2（TODO-195）**：+pms_items（PMS 管道材料规格
     #   · 继承 RecordMixin ⇒ ⇒ 也有 record_hash）⇒ ⇒ 26 → 27。
     # ⚠️ **BEDD 导入批**：+bedd_revisions（BEDD / BOD 版本审批）⇒ ⇒ 27 → 28。
-    assert len(shapes) == 28, f"应有 28 张表带 record_hash，实为 {len(shapes)}：{sorted(shapes)}"
+    # ⚠️ **公用工程/变工况批**：+utility_energy_summary +utility_heat_exchange
+    #   （提交校审流程 7d9cbf3c/566badbf）⇒ ⇒ 28 → 31。
+    assert len(shapes) == 31, f"应有 31 张表带 record_hash，实为 {len(shapes)}：{sorted(shapes)}"
     assert set(shapes.values()) == {(64, False)}, (
         f"record_hash 列形状不一致：{ {k: v for k, v in shapes.items() if v != (64, False)} }"
     )

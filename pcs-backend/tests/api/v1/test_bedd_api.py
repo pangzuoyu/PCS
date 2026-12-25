@@ -364,6 +364,78 @@ async def test_old_rejected_revision_is_not_pending_after_new_version_approved(
     assert old.json()["sign_status"] == "CHECK_REJECTED"
 
 
+async def test_approval_publishes_utility_streams_and_electrical_specs(
+    strict_client, db_session, grant_project
+):
+    from sqlalchemy import select
+
+    from app.core.enums import StreamSignStatus
+    from app.models.project import Stream
+
+    me = uuid.uuid4()
+    checker = uuid.uuid4()
+    pid = await _mk_project(db_session, me)
+    for uid in (me, checker):
+        await grant_project(uid, pid)
+    await _bind_matrix(db_session, pid)
+    created = await strict_client.put(
+        f"/api/v1/projects/{pid}/bedd",
+        json={
+            "utilities": {
+                "utility_streams": [
+                    {
+                        "key": "steam",
+                        "stream_name": "BEDD-UTL-STEAM",
+                        "name": "LP Steam",
+                        "category": "STEAM",
+                        "phase": "VAPOR",
+                        "temp": 250,
+                        "press": 0.5,
+                        "mass_flow": 1000,
+                    }
+                ],
+                "electrical_specs": [
+                    {
+                        "key": "elec_1",
+                        "name": "低压电机 380V",
+                        "load_type": "MOTOR",
+                        "voltage_v": 380,
+                        "phases": 3,
+                        "wires": 3,
+                        "frequency_hz": 50,
+                    }
+                ],
+            }
+        },
+        headers=_tok(me),
+    )
+    assert created.status_code == 202, created.text
+    revision_id = created.json()["revision_id"]
+    approved = await strict_client.post(
+        f"/api/v1/records/BeddRevision/{revision_id}/approval-step",
+        json={"decision": "PASS", "reason": "通过"},
+        headers=_tok(checker, role="CHECKER"),
+    )
+    assert approved.status_code == 200, approved.text
+
+    stream = (
+        await db_session.execute(
+            select(Stream).where(
+                Stream.project_id == pid, Stream.stream_name == "BEDD-UTL-STEAM"
+            )
+        )
+    ).scalar_one_or_none()
+    assert stream is not None
+    assert stream.sign_status == StreamSignStatus.CHECKED
+    assert stream.source_file == f"BEDD:{revision_id}"
+    active = await strict_client.get(
+        f"/api/v1/projects/{pid}/bedd", headers=_tok(me)
+    )
+    specs = active.json()["document"]["utilities"]["electrical_specs"]
+    assert specs[0]["key"] == "elec_1"
+    assert specs[0]["voltage_v"] == 380
+
+
 async def test_import_validation_errors(strict_client, db_session, grant_project):
     me = uuid.uuid4()
     pid = await _mk_project(db_session, me)

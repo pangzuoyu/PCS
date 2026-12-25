@@ -50,7 +50,9 @@ export type WidgetName =
   | 'DatePicker'
   | 'AutoComplete'
   | 'Cascader'
-  | 'TagPicker';
+  | 'TagPicker'
+  | 'UtilityStreams'
+  | 'ElectricalSpecs';
 
 export interface UiSchemaField {
   path: string;

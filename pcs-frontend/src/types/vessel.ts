@@ -60,7 +60,12 @@ export interface VesselCalculateRequest {
   hydraulics: VesselHydraulics;
 }
 
-/** POST /vessel/calculate 响应：calc_id + 类型 + record_hash + 源流 ID + lineage + 结果 dict + 出口流 ID/名。 */
+/** POST /vessel/calculate 响应（只算不落库）：只含 result。 */
+export interface VesselCalculateResultResponse {
+  result: Record<string, unknown>;
+}
+
+/** POST /vessel/results 响应：calc_id + 类型 + record_hash + 源流 ID + lineage + 结果 dict + 出口流 ID/名。 */
 export interface VesselCalculateResponse {
   calc_id: string;
   calc_type: 'VESSEL';

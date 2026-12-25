@@ -152,6 +152,84 @@ describe('PumpComputePage — 后端计算链路', () => {
     expect(screen.getByTestId('pump-result-check').textContent).toContain('PASS');
   });
 
+  it('保存与提交校审：调用 /pump/results 后提交通用记录审批', async () => {
+    apiMocks.post.mockImplementation(async (url: string) => {
+      if (url === '/pump/calc-chain') {
+        return {
+          data: {
+            result: {
+              selection: { pump_type: 'CENTRIFUGAL', estimated_power_kw: 12.3 },
+              npsha: { npsha_m: 5.5, margin_m: 3.0 },
+              operating_point: { npshr_m: 2.5 },
+              overall_check_result: 'PASS',
+              overall_check_result_reason: null,
+            },
+          },
+        };
+      }
+      if (url === '/pump/results') {
+        return {
+          data: {
+            pump_result_id: 'pr-1',
+            outlet_stream_id: 'os-1',
+            record_hash: 'hash-1',
+            sign_status: 'DRAFT',
+            result: {},
+          },
+        };
+      }
+      if (url === '/records/PumpResult/pr-1/submit-approval') {
+        return {
+          data: {
+            record_type: 'PumpResult',
+            record_id: 'pr-1',
+            from_status: 'DRAFT',
+            to_status: 'IN_APPROVAL',
+            approval_step: 1,
+            approval_depth: 1,
+            approval_role: 'CHECKER',
+          },
+        };
+      }
+      throw new Error(`unexpected ${url}`);
+    });
+
+    render(<PumpComputePage streams={streams} />);
+    const selector = document.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    const option = within(dropdown)
+      .getByText('FEED-101')
+      .closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+    fireEvent.click(screen.getByTestId('pump-calculate'));
+    await waitFor(() => {
+      expect((screen.getByTestId('pump-save') as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    fireEvent.click(screen.getByTestId('pump-save'));
+    await waitFor(() => {
+      expect(screen.getByTestId('pump-save-status').textContent).toContain('已保存');
+    });
+    expect(apiMocks.post.mock.calls.map((c) => c[0])).toEqual([
+      '/pump/calc-chain',
+      '/pump/results',
+    ]);
+
+    fireEvent.click(screen.getByTestId('pump-submit-review'));
+    await waitFor(() => {
+      expect(screen.getByTestId('pump-save-status').textContent).toContain('已提交校审');
+    });
+    expect(apiMocks.post.mock.calls.map((c) => c[0])).toEqual([
+      '/pump/calc-chain',
+      '/pump/results',
+      '/records/PumpResult/pr-1/submit-approval',
+    ]);
+  });
+
   it('缺少项目 / 工作区上下文时不调用后端并提示错误', async () => {
     scopeState.projectId = null;
     scopeState.workspaceId = null;

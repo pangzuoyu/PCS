@@ -67,7 +67,12 @@ export interface SepEquipCalculateRequest {
     | GravitySeparatorParams;
 }
 
-/** POST /sep-equip/calculate 响应：calc_id + 设备类型 + record_hash + 源流 ID + lineage + result + 出口流 ID/名。 */
+/** POST /sep-equip/calculate 响应（只算不落库）：只含 result。 */
+export interface SepEquipCalculateResultResponse {
+  result: Record<string, unknown>;
+}
+
+/** POST /sep-equip/results 响应：calc_id + 设备类型 + record_hash + 源流 ID + lineage + result + 出口流 ID/名。 */
 export interface SepEquipCalculateResponse {
   calc_id: string;
   calc_type: SepEquipDeviceType;

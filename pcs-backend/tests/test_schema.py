@@ -103,7 +103,9 @@ def test_table_count(inspector):
     #   「交付物类型 × 目的」粒度）= 110
     # 2026-12-24 BEDD 导入/版本审批批: p10_039 新增 bedd_revisions
     #   （BEDD 待批/已批版本快照 · 继承 RecordMixin）= 111
-    assert len(tables) == 111, f"expected 111 incl. alembic_version, got {len(tables)}"
+    # 2026-12-25 p10_040 新增 heating_value_results
+    #   （气体热值计算落库）= 112
+    assert len(tables) == 112, f"expected 112 incl. alembic_version, got {len(tables)}"
     # P5-0-1b T1 新增 thermosiphon_circulation_results（SUP-010 §3.5 热虹吸循环
     #   安装高度）= 93 incl. alembic_version。
     #   （2026-10-05 起该值改为 101, 见下方 8 张表的说明。）

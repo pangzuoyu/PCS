@@ -14,10 +14,15 @@ import { api } from './client';
 import type {
   VesselCalculateRequest,
   VesselCalculateResponse,
+  VesselCalculateResultResponse,
 } from '../types/vessel';
 
 export const vesselApi = {
-  /**POST /api/v1/vessel/calculate。*/
-  calculate: (req: VesselCalculateRequest): Promise<VesselCalculateResponse> =>
-    api.post<VesselCalculateResponse>('/vessel/calculate', req).then((r) => r.data),
+  /**POST /api/v1/vessel/calculate（只算不落库）。*/
+  calculate: (req: VesselCalculateRequest): Promise<VesselCalculateResultResponse> =>
+    api.post<VesselCalculateResultResponse>('/vessel/calculate', req).then((r) => r.data),
+
+  /**POST /api/v1/vessel/results（保存计算结果）。*/
+  saveResult: (req: VesselCalculateRequest): Promise<VesselCalculateResponse> =>
+    api.post<VesselCalculateResponse>('/vessel/results', req).then((r) => r.data),
 };

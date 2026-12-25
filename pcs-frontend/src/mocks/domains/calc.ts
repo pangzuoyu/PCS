@@ -20,9 +20,69 @@ import {
   type VesselCalculateResponse,
 } from "../fixtures";
 
+const vesselFullResponse = (tagNumber?: string): VesselCalculateResponse => ({
+  calc_id: "00000000-0000-0000-0000-000000000000",
+  calc_type: "VESSEL",
+  record_hash: "msw-vessel-hash",
+  stream_id: "00000000-0000-0000-0000-000000000001",
+  lineage_ids: [],
+  result: {
+    mock: true,
+    source: "msw",
+    tag_number: tagNumber ?? "V-001",
+    sizing: {
+      V_max_ms: 0.1,
+      D_min_m: 0.8,
+      liquid_volume_m3: 1.2,
+      vessel_type: "VERTICAL",
+      K_factor_ms: 0.1,
+      residence_time_min: 10,
+      check_result: "OK",
+      confidence: "HIGH",
+    },
+    hydraulics: {
+      empty_time_s: 120,
+      overflow_ok: true,
+      level_volume_curve_json: "[]",
+      vent_capacity_m3_s: 0.05,
+      applicable_orientation: "vertical",
+    },
+    sizing_spec: null,
+  },
+  outlet_stream_id: "00000000-0000-0000-0000-000000000088",
+  outlet_stream_name: `S-VESSEL-${tagNumber ?? "V-001"}-MSW`,
+});
+
+const sepFullResponse = (tagNumber?: string): SepEquipCalculateResponse => ({
+  calc_id: "00000000-0000-0000-0000-000000000000",
+  calc_type: "SEP_EQUIP",
+  record_hash: "msw-sep-hash",
+  stream_id: "00000000-0000-0000-0000-000000000001",
+  lineage_ids: [],
+  result: {
+    mock: true,
+    source: "msw",
+    tag_number: tagNumber ?? "S-001",
+    settling_velocity_ms: 0.02,
+    re_particle: 1.5,
+    region: "INTERMEDIATE",
+    chamber_length_m: 2.4,
+    chamber_width_m: 1.2,
+    separator_type: "GRAVITY",
+  },
+  outlet_stream_id: "00000000-0000-0000-0000-000000000088",
+  outlet_stream_name: `S-SEP-${tagNumber ?? "S-001"}-MSW`,
+});
+
 export const calcHandlers = [
-  // === P5-3 PSV 计算 ===
+  // === P5-3 PSV 计算（只算不落库）===
   http.post("/api/v1/psv/calculate", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json({ result: mockPsvCalculateResult.result }, { status: 200 });
+  }),
+
+  // === P5-3 PSV 保存结果（入库 + 生成出口流）===
+  http.post("/api/v1/psv/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     return HttpResponse.json(mockPsvCalculateResult, { status: 201 });
   }),
@@ -64,76 +124,28 @@ export const calcHandlers = [
   // mock 让前端 MSW 模式与后端契约对齐，避免 per-batch QA 假阴性 ===
   http.post("/api/v1/vessel/calculate", async ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    const body = (await request.json().catch(() => ({}))) as {
-      project_id?: string;
-      tag_number?: string;
-    };
-    // ⚠️ 2026-10-18 契约修正：原来返 vessel_id/project_id/tag_number/
-    // design_stage/output_json/created_at —— 契约里**一个都没有**。
-    // 真后端返统一 CalculateResponse 形状（主键叫 calc_id）。
-    const res: VesselCalculateResponse = {
-      calc_id: "00000000-0000-0000-0000-000000000000",
-      calc_type: "VESSEL",
-      record_hash: "msw-vessel-hash",
-      stream_id: "00000000-0000-0000-0000-000000000001",
-      lineage_ids: [],
-      result: {
-        mock: true,
-        source: "msw",
-        tag_number: body.tag_number ?? "V-001",
-        sizing: {
-          V_max_ms: 0.1,
-          D_min_m: 0.8,
-          liquid_volume_m3: 1.2,
-          vessel_type: "VERTICAL",
-          K_factor_ms: 0.1,
-          residence_time_min: 10,
-          check_result: "OK",
-          confidence: "HIGH",
-        },
-        hydraulics: {
-          empty_time_s: 120,
-          overflow_ok: true,
-          level_volume_curve_json: "[]",
-          vent_capacity_m3_s: 0.05,
-          applicable_orientation: "vertical",
-        },
-        sizing_spec: null,
-      },
-      outlet_stream_id: "00000000-0000-0000-0000-000000000088",
-      outlet_stream_name: `S-VESSEL-${body.tag_number ?? "V-001"}-MSW`,
-    };
-    return HttpResponse.json(res, { status: 201 });
+    const body = (await request.json().catch(() => ({}))) as { tag_number?: string };
+    const full = vesselFullResponse(body.tag_number);
+    return HttpResponse.json({ result: full.result }, { status: 200 });
+  }),
+
+  http.post("/api/v1/vessel/results", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as { tag_number?: string };
+    return HttpResponse.json(vesselFullResponse(body.tag_number), { status: 201 });
   }),
 
   http.post("/api/v1/sep-equip/calculate", async ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    const body = (await request.json().catch(() => ({}))) as {
-      project_id?: string;
-      tag_number?: string;
-    };
-    // ⚠️ 2026-10-18 契约修正：同 vessel —— 契约是统一 CalculateResponse 形状。
-    const res: SepEquipCalculateResponse = {
-      calc_id: "00000000-0000-0000-0000-000000000000",
-      calc_type: "SEP_EQUIP",
-      record_hash: "msw-sep-hash",
-      stream_id: "00000000-0000-0000-0000-000000000001",
-      lineage_ids: [],
-      result: {
-        mock: true,
-        source: "msw",
-        tag_number: body.tag_number ?? "S-001",
-        settling_velocity_ms: 0.02,
-        re_particle: 1.5,
-        region: "INTERMEDIATE",
-        chamber_length_m: 2.4,
-        chamber_width_m: 1.2,
-        separator_type: "GRAVITY",
-      },
-      outlet_stream_id: "00000000-0000-0000-0000-000000000088",
-      outlet_stream_name: `S-SEP-${body.tag_number ?? "S-001"}-MSW`,
-    };
-    return HttpResponse.json(res, { status: 201 });
+    const body = (await request.json().catch(() => ({}))) as { tag_number?: string };
+    const full = sepFullResponse(body.tag_number);
+    return HttpResponse.json({ result: full.result }, { status: 200 });
+  }),
+
+  http.post("/api/v1/sep-equip/results", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as { tag_number?: string };
+    return HttpResponse.json(sepFullResponse(body.tag_number), { status: 201 });
   }),
 
   // === P6-5 前端补课：3 计算端点（heating-value / saturation-water-content / cv）===
@@ -238,9 +250,7 @@ export const calcHandlers = [
         );
       }
     }
-    const res: CvCalculateResponse = {
-      cv_result_id: "00000000-0000-0000-0000-0000000000c7",
-      tag_number: "CV-0001",
+    const computed = {
       fluid_phase: body.fluid_phase ?? "LIQUID",
       Cv_calculated: 42.5,
       Cv_selected: 50,
@@ -253,6 +263,33 @@ export const calcHandlers = [
       flash_steam_rate_kg_s: isLiquid ? 0.0042 : null,
       masonelian_model: isLiquid ? "MASONELIAN_1973" : null,
       // ⚠️ **近似说明**（TODO-274）—— TWO_PHASE 走气相近似分支 ⇒ 必须标注
+      approximation_note:
+        body.fluid_phase === "TWO_PHASE"
+          ? "两相流（TWO_PHASE）当前按**气相近似分支**计算（IEC 60534-2-1 §6.3 单相气体公式）⇒ 结果为**近似值**；两相流详细法待 P6+"
+          : null,
+      standard_profile_code: "IEC_60534",
+      design_stage: "BASIC",
+    };
+    return HttpResponse.json(computed, { status: 200 });
+  }),
+
+  http.post("/api/v1/cv/results", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as { fluid_phase?: string };
+    const isLiquid = body.fluid_phase === "LIQUID";
+    const res: CvCalculateResponse = {
+      cv_result_id: "00000000-0000-0000-0000-0000000000c7",
+      tag_number: "CV-0001",
+      fluid_phase: body.fluid_phase ?? "LIQUID",
+      Cv_calculated: 42.5,
+      Cv_selected: 50,
+      choked: false,
+      cavitation: false,
+      flashing: isLiquid,
+      noise_sil_db: 72.4,
+      fl: isLiquid ? 0.85 : null,
+      flash_steam_rate_kg_s: isLiquid ? 0.0042 : null,
+      masonelian_model: isLiquid ? "MASONELIAN_1973" : null,
       approximation_note:
         body.fluid_phase === "TWO_PHASE"
           ? "两相流（TWO_PHASE）当前按**气相近似分支**计算（IEC 60534-2-1 §6.3 单相气体公式）⇒ 结果为**近似值**；两相流详细法待 P6+"

@@ -22,6 +22,7 @@ import {
   Form,
   Input,
   InputNumber,
+  message,
   Modal,
   Row,
   Select,
@@ -32,6 +33,7 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { coolTowerApi } from '../../api/coolTower';
+import { recordActionsApi } from '../../api/recordActions';
 import { projectsApi } from '../../api/projects';
 import { errorText } from '../../api/errors';
 import { useProjectScope } from '../../hooks/useProjectScope';
@@ -114,6 +116,8 @@ export function MerkelPage({
   const [savedResult, setSavedResult] = useState<CoolTowerResultResponse | null>(null);
   /**⚠️ 提示里显示**用户填的**位号（服务端回显的行位号在保存前不可知）。*/
   const [savedTag, setSavedTag] = useState<string | null>(null);
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewStatus, setReviewStatus] = useState<'DRAFT' | 'IN_APPROVAL' | null>(null);
 
   const scope = useProjectScope();
   const effectiveProjectId = projectIdProp ?? scope.projectId;
@@ -180,6 +184,7 @@ export function MerkelPage({
       }
       setResult(r);
       setSavedResult(null);
+      setReviewStatus(null);
     } catch (err: unknown) {
       setError(errorText(err, '计算失败'));
       setResult(null);
@@ -246,12 +251,28 @@ export function MerkelPage({
       }
       setSavedResult(saved);
       setSavedTag(tag);
+      setReviewStatus('DRAFT');
       setSaveOpen(false);
     } catch (err: unknown) {
       // 409（位号重复 / Merkel 不一致）/ 422（入参不成组）⇒ 统一走 envelope 文案。
       setSaveError(errorText(err, '保存失败'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!savedResult || reviewStatus === 'IN_APPROVAL') return;
+    setSubmittingReview(true);
+    setSaveError(null);
+    try {
+      await recordActionsApi.submitApproval('CoolingTowerResult', savedResult.id);
+      setReviewStatus('IN_APPROVAL');
+      message.success('已提交校审');
+    } catch (err: unknown) {
+      setSaveError(errorText(err, '提交校审失败'));
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -380,8 +401,27 @@ export function MerkelPage({
                         setSaveOpen(true);
                       }}
                     >
-                      存为结果
+                      保存
                     </Button>
+                    <Button
+                      type="primary"
+                      data-testid="merkel-submit-review"
+                      loading={submittingReview}
+                      disabled={!savedResult || reviewStatus === 'IN_APPROVAL'}
+                      onClick={() => void handleSubmitReview()}
+                      style={{ marginLeft: 8 }}
+                    >
+                      提交校审
+                    </Button>
+                    {reviewStatus && (
+                      <Tag
+                        data-testid="merkel-save-status"
+                        color={reviewStatus === 'IN_APPROVAL' ? 'processing' : 'default'}
+                        style={{ marginLeft: 8 }}
+                      >
+                        {reviewStatus === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+                      </Tag>
+                    )}
                     {!resolvedWorkspaceId && (
                       <Typography.Text
                         type="secondary"

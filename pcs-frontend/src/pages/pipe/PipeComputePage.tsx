@@ -22,6 +22,7 @@ import {
   Form,
   Input,
   InputNumber,
+  message,
   Row,
   Select,
   Space,
@@ -34,6 +35,7 @@ import {
 import { PageHeader } from '../../components/common/PageHeader';
 import { api } from '../../api/client';
 import { errorText } from '../../api/errors';
+import { recordActionsApi } from '../../api/recordActions';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
 import {
   computeStreamLabel,
@@ -262,6 +264,15 @@ export function PipeComputePage({
   const [result, setResult] = useState<PipeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
+  const [calcBody, setCalcBody] = useState<Record<string, unknown> | null>(null);
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    outletStreamId: string;
+    recordHash: string;
+    status: 'DRAFT' | 'IN_APPROVAL';
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const patch = (p: Partial<PipeInput>) => setInput((s) => ({ ...s, ...p }));
 
@@ -421,6 +432,8 @@ export function PipeComputePage({
           setResult(null);
           return;
         }
+        setCalcBody(null);
+        setSavedInfo(null);
         setResult(r);
         return;
       }
@@ -431,9 +444,6 @@ export function PipeComputePage({
       setCalculating(true);
       const body = buildBackendBody(finalInput);
       const { data } = await api.post<{
-        chain_result_id: string;
-        outlet_stream_id: string;
-        record_hash: string;
         result: Record<string, unknown>;
       }>('/pipe/calc-chain', body);
       const res = data.result as {
@@ -506,9 +516,6 @@ export function PipeComputePage({
           mode === 'TWO_PHASE' && pattern !== 'NONE'
             ? { pattern: pattern as Exclude<TwoPhasePattern, 'NONE'>, liquid_holdup: 0 }
             : undefined,
-        chain_result_id: data.chain_result_id,
-        outlet_stream_id: data.outlet_stream_id,
-        record_hash: data.record_hash,
         total_dp_pa: res.total_dp_pa,
         total_length_m: res.total_length_m,
         total_K: totalK,
@@ -529,12 +536,73 @@ export function PipeComputePage({
         density_kg_m3: density,
         max_flow_m3_h: density > 0 ? maxMass / density : 0,
       };
+      setCalcBody(body);
+      setSavedInfo(null);
       setResult(out);
     } catch (e: unknown) {
       setError(errorText(e, e instanceof Error ? e.message : '计算失败'));
+      setCalcBody(null);
+      setSavedInfo(null);
       setResult(null);
     } finally {
       setCalculating(false);
+    }
+  };
+
+  const handleSave = async (): Promise<typeof savedInfo> => {
+    if (savedInfo) return savedInfo;
+    if (!calcBody) return null;
+    setSaving(true);
+    setError(null);
+    try {
+      const { data } = await api.post<{
+        chain_result_id: string;
+        outlet_stream_id: string;
+        record_hash: string;
+        sign_status: string;
+      }>('/pipe/results', calcBody);
+      const info = {
+        id: data.chain_result_id,
+        outletStreamId: data.outlet_stream_id,
+        recordHash: data.record_hash,
+        status: 'DRAFT' as const,
+      };
+      setSavedInfo(info);
+      setResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              chain_result_id: data.chain_result_id,
+              outlet_stream_id: data.outlet_stream_id,
+              record_hash: data.record_hash,
+            }
+          : prev,
+      );
+      message.success('计算结果已保存');
+      return info;
+    } catch (e: unknown) {
+      setError(errorText(e, e instanceof Error ? e.message : '保存失败'));
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!calcBody) return;
+    if (savedInfo?.status === 'IN_APPROVAL') return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const info = await handleSave();
+      if (!info) return;
+      await recordActionsApi.submitApproval('PipingResult', info.id);
+      setSavedInfo({ ...info, status: 'IN_APPROVAL' });
+      message.success('已提交校审');
+    } catch (e: unknown) {
+      setError(errorText(e, e instanceof Error ? e.message : '提交校审失败'));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -600,13 +668,42 @@ export function PipeComputePage({
               计算
             </Button>
             <Button
+              data-testid="pipe-save"
+              loading={saving}
+              disabled={!result || !calcBody || Boolean(savedInfo) || submitting}
+              onClick={() => void handleSave()}
+            >
+              保存
+            </Button>
+            <Button
               type="primary"
+              data-testid="pipe-submit-review"
+              loading={submitting}
+              disabled={
+                !result ||
+                !calcBody ||
+                savedInfo?.status === 'IN_APPROVAL' ||
+                saving
+              }
+              onClick={() => void handleSubmitReview()}
+            >
+              提交校审
+            </Button>
+            <Button
               data-testid="pipe-writeback"
               disabled={!result}
               onClick={handleWriteBack}
             >
               写回状态点
             </Button>
+            {savedInfo && (
+              <Tag
+                data-testid="pipe-save-status"
+                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'default'}
+              >
+                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+              </Tag>
+            )}
           </Space>
         }
       />

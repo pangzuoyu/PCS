@@ -101,7 +101,7 @@ async def test_气体相态请求算出Cv而不是恒422(
     """
     body = _gas_body(project_id, workspace_id, source_stream.stream_id)
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     payload = r.json()
     assert payload["fluid_phase"] == "GAS", payload
@@ -116,7 +116,7 @@ async def test_气体相态不需要体积流量Q_m3h(
     body = _gas_body(project_id, workspace_id, source_stream.stream_id)
     assert "Q_m3h" not in body
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
 
 
@@ -138,7 +138,7 @@ async def test_缺气体必填参数时只点名不合格的那些(
     del body["Q_Nm3h"]
     del body["M"]
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     assert payload["code"] == "CV_INVALID_INPUT", payload
@@ -163,7 +163,7 @@ async def test_缺液体必填参数时只点名不合格的那些(
     del body["Q_Nm3h"]
     del body["Q_m3h"]
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     assert payload["code"] == "CV_INVALID_INPUT", payload
@@ -187,7 +187,7 @@ async def test_两相流走气相近似分支并在响应里标注(
     body = _gas_body(project_id, workspace_id, source_stream.stream_id)
     body["fluid_phase"] = "TWO_PHASE"
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     payload = r.json()
     assert payload["fluid_phase"] == "TWO_PHASE", payload

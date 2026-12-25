@@ -8994,3 +8994,179 @@
 | 09:30 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-24-bedd-import.md | 1→4 lines | ~153 |
 | 09:30 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-24-bedd-import.md | inline fix | ~23 |
 | 09:30 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-24-bedd-import.md | inline fix | ~23 |
+| 12:59 | Edited pcs-frontend/src/components/common/SchemaForm.tsx | 2→4 lines | ~22 |
+| 12:59 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | expanded (+6 lines) | ~69 |
+| 12:59 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | added nullish coalescing | ~396 |
+| 12:59 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | CSS: color | ~50 |
+| 12:59 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | CSS: color, color | ~168 |
+| 12:59 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | expanded (+6 lines) | ~78 |
+| 12:59 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | expanded (+67 lines) | ~1059 |
+| 13:00 | Edited pcs-frontend/tests/mocks/bedd_ui_schema_drift.test.ts | "(number|text)" → "(number|text|utility_stre" | ~14 |
+| 13:00 | Edited pcs-frontend/tests/mocks/bedd_ui_schema_drift.test.ts | added optional chaining | ~174 |
+| 13:02 | Edited pcs-backend/app/schemas/equip_list.py | modified EquipmentPowerReference() | ~210 |
+| 13:02 | Edited pcs-backend/app/schemas/equip_list.py | expanded (+6 lines) | ~70 |
+| 13:02 | Edited pcs-backend/app/api/v1/equip_list.py | 5→7 lines | ~68 |
+| 13:02 | Edited pcs-backend/app/api/v1/equip_list.py | added error handling | ~252 |
+| 13:03 | Edited pcs-backend/app/api/v1/equip_list.py | 3→4 lines | ~64 |
+| 13:03 | Edited pcs-backend/app/api/v1/equip_list.py | modified update_equipment_power_reference() | ~1002 |
+| 13:03 | Edited pcs-frontend/src/api/equipList.ts | expanded (+7 lines) | ~130 |
+| 13:03 | Edited pcs-frontend/src/api/equipList.ts | expanded (+9 lines) | ~146 |
+| 13:04 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | expanded (+16 lines) | ~159 |
+| 13:04 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | 4→9 lines | ~161 |
+| 13:04 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | added error handling | ~529 |
+| 13:04 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | added 1 condition(s) | ~354 |
+| 13:04 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | added optional chaining | ~1136 |
+| 13:05 | Edited pcs-frontend/src/mocks/seed/pms.ts | expanded (+30 lines) | ~237 |
+| 13:05 | Edited pcs-frontend/src/mocks/domains/contract.ts | added optional chaining | ~805 |
+| 13:05 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | added nullish coalescing | ~126 |
+| 13:05 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | CSS: onCell | ~35 |
+| 13:06 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | CSS: setPowerReference, beddApi | ~258 |
+| 13:06 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | 3→5 lines | ~33 |
+| 13:06 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | expanded (+104 lines) | ~1115 |
+| 13:06 | Edited pcs-frontend/tests/api/equipList.publish.test.ts | expanded (+40 lines) | ~602 |
+| 13:06 | Edited pcs-frontend/tests/api/equipList.publish.test.ts | added optional chaining | ~412 |
+| 13:07 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | "data-testid" → "equipment-sync-cell" | ~17 |
+| 13:07 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | 2→2 lines | ~30 |
+| 13:07 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | inline fix | ~14 |
+| 13:08 | Edited pcs-frontend/tests/pages/bedd/BeddPage.test.tsx | 5→7 lines | ~167 |
+| 13:09 | Edited pcs-backend/app/services/bedd_import.py | modified _press_to_mpag() | ~113 |
+| 13:09 | Edited pcs-backend/tests/services/test_bedd_import.py | modified test_missing_sheet_is_422() | ~949 |
+| 13:09 | Edited pcs-backend/tests/services/test_bedd_version_service.py | modified test_sparse_drops_empty_and_keeps_zero() | ~105 |
+| 13:09 | Edited pcs-backend/tests/services/test_bedd_version_service.py | modified test_publish_syncs_utility_streams_and_obsoletes_removed() | ~1164 |
+| 13:09 | Edited pcs-backend/app/services/bedd_import.py | modified _first_number() | ~174 |
+| 13:09 | Edited pcs-backend/app/services/bedd_import.py | _press_to_mpag() → _cell_press_mpag() | ~533 |
+| 13:10 | Edited pcs-backend/tests/api/v1/test_equip_list.py | modified test_api_list_equipment_unauthenticated_401() | ~964 |
+| 13:10 | Edited pcs-backend/tests/api/v1/test_equip_list.py | expanded (+32 lines) | ~316 |
+| 13:10 | Edited pcs-backend/tests/api/v1/test_bedd_api.py | modified test_approval_publishes_utility_streams_and_electrical_specs() | ~722 |
+| 13:11 | Edited pcs-frontend/src/pages/bedd/UtilityEditors.tsx | inline fix | ~10 |
+| 13:11 | Edited pcs-frontend/src/pages/bedd/UtilityEditors.tsx | CSS: parsedMaps | ~198 |
+| 13:17 | Created pcs-frontend/tests/pages/bedd/UtilityEditors.test.tsx | — | ~839 |
+| 13:17 | Edited pcs-frontend/tests/pages/bedd/UtilityEditors.test.tsx | "删 除" → "删除" | ~13 |
+| 13:32 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-24-bedd-utilities.md | — | ~411 |
+| 14:06 | Edited pcs-backend/app/api/v1/pipe.py | 11→16 lines | ~197 |
+| 14:06 | Edited pcs-backend/app/api/v1/pipe.py | modified CalcChainResponse() | ~194 |
+| 14:06 | Edited pcs-backend/app/api/v1/pipe.py | modified _compute_pipe_chain() | ~1074 |
+| 14:06 | Edited pcs-backend/app/api/v1/pump.py | 11→16 lines | ~195 |
+| 14:06 | Edited pcs-backend/app/api/v1/pump.py | modified CalcChainResponse() | ~97 |
+| 14:06 | Edited pcs-backend/app/api/v1/pump.py | modified _compute_pump_chain() | ~1079 |
+| 14:08 | Edited pcs-frontend/src/api/records.ts | 1→6 lines | ~36 |
+| 20:56 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | inline fix | ~10 |
+| 21:00 | Edited pcs-backend/app/schemas/cv.py | 15→17 lines | ~326 |
+| 21:00 | Edited pcs-frontend/src/types/cv.ts | reduced (-14 lines) | ~44 |
+| 21:12 | Edited pcs-frontend/tests/pages/sep_equip/SepEquipComputePage.test.tsx | expanded (+17 lines) | ~290 |
+| 21:12 | Edited pcs-frontend/tests/pages/sep_equip/SepEquipComputePage.test.tsx | expanded (+30 lines) | ~587 |
+| 21:12 | Edited pcs-frontend/tests/pages/vessel/VesselComputePage.test.tsx | expanded (+26 lines) | ~385 |
+| 21:12 | Edited pcs-frontend/tests/pages/vessel/VesselComputePage.test.tsx | expanded (+32 lines) | ~427 |
+| 21:13 | Edited pcs-frontend/tests/pages/cv/CvComputePage.test.tsx | expanded (+20 lines) | ~260 |
+| 21:13 | Edited pcs-frontend/tests/pages/cv/CvComputePage.test.tsx | 6→6 lines | ~43 |
+| 21:13 | Edited pcs-frontend/tests/pages/cv/CvComputePage.test.tsx | expanded (+19 lines) | ~262 |
+| 21:13 | Edited pcs-frontend/tests/pages/psv/PsvComputePage.test.tsx | expanded (+18 lines) | ~209 |
+| 21:13 | Edited pcs-frontend/tests/pages/psv/PsvComputePage.test.tsx | expanded (+37 lines) | ~460 |
+| 21:13 | Edited pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx | CSS: recordActionsApi, submitApproval, args | ~106 |
+| 21:13 | Edited pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx | expanded (+34 lines) | ~367 |
+| 21:16 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 3→5 lines | ~42 |
+| 21:16 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 3→5 lines | ~42 |
+| 21:39 | Edited pcs-backend/app/api/v1/psv.py | added 3 import(s) | ~142 |
+| 21:39 | Edited pcs-backend/app/api/v1/psv.py | modified _guard_psv_access() | ~301 |
+| 21:39 | Edited pcs-backend/app/api/v1/psv.py | require_roles() → _guard_psv_access() | ~48 |
+| 21:39 | Edited pcs-backend/app/api/v1/vessel.py | added 3 import(s) | ~136 |
+| 21:39 | Edited pcs-backend/app/api/v1/vessel.py | modified _guard_vessel_access() | ~303 |
+| 21:39 | Edited pcs-backend/app/api/v1/vessel.py | require_roles() → _guard_vessel_access() | ~49 |
+| 21:39 | Created pcs-backend/tests/guard_matrix_s2o_specs.py | — | ~1007 |
+| 21:49 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+9 lines) | ~157 |
+| 22:18 | Edited pcs-backend/tests/api/v1/test_psv_api.py | modified checked_stream() | ~73 |
+| 22:18 | Edited pcs-backend/tests/api/v1/test_psv_api.py | modified draft_stream() | ~80 |
+| 22:18 | Edited pcs-backend/tests/api/v1/test_vessel_api.py | modified checked_stream() | ~100 |
+| 22:19 | Edited pcs-backend/tests/api/v1/test_vessel_api.py | modified test_calculate_vessel_in_approval_stream_403() | ~88 |
+| 22:48 | Edited pcs-backend/tests/api/v1/test_vessel_sizing_spec_api.py | modified checked_stream() | ~89 |
+| 23:16 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | 2→4 lines | ~67 |
+| 00:09 | Edited pcs-backend/app/api/v1/pipe_line_list.py | modified _cleaning_methods() | ~162 |
+| 00:09 | Edited pcs-backend/app/api/v1/pipe_line_list.py | inline fix | ~19 |
+| 00:10 | Edited pcs-backend/tests/api/v1/test_pipe_line_list.py | modified test_pipe_line_list_of_a_nonexistent_project_is_404() | ~344 |
+| 00:20 | Created pcs-frontend/src/api/streamSymbols.ts | — | ~784 |
+| 00:21 | Created pcs-frontend/src/pages/pipe_class/SymbolTablePage.tsx | — | ~3466 |
+| 00:21 | Edited pcs-frontend/src/pages/pipe_class/SymbolTablePage.tsx | 4→4 lines | ~38 |
+| 00:21 | Edited pcs-frontend/src/pages/pipe_class/SymbolTablePage.tsx | 2→2 lines | ~38 |
+| 00:21 | Edited pcs-frontend/src/pages/routeWrappers.tsx | inline fix | ~21 |
+| 00:21 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified SymbolTableRoute() | ~58 |
+| 00:21 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 4→3 lines | ~12 |
+| 00:21 | Edited pcs-frontend/src/layouts/MainLayout.tsx | inline fix | ~18 |
+| 00:21 | Edited pcs-frontend/src/types/pipeClass.ts | 3→2 lines | ~25 |
+| 00:21 | Edited pcs-frontend/src/types/pipeClass.ts | 3→2 lines | ~25 |
+| 00:21 | Edited pcs-frontend/src/types/pipeClass.ts | reduced (-10 lines) | ~66 |
+| 00:22 | Created pcs-frontend/src/mocks/domains/streamSymbols.ts | — | ~2281 |
+| 00:22 | Edited pcs-frontend/src/mocks/handlers.ts | added 1 import(s) | ~37 |
+| 00:22 | Edited pcs-frontend/src/mocks/handlers.ts | 2→4 lines | ~32 |
+| 00:22 | Created pcs-frontend/tests/pages/pipe_class/SymbolTablePage.test.tsx | — | ~2874 |
+| 00:23 | Edited pcs-frontend/src/mocks/domains/streamSymbols.ts | modified toRow() | ~88 |
+| 00:23 | Edited pcs-frontend/src/mocks/domains/streamSymbols.ts | 3→3 lines | ~36 |
+| 00:23 | Edited pcs-frontend/src/pages/pipe_class/SymbolTablePage.tsx | CSS: override | ~72 |
+| 00:23 | Edited pcs-frontend/tests/pages/pipe_class/SymbolTablePage.test.tsx | 10→10 lines | ~84 |
+| 00:23 | Edited pcs-frontend/tests/pages/pipe_class/SymbolTablePage.test.tsx | CSS: override | ~41 |
+| 00:29 | Edited pcs-frontend/src/api/streamSymbols.ts | 11→16 lines | ~110 |
+| 00:30 | Edited docs/manual/user-guide.md | inline fix | ~18 |
+| 00:30 | Edited docs/manual/user-guide.md | 3→3 lines | ~109 |
+| 08:00 | Edited pcs-frontend/src/pages/routeWrappers.tsx | inline fix | ~17 |
+| 08:00 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 2→3 lines | ~34 |
+| 08:00 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added error handling | ~223 |
+| 08:00 | Edited pcs-frontend/src/pages/routeWrappers.tsx | CSS: marginBottom | ~126 |
+| 08:01 | Created pcs-frontend/tests/pages/sim/StreamDetailSubmit.test.tsx | — | ~1028 |
+| 08:14 | Edited pcs-frontend/tests/pages/sim/ImportWizardPage.import.test.tsx | expanded (+89 lines) | ~890 |
+| 08:24 | Edited pcs-frontend/src/api/configAssets.ts | expanded (+50 lines) | ~543 |
+| 08:24 | Edited pcs-frontend/src/pages/config/ApprovalPanelPage.tsx | expanded (+7 lines) | ~45 |
+| 08:24 | Edited pcs-frontend/src/pages/config/ApprovalPanelPage.tsx | CSS: pipe_class | ~24 |
+| 08:24 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added 1 import(s) | ~203 |
+| 08:24 | Edited pcs-frontend/src/pages/routeWrappers.tsx | inline fix | ~25 |
+| 08:25 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added error handling | ~1423 |
+| 08:25 | Edited pcs-frontend/src/mocks/configAssets.ts | added nullish coalescing | ~983 |
+| 08:25 | Edited pcs-frontend/src/mocks/handlers.ts | inline fix | ~26 |
+| 08:25 | Edited pcs-frontend/src/mocks/handlers.ts | 1→2 lines | ~16 |
+| 08:25 | Created pcs-frontend/tests/pages/config/ApprovalPanelRoute.test.tsx | — | ~1124 |
+| 08:25 | Edited pcs-frontend/src/pages/routeWrappers.tsx | inline fix | ~21 |
+| 08:28 | Created pcs-frontend/src/pages/config/formulaMapping.ts | — | ~1192 |
+| 08:29 | Created pcs-frontend/tests/pages/config/FormulaEditorRoute.test.tsx | — | ~1818 |
+| 08:33 | Created pcs-frontend/src/pages/config/coefficientMapping.ts | — | ~430 |
+| 08:34 | Created pcs-frontend/tests/pages/config/CoefficientEditorRoute.test.tsx | — | ~1952 |
+| 08:43 | Created pcs-frontend/src/pages/common/propertyFavorites.ts | — | ~346 |
+| 08:50 | Created pcs-frontend/src/pages/sim/streamDetailData.ts | — | ~1445 |
+| 08:50 | Edited pcs-frontend/src/pages/routeWrappers.tsx | expanded (+6 lines) | ~71 |
+| 08:50 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added optional chaining | ~518 |
+| 08:50 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 4→9 lines | ~80 |
+| 08:50 | Edited pcs-frontend/tests/pages/sim/StreamDetailSubmit.test.tsx | expanded (+10 lines) | ~144 |
+| 08:50 | Edited pcs-frontend/tests/pages/sim/StreamDetailObsolete.test.tsx | expanded (+10 lines) | ~144 |
+| 08:50 | Created pcs-frontend/tests/pages/sim/StreamDetailOptionalBlocks.test.tsx | — | ~1505 |
+| 10:04 | Created pcs-frontend/src/api/flash.ts | — | ~2014 |
+| 10:05 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | 10→11 lines | ~34 |
+| 10:05 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | added nullish coalescing | ~842 |
+| 10:05 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | expanded (+22 lines) | ~301 |
+| 10:05 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | 13→11 lines | ~142 |
+| 10:05 | Edited pcs-frontend/src/types/flash.ts | inline fix | ~17 |
+| 10:05 | Created pcs-frontend/src/mocks/domains/flash.ts | — | ~1780 |
+| 10:06 | Created pcs-frontend/tests/api/flash.test.ts | — | ~2600 |
+| 10:06 | Created pcs-frontend/tests/pages/flash/FlashComputePage.backend.test.tsx | — | ~2586 |
+| 10:07 | Edited pcs-backend/app/api/v1/flash.py | 17→19 lines | ~196 |
+| 10:07 | Edited pcs-backend/app/api/v1/flash.py | modified CalculateRequest() | ~26 |
+| 10:07 | Edited pcs-backend/app/api/v1/flash.py | modified CalculateResponse() | ~34 |
+| 10:07 | Edited pcs-backend/app/api/v1/flash.py | modified BubbleDewRequest() | ~28 |
+| 10:07 | Edited pcs-backend/app/api/v1/flash.py | modified BubbleDewResponse() | ~30 |
+| 10:10 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | modified _flash_specs() | ~56 |
+| 10:17 | Edited pcs-frontend/src/types/psychro.ts | 7→8 lines | ~47 |
+| 10:17 | Edited pcs-frontend/src/types/psychro.ts | 2→5 lines | ~113 |
+| 10:17 | Edited pcs-frontend/src/api/psychro.ts | expanded (+7 lines) | ~224 |
+| 10:17 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | 21→26 lines | ~155 |
+| 10:17 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | modified finiteOrNull() | ~675 |
+| 10:17 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | added optional chaining | ~1082 |
+| 10:18 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | added optional chaining | ~393 |
+| 10:18 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | expanded (+8 lines) | ~135 |
+| 10:18 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | CSS: display, marginTop | ~144 |
+| 10:18 | Created pcs-frontend/tests/pages/psychro/SaturationWaterContentPage.backend.test.tsx | — | ~1843 |
+| 12:01 | Created pcs-backend/alembic/versions/p10_041_utility_record_workflow.py | — | ~1569 |
+| 18:05 | Created pcs-backend/tests/api/v1/test_util_workflow.py | — | ~1317 |
+| 18:26 | Edited scripts/check_vocab_consistency.py | 1→3 lines | ~38 |
+| 18:27 | Edited pcs-frontend/src/mocks/heat.ts | 2→3 lines | ~23 |
+| 18:27 | Edited pcs-frontend/src/mocks/heat.ts | 3→4 lines | ~44 |
+| 19:16 | Edited docs/manual/user-guide.md | 1→5 lines | ~179 |
+| 20:06 | Edited pcs-frontend/vitest.config.ts | added 1 import(s) | ~36 |
+| 20:06 | Edited pcs-frontend/vitest.config.ts | expanded (+6 lines) | ~80 |
+| 20:06 | Edited pcs-frontend/tests/setup.ts | inline fix | ~18 |
+| 20:06 | Edited pcs-frontend/tests/setup.ts | 1→5 lines | ~48 |

@@ -19,6 +19,13 @@ import type {
   MerkelResponse,
 } from '../../../src/types/cool_tower';
 
+const submitApprovalMock = vi.fn().mockResolvedValue(undefined);
+vi.mock('../../../src/api/recordActions', () => ({
+  recordActionsApi: {
+    submitApproval: (...args: unknown[]) => submitApprovalMock(...args),
+  },
+}));
+
 const okResponse: MerkelResponse = {
   kav_l: 0.9811,
   atmosphere_pa: 101325,
@@ -408,5 +415,39 @@ describe('MerkelPage — 「存为结果」（批 S2k）', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+
+  it('保存结果后提交校审（CoolingTowerResult）', async () => {
+    submitApprovalMock.mockClear();
+    render(
+      <MerkelPage
+        projectId="proj-1"
+        workspaceId="ws-1"
+        onCalculate={() => okResponse}
+        onCreateResult={() => savedResponse}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('merkel-calculate'));
+    fireEvent.click(screen.getByTestId('merkel-save-open'));
+    await waitFor(() => {
+      expect(screen.getByTestId('merkel-save-modal')).toBeTruthy();
+    });
+    await pickTowerType('逆流机械抽风（COUNTERFLOW_MECH）');
+    await waitFor(() => {
+      expect(screen.getByTestId('merkel-save-submit').hasAttribute('disabled')).toBe(false);
+    });
+    fireEvent.click(screen.getByTestId('merkel-save-submit'));
+    await waitFor(() => {
+      expect(screen.getByTestId('merkel-save-status').textContent).toContain('已保存');
+    });
+
+    fireEvent.click(screen.getByTestId('merkel-submit-review'));
+    await waitFor(() => {
+      expect(submitApprovalMock).toHaveBeenCalledWith(
+        'CoolingTowerResult',
+        savedResponse.id,
+      );
+      expect(screen.getByTestId('merkel-save-status').textContent).toContain('已提交校审');
+    });
   });
 });

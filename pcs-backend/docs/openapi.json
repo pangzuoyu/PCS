@@ -7417,8 +7417,68 @@
           "pipe"
         ],
         "summary": "Calc Pipe Chain",
-        "description": "POST /api/v1/pipe/calc-chain：链式管道压降计算 + 落库 + outlet 流。\n\n流程：\n1. check_calc_inputs(db, [source_stream_id])：三步守卫\n2. 读 source stream：取 press / temp 兜底\n3. calc_chain → 链计算\n4. persist_pipe_chain_result → piping_results + outlet_stream\n5. commit + 返回响应",
+        "description": "POST /api/v1/pipe/calc-chain：链式管道压降计算（只计算，不落库）。",
         "operationId": "calc_pipe_chain_api_v1_pipe_calc_chain_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__pipe__CalcChainRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__pipe__CalcChainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipe/results": {
+      "post": {
+        "tags": [
+          "pipe"
+        ],
+        "summary": "Save Pipe Chain Result",
+        "description": "POST /api/v1/pipe/results：保存计算结果（重算后写 piping_results + outlet 流）。",
+        "operationId": "save_pipe_chain_result_api_v1_pipe_results_post",
         "parameters": [
           {
             "name": "authorization",
@@ -7453,7 +7513,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__api__v1__pipe__CalcChainResponse"
+                  "$ref": "#/components/schemas/PipeChainSaveResponse"
                 }
               }
             }
@@ -7537,8 +7597,68 @@
           "pump"
         ],
         "summary": "Calc Pump Chain",
-        "description": "POST /api/v1/pump/calc-chain：PUMP 链计算 + 落库 + outlet 流。",
+        "description": "POST /api/v1/pump/calc-chain：PUMP 链计算（只计算，不落库）。",
         "operationId": "calc_pump_chain_api_v1_pump_calc_chain_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__pump__CalcChainRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__pump__CalcChainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pump/results": {
+      "post": {
+        "tags": [
+          "pump"
+        ],
+        "summary": "Save Pump Chain Result",
+        "description": "POST /api/v1/pump/results：保存计算结果（重算后写 pump_results + outlet 流）。",
+        "operationId": "save_pump_chain_result_api_v1_pump_results_post",
         "parameters": [
           {
             "name": "authorization",
@@ -7573,7 +7693,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__api__v1__pump__CalcChainResponse"
+                  "$ref": "#/components/schemas/PumpChainSaveResponse"
                 }
               }
             }
@@ -10469,6 +10589,76 @@
         }
       }
     },
+    "/api/v1/equipment-list/{equipment_id}/power-reference": {
+      "patch": {
+        "tags": [
+          "equipment-list"
+        ],
+        "summary": "Update Equipment Power Reference",
+        "description": "绑定/清除设备动力配置引用的 BEDD 电力规格 key。\n\n引用对象来自**当前生效** BEDD（`projects.bedd_json`）的\n`utilities.electrical_specs`；保存时把解析出的规格字段作为快照写入\n`design_parameters_json.power_reference`，供设备台账/动力表单直接显示。",
+        "operationId": "update_equipment_power_reference_api_v1_equipment_list__equipment_id__power_reference_patch",
+        "parameters": [
+          {
+            "name": "equipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Equipment Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentPowerReferenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/equipment-list/{equipment_id}/sync": {
       "post": {
         "tags": [
@@ -13313,8 +13503,68 @@
           "vessel"
         ],
         "summary": "Calculate Vessel",
-        "description": "POST /api/v1/vessel/calculate：vessel 尺寸 + 流体力学 + 两相 sizing 一次计算。\n\nP6-4 T2：可选 sizing_spec 触发 two_phase_separator_sizing_service（C-08 V1.2\n重写），填充 vessel_results 6 列 sizing；sizing_spec=None 时保持 V1.0 兼容。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN",
+        "description": "POST /api/v1/vessel/calculate：只计算不落库。",
         "operationId": "calculate_vessel_api_v1_vessel_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__vessel__CalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__vessel__CalculateResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vessel/results": {
+      "post": {
+        "tags": [
+          "vessel"
+        ],
+        "summary": "Save Vessel Result",
+        "description": "POST /api/v1/vessel/results：服务端重算并落库。",
+        "operationId": "save_vessel_result_api_v1_vessel_results_post",
         "parameters": [
           {
             "name": "authorization",
@@ -13373,8 +13623,68 @@
           "sep-equip"
         ],
         "summary": "Calculate Sep Equip",
-        "description": "POST /api/v1/sep-equip/calculate：5 类型 sep_equip 一次计算。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN",
+        "description": "POST /api/v1/sep-equip/calculate：只计算不落库。",
         "operationId": "calculate_sep_equip_api_v1_sep_equip_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__sep_equip__CalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__sep_equip__CalculateResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sep-equip/results": {
+      "post": {
+        "tags": [
+          "sep-equip"
+        ],
+        "summary": "Save Sep Equip Result",
+        "description": "POST /api/v1/sep-equip/results：服务端重算并落库。",
+        "operationId": "save_sep_equip_result_api_v1_sep_equip_results_post",
         "parameters": [
           {
             "name": "authorization",
@@ -13433,8 +13743,68 @@
           "psv"
         ],
         "summary": "Calculate Psv",
-        "description": "POST /api/v1/psv/calculate：PSV 单工况计算落库。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN",
+        "description": "POST /api/v1/psv/calculate：PSV 单工况计算（只算不落库）。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN",
         "operationId": "calculate_psv_api_v1_psv_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__psv__CalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__psv__CalculateResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/psv/results": {
+      "post": {
+        "tags": [
+          "psv"
+        ],
+        "summary": "Create Psv Result",
+        "description": "POST /api/v1/psv/results：PSV 单工况计算并落库（保存结果）。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN",
+        "operationId": "create_psv_result_api_v1_psv_results_post",
         "parameters": [
           {
             "name": "authorization",
@@ -13819,8 +14189,68 @@
           "cv"
         ],
         "summary": "Cv Calculate",
-        "description": "POST /api/v1/cv/calculate：调节阀 Cv 单工况计算落库。\n\n流程：\n0. BLOCKER-3 P7-7+ 守卫: actor 必须有 req.project_id 访问权 (防 IDOR)\n1. CvService.persist_calculate（调 CvEngine + 落 cv_results + outlet stream）\n2. 查 outlet stream（upstream_stream_id == source_stream_id）\n3. 组装 CvCalculateResponse 返回\n\nReturns:\n    201 + cv_result_id + outlet_stream_id + 关键计算字段",
+        "description": "POST /api/v1/cv/calculate：调节阀 Cv 单工况计算（只算不落库）。",
         "operationId": "cv_calculate_api_v1_cv_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CvCalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CvCalculateResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cv/results": {
+      "post": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Cv Create Result",
+        "description": "POST /api/v1/cv/results：调节阀 Cv 单工况计算并落库。",
+        "operationId": "cv_create_result_api_v1_cv_results_post",
         "parameters": [
           {
             "name": "authorization",
@@ -28041,6 +28471,83 @@
             ],
             "title": "Humidity Hottest Month"
           },
+          "humidity_coldest_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Coldest Month"
+          },
+          "humidity_max_monthly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Max Monthly"
+          },
+          "humidity_min_monthly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Min Monthly"
+          },
+          "dry_bulb_temp_summer": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dry Bulb Temp Summer"
+          },
+          "humidity_design_summer": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Design Summer"
+          },
+          "dry_bulb_temp_winter": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dry Bulb Temp Winter"
+          },
+          "humidity_design_winter": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Design Winter"
+          },
           "pressure_max": {
             "anyOf": [
               {
@@ -28062,6 +28569,28 @@
               }
             ],
             "title": "Pressure Min"
+          },
+          "pressure_summer": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Summer"
+          },
+          "pressure_winter": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Winter"
           },
           "rainfall_24h": {
             "anyOf": [
@@ -28787,6 +29316,188 @@
       },
       "BeddUtilities": {
         "properties": {
+          "utility_streams": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/UtilityStreamSpec"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Streams"
+          },
+          "electrical_specs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ElectricalSpec"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electrical Specs"
+          },
+          "electrical_frequency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electrical Frequency"
+          },
+          "electrical_voltage_variation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electrical Voltage Variation"
+          },
+          "electrical_frequency_variation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electrical Frequency Variation"
+          },
+          "motor_hv_threshold_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motor Hv Threshold Kw"
+          },
+          "motor_hv_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motor Hv Voltage"
+          },
+          "motor_lv_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motor Lv Voltage"
+          },
+          "motor_small_threshold_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motor Small Threshold Kw"
+          },
+          "motor_small_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motor Small Voltage"
+          },
+          "lighting_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lighting Voltage"
+          },
+          "instrument_ac_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument Ac Voltage"
+          },
+          "instrument_dc_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument Dc Voltage"
+          },
+          "ups_output_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ups Output Voltage"
+          },
+          "control_dc_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Dc Voltage"
+          },
+          "motor_environment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motor Environment"
+          },
           "steam": {
             "anyOf": [
               {
@@ -33488,6 +34199,138 @@
         "title": "CvCalculateResponse",
         "description": "调节阀 Cv 计算响应（POST /api/v1/cv/calculate 201）。\n\n回填 CvResult 主键 + 关键结果字段 + outlet stream 锚点。\n\nP6-4 Task 5（C-24 Masonelian fl）：V1.2 D3 严格 — fl / flash_steam_rate_kg_s\n走 JSONB 容器（output_json），masonelian_model 走 ORM 列。响应层 3 字段全部\nOptional（默认 None），保持 V1.0 兼容：仅 LIQUID 路径填充；GAS/VAPOR 路径\n闪蒸修正无强物理意义，保持 None。"
       },
+      "CvCalculateResultResponse": {
+        "properties": {
+          "fluid_phase": {
+            "type": "string",
+            "enum": [
+              "LIQUID",
+              "GAS",
+              "TWO_PHASE"
+            ],
+            "title": "Fluid Phase",
+            "description": "流体相态 LIQUID/GAS/TWO_PHASE"
+          },
+          "Cv_calculated": {
+            "type": "number",
+            "title": "Cv Calculated",
+            "description": "计算 Cv（流量系数，US 单位制 GPM/psi）"
+          },
+          "Cv_selected": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cv Selected",
+            "description": "圆整到标准系列的 Cv"
+          },
+          "choked": {
+            "type": "boolean",
+            "title": "Choked",
+            "description": "是否阻塞流（IEC 60534-2-1 §5.2.1/§6.3）"
+          },
+          "cavitation": {
+            "type": "boolean",
+            "title": "Cavitation",
+            "description": "液体空化标记（IEC 60534-2-1 §5.3，LIQUID 路径）",
+            "default": false
+          },
+          "flashing": {
+            "type": "boolean",
+            "title": "Flashing",
+            "description": "液体闪蒸标记（IEC 60534-2-1 §5.4，LIQUID 路径）",
+            "default": false
+          },
+          "noise_sil_db": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Sil Db",
+            "description": "简化法噪音估算 dB（IEC 60534-8-3）"
+          },
+          "fl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fl",
+            "description": "Masonelian fl 修正系数"
+          },
+          "flash_steam_rate_kg_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flash Steam Rate Kg S",
+            "description": "闪蒸蒸汽量估算 kg/s"
+          },
+          "masonelian_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Masonelian Model",
+            "description": "Masonelian fl 模型口径"
+          },
+          "approximation_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approximation Note",
+            "description": "两相流近似说明"
+          },
+          "standard_profile_code": {
+            "type": "string",
+            "title": "Standard Profile Code",
+            "description": "执行标准 profile code"
+          },
+          "design_stage": {
+            "type": "string",
+            "enum": [
+              "BASIC",
+              "DETAIL"
+            ],
+            "title": "Design Stage",
+            "description": "设计阶段 BASIC/DETAIL"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fluid_phase",
+          "Cv_calculated",
+          "choked",
+          "standard_profile_code",
+          "design_stage"
+        ],
+        "title": "CvCalculateResultResponse",
+        "description": "调节阀 Cv 只算不落库响应（POST /api/v1/cv/calculate 200）。"
+      },
       "CycloneResultPayload": {
         "properties": {
           "D_cylinder_m": {
@@ -34702,6 +35545,151 @@
         "title": "EdgeReq",
         "description": "管网边请求。"
       },
+      "ElectricalSpec": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "load_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Type",
+            "description": "负荷类别（电机/照明/仪表/UPS 等）"
+          },
+          "min_power_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Power Kw"
+          },
+          "max_power_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Power Kw"
+          },
+          "voltage_v": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voltage V",
+            "description": "主电压 V"
+          },
+          "secondary_voltage_v": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary Voltage V",
+            "description": "次电压 V"
+          },
+          "phases": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phases"
+          },
+          "wires": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wires"
+          },
+          "frequency_hz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency Hz"
+          },
+          "earthing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earthing"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "ElectricalSpec",
+        "description": "BEDD 电力规格定义；设备动力配置可直接按 `key` 引用。"
+      },
       "EnthalpyRequest": {
         "properties": {
           "t_c": {
@@ -35346,6 +36334,17 @@
             "format": "uuid",
             "title": "Workspace Id"
           },
+          "power_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentPowerReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "设备动力配置引用的 BEDD 电力规格（存储于 design_parameters_json.power_reference）"
+          },
           "created_at": {
             "anyOf": [
               {
@@ -35731,6 +36730,130 @@
         ],
         "title": "EquipmentListPublishResponse",
         "description": "发布设备一览表的响应（**两段式** · 裁决 2026-12-17 A1③）。\n\n⚠️ **契约变更**（批 2 Task 6）：本端点**不再产出发布件**⇒ ⇒ ⇒\n`report_file_id` / `status` / `published_at` **不再是必填**⇒ ⇒ ⇒\n改成「交付物 + 签署状态」⇒ ⇒ ⇒ **发布件**在**签署链最后一步**产出\n（`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒\n交付出去的是**签过字的对外文件**。"
+      },
+      "EquipmentPowerReference": {
+        "properties": {
+          "electrical_spec_key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Electrical Spec Key"
+          },
+          "load_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Type"
+          },
+          "voltage_v": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voltage V"
+          },
+          "secondary_voltage_v": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary Voltage V"
+          },
+          "phases": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phases"
+          },
+          "wires": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wires"
+          },
+          "frequency_hz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency Hz"
+          },
+          "earthing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earthing"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "electrical_spec_key"
+        ],
+        "title": "EquipmentPowerReference",
+        "description": "设备动力配置引用的 BEDD 电力规格快照（按 `electrical_spec_key` 关联）。"
+      },
+      "EquipmentPowerReferenceRequest": {
+        "properties": {
+          "electrical_spec_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electrical Spec Key",
+            "description": "BEDD 生效文档 utilities.electrical_specs 的 key；null/空串表示清除"
+          }
+        },
+        "type": "object",
+        "title": "EquipmentPowerReferenceRequest",
+        "description": "设置/清除设备动力配置引用的电力规格 key。"
       },
       "EquipmentStatus": {
         "type": "string",
@@ -43259,6 +44382,45 @@
         ],
         "title": "PipeChainResultPayload"
       },
+      "PipeChainSaveResponse": {
+        "properties": {
+          "chain_result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chain Result Id",
+            "description": "PipingResult 主键 pipe_id（管段链计算结果 UUID）"
+          },
+          "outlet_stream_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Outlet Stream Id",
+            "description": "出口流 UUID"
+          },
+          "record_hash": {
+            "type": "string",
+            "title": "Record Hash",
+            "description": "16 hex 数值规范化哈希"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "记录签署状态（保存后为 DRAFT）"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PipeChainResultPayload",
+            "description": "链计算结果"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chain_result_id",
+          "outlet_stream_id",
+          "record_hash",
+          "sign_status"
+        ],
+        "title": "PipeChainSaveResponse",
+        "description": "POST /pipe/results 响应（保存计算结果）。"
+      },
       "PipeClassCreate": {
         "properties": {
           "class_id": {
@@ -46942,6 +48104,41 @@
           "overall_check_result_reason"
         ],
         "title": "PumpChainResultPayload"
+      },
+      "PumpChainSaveResponse": {
+        "properties": {
+          "pump_result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Pump Result Id"
+          },
+          "outlet_stream_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Outlet Stream Id"
+          },
+          "record_hash": {
+            "type": "string",
+            "title": "Record Hash"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PumpChainResultPayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pump_result_id",
+          "outlet_stream_id",
+          "record_hash",
+          "sign_status",
+          "result"
+        ],
+        "title": "PumpChainSaveResponse",
+        "description": "POST /pump/results 响应（保存计算结果）。"
       },
       "PumpCurveInterpPayload": {
         "properties": {
@@ -59491,6 +60688,243 @@
         "title": "UtilWaterBalanceResponse",
         "description": "水平衡专项（3 类：COOLING_WATER + CHILLED_WATER + MAKEUP_WATER）。"
       },
+      "UtilityStreamSpec": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "STEAM",
+              "CONDENSATE",
+              "WATER",
+              "AIR",
+              "NITROGEN",
+              "FUEL_GAS",
+              "NATURAL_GAS",
+              "FUEL_OIL",
+              "HYDROGEN",
+              "CAUSTIC",
+              "MDEA",
+              "HOT_OIL",
+              "OTHER"
+            ],
+            "title": "Category",
+            "default": "OTHER"
+          },
+          "stream_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stream Name"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "VAPOR",
+                  "LIQUID",
+                  "MIXED",
+                  "SOLID"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "temp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp",
+            "description": "操作温度 °C"
+          },
+          "press": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Press",
+            "description": "操作压力 MPaG"
+          },
+          "temp_design": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Design",
+            "description": "设计温度 °C"
+          },
+          "press_design": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Press Design",
+            "description": "设计压力 MPaG"
+          },
+          "mass_flow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Flow",
+            "description": "质量流量 kg/h"
+          },
+          "standard_flow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Flow",
+            "description": "标况体积流量 Nm³/h"
+          },
+          "volumetric_flow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volumetric Flow",
+            "description": "工况体积流量 m³/h"
+          },
+          "molecular_weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Molecular Weight",
+            "description": "分子量 kg/kmol"
+          },
+          "density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density",
+            "description": "密度 kg/m³"
+          },
+          "composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composition Json",
+            "description": "组成（组分→分数）"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality",
+            "description": "质量/品质指标"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "extra_specs": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Specs",
+            "description": "扩展设计条件（如温度/压力上下限）"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "UtilityStreamSpec",
+        "description": "BEDD 公用工程条件 → 批准后生成/同步为项目物流的规格。\n\n`key` 是稳定引用键；批准发布时生成物流号 `stream_name`（缺省为\n`BEDD-UTL-{key}`），BEDD 表/设备可按该物流号引用。"
+      },
       "ValidateRequest": {
         "properties": {
           "project_id": {
@@ -61560,36 +62994,14 @@
       },
       "app__api__v1__pipe__CalcChainResponse": {
         "properties": {
-          "chain_result_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Chain Result Id",
-            "description": "PipingResult 主键 pipe_id（管段链计算结果 UUID）"
-          },
-          "outlet_stream_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Outlet Stream Id",
-            "description": "出口流 UUID"
-          },
-          "record_hash": {
-            "type": "string",
-            "title": "Record Hash",
-            "description": "16 hex 数值规范化哈希"
-          },
           "result": {
             "$ref": "#/components/schemas/PipeChainResultPayload",
             "description": "链计算结果"
           }
         },
         "type": "object",
-        "required": [
-          "chain_result_id",
-          "outlet_stream_id",
-          "record_hash"
-        ],
         "title": "CalcChainResponse",
-        "description": "POST /pipe/calc-chain 响应。"
+        "description": "POST /pipe/calc-chain 响应（只计算，不落库）。"
       },
       "app__api__v1__psv__CalculateRequest": {
         "properties": {
@@ -61986,7 +63398,18 @@
           "outlet_stream_name"
         ],
         "title": "CalculateResponse",
-        "description": "POST /psv/calculate 响应。"
+        "description": "POST /psv/results 响应（落库）。"
+      },
+      "app__api__v1__psv__CalculateResultResponse": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/PsvCalculateResultPayload",
+            "description": "完整 PSV 计算结果（scenario + aggregate + area + orifice + formula_ref）"
+          }
+        },
+        "type": "object",
+        "title": "CalculateResultResponse",
+        "description": "POST /psv/calculate 响应（只算不落库）。"
       },
       "app__api__v1__pump__CalcChainRequest": {
         "properties": {
@@ -62102,33 +63525,16 @@
       },
       "app__api__v1__pump__CalcChainResponse": {
         "properties": {
-          "pump_result_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pump Result Id"
-          },
-          "outlet_stream_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Outlet Stream Id"
-          },
-          "record_hash": {
-            "type": "string",
-            "title": "Record Hash"
-          },
           "result": {
             "$ref": "#/components/schemas/PumpChainResultPayload"
           }
         },
         "type": "object",
         "required": [
-          "pump_result_id",
-          "outlet_stream_id",
-          "record_hash",
           "result"
         ],
         "title": "CalcChainResponse",
-        "description": "POST /pump/calc-chain 响应。"
+        "description": "POST /pump/calc-chain 响应（只计算，不落库）。"
       },
       "app__api__v1__sep_equip__CalculateRequest": {
         "properties": {
@@ -62243,6 +63649,28 @@
         ],
         "title": "CalculateResponse",
         "description": "POST /sep-equip/calculate 响应。"
+      },
+      "app__api__v1__sep_equip__CalculateResultResponse": {
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CycloneResultPayload"
+              },
+              {
+                "$ref": "#/components/schemas/MistEliminatorResultPayload"
+              },
+              {
+                "$ref": "#/components/schemas/GravitySeparatorResultPayload"
+              }
+            ],
+            "title": "Result",
+            "description": "设备类型对应 result"
+          }
+        },
+        "type": "object",
+        "title": "CalculateResultResponse",
+        "description": "POST /sep-equip/calculate 响应（纯计算，不落库）。"
       },
       "app__api__v1__vessel__CalculateRequest": {
         "properties": {
@@ -62362,6 +63790,17 @@
         ],
         "title": "CalculateResponse",
         "description": "POST /vessel/calculate 响应：vessel_id + record_hash + lineage_ids + outlet。"
+      },
+      "app__api__v1__vessel__CalculateResultResponse": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/VesselCalculateResultPayload",
+            "description": "合并 sizing + hydraulics + sizing_spec 结果"
+          }
+        },
+        "type": "object",
+        "title": "CalculateResultResponse",
+        "description": "POST /vessel/calculate 响应（纯计算，不落库）。"
       }
     }
   }

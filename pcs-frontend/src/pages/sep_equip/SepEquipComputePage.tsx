@@ -23,6 +23,7 @@ import {
   Descriptions,
   Form,
   InputNumber,
+  message,
   Radio,
   Row,
   Select,
@@ -33,7 +34,12 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
-import { sepEquipApi, type SepEquipCalculateResponse } from '../../api/sepEquip';
+import {
+  sepEquipApi,
+  type SepEquipCalculateRequest,
+  type SepEquipCalculateResponse,
+} from '../../api/sepEquip';
+import { recordActionsApi } from '../../api/recordActions';
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
@@ -64,7 +70,7 @@ interface Props {
   onCalculate?: (
     device: SepEquipDeviceType,
     params: CycloneParams | MistEliminatorParams | GravitySeparatorParams,
-  ) => SepEquipCalculateResponse | undefined;
+  ) => SepEquipCalculateResponse | { result: Record<string, unknown> } | undefined;
 }
 
 /**后端 PcsError envelope 解析（与 HeatComputePage / VesselComputePage 同模式）。*/
@@ -128,7 +134,16 @@ export function SepEquipComputePage({
   const [params, setParams] = useState<
     CycloneParams | MistEliminatorParams | GravitySeparatorParams
   >(DEFAULT_CYCLONE);
-  const [result, setResult] = useState<SepEquipCalculateResponse | null>(null);
+  const [result, setResult] = useState<{ result: Record<string, unknown> } | null>(null);
+  const [calcBody, setCalcBody] = useState<SepEquipCalculateRequest | null>(null);
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    outletStreamId: string;
+    recordHash: string;
+    status: 'DRAFT' | 'IN_APPROVAL';
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [fetchedStreams, setFetchedStreams] = useState<StreamLite[] | null>(null);
@@ -181,6 +196,8 @@ export function SepEquipComputePage({
     else if (v === 'MIST_ELIMINATOR') setParams(DEFAULT_MIST);
     else setParams(DEFAULT_GRAVITY);
     setResult(null);
+    setCalcBody(null);
+    setSavedInfo(null);
   };
 
   const handleCalculate = async () => {
@@ -190,23 +207,28 @@ export function SepEquipComputePage({
     }
     setError(null);
     setCalculating(true);
+    const body: SepEquipCalculateRequest = {
+      source_stream_id: streamId,
+      device_type: device,
+      params,
+    };
     try {
-      let r: SepEquipCalculateResponse | undefined;
+      let r: SepEquipCalculateResponse | { result: Record<string, unknown> } | undefined;
       if (onCalculateProp) {
         r = onCalculateProp(device, params);
       } else {
-        r = await sepEquipApi.calculate({
-          source_stream_id: streamId,
-          device_type: device,
-          params,
-        });
+        r = await sepEquipApi.calculate(body);
       }
       if (!r) {
         setError('计算失败：返回空');
         setResult(null);
+        setCalcBody(null);
+        setSavedInfo(null);
         return;
       }
-      setResult(r);
+      setResult({ result: r.result });
+      setCalcBody(body);
+      setSavedInfo(null);
     } catch (err: unknown) {
       const env = extractPcsError(err);
       const code = env.code ?? '';
@@ -216,8 +238,54 @@ export function SepEquipComputePage({
         setError(env.message ?? '计算失败');
       }
       setResult(null);
+      setCalcBody(null);
+      setSavedInfo(null);
     } finally {
       setCalculating(false);
+    }
+  };
+
+  const handleSave = async (): Promise<typeof savedInfo> => {
+    if (savedInfo) return savedInfo;
+    if (!calcBody) return null;
+    setSaving(true);
+    setError(null);
+    try {
+      const data = await sepEquipApi.saveResult(calcBody);
+      const info = {
+        id: data.calc_id,
+        outletStreamId: data.outlet_stream_id,
+        recordHash: data.record_hash,
+        status: 'DRAFT' as const,
+      };
+      setSavedInfo(info);
+      message.success('计算结果已保存');
+      return info;
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '保存失败');
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!calcBody) return;
+    if (savedInfo?.status === 'IN_APPROVAL') return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const info = await handleSave();
+      if (!info) return;
+      await recordActionsApi.submitApproval('SepEquipResult', info.id);
+      setSavedInfo({ ...info, status: 'IN_APPROVAL' });
+      message.success('已提交校审');
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '提交校审失败');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -244,14 +312,46 @@ export function SepEquipComputePage({
         title="SEP_EQUIP 分离设备计算"
         module="SEP_EQUIP"
         actions={
-          <Button
-            type="primary"
-            data-testid="sep-equip-calculate"
-            onClick={handleCalculate}
-            loading={calculating}
-          >
-            计算
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              data-testid="sep-equip-calculate"
+              onClick={handleCalculate}
+              loading={calculating}
+            >
+              计算
+            </Button>
+            <Button
+              data-testid="sep-equip-save"
+              loading={saving}
+              disabled={!result || !calcBody || Boolean(savedInfo) || submitting}
+              onClick={() => void handleSave()}
+            >
+              保存
+            </Button>
+            <Button
+              type="primary"
+              data-testid="sep-equip-submit-review"
+              loading={submitting}
+              disabled={
+                !result ||
+                !calcBody ||
+                savedInfo?.status === 'IN_APPROVAL' ||
+                saving
+              }
+              onClick={() => void handleSubmitReview()}
+            >
+              提交校审
+            </Button>
+            {savedInfo && (
+              <Tag
+                data-testid="sep-equip-save-status"
+                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'default'}
+              >
+                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+              </Tag>
+            )}
+          </Space>
         }
       />
 

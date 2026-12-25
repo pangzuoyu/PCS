@@ -14,6 +14,9 @@ export type CvCalculateRequest = components['schemas']['CvCalculateRequest'];
 /** 调节阀 Cv 计算响应。13 字段含 cv_result_id + outlet_stream_id + record_hash。 */
 export type CvCalculateResponse = components['schemas']['CvCalculateResponse'];
 
+/** POST /cv/calculate 响应（只算不落库）：计算字段 + 标准/阶段，无 ID/hash。 */
+export type CvCalculateResultResponse = components['schemas']['CvCalculateResultResponse'];
+
 /** 流体相态枚举（替代裸 string literal union）。 */
 export type CvFluidPhase = 'LIQUID' | 'GAS' | 'TWO_PHASE';
 

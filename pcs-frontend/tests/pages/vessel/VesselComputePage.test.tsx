@@ -12,6 +12,26 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { VesselComputePage } from '../../../src/pages/vessel/VesselComputePage';
 
 // mock vesselApi + streamApi（OPEN-4-1：Props 注入 OR 自取两条路都覆盖）
+const saveResultMock = vi.fn().mockResolvedValue({
+  calc_id: 'v-1',
+  calc_type: 'VESSEL',
+  record_hash: 'rh-1',
+  stream_id: 's-1',
+  lineage_ids: [],
+  result: {
+    V_max_ms: 0.45,
+    D_min_m: 1.2,
+    liquid_volume_m3: 0.5,
+    check_result: 'PASS',
+    confidence: 'HIGH',
+    Q_orifice_m3_s: 0.04,
+    Q_overflow_m3_s: 0.02,
+    t_drainage_min: 0.5,
+  },
+  outlet_stream_id: 'out-v',
+  outlet_stream_name: 'OUT-VESSEL-201',
+});
+const submitApprovalMock = vi.fn().mockResolvedValue(undefined);
 vi.mock('../../../src/api/vessel', () => ({
   vesselApi: {
     calculate: vi.fn().mockResolvedValue({
@@ -33,6 +53,12 @@ vi.mock('../../../src/api/vessel', () => ({
       outlet_stream_id: 'out-v',
       outlet_stream_name: 'OUT-VESSEL-201',
     }),
+    saveResult: (...args: unknown[]) => saveResultMock(...args),
+  },
+}));
+vi.mock('../../../src/api/recordActions', () => ({
+  recordActionsApi: {
+    submitApproval: (...args: unknown[]) => submitApprovalMock(...args),
   },
 }));
 
@@ -188,5 +214,37 @@ describe('VesselComputePage — DRAFT 可选与签审后自动重算', () => {
     );
     rerender(<VesselComputePage streams={checkedStreams} onCalculate={onCalculate} />);
     await waitFor(() => expect(onCalculate).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe('VesselComputePage — 保存结果与提交校审', () => {
+  it('计算后保存并提交校审（VesselResult）', async () => {
+    saveResultMock.mockClear();
+    submitApprovalMock.mockClear();
+    render(<VesselComputePage streams={streams} />);
+    const selector = document.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    const option = within(dropdown).getByText('FEED-101').closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+    fireEvent.click(screen.getByTestId('vessel-calculate'));
+    await waitFor(() => {
+      expect(screen.getByTestId('vessel-v-max')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByTestId('vessel-save'));
+    await waitFor(() => {
+      expect(saveResultMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('vessel-save-status').textContent).toContain('已保存');
+    });
+
+    fireEvent.click(screen.getByTestId('vessel-submit-review'));
+    await waitFor(() => {
+      expect(submitApprovalMock).toHaveBeenCalledWith('VesselResult', 'v-1');
+      expect(screen.getByTestId('vessel-save-status').textContent).toContain('已提交校审');
+    });
   });
 });

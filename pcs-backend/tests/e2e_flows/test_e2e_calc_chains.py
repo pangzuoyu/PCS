@@ -29,7 +29,7 @@ from tests.e2e_flows.helpers import (
 async def test_e2e_003_pipe_calc_chain_populates_the_pipe_class_table(
     e2e_client, role_headers, e2e_seed
 ):
-    """POST /pipe/calc-chain ⇒ 201 ⇒ **计算链不往配置表写行**（#2 裁决）。
+    """POST /pipe/results ⇒ 201 ⇒ **计算链不往配置表写行**（#2 裁决）。
 
     ⚠️ **断言变了**：原先断「管级表**多了一行**」⇒ 那断的正是「**计算端点在
     运行时写配置主表**」这个副作用（#2 · P1）⇒ ⇒ 现在断：
@@ -47,7 +47,7 @@ async def test_e2e_003_pipe_calc_chain_populates_the_pipe_class_table(
 
     result = await post_calc(
         e2e_client,
-        "/api/v1/pipe/calc-chain",
+        "/api/v1/pipe/results",
         pipe_chain_body(
             project_id=e2e_seed["project_id"],
             workspace_id=e2e_seed["workspace_id"],
@@ -82,12 +82,12 @@ async def test_e2e_003_pipe_calc_chain_populates_the_pipe_class_table(
 async def test_e2e_004_pump_calc_chain_returns_a_pump_result(
     e2e_client, role_headers, e2e_seed
 ):
-    """POST /pump/calc-chain ⇒ 201 ⇒ 响应里有泵的结果字段。"""
+    """POST /pump/results ⇒ 201 ⇒ 响应里有泵的结果字段。"""
     headers = role_headers("DESIGNER")
 
     result = await post_calc(
         e2e_client,
-        "/api/v1/pump/calc-chain",
+        "/api/v1/pump/results",
         pump_chain_body(
             project_id=e2e_seed["project_id"],
             workspace_id=e2e_seed["workspace_id"],
@@ -113,7 +113,7 @@ async def test_e2e_005_psv_calculate_returns_the_relief_area(
 
     result = await post_calc(
         e2e_client,
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         psv_body(source_stream_id=e2e_seed["stream_ids"][0]),
         headers=headers,
     )
@@ -135,7 +135,7 @@ async def test_e2e_006_vessel_calculate_returns_dimensions(
 
     result = await post_calc(
         e2e_client,
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         vessel_body(source_stream_id=e2e_seed["stream_ids"][0]),
         headers=headers,
     )

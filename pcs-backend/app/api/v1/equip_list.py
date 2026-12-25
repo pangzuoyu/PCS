@@ -31,17 +31,19 @@ from app.core.enums import AuditAction, EquipmentStatus, RecordSignStatus9, to_v
 from app.core.errors import ErrorResponse, PcsError
 from app.db.session import get_db
 from app.schemas.equip_list import (
-    EquipmentListPublishErrorResponse,
-    EquipmentListPublishRequest,
-    EquipmentListPublishResponse,
     EquipListBulkSyncRequest,
-    PublishWindowSnapshot,
     EquipListBulkSyncResponse,
     EquipListListResponse,
     EquipListResponse,
     EquipListRestoreResponse,
     EquipListSyncRequest,
     EquipListSyncResponse,
+    EquipmentListPublishErrorResponse,
+    EquipmentListPublishRequest,
+    EquipmentListPublishResponse,
+    EquipmentPowerReference,
+    EquipmentPowerReferenceRequest,
+    PublishWindowSnapshot,
 )
 from app.services.advisory_lock import acquire_record_lock
 from app.services.audit_service import AuditService
@@ -55,8 +57,8 @@ from app.services.equip_list.issuance import (
 )
 from app.services.equip_list.publish import (
     WindowAcceptance,
-    assess_publish_window,
     assert_publish_allowed,
+    assess_publish_window,
     equipment_ledger_fingerprint,
     to_window_snapshot,
 )
@@ -127,6 +129,19 @@ async def _guard_source_project(
     )
 
 
+def _power_reference_from_record(record) -> EquipmentPowerReference | None:
+    params = record.design_parameters_json
+    if not isinstance(params, dict):
+        return None
+    raw = params.get("power_reference")
+    if not isinstance(raw, dict) or not raw.get("electrical_spec_key"):
+        return None
+    try:
+        return EquipmentPowerReference.model_validate(raw)
+    except Exception:  # noqa: BLE001 —— 脏历史数据不阻断整行返回
+        return None
+
+
 def _to_response(record, *, source_sign_status: str | None = None) -> EquipListResponse:
     """ORM → Pydantic response mapper。
 
@@ -158,6 +173,7 @@ def _to_response(record, *, source_sign_status: str | None = None) -> EquipListR
         source_sign_status=source_sign_status,
         project_id=record.project_id,
         workspace_id=record.workspace_id,
+        power_reference=_power_reference_from_record(record),
         created_at=record.created_at.isoformat() if record.created_at else None,
         updated_at=record.updated_at.isoformat() if record.updated_at else None,
     )
@@ -297,6 +313,98 @@ async def get_equipment(
             status_code=404,
             detail=f"EquipmentList not found: {equipment_id}",  # 不泄漏存在性
         )
+    source_statuses = await _source_status_map(db, [record])
+    return _to_response(
+        record,
+        source_sign_status=source_statuses.get(
+            (record.source_module, record.source_record_id)
+        ),
+    )
+
+
+@router.patch("/{equipment_id}/power-reference", response_model=EquipListResponse)
+async def update_equipment_power_reference(
+    equipment_id: uuid.UUID,
+    body: EquipmentPowerReferenceRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> EquipListResponse:
+    """绑定/清除设备动力配置引用的 BEDD 电力规格 key。
+
+    引用对象来自**当前生效** BEDD（`projects.bedd_json`）的
+    `utilities.electrical_specs`；保存时把解析出的规格字段作为快照写入
+    `design_parameters_json.power_reference`，供设备台账/动力表单直接显示。
+    """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    from sqlalchemy import select
+
+    from app.models.equipment import EquipmentList
+    from app.models.project import Project
+    from app.schemas.bedd import ElectricalSpec
+    from app.services.user_project_service import UserProjectService
+
+    record = (
+        await db.execute(
+            select(EquipmentList).where(EquipmentList.equipment_id == equipment_id)
+        )
+    ).scalar_one_or_none()
+    if record is None:
+        raise HTTPException(
+            status_code=404, detail=f"EquipmentList not found: {equipment_id}"
+        )
+    has_access = await UserProjectService.check_user_project_access(
+        db, user_id=user.user_id, project_id=record.project_id
+    )
+    if not has_access:
+        raise HTTPException(
+            status_code=404, detail=f"EquipmentList not found: {equipment_id}"
+        )
+
+    params = dict(record.design_parameters_json or {})
+    requested_key = (body.electrical_spec_key or "").strip()
+    if not requested_key:
+        params.pop("power_reference", None)
+    else:
+        project = (
+            await db.execute(
+                select(Project).where(Project.project_id == record.project_id)
+            )
+        ).scalar_one_or_none()
+        document = project.bedd_json if project and isinstance(project.bedd_json, dict) else {}
+        utilities = document.get("utilities") if isinstance(document.get("utilities"), dict) else {}
+        raw_specs = utilities.get("electrical_specs") if isinstance(utilities, dict) else None
+        specs = raw_specs if isinstance(raw_specs, list) else []
+        match = next(
+            (
+                item
+                for item in specs
+                if isinstance(item, dict) and str(item.get("key", "")) == requested_key
+            ),
+            None,
+        )
+        if match is None:
+            raise PcsError(
+                f"电力规格定义不存在：{requested_key}（需先批准 BEDD 中的电力规格）",
+                code="BEDD_ELECTRICAL_SPEC_NOT_FOUND",
+                status=422,
+            )
+        spec = ElectricalSpec.model_validate(match)
+        reference = EquipmentPowerReference(
+            electrical_spec_key=spec.key,
+            load_type=spec.load_type,
+            voltage_v=spec.voltage_v,
+            secondary_voltage_v=spec.secondary_voltage_v,
+            phases=spec.phases,
+            wires=spec.wires,
+            frequency_hz=spec.frequency_hz,
+            earthing=spec.earthing,
+            notes=spec.notes,
+        )
+        params["power_reference"] = reference.model_dump(exclude_none=True)
+
+    record.design_parameters_json = params
+    await db.commit()
+    await db.refresh(record)
     source_statuses = await _source_status_map(db, [record])
     return _to_response(
         record,

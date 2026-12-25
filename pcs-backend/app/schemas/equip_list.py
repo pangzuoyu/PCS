@@ -70,6 +70,30 @@ class EquipListBulkSyncRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+class EquipmentPowerReference(BaseModel):
+    """设备动力配置引用的 BEDD 电力规格快照（按 `electrical_spec_key` 关联）。"""
+
+    electrical_spec_key: str = Field(..., min_length=1, max_length=64)
+    load_type: str | None = None
+    voltage_v: float | None = None
+    secondary_voltage_v: float | None = None
+    phases: int | None = None
+    wires: int | None = None
+    frequency_hz: float | None = None
+    earthing: str | None = None
+    notes: str | None = None
+
+
+class EquipmentPowerReferenceRequest(BaseModel):
+    """设置/清除设备动力配置引用的电力规格 key。"""
+
+    electrical_spec_key: str | None = Field(
+        None,
+        max_length=64,
+        description="BEDD 生效文档 utilities.electrical_specs 的 key；null/空串表示清除",
+    )
+
+
 class EquipListResponse(BaseModel):
     """EquipmentList 单条记录 API 响应。
 
@@ -110,6 +134,12 @@ class EquipListResponse(BaseModel):
     )
     project_id: uuid.UUID
     workspace_id: uuid.UUID
+    power_reference: EquipmentPowerReference | None = Field(
+        None,
+        description=(
+            "设备动力配置引用的 BEDD 电力规格（存储于 design_parameters_json.power_reference）"
+        ),
+    )
     created_at: str | None = None
     updated_at: str | None = None
 

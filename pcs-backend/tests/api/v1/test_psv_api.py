@@ -68,8 +68,11 @@ async def make_project(db: AsyncSession):
 
 
 @pytest_asyncio.fixture
-async def checked_stream(db: AsyncSession, make_project) -> Stream:
+async def checked_stream(
+    db: AsyncSession, make_project, grant_actor_project
+) -> Stream:
     proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
     sp, _ = await StreamService.create(
         db,
         StreamCreate(
@@ -92,9 +95,10 @@ async def checked_stream(db: AsyncSession, make_project) -> Stream:
 
 
 @pytest_asyncio.fixture
-async def draft_stream(db: AsyncSession, make_project) -> Stream:
+async def draft_stream(db: AsyncSession, make_project, grant_actor_project) -> Stream:
     """DRAFT 流（用于守卫 403 测试）。"""
     proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
     sp, _ = await StreamService.create(
         db,
         StreamCreate(
@@ -233,7 +237,7 @@ async def test_calculate_psv_fire_happy_path(
 ):
     """FIRE 火灾工况 happy path：201 + record_hash + lineage + outlet DRAFT。"""
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=_fire_body(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -273,7 +277,7 @@ async def test_calculate_psv_fire_db_record(
 ):
     """PsvResult ORM 落库：12 标量 + 5 JSONB + standard_refs_json + formula_ref_json。"""
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=_fire_body(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -319,7 +323,7 @@ async def test_calculate_psv_4_scenarios(
 ):
     """4 种 relief_scenario 全部走通（V1 dispatcher 隔离）。"""
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=body_fn(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -342,7 +346,7 @@ async def test_calculate_psv_in_approval_stream_403(
 ):
     """IN_APPROVAL 流 → 403 STREAM_NOT_CHECKED。"""
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=_fire_body(draft_stream.stream_id),
         headers=designer_headers,
     )
@@ -357,7 +361,7 @@ async def test_calculate_psv_stream_not_found_404(
     """源流不存在 → 404 SIM_STREAM_NOT_FOUND。"""
     fake_stream_id = uuid.uuid4()
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=_fire_body(fake_stream_id),
         headers=designer_headers,
     )
@@ -373,7 +377,7 @@ async def test_calculate_psv_invalid_scenario_422(
     body = _fire_body(checked_stream.stream_id)
     body["scenario_params"]["h_fg_j_per_kg"] = 0.0  # 触发校验
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=body,
         headers=designer_headers,
     )
@@ -392,7 +396,7 @@ async def test_calculate_psv_lineage_recorded(
 ):
     """DataLineage.source_ref_id 记录源流 ID。"""
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=_fire_body(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -422,7 +426,7 @@ async def test_calculate_psv_outlet_psv_calculated(
 ):
     """outlet_stream.source_type = PSV_CALCULATED + upstream_equipment_type = PSV。"""
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=_fire_body(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -646,7 +650,7 @@ async def test_v114_default_request_writes_18_columns(
 ):
     """默认请求（无 V1.14 字段）→ PsvResult 18 列落库 + kb=1.0/source='none'。"""
     r = await strict_client.post(
-        "/api/v1/psv/calculate",
+        "/api/v1/psv/results",
         json=_fire_body(checked_stream.stream_id),
         headers=designer_headers,
     )
@@ -693,7 +697,7 @@ async def test_v114_g10_spring_builtup_bp_exceeded(
     body["back_pressure_type"] = "BUILT_UP"
     body["back_pressure_pct"] = 15.0
     r = await strict_client.post(
-        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+        "/api/v1/psv/results", json=body, headers=designer_headers,
     )
     assert r.status_code == 422, r.text
     err = r.json()
@@ -709,7 +713,7 @@ async def test_v114_g7_pilot_operated_rejected(
     body = _fire_body(checked_stream.stream_id)
     body["valve_type"] = "PILOT_OPERATED"
     r = await strict_client.post(
-        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+        "/api/v1/psv/results", json=body, headers=designer_headers,
     )
     assert r.status_code == 422, r.text
     assert r.json()["code"] == "PSV_PILOT_OPERATED_NOT_SUPPORTED"
@@ -723,7 +727,7 @@ async def test_v114_g8_rupture_disc_rejected(
     body = _fire_body(checked_stream.stream_id)
     body["valve_type"] = "RUPTURE_DISC"
     r = await strict_client.post(
-        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+        "/api/v1/psv/results", json=body, headers=designer_headers,
     )
     assert r.status_code == 422, r.text
     assert r.json()["code"] == "PSV_RUPTURE_DISC_NOT_SUPPORTED"
@@ -738,7 +742,7 @@ async def test_v114_g17_balanced_bellows_missing_material(
     body["valve_type"] = "BALANCED_BELLOWS"
     # bellows_material 默认 None
     r = await strict_client.post(
-        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+        "/api/v1/psv/results", json=body, headers=designer_headers,
     )
     assert r.status_code == 422, r.text
     assert r.json()["code"] == "PSV_BELLOWS_MATERIAL_REQUIRED"
@@ -754,7 +758,7 @@ async def test_v114_g21_hastelloy_in_strong_oxidizer_rejected(
     body["bellows_material"] = "HASTELLOY_C276"
     body["service_note"] = "本工段为热浓硝酸介质，强氧化性介质工况"
     r = await strict_client.post(
-        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+        "/api/v1/psv/results", json=body, headers=designer_headers,
     )
     assert r.status_code == 422, r.text
     assert r.json()["code"] == "PSV_BELLOWS_INCOMPATIBLE"
@@ -773,7 +777,7 @@ async def test_v114_leser_brand_kb_lookup(
     body["overpressure_pct"] = 16.0
     body["valve_brand"] = "LESER"
     r = await strict_client.post(
-        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+        "/api/v1/psv/results", json=body, headers=designer_headers,
     )
     assert r.status_code == 201, r.text
     psv_id = uuid.UUID(r.json()["calc_id"])
@@ -792,7 +796,7 @@ async def test_v114_g12_orifice_override_not_in_candidates(
     body["outlet_size"] = "6 inch"
     body["orifice_override"] = "D"
     r = await strict_client.post(
-        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+        "/api/v1/psv/results", json=body, headers=designer_headers,
     )
     assert r.status_code == 422, r.text
     err = r.json()
@@ -829,7 +833,7 @@ async def test_v114_full_v114_fields_happy_path(
     body["outlet_size"] = "3 inch"
 
     r = await strict_client.post(
-        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+        "/api/v1/psv/results", json=body, headers=designer_headers,
     )
     assert r.status_code == 201, r.text
     body_out = r.json()
@@ -873,3 +877,21 @@ async def test_v114_full_v114_fields_happy_path(
     assert "cdtp_set_pressure_pa" in result
     assert "candidates" in result
     assert "warnings" in result
+
+
+@pytest.mark.asyncio
+async def test_calculate_psv_compute_only_no_persist(
+    strict_client, db: AsyncSession, checked_stream, designer_headers
+):
+    """POST /psv/calculate 只算不落库：200 + {result} + 无 PsvResult 行。"""
+    r = await strict_client.post(
+        "/api/v1/psv/calculate",
+        json=_fire_body(checked_stream.stream_id),
+        headers=designer_headers,
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert set(body) == {"result"}
+    assert body["result"]["relief_area"]["area_required_m2"] > 0
+    rows = (await db.execute(select(PsvResult))).scalars().all()
+    assert rows == []

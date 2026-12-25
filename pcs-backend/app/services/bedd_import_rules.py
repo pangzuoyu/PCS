@@ -126,12 +126,17 @@ NUMERIC_RULES: tuple[tuple[str, str, str], ...] = (
     (r"最冷月(?:月)?平均气温|average\s+temperature\s+in\s+the\s+coldest\s+month|average\s+temperature\s+for\s+a\s+coldest\s+month", "meteorology", "temperature_coldest_month"),
     (r"最热月(?:月)?平均气温|average\s+temperature\s+in\s+the\s+hottest\s+month|average\s+temperature\s+for\s+a\s+hottest\s+month", "meteorology", "temperature_hottest_month"),
     (r"年平均气温|annual\s+average\s+(?:air\s+)?temperature|annual\s+mean\s+(?:air\s+)?temperature", "meteorology", "temperature"),
-    # 湿度
-    (r"最热月(?:月)?平均相对湿度|average\s+monthly\s+relative\s+humidity\s+for\s+a\s+hottest\s+month|maximum\s+monthly\s+average\s+relative\s+humidity", "meteorology", "humidity_hottest_month"),
+    # 湿度（先具体后通用：最大/最小月均不能落最热月）
+    (r"月平均相对湿度最大值|maximum\s+monthly\s+average\s+relative\s+humidity|max(?:imum)?\s+monthly\s+(?:average\s+)?relative\s+humidity", "meteorology", "humidity_max_monthly"),
+    (r"月平均相对湿度最小值|minimum\s+monthly\s+average\s+relative\s+humidity|min(?:imum)?\s+monthly\s+(?:average\s+)?relative\s+humidity", "meteorology", "humidity_min_monthly"),
+    (r"最冷月(?:月)?平均相对湿度|average\s+monthly\s+relative\s+humidity\s+for\s+a\s+coldest\s+month|coldest\s+month\s+relative\s+humidity", "meteorology", "humidity_coldest_month"),
+    (r"最热月(?:月)?平均相对湿度|average\s+monthly\s+relative\s+humidity\s+for\s+a\s+hottest\s+month|hottest\s+month\s+relative\s+humidity", "meteorology", "humidity_hottest_month"),
     (r"年平均相对湿度|annual\s+average\s+relative\s+humidity|average\s+yearly\s+relative\s+humidity|annual\s+mean\s+relative\s+humidity", "meteorology", "humidity"),
     # 气压
     (r"绝对最高气压|extreme\s+maximum\s+(?:atmosphere\s+)?pressure|absolute\s+highest\s+(?:air\s+)?pressure", "meteorology", "pressure_max"),
     (r"绝对最低气压|extreme\s+minimum\s+(?:atmosphere\s+)?pressure|absolute\s+lowest\s+(?:air\s+)?pressure", "meteorology", "pressure_min"),
+    (r"夏季平均气压|summer\s+average\s+(?:atmosphere\s+|air\s+)?pressure", "meteorology", "pressure_summer"),
+    (r"冬季平均气压|winter\s+average\s+(?:atmosphere\s+|air\s+)?pressure", "meteorology", "pressure_winter"),
     (r"年平均气压|annual\s+average\s+(?:atmosphere\s+|air\s+)?pressure|annual\s+mean\s+(?:atmosphere\s+|air\s+)?pressure", "meteorology", "pressure"),
     # 风
     (r"瞬时最大风速|instantaneous\s+maximum\s+wind\s+speed|extreme\s+wind\s+velocity", "meteorology", "wind_instant_max"),
@@ -155,6 +160,20 @@ NUMERIC_RULES: tuple[tuple[str, str, str], ...] = (
     (r"场地地下水深度|地下水深度|depth\s+of\s+ground\s*water|groundwater\s+depth", "hydrology_geology", "groundwater_depth"),
     # 地震
     (r"设计基本地震加速度|design\s+basic\s+acceleration(?:\s+of\s+ground\s+motion)?", "seismic", "acceleration"),
+    # 电气
+    (r"供电频率|电源频率|power\s+supply\s+frequency|electrical\s+frequency", "utilities", "electrical_frequency"),
+    (r"电压波动|电压偏差|voltage\s+(?:variation|deviation)", "utilities", "electrical_voltage_variation"),
+    (r"频率波动|频率偏差|frequency\s+(?:variation|deviation)", "utilities", "electrical_frequency_variation"),
+    (r"高压电机功率阈值|high[\s-]*voltage\s+motor\s+threshold", "utilities", "motor_hv_threshold_kw"),
+    (r"高压电机电压|high[\s-]*voltage\s+motor\s+voltage", "utilities", "motor_hv_voltage"),
+    (r"低压电机电压|low[\s-]*voltage\s+motor\s+voltage", "utilities", "motor_lv_voltage"),
+    (r"小功率电机阈值|small\s+motor\s+threshold", "utilities", "motor_small_threshold_kw"),
+    (r"小功率电机电压|small\s+motor\s+voltage", "utilities", "motor_small_voltage"),
+    (r"照明电压|lighting\s+voltage", "utilities", "lighting_voltage"),
+    (r"仪表交流电压|instrument\s+ac\s+voltage", "utilities", "instrument_ac_voltage"),
+    (r"仪表直流电压|instrument\s+dc\s+voltage", "utilities", "instrument_dc_voltage"),
+    (r"UPS\s*/?\s*EPS\s*输出(?:电压)?|ups\s*/?\s*eps\s+output\s+voltage", "utilities", "ups_output_voltage"),
+    (r"控制直流电压|control\s+dc\s+voltage", "utilities", "control_dc_voltage"),
     # 设计寿命
     (r"设计寿命|design\s+life", "design_criteria", "design_life"),
 )
@@ -169,6 +188,7 @@ TEXT_RULES: tuple[tuple[str, str, str], ...] = (
     (r"地震设防烈度|抗震设防烈度|seismic\s+fortification\s+intensity", "seismic", "intensity"),
     (r"设计地震分组|design\s+earthquake\s+group|classification\s+of\s+design\s+earthquake", "seismic", "group"),
     (r"场地类别|site\s+classification|site\s+category", "seismic", "site_category"),
+    (r"电机环境条件|motor\s+environment", "utilities", "motor_environment"),
 )
 
 
@@ -285,9 +305,18 @@ _UNIT_TABLES: dict[str, dict[str, float]] = {
     "temperature_hottest_month": {"degc": 1.0, "degf": 5.0 / 9.0, "k": 1.0},
     "humidity": {"%": 1.0},
     "humidity_hottest_month": {"%": 1.0},
+    "humidity_coldest_month": {"%": 1.0},
+    "humidity_max_monthly": {"%": 1.0},
+    "humidity_min_monthly": {"%": 1.0},
+    "dry_bulb_temp_summer": {"degc": 1.0, "degf": 5.0 / 9.0, "k": 1.0},
+    "dry_bulb_temp_winter": {"degc": 1.0, "degf": 5.0 / 9.0, "k": 1.0},
+    "humidity_design_summer": {"%": 1.0},
+    "humidity_design_winter": {"%": 1.0},
     "pressure": {"kpa": 1.0, "pa": 0.001, "mpa": 1000.0, "bar": 100.0, "mbar": 0.1, "psi": 6.894757, "kg/cm2": 98.0665, "mmh2o": 0.00980665, "mmhg": 0.133322},
     "pressure_max": {"kpa": 1.0, "pa": 0.001, "mpa": 1000.0, "bar": 100.0, "mbar": 0.1, "psi": 6.894757, "kg/cm2": 98.0665},
     "pressure_min": {"kpa": 1.0, "pa": 0.001, "mpa": 1000.0, "bar": 100.0, "mbar": 0.1, "psi": 6.894757, "kg/cm2": 98.0665},
+    "pressure_summer": {"kpa": 1.0, "pa": 0.001, "mpa": 1000.0, "bar": 100.0, "mbar": 0.1, "psi": 6.894757, "kg/cm2": 98.0665},
+    "pressure_winter": {"kpa": 1.0, "pa": 0.001, "mpa": 1000.0, "bar": 100.0, "mbar": 0.1, "psi": 6.894757, "kg/cm2": 98.0665},
     "wind": {"m/s": 1.0, "km/h": 1.0 / 3.6},
     "wind_instant_max": {"m/s": 1.0, "km/h": 1.0 / 3.6},
     "wind_pressure": {"kpa": 1.0, "pa": 0.001, "kn/m2": 1.0, "kg/m2": 0.00980665},
@@ -308,6 +337,19 @@ _UNIT_TABLES: dict[str, dict[str, float]] = {
     "acceleration": {"g": 1.0, "m/s2": 1.0 / 9.80665, "gal": 1.0 / 980.665},
     "design_life": {"a": 1.0, "months": 1.0 / 12.0},
     "noise": {"db": 1.0},
+    "electrical_frequency": {"hz": 1.0, "khz": 1000.0},
+    "electrical_voltage_variation": {"%": 1.0},
+    "electrical_frequency_variation": {"%": 1.0},
+    "motor_hv_threshold_kw": {"kw": 1.0, "w": 0.001, "mw": 1000.0},
+    "motor_hv_voltage": {"v": 1.0, "kv": 1000.0},
+    "motor_lv_voltage": {"v": 1.0, "kv": 1000.0},
+    "motor_small_threshold_kw": {"kw": 1.0, "w": 0.001},
+    "motor_small_voltage": {"v": 1.0, "kv": 1000.0},
+    "lighting_voltage": {"v": 1.0, "kv": 1000.0},
+    "instrument_ac_voltage": {"v": 1.0, "kv": 1000.0},
+    "instrument_dc_voltage": {"v": 1.0, "kv": 1000.0},
+    "ups_output_voltage": {"v": 1.0, "kv": 1000.0},
+    "control_dc_voltage": {"v": 1.0, "kv": 1000.0},
     "flare_back_pressure": {"kpa": 1.0, "pa": 0.001, "mpa": 1000.0, "kn/m2": 1.0},
     "flare_radiation": {"kw/m2": 1.0, "w/m2": 0.001},
 }
@@ -371,7 +413,7 @@ def convert_value(group: str, field: str, raw_value: float, unit: str | None) ->
         return None, f"单位不支持：{unit}"
     if table is not None and u:
         factor = table[u]
-        if table_key.startswith("temperature"):
+        if table_key.startswith("temperature") or table_key.startswith("dry_bulb_temp"):
             return round(_convert_temperature(table_key, raw_value, u), 6), None
         return round(raw_value * factor, 6), None
     # 没有单位：按 canonical 读入

@@ -366,6 +366,48 @@ export const contractGroupHandlers = [
       offset,
     });
   }),
+  http.patch("/api/v1/equipment-list/:equipment_id/power-reference", async ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const item = seedEquipmentList.find((e) => e.equipment_id === params.equipment_id);
+    if (!item) {
+      return HttpResponse.json(
+        { code: "HTTP_404", message: "equipment not found" },
+        { status: 404 },
+      );
+    }
+    const body = (await request.json()) as { electrical_spec_key?: string | null };
+    const key = (body.electrical_spec_key ?? "").trim();
+    if (!key) {
+      item.power_reference = null;
+      return HttpResponse.json(item);
+    }
+    const utilities = (beddStore.document as Record<string, unknown> | null)?.utilities as
+      | Record<string, unknown>
+      | undefined;
+    const specs = Array.isArray(utilities?.electrical_specs)
+      ? (utilities.electrical_specs as Array<Record<string, unknown>>)
+      : [];
+    const spec = specs.find((s) => s.key === key);
+    if (!spec) {
+      return HttpResponse.json(
+        { code: "BEDD_ELECTRICAL_SPEC_NOT_FOUND", message: `BEDD 电力规格 ${key} 不存在` },
+        { status: 422 },
+      );
+    }
+    item.power_reference = {
+      electrical_spec_key: key,
+      load_type: typeof spec.load_type === "string" ? spec.load_type : null,
+      voltage_v: typeof spec.voltage_v === "number" ? spec.voltage_v : null,
+      secondary_voltage_v:
+        typeof spec.secondary_voltage_v === "number" ? spec.secondary_voltage_v : null,
+      phases: typeof spec.phases === "number" ? spec.phases : null,
+      wires: typeof spec.wires === "number" ? spec.wires : null,
+      frequency_hz: typeof spec.frequency_hz === "number" ? spec.frequency_hz : null,
+      earthing: typeof spec.earthing === "string" ? spec.earthing : null,
+      notes: typeof spec.notes === "string" ? spec.notes : null,
+    };
+    return HttpResponse.json(item);
+  }),
 
   // === 设备台账的**发布**（完全清理批 3 · `TODO-312`）===
   // ⚠️ 放**契约组**：`/equipment-list/publish` **本来就在契约里**

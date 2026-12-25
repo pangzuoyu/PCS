@@ -732,7 +732,9 @@ async def approval_step(
         if module == "BeddRevision":
             from app.services.bedd_version_service import publish_approved_bedd_revision
 
-            await publish_approved_bedd_revision(db, record)
+            await publish_approved_bedd_revision(
+                db, record, actor_user_id=actor.user_id
+            )
     else:
         # 中间步骤：只推进计数器，不改 sign_status（仍是 IN_APPROVAL）。
         # 这里**不发状态机事件** —— 9 态里没有「审批中→审批中」这个转移，

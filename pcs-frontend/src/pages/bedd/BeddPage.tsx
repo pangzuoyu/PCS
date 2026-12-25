@@ -41,6 +41,12 @@ import { metaApi } from '../../api/meta';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { projectsApi } from '../../api/projects';
 import { UnitSystemSwitch } from './UnitSystemSwitch';
+import {
+  ElectricalSpecsEditor,
+  UtilityStreamsEditor,
+  type ElectricalSpec,
+  type UtilityStreamSpec,
+} from './UtilityEditors';
 import type { UnitSystem } from '../../utils/units';
 import type { RecordSignStatus } from '../../types/records';
 
@@ -65,15 +71,41 @@ const CHANGE_LABEL: Record<string, string> = {
   changed: '修改',
   removed: '删除',
 };
+/** 深色主题下的差异高亮：半透明底色 + 明确文字色，避免浅色底上的灰字不可读。 */
 const CHANGE_COLOR: Record<string, string> = {
-  added: '#f6ffed',
-  changed: '#fffbe6',
-  removed: '#fff1f0',
+  added: 'rgba(82, 196, 26, 0.18)',
+  changed: 'rgba(250, 173, 20, 0.18)',
+  removed: 'rgba(255, 77, 79, 0.18)',
 };
+const DIFF_TEXT_COLOR = '#E6EDF3';
+const STRUCTURED_WIDGETS = new Set(['UtilityStreams', 'ElectricalSpecs']);
 
 function formatValue(value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
-  return typeof value === 'string' ? value : JSON.stringify(value);
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) {
+    if (value.length === 0) return '—';
+    if (value.every((item) => typeof item !== 'object' || item === null)) {
+      return value.map((item) => formatValue(item)).join('、');
+    }
+    return value
+      .map((item) => {
+        if (item && typeof item === 'object') {
+          const record = item as Record<string, unknown>;
+          const label = record.name ?? record.stream_name ?? record.key ?? JSON.stringify(record);
+          const key = record.key;
+          return key && label !== key ? `${String(label)}（${String(key)}）` : String(label);
+        }
+        return String(item);
+      })
+      .join('；');
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
+      .join('\n');
+  }
+  return JSON.stringify(value);
 }
 
 interface DiffTableProps {
@@ -90,7 +122,10 @@ function DiffTable({ items, testId }: DiffTableProps): JSX.Element {
       rowKey={(row) => `${row.group}.${row.field}`}
       dataSource={items}
       onRow={(row) => ({
-        style: { background: CHANGE_COLOR[row.change_type] ?? '#fffbe6' },
+        style: {
+          background: CHANGE_COLOR[row.change_type] ?? CHANGE_COLOR.changed,
+          color: DIFF_TEXT_COLOR,
+        },
       })}
       columns={[
         {
@@ -122,7 +157,7 @@ function DiffTable({ items, testId }: DiffTableProps): JSX.Element {
           dataIndex: 'old_value',
           render: (value: unknown) => (
             <Typography.Paragraph
-              style={{ marginBottom: 0, whiteSpace: 'pre-wrap' }}
+              style={{ marginBottom: 0, whiteSpace: 'pre-wrap', color: DIFF_TEXT_COLOR }}
               ellipsis={{ rows: 3, expandable: true }}
             >
               {formatValue(value)}
@@ -134,7 +169,7 @@ function DiffTable({ items, testId }: DiffTableProps): JSX.Element {
           dataIndex: 'new_value',
           render: (value: unknown) => (
             <Typography.Paragraph
-              style={{ marginBottom: 0, whiteSpace: 'pre-wrap' }}
+              style={{ marginBottom: 0, whiteSpace: 'pre-wrap', color: DIFF_TEXT_COLOR }}
               ellipsis={{ rows: 3, expandable: true }}
             >
               {formatValue(value)}
@@ -237,7 +272,13 @@ export function BeddPage(): JSX.Element {
       const payload: Record<string, unknown> = {};
       for (const [group, values] of Object.entries(doc)) {
         const cleaned = Object.fromEntries(
-          Object.entries(values).filter(([, v]) => v !== null && v !== undefined && v !== ''),
+          Object.entries(values).filter(
+            ([, v]) =>
+              v !== null &&
+              v !== undefined &&
+              v !== '' &&
+              !(Array.isArray(v) && v.length === 0),
+          ),
         );
         if (Object.keys(cleaned).length > 0) payload[group] = cleaned;
       }
@@ -465,24 +506,91 @@ export function BeddPage(): JSX.Element {
       <Spin spinning={loading}>
         <Tabs
           data-testid="bedd-tabs"
-          items={groups.map(([group, groupFields]) => ({
-            key: group,
-            label: GROUP_LABELS[group] ?? group,
-            children: (
-              <SchemaForm
-                schema={{
-                  schema_version: '1.0.0',
-                  resource: `bedd.${group}`,
-                  fields: groupFields,
-                }}
-                value={doc[group] ?? {}}
-                unitSystem={unitSystem}
-                onChange={(values) =>
-                  setDoc((prev) => ({ ...prev, [group]: values }))
-                }
-              />
-            ),
-          }))}
+          items={groups.map(([group, groupFields]) => {
+            const structuredFields = groupFields.filter((field) =>
+              STRUCTURED_WIDGETS.has(field.widget),
+            );
+            const formFields = groupFields.filter(
+              (field) => !STRUCTURED_WIDGETS.has(field.widget),
+            );
+            const groupDoc = doc[group] ?? {};
+            const utilityField = structuredFields.find(
+              (field) => field.widget === 'UtilityStreams',
+            );
+            const electricalField = structuredFields.find(
+              (field) => field.widget === 'ElectricalSpecs',
+            );
+            return {
+              key: group,
+              label: GROUP_LABELS[group] ?? group,
+              children: (
+                <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                  {utilityField ? (
+                    <div data-testid={`bedd-structured-${utilityField.path}`}>
+                      <Typography.Text strong style={{ display: 'block', marginBottom: 8 }}>
+                        {utilityField.label}
+                      </Typography.Text>
+                      <UtilityStreamsEditor
+                        value={groupDoc[utilityField.path] as UtilityStreamSpec[] | undefined}
+                        disabled={locked}
+                        onChange={(next) =>
+                          setDoc((prev) => ({
+                            ...prev,
+                            [group]: {
+                              ...(prev[group] ?? {}),
+                              [utilityField.path]: next,
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                  ) : null}
+                  {electricalField ? (
+                    <div data-testid={`bedd-structured-${electricalField.path}`}>
+                      <Typography.Text strong style={{ display: 'block', marginBottom: 8 }}>
+                        {electricalField.label}
+                      </Typography.Text>
+                      <ElectricalSpecsEditor
+                        value={groupDoc[electricalField.path] as ElectricalSpec[] | undefined}
+                        disabled={locked}
+                        onChange={(next) =>
+                          setDoc((prev) => ({
+                            ...prev,
+                            [group]: {
+                              ...(prev[group] ?? {}),
+                              [electricalField.path]: next,
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                  ) : null}
+                  {formFields.length > 0 ? (
+                    <SchemaForm
+                      schema={{
+                        schema_version: '1.0.0',
+                        resource: `bedd.${group}`,
+                        fields: formFields,
+                      }}
+                      value={groupDoc}
+                      unitSystem={unitSystem}
+                      onChange={(values) => {
+                        const preserved = Object.fromEntries(
+                          structuredFields
+                            .filter((field) => field.path in groupDoc)
+                            .map((field) => [field.path, groupDoc[field.path]]),
+                        );
+                        setDoc((prev) => ({
+                          ...prev,
+                          [group]: { ...values, ...preserved },
+                        }));
+                      }}
+                    />
+                  ) : null}
+                </Space>
+              ),
+            };
+          })}
         />
       </Spin>
 

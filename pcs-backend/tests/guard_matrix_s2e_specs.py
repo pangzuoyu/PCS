@@ -17,7 +17,7 @@
 | `report` | **3** | status · download · hash |
 | `flash` | **6** | calculate · bubble · dew + results |
 | `workspaces` | **1** | `GET /workspaces/{id}`（`PATCH .../archive` **豁免**）|
-| `sep-equip` | **1** | calculate |
+| `sep-equip` | **1** | results |
 | `workflow-progress` | **1** | `GET /workflow-progress/{type}/{id}` |
 | `equipment-list` | **1** | `POST /equipment-list/{id}/sync` |
 
@@ -609,36 +609,46 @@ def _sep_equip_specs() -> list[S2Spec]:
     """
     from app.models.calc import SepEquipResult
 
+    common: dict[str, Any] = {
+        "model": None,
+        "pk_attr": "stream_id",
+        "fields": {},
+        "body": {
+            "device_type": "CYCLONE",
+            "params": {
+                "D_cylinder_m": 0.5,
+                "D_exhaust_m": 0.25,
+                "a_inlet_m": 0.2,
+                "b_inlet_m": 0.1,
+                "V_in_ms": 15.0,
+                "rho_kg_m3": 1.2,
+                "mu_pa_s": 1.8e-5,
+                "rho_particle_kg_m3": 1100.0,
+                "N_effective_turns": 5.0,
+                "method": "LAPPLE",
+            },
+        },
+        "body_from_pk": ("source_stream_id",),
+        "guard_code": "PROJECT_NOT_FOUND",
+        "prepare": _prepare_checked_stream,
+        "zero_write": "row+count",
+        "zero_write_model": SepEquipResult,
+    }
     return [
         S2Spec(
             method="POST",
             path="/sep-equip/calculate",
             param="",
-            model=None,
-            pk_attr="stream_id",
-            fields={},
-            body={
-                "device_type": "CYCLONE",
-                "params": {
-                    "D_cylinder_m": 0.5,
-                    "D_exhaust_m": 0.25,
-                    "a_inlet_m": 0.2,
-                    "b_inlet_m": 0.1,
-                    "V_in_ms": 15.0,
-                    "rho_kg_m3": 1.2,
-                    "mu_pa_s": 1.8e-5,
-                    "rho_particle_kg_m3": 1100.0,
-                    "N_effective_turns": 5.0,
-                    "method": "LAPPLE",
-                },
-            },
-            body_from_pk=("source_stream_id",),
-            guard_code="PROJECT_NOT_FOUND",
-            prepare=_prepare_checked_stream,
-            zero_write="row+count",
-            zero_write_model=SepEquipResult,
+            positive_status=200,
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/sep-equip/results",
+            param="",
             positive_status=201,
-        )
+            **common,
+        ),
     ]
 
 
@@ -773,10 +783,43 @@ def _equip_list_sync_specs() -> list[S2Spec]:
 
 
 # ---------------------------------------------------------------------------
+# 9) equipment-list power-reference（1 条）
+# ---------------------------------------------------------------------------
+
+
+def _equipment_power_reference_specs() -> list[S2Spec]:
+    """⇒ ⇒ ⇒ **`PATCH /equipment-list/{equipment_id}/power-reference`**（1 条）。
+
+    ⚠️ 守卫同时查设备行与项目授权；无权与设备不存在同为 404（`HTTP_404`）。
+    ⚠️ 正向用空串清除引用 ⇒ 不依赖 BEDD 生效文档，且行不发生实际变化。
+    """
+    from app.models.equipment import EquipmentList
+
+    return [
+        S2Spec(
+            method="PATCH",
+            path="/equipment-list/{equipment_id}/power-reference",
+            param="equipment_id",
+            model=EquipmentList,
+            pk_attr="equipment_id",
+            fields={
+                "type_code": "P",
+                "equipment_name": "S2E 泵",
+                "tag_number": "S2E-PWR-001",
+            },
+            body={"electrical_spec_key": ""},
+            guard_code="HTTP_404",
+            zero_write="row",
+            positive_status=200,
+        )
+    ]
+
+
+# ---------------------------------------------------------------------------
 # 汇总
 # ---------------------------------------------------------------------------
 
-#: 批 S2e 的 **25** 条规格（S2 剩余台账 26 条 − 1 条显式豁免）。
+#: 批 S2e 的 **27** 条规格。
 S2E_SPECS: list[S2Spec] = (
     _deliverable_specs()
     + _cost_est_specs()
@@ -787,4 +830,5 @@ S2E_SPECS: list[S2Spec] = (
     + _workflow_progress_specs()
     + _workspace_specs()
     + _equip_list_sync_specs()
+    + _equipment_power_reference_specs()
 )

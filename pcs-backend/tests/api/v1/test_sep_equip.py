@@ -150,7 +150,7 @@ async def test_calculate_sep_equip_happy_path(
     # ⇒ ⇒ ⇒ 否则端点 404（与「不存在」同形）⇒ ⇒ ⇒ 显式授权。
     await grant_actor_project("test-designer", checked_stream.project_id)
     r = await strict_client.post(
-        "/api/v1/sep-equip/calculate",
+        "/api/v1/sep-equip/results",
         json=_calc_body(checked_stream.stream_id, device),
         headers=designer_headers,
     )
@@ -183,7 +183,7 @@ async def test_calculate_sep_equip_result_in_db(
 
     await grant_actor_project("test-designer", checked_stream.project_id)
     r = await strict_client.post(
-        "/api/v1/sep-equip/calculate",
+        "/api/v1/sep-equip/results",
         json=_calc_body(checked_stream.stream_id, "CYCLONE"),
         headers=designer_headers,
     )
@@ -216,7 +216,7 @@ async def test_calculate_sep_equip_lineage_in_db(
 
     await grant_actor_project("test-designer", checked_stream.project_id)
     r = await strict_client.post(
-        "/api/v1/sep-equip/calculate",
+        "/api/v1/sep-equip/results",
         json=_calc_body(checked_stream.stream_id, "MIST_ELIMINATOR"),
         headers=designer_headers,
     )
@@ -277,7 +277,7 @@ async def test_calculate_sep_equip_in_approval_stream_403(
     await db.commit()
     await db.refresh(sp)
     r = await strict_client.post(
-        "/api/v1/sep-equip/calculate",
+        "/api/v1/sep-equip/results",
         json=_calc_body(sp.stream_id, "CYCLONE"),
         headers=designer_headers,
     )
@@ -289,7 +289,7 @@ async def test_calculate_sep_equip_in_approval_stream_403(
 async def test_calculate_sep_equip_stream_not_found_404(strict_client, designer_headers):
     """源流 UUID 不存在 → 404 SIM_STREAM_NOT_FOUND。"""
     r = await strict_client.post(
-        "/api/v1/sep-equip/calculate",
+        "/api/v1/sep-equip/results",
         json=_calc_body(uuid.uuid4(), "CYCLONE"),
         headers=designer_headers,
     )
@@ -313,9 +313,28 @@ async def test_calculate_sep_equip_invalid_device_422(
     body = _calc_body(checked_stream.stream_id, "CYCLONE")
     body["device_type"] = "INVALID"
     r = await strict_client.post(
-        "/api/v1/sep-equip/calculate",
+        "/api/v1/sep-equip/results",
         json=body,
         headers=designer_headers,
     )
     assert r.status_code == 422, r.text
     assert r.json()["code"] == "SEP_EQUIP_INPUT_ERROR"
+
+
+@pytest.mark.asyncio
+async def test_calculate_sep_equip_compute_only_no_persist(
+    grant_actor_project, strict_client, db: AsyncSession, checked_stream, designer_headers
+):
+    """POST /sep-equip/calculate 只算不落库：200 + {result} + 无 SepEquipResult 行。"""
+    await grant_actor_project("test-designer", checked_stream.project_id)
+    r = await strict_client.post(
+        "/api/v1/sep-equip/calculate",
+        json=_calc_body(checked_stream.stream_id, "CYCLONE"),
+        headers=designer_headers,
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert set(body) == {"result"}
+    assert body["result"]["D_cylinder_m"] > 0
+    rows = (await db.execute(select(SepEquipResult))).scalars().all()
+    assert rows == []

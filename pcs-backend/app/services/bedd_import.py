@@ -47,6 +47,48 @@ _INTERFACE_HEADING_RE = re.compile(
 )
 _DESIGN_LIFE_HEADING_RE = re.compile(r"^(?:设计寿命|design\s+life)$", re.I)
 _DESIGN_LIFE_LINE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:years?|yrs?|a\b|年)", re.I)
+_DRY_BULB_HUMIDITY_RE = re.compile(
+    r"dry[\s-]*bulb(?:\s+temperature)?[^0-9+-]*([-+]?\d+(?:\.\d+)?)\s*(?:°\s*|[oO]\s*)?C[^0-9]*([-+]?\d+(?:\.\d+)?)\s*%([^)]*)",
+    re.I,
+)
+_DRY_BULB_HUMIDITY_CN_RE = re.compile(
+    r"干球温度[^0-9+-]*([-+]?\d+(?:\.\d+)?)\s*(?:°\s*|[oO]\s*)?(?:C|℃)[^0-9]*([-+]?\d+(?:\.\d+)?)\s*%([^）)]*)"
+)
+_UTILITY_CATEGORY: dict[str, str] = {
+    "steam": "STEAM",
+    "condensate": "CONDENSATE",
+    "water": "WATER",
+    "raw_water": "WATER",
+    "process_water": "WATER",
+    "cooling_water": "WATER",
+    "potable_water": "WATER",
+    "fire_water": "WATER",
+    "demineralized_water": "WATER",
+    "deaerated_water": "WATER",
+    "air": "AIR",
+    "instrument_air": "AIR",
+    "nitrogen": "NITROGEN",
+    "fuel_gas": "FUEL_GAS",
+    "natural_gas": "NATURAL_GAS",
+    "fuel_oil": "FUEL_OIL",
+    "hydrogen": "HYDROGEN",
+    "caustic": "CAUSTIC",
+    "mdea": "MDEA",
+    "heat_transfer_oil": "HOT_OIL",
+    "chemicals": "OTHER",
+    "process_fluids": "OTHER",
+}
+_VAPOR_UTILITY_CATEGORIES = {
+    "STEAM", "AIR", "NITROGEN", "FUEL_GAS", "NATURAL_GAS", "HYDROGEN",
+}
+_QUALITY_KEYWORD_RE = re.compile(
+    r"quality|品质|水质|指标|\bpH\b|conductivity|电导|\bSiO2\b|\bNH3\b|"
+    r"silica|\biron\b|\bcopper\b|\bsodium\b|\bpotassium\b|\bammonia\b|"
+    r"turbidity|\bTDS\b|\bTOC\b|\bCOD\w*\b|\bBOD\b|\bNTU\b|"
+    r"hardness|astm|\bppm\b|\bppb\b|mg/l\b|µs|\buS\b|\bmg/L\b|"
+    r"氯化物|氯离子|硅|铁|铜|钠|钾|铵|氨氮|硬度|浊度|悬浮物|固含量",
+    re.I,
+)
 
 
 @dataclass
@@ -73,6 +115,9 @@ class _ExtractionState:
     design_life_values: list[float] = field(default_factory=list)
     _warn_keys: set[tuple[str, str]] = field(default_factory=set)
     _text_sizes: dict[tuple[str, str], int] = field(default_factory=dict)
+    _utility_heading: str = ""
+    _utility_target: tuple[str, str] | None = None
+    _utility_lines: list[str] = field(default_factory=list)
 
     # ---- bookkeeping ------------------------------------------------------
     def warn(self, label: str, message: str) -> None:
@@ -123,6 +168,66 @@ class _ExtractionState:
         self._set(group, field_name, new_value)
         self._text_sizes[(group, field_name)] = len(new_value)
 
+    # ---- structured utility sections -------------------------------------
+    def _finalize_utility_section(self) -> None:
+        if self._utility_target is None:
+            self._utility_heading = ""
+            self._utility_lines = []
+            return
+        group, field_name = self._utility_target
+        heading = self._utility_heading
+        lines = [line for line in self._utility_lines if line]
+        self._utility_target = None
+        self._utility_heading = ""
+        self._utility_lines = []
+        if group != "utilities" or not lines:
+            return
+        if field_name == "electrical":
+            current = list(self.document.get("utilities", {}).get("electrical_specs") or [])
+            existing = {s.get("key") for s in current}
+            specs = _parse_electrical_specs(heading, lines, existing)
+            if specs:
+                for spec in specs:
+                    if spec["key"] in existing:
+                        continue
+                    current.append(spec)
+                self._set("utilities", "electrical_specs", current)
+            return
+        category = _UTILITY_CATEGORY.get(field_name)
+        if category is None:
+            return
+        current = list(self.document.get("utilities", {}).get("utility_streams") or [])
+        existing = {s.get("key") for s in current}
+        base_key = field_name if field_name != "heat_transfer_oil" else "hot_oil"
+        condition_rows = _parse_condition_rows(lines)
+
+        def next_key() -> str:
+            index = 1
+            candidate = base_key
+            while candidate in existing:
+                index += 1
+                candidate = f"{base_key}_{index}"
+            existing.add(candidate)
+            return candidate
+
+        if len(condition_rows) > 1:
+            for row in condition_rows:
+                spec = _parse_utility_stream(
+                    heading, field_name, category, next_key(), lines, row=row
+                )
+                current.append(spec)
+        else:
+            spec = _parse_utility_stream(
+                heading,
+                field_name,
+                category,
+                next_key(),
+                lines,
+                row=condition_rows[0] if condition_rows else None,
+            )
+            current.append(spec)
+        self._set("utilities", "utility_streams", current)
+
     # ---- section state ----------------------------------------------------
     def _finalize_design_life(self) -> None:
         if not self.design_life_mode:
@@ -144,6 +249,7 @@ class _ExtractionState:
         self.record_line(heading)
         if heading not in self.sections:
             self.sections.append(heading[:200])
+        self._finalize_utility_section()
         self._finalize_design_life()
         self.current_section = heading
         label = normalize_label(heading)
@@ -170,6 +276,10 @@ class _ExtractionState:
             if re.search(pattern, label, re.I):
                 self.current_target = (group, field_name)
                 self.interface_mode = False
+                if group == "utilities":
+                    self._utility_heading = heading
+                    self._utility_target = (group, field_name)
+                    self._utility_lines = []
                 return True
 
         if clear_if_unmapped or level <= 1:
@@ -204,7 +314,28 @@ class _ExtractionState:
                 except ValueError:
                     pass
 
+        if self._utility_target is not None:
+            self._utility_lines.append(line)
+
         matched_rule = False
+        # 干球温度设计湿度成对出现（如 "Humidity of dry bulb temperature 28.6°C 80.5% (July)"）
+        dry_match = _DRY_BULB_HUMIDITY_RE.search(line) or _DRY_BULB_HUMIDITY_CN_RE.search(line)
+        if dry_match:
+            matched_rule = True
+            temp_value = float(dry_match.group(1))
+            humidity_value = float(dry_match.group(2))
+            month_hint = (dry_match.group(3) or "").lower()
+            is_winter = bool(
+                re.search(r"jan|feb|dec|winter|冬季|12月|1月|2月", month_hint)
+            )
+            suffix = "winter" if is_winter else "summer"
+            self.set_numeric(
+                "meteorology",
+                f"dry_bulb_temp_{suffix}",
+                round(temp_value, 6) if self.filename else temp_value,
+            )
+            self.set_numeric("meteorology", f"humidity_design_{suffix}", humidity_value)
+
         # 段落式特殊规则（如 "seismic fortification ... 7 degree"）
         for pattern, group, field_name, kind, unit in SPECIAL_RULES:
             match = re.search(pattern, line, re.I)
@@ -272,6 +403,7 @@ class _ExtractionState:
                 self.unmapped.append(line[:1000])
 
     def result(self) -> BeddImportResult:
+        self._finalize_utility_section()
         self._finalize_design_life()
         try:
             model = BeddDocument.model_validate(self.document)
@@ -301,6 +433,389 @@ class _ExtractionState:
             source_extract=source_extract,
             format=self.fmt,
         )
+
+
+# ---------------------------------------------------------------------------
+# Structured utility / electrical section parsing
+# ---------------------------------------------------------------------------
+
+
+def _clean_heading_name(heading: str) -> str:
+    text = normalize_text(heading)
+    text = re.sub(
+        r"^\d+(?:\.\d+)*\.?\s+(?!(?:barg|bar|mpag|mpa|kpag|kpa|psig|°c|℃)\b)",
+        "",
+        text,
+        flags=re.I,
+    )
+    text = re.sub(r"\s*\(?note\s*\d+\)?.*$", "", text, flags=re.I).strip(" :：-(")
+    return text[:120] or "公用工程"
+
+
+def _press_to_mpag(value: float, unit: str) -> float:
+    u = unit.lower().replace(" ", "")
+    if u in {"barg", "bar"}:
+        return round(value / 10.0, 6)
+    if u in {"mpag", "mpa"}:
+        return round(value, 6)
+    if u in {"kpag", "kpa"}:
+        return round(value / 1000.0, 6)
+    if u in {"psig", "psi"}:
+        return round(value * 0.00689476, 6)
+    return round(value / 10.0, 6)
+
+
+def _extract_press_mpag(text: str) -> float | None:
+    match = re.search(
+        r"(\d+(?:\.\d+)?)\s*(?:\|\s*)?(barg|bar|MPaG|MPa|kPaG|kPa|psig|psi)\b",
+        text,
+        re.I,
+    )
+    if not match:
+        return None
+    return _press_to_mpag(float(match.group(1)), match.group(2))
+
+
+def _first_number(cell: str) -> float | None:
+    cleaned = re.sub(r"\([^)]*\)|（[^）]*）", " ", cell)
+    match = re.search(r"(\d+(?:\.\d+)?)", cleaned.replace(",", ""))
+    return float(match.group(1)) if match else None
+
+
+def _cell_press_mpag(cell: str, default_unit: str) -> float | None:
+    match = re.search(
+        r"(\d+(?:\.\d+)?)\s*(barg|bar|MPaG|MPa|kPaG|kPa|psig|psi)\b",
+        cell,
+        re.I,
+    )
+    if match:
+        return _press_to_mpag(float(match.group(1)), match.group(2))
+    value = _first_number(cell)
+    return _press_to_mpag(value, default_unit) if value is not None else None
+
+
+def _parse_condition_rows(lines: list[str]) -> list[dict[str, Any]]:
+    """解析公用工程条件表的每一行（按等级/用水点拆分）。"""
+    all_rows: list[dict[str, Any]] = []
+    for idx, line in enumerate(lines):
+        low = line.lower()
+        if not (
+            ("p norm" in low and "t norm" in low)
+            or ("正常压力" in line and "正常温度" in line)
+        ):
+            continue
+        header_cells = [c.strip().lower() for c in line.split("|")]
+
+        def col(*names: str, _cells: list[str] = header_cells) -> int | None:
+            for i, cell in enumerate(_cells):
+                if any(name in cell for name in names):
+                    return i
+            return None
+
+        p_col = col("p norm", "p normal", "正常压力", "操作压力")
+        t_col = col("t norm", "t normal", "正常温度", "操作温度")
+        pd_col = col("p design", "设计压力")
+        td_col = col("t design", "设计温度")
+        if p_col is None or t_col is None:
+            continue
+        p_unit = "barg"
+        max_col = max(i for i in (p_col, t_col, pd_col, td_col) if i is not None)
+        min_cells = max(max_col + 1, len(header_cells))
+        j = idx + 1
+        while j < len(lines):
+            row = lines[j]
+            j += 1
+            cells = [c.strip() for c in row.split("|")]
+            if not cells:
+                continue
+            joined = row.lower()
+            first_cell = cells[0].lower()
+            if "p norm" in joined and "t norm" in joined:
+                break
+            if first_cell == "service" and (
+                "barg" in joined or "mpag" in joined or "kpa" in joined
+                or "°c" in joined or "℃" in joined
+            ):
+                for cell in cells:
+                    cell_low = cell.lower()
+                    if any(u in cell_low for u in ("barg", "mpag", "kpag", "kpa", "mpa", "bar")):
+                        units = ("barg", "mpag", "kpag", "kpa", "mpa", "bar")
+                        p_unit = next((u for u in units if u in cell_low), p_unit)
+                continue
+            if first_cell == "service" or first_cell.startswith(("note", "备注", "说明")):
+                break
+            if len(cells) < min_cells - 2:
+                break
+            delta = max(0, min_cells - len(cells))
+            if delta:
+                # 合并单元格（如 "On Hold" 横跨 P Norm/T Norm）：右侧列整体左移
+                merged_op = cells[p_col] if p_col < len(cells) else ""
+                p_val = _cell_press_mpag(merged_op, p_unit)
+                t_val = None
+                pd_idx = pd_col - delta if pd_col is not None else None
+                td_idx = td_col - delta if td_col is not None else None
+                pd_val = (
+                    _cell_press_mpag(cells[pd_idx], p_unit)
+                    if pd_idx is not None and 0 <= pd_idx < len(cells)
+                    else None
+                )
+                td_val = (
+                    _first_number(cells[td_idx])
+                    if td_idx is not None and 0 <= td_idx < len(cells)
+                    else None
+                )
+            else:
+                p_val = _cell_press_mpag(cells[p_col], p_unit)
+                t_val = _first_number(cells[t_col])
+                pd_val = (
+                    _cell_press_mpag(cells[pd_col], p_unit)
+                    if pd_col is not None and pd_col < len(cells)
+                    else None
+                )
+                td_val = (
+                    _first_number(cells[td_col])
+                    if td_col is not None and td_col < len(cells)
+                    else None
+                )
+            if p_val is None and t_val is None and pd_val is None and td_val is None:
+                break
+            service = cells[0].strip(" -")
+            row_data: dict[str, Any] = {"service": service}
+            if p_val is not None:
+                row_data["press"] = p_val
+            if t_val is not None:
+                row_data["temp"] = round(t_val, 6)
+            if pd_val is not None:
+                row_data["press_design"] = pd_val
+            if td_val is not None:
+                row_data["temp_design"] = round(td_val, 6)
+            all_rows.append(row_data)
+    return all_rows
+
+
+def _extract_temp_c(text: str) -> float | None:
+    match = re.search(
+        r"([-+]?\d+(?:\.\d+)?)\s*(?:\|\s*)?(?:°\s*C|[oO]\s*C|℃|degC)\b",
+        text,
+        re.I,
+    )
+    if not match:
+        match = re.search(r"([-+]?\d+(?:\.\d+)?)\s*(?:°\s*C|[oO]\s*C|℃)", text)
+    return round(float(match.group(1)), 6) if match else None
+
+
+def _extract_flow_mass_kg_h(text: str) -> float | None:
+    match = re.search(r"(\d+(?:\.\d+)?)\s*(?:\|\s*)?(t/h|kg/h|tph|kg/hr)\b", text, re.I)
+    if not match:
+        return None
+    value = float(match.group(1))
+    return round(value * 1000.0 if match.group(2).lower() in {"t/h", "tph"} else value, 6)
+
+
+def _extract_std_flow(text: str) -> float | None:
+    match = re.search(r"(\d+(?:\.\d+)?)\s*(?:\|\s*)?(Nm3/h|Nm³/h|Nm3/hr|NCMH)\b", text, re.I)
+    return round(float(match.group(1)), 6) if match else None
+
+
+def _extract_vol_flow(text: str) -> float | None:
+    match = re.search(r"(\d+(?:\.\d+)?)\s*(?:\|\s*)?(m3/h|m³/h|m3/hr)\b", text, re.I)
+    return round(float(match.group(1)), 6) if match else None
+
+
+def _extract_labelled_value(text: str, labels: str) -> float | None:
+    match = re.search(rf"(?:{labels})[^0-9+-]*(\d+(?:\.\d+)?)", text, re.I)
+    return round(float(match.group(1)), 6) if match else None
+
+
+def _parse_utility_stream(
+    heading: str,
+    field_name: str,
+    category: str,
+    key: str,
+    lines: list[str],
+    row: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    joined = "\n".join(lines)
+    phase = "VAPOR" if category in _VAPOR_UTILITY_CATEGORIES else "LIQUID"
+    design_lines = [ln for ln in lines if re.search(r"design|设计|rating|额定", ln, re.I)]
+    op_lines = [ln for ln in lines if ln not in design_lines] or lines
+    design_text = " ".join(design_lines)
+    op_text = " ".join(op_lines)
+    row = row or {}
+    press = row.get("press")
+    temp = row.get("temp")
+    if press is None:
+        press = _extract_press_mpag(op_text)
+    if temp is None:
+        temp = _extract_temp_c(op_text)
+    if press is None and design_lines:
+        press = _extract_press_mpag(joined)
+    if temp is None and design_lines:
+        temp = _extract_temp_c(joined)
+    press_design = row.get("press_design")
+    temp_design = row.get("temp_design")
+    if press_design is None and design_text:
+        press_design = _extract_press_mpag(design_text)
+    if temp_design is None and design_text:
+        temp_design = _extract_temp_c(design_text)
+    extra_specs: dict[str, float] = {}
+    for label, extra_key, conv in (
+        (
+            r"P\s*min\s*[=:]?\s*(\d+(?:\.\d+)?)\s*(barg|bar|MPaG|MPa|kPaG|kPa)",
+            "press_min_mpag",
+            True,
+        ),
+        (
+            r"P\s*max\s*[=:]?\s*(\d+(?:\.\d+)?)\s*(barg|bar|MPaG|MPa|kPaG|kPa)",
+            "press_max_mpag",
+            True,
+        ),
+        (r"T\s*min\s*[=:]?\s*(-?\d+(?:\.\d+)?)", "temp_min_c", False),
+        (r"T\s*max\s*[=:]?\s*(-?\d+(?:\.\d+)?)", "temp_max_c", False),
+    ):
+        m = re.search(label, joined, re.I)
+        if m:
+            extra_specs[extra_key] = (
+                _press_to_mpag(float(m.group(1)), m.group(2))
+                if conv
+                else round(float(m.group(1)), 6)
+            )
+    quality_lines = [
+        ln for ln in lines
+        if _QUALITY_KEYWORD_RE.search(ln)
+        and not re.search(r"motor|电机|voltage|电压|照明", ln, re.I)
+    ]
+    quality_text = "\n".join(quality_lines)[:2000] or None
+    notes_lines = [
+        ln for ln in lines
+        if ln not in quality_lines
+        and not re.search(r"motor|电机|voltage|voltage|照明", ln, re.I)
+    ]
+    spec: dict[str, Any] = {
+        "key": key,
+        "stream_name": f"BEDD-UTL-{key}"[:100],
+        "name": _clean_heading_name(row.get("service") or heading),
+        "category": category,
+        "phase": phase,
+        "temp": temp,
+        "press": press,
+        "temp_design": temp_design,
+        "press_design": press_design,
+        "mass_flow": _extract_flow_mass_kg_h(joined),
+        "standard_flow": _extract_std_flow(joined),
+        "volumetric_flow": _extract_vol_flow(joined),
+        "molecular_weight": _extract_labelled_value(joined, r"molecular\s+weight|分子量|MW"),
+        "density": _extract_labelled_value(joined, r"density|密度"),
+        "quality": quality_text,
+        "notes": "\n".join(notes_lines)[:2000] or None,
+        "extra_specs": extra_specs or None,
+    }
+    return {k: v for k, v in spec.items() if v is not None}
+
+
+def _parse_power_bounds(text: str) -> tuple[float | None, float | None]:
+    match = re.search(
+        r"(?:(>|≥|>=|≤|<|above|over|below|under|以上|以下|超过|小于|大于)\s*)?"
+        r"(\d+(?:\.\d+)?)\s*kW(?:\s*(above|over|below|under|以上|以下))?",
+        text,
+        re.I,
+    )
+    if not match:
+        return None, None
+    value = float(match.group(2))
+    op = (match.group(1) or match.group(3) or "").lower()
+    if op in {">", "≥", ">=", "above", "over", "以上", "超过", "大于"}:
+        return value, None
+    if op in {"<", "≤", "below", "under", "以下", "小于"}:
+        return None, value
+    return value, value
+
+
+def _parse_electrical_specs(
+    heading: str, lines: list[str], existing_keys: set[str] | None = None
+) -> list[dict[str, Any]]:
+    specs: list[dict[str, Any]] = []
+    existing_keys = existing_keys or set()
+    offset = 0
+    for line in lines:
+        volt_match = re.search(
+            r"(\d[\d,]*(?:\.\d+)?)\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(kV|V)(?:AC|DC)?",
+            line,
+            re.I,
+        )
+        if not volt_match:
+            continue
+        primary = float(volt_match.group(1).replace(",", ""))
+        secondary = float(volt_match.group(2).replace(",", "")) if volt_match.group(2) else None
+        unit = volt_match.group(3).lower()
+        if unit == "kv":
+            primary *= 1000.0
+            if secondary is not None:
+                secondary *= 1000.0
+        prefix = line[: volt_match.start()].strip(" |,;；，")
+        name = re.sub(r"^[\d.、\s]+", "", prefix).strip(" |,;；，") or _clean_heading_name(heading)
+        lower = line.lower()
+        load_type = "OTHER"
+        for pattern, label in (
+            (r"motor|电机", "MOTOR"),
+            (r"lighting|照明", "LIGHTING"),
+            (r"instrument|仪表|analyzer|分析", "INSTRUMENT"),
+            (r"ups|eps", "UPS"),
+            (r"control|控制|contactor|接触器", "CONTROL"),
+            (r"switchgear|开关柜", "SWITCHGEAR"),
+            (r"welding|焊接|outlet|插座|convenience", "OUTLET"),
+        ):
+            if re.search(pattern, lower):
+                load_type = label
+                break
+        phases = 3 if re.search(r"3\s*ph|3\s*phase|three[\s-]*phase|三相", lower) else (
+            1 if re.search(r"1\s*ph|single[\s-]*phase|单相", lower) else None
+        )
+        wires_match = re.search(r"(\d)\s*(?:wire|wires|线)", lower)
+        freq_match = re.search(r"(\d+(?:\.\d+)?)\s*hz", lower)
+        min_kw, max_kw = _parse_power_bounds(line)
+        earthing = None
+        earth_match = re.search(
+            r"(TN[\s-]*[SC]|IT|TT|non[\s-]*earth(?:ed)?|不接地|接地)", line, re.I
+        )
+        if earth_match:
+            earthing = earth_match.group(1)
+        index = len(specs) + 1 + offset
+        base_key = f"elec_{index}"
+        while base_key in existing_keys or any(sp["key"] == base_key for sp in specs):
+            index += 1
+            base_key = f"elec_{index}"
+        spec: dict[str, Any] = {
+            "key": base_key,
+            "name": name[:120] or _clean_heading_name(heading),
+            "load_type": load_type,
+            "min_power_kw": min_kw,
+            "max_power_kw": max_kw,
+            "voltage_v": round(primary, 6),
+            "secondary_voltage_v": round(secondary, 6) if secondary is not None else None,
+            "phases": phases,
+            "wires": int(wires_match.group(1)) if wires_match else None,
+            "frequency_hz": round(float(freq_match.group(1)), 6) if freq_match else None,
+            "earthing": earthing,
+            "notes": line[:2000],
+        }
+        specs.append({k: v for k, v in spec.items() if v is not None})
+    if not specs and lines:
+        key = "electrical_system"
+        if key in existing_keys:
+            index = len(existing_keys) + 1
+            while f"electrical_system_{index}" in existing_keys:
+                index += 1
+            key = f"electrical_system_{index}"
+        specs.append(
+            {
+                "key": key,
+                "name": _clean_heading_name(heading),
+                "load_type": "OTHER",
+                "notes": "\n".join(lines)[:2000],
+            }
+        )
+    return specs
 
 
 # ---------------------------------------------------------------------------

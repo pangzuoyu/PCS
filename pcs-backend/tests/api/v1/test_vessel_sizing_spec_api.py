@@ -55,9 +55,12 @@ async def make_project(db: AsyncSession):
 
 
 @pytest_asyncio.fixture
-async def checked_stream(db: AsyncSession, make_project) -> Stream:
+async def checked_stream(
+    db: AsyncSession, make_project, grant_actor_project
+) -> Stream:
     """Workspace + Project + Stream（LIQUID，CHECKED）。"""
     proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
     sp, _ = await StreamService.create(
         db,
         StreamCreate(
@@ -163,7 +166,7 @@ async def test_calculate_vessel_with_sizing_spec_happy_path(
     body["sizing_spec"] = _valid_sizing_spec()
 
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=body,
         headers=designer_headers,
     )
@@ -200,7 +203,7 @@ async def test_calculate_vessel_sizing_spec_in_db_six_columns(
     body["sizing_spec"] = _valid_sizing_spec()
 
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=body,
         headers=designer_headers,
     )
@@ -236,7 +239,7 @@ async def test_calculate_vessel_sizing_spec_none_keeps_v1_compat(
     # 不放 sizing_spec 字段
 
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=body,
         headers=designer_headers,
     )
@@ -274,7 +277,7 @@ async def test_calculate_vessel_sizing_spec_formula_ref_integration(
     body["sizing_spec"] = _valid_sizing_spec()
 
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=body,
         headers=designer_headers,
     )
@@ -314,7 +317,7 @@ async def test_calculate_vessel_sizing_spec_outlet_c08_summary(
     body["sizing_spec"] = _valid_sizing_spec()
 
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=body,
         headers=designer_headers,
     )
@@ -356,7 +359,7 @@ async def test_calculate_vessel_sizing_spec_sg_mismatch_422(
     body["sizing_spec"] = spec
 
     r = await strict_client.post(
-        "/api/v1/vessel/calculate",
+        "/api/v1/vessel/results",
         json=body,
         headers=designer_headers,
     )

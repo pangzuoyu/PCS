@@ -44,6 +44,7 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { psvApi } from '../../api/psv';
+import { recordActionsApi } from '../../api/recordActions';
 import type {
   DesignStage,
   FireScenarioParams,
@@ -51,7 +52,7 @@ import type {
   ReactionRunawayScenarioParams,
   ThermalExpansionScenarioParams,
   PsvCalculateRequest,
-  PsvCalculateResponse,
+  PsvCalculateResultResponse,
   PsvStandardProfileCode,
   PsvValveType,
   PsvBodyMaterial,
@@ -290,8 +291,12 @@ export function PsvComputePage({
   const [fluidTemperatureC, setFluidTemperatureC] = useState<number | null>(null);
   const [molecularWeight, setMolecularWeight] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<PsvCalculateResponse | null>(null);
-  const [allResults, setAllResults] = useState<PsvCalculateResponse[] | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<PsvCalculateResultResponse | null>(null);
+  const [allResults, setAllResults] = useState<PsvCalculateResultResponse[] | null>(null);
+  const [calcRequests, setCalcRequests] = useState<PsvCalculateRequest[] | null>(null);
+  const [savedMap, setSavedMap] = useState<Record<string, SavedResultInfo>>({});
   const [error, setError] = useState<string | null>(null);
   const lastFormValuesRef = useRef<Record<string, number | undefined> | null>(null);
 
@@ -398,8 +403,7 @@ export function PsvComputePage({
         scenarios.includes('FIRE') && overpressurePct === OVERPRESSURE_DEFAULT
           ? OVERPRESSURE_FIRE
           : overpressurePct;
-      const responses = await Promise.all(
-        scenarios.map((s) => {
+      const requests: PsvCalculateRequest[] = scenarios.map((s) => {
           const values = extractScenarioValues(s, formValues);
           const req: PsvCalculateRequest = {
             source_stream_id: streamId,
@@ -433,9 +437,9 @@ export function PsvComputePage({
             fluid_temperature_c: fluidTemperatureC,
             molecular_weight: molecularWeight,
           };
-          return psvApi.calculate(req);
-        }),
-      );
+          return req;
+        });
+      const responses = await Promise.all(requests.map((req) => psvApi.calculate(req)));
       // 取 orifice.actual_area_m2 最大者为主导工况
       const dominant = responses.reduce((max, r) =>
         r.result.orifice.actual_area_m2 > max.result.orifice.actual_area_m2 ? r : max,
@@ -450,12 +454,16 @@ export function PsvComputePage({
           );
           setAllResults(responses);
           setResult(dominant);
+          setCalcRequests(requests);
+          setSavedMap({});
           setLoading(false);
           return;
         }
       }
       setAllResults(responses);
       setResult(dominant);
+      setCalcRequests(requests);
+      setSavedMap({});
       message.success(
         `PSV 多工况计算完成：主导工况=${SCENARIO_LABELS[dominant.result.aggregate.dominant_scenario]}（${dominant.result.orifice.selected_size}）`,
       );
@@ -512,8 +520,74 @@ export function PsvComputePage({
       setError(msg);
       setResult(null);
       setAllResults(null);
+      setCalcRequests(null);
+      setSavedMap({});
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSave = async (): Promise<Record<string, SavedResultInfo> | null> => {
+    if (Object.keys(savedMap).length > 0) return savedMap;
+    if (!calcRequests || calcRequests.length === 0) return null;
+    setSaving(true);
+    setError(null);
+    try {
+      const saved = await Promise.all(calcRequests.map((req) => psvApi.saveResult(req)));
+      const next: Record<string, SavedResultInfo> = {};
+      saved.forEach((data, idx) => {
+        const scenario = calcRequests[idx].relief_scenario;
+        next[scenario] = {
+          id: data.calc_id,
+          outletStreamId: data.outlet_stream_id,
+          outletStreamName: data.outlet_stream_name,
+          recordHash: data.record_hash,
+          lineageIds: data.lineage_ids,
+          status: 'DRAFT',
+        };
+      });
+      setSavedMap(next);
+      message.success(`已保存 ${saved.length} 个工况的计算结果`);
+      return next;
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      const msg = env.message ?? '保存失败';
+      setError(msg);
+      message.error(msg);
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!calcRequests || calcRequests.length === 0) return;
+    if (
+      calcRequests.every((req) => savedMap[req.relief_scenario]?.status === 'IN_APPROVAL')
+    ) {
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const saved = await handleSave();
+      if (!saved) return;
+      const next = { ...saved };
+      for (const req of calcRequests) {
+        const info = saved[req.relief_scenario];
+        if (!info || info.status === 'IN_APPROVAL') continue;
+        await recordActionsApi.submitApproval('PsvResult', info.id);
+        next[req.relief_scenario] = { ...info, status: 'IN_APPROVAL' };
+        setSavedMap({ ...next });
+      }
+      message.success('已提交校审');
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      const msg = env.message ?? '提交校审失败';
+      setError(msg);
+      message.error(msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -545,6 +619,55 @@ export function PsvComputePage({
               <Radio.Button value="BASIC">BASIC（≤25 列）</Radio.Button>
               <Radio.Button value="DETAIL">DETAIL（完整）</Radio.Button>
             </Radio.Group>
+            <Button
+              data-testid="psv-save"
+              loading={saving}
+              disabled={
+                !result ||
+                !calcRequests ||
+                Object.keys(savedMap).length > 0 ||
+                submitting
+              }
+              onClick={() => void handleSave()}
+            >
+              保存
+            </Button>
+            <Button
+              type="primary"
+              data-testid="psv-submit-review"
+              loading={submitting}
+              disabled={
+                !result ||
+                !calcRequests ||
+                saving ||
+                (calcRequests !== null &&
+                  calcRequests.length > 0 &&
+                  calcRequests.every(
+                    (req) => savedMap[req.relief_scenario]?.status === 'IN_APPROVAL',
+                  ))
+              }
+              onClick={() => void handleSubmitReview()}
+            >
+              提交校审
+            </Button>
+            {Object.keys(savedMap).length > 0 && (
+              <Tag
+                data-testid="psv-save-status"
+                color={
+                  calcRequests?.every(
+                    (req) => savedMap[req.relief_scenario]?.status === 'IN_APPROVAL',
+                  )
+                    ? 'processing'
+                    : 'default'
+                }
+              >
+                {calcRequests?.every(
+                  (req) => savedMap[req.relief_scenario]?.status === 'IN_APPROVAL',
+                )
+                  ? '已提交校审'
+                  : '已保存'}
+              </Tag>
+            )}
           </Space>
         }
       />
@@ -624,6 +747,7 @@ export function PsvComputePage({
               <ResultPanel
                 result={result}
                 allResults={allResults}
+                savedMap={savedMap}
                 designStage={designStage}
                 error={error}
               />
@@ -1432,14 +1556,30 @@ function SizingParamsForm({ phase }: SizingFormProps): JSX.Element {
 // 结果面板
 // ---------------------------------------------------------------------------
 
+interface SavedResultInfo {
+  id: string;
+  outletStreamId: string | null;
+  outletStreamName: string | null;
+  recordHash: string;
+  lineageIds: string[];
+  status: 'DRAFT' | 'IN_APPROVAL';
+}
+
 interface ResultPanelProps {
-  result: PsvCalculateResponse | null;
-  allResults: PsvCalculateResponse[] | null;
+  result: PsvCalculateResultResponse | null;
+  allResults: PsvCalculateResultResponse[] | null;
+  savedMap: Record<string, SavedResultInfo>;
   designStage: DesignStage;
   error: string | null;
 }
 
-function ResultPanel({ result, allResults, designStage, error }: ResultPanelProps): JSX.Element {
+function ResultPanel({
+  result,
+  allResults,
+  savedMap,
+  designStage,
+  error,
+}: ResultPanelProps): JSX.Element {
   if (error && !result) {
     return <Alert type="error" message={error} data-testid="psv-result-error" />;
   }
@@ -1454,11 +1594,16 @@ function ResultPanel({ result, allResults, designStage, error }: ResultPanelProp
   const dominantScenario = r.aggregate.dominant_scenario;
 
   // ⚠️ **多工况对比的行类型** = 契约类型 + 一个**派生**字段 `is_dominant`
-  type ScenarioRow = PsvCalculateResponse & { is_dominant: boolean };
+  type ScenarioRow = PsvCalculateResultResponse & {
+    is_dominant: boolean;
+    saved: SavedResultInfo | null;
+  };
   const scenarioRows: ScenarioRow[] = (allResults ?? []).map((r2) => ({
     ...r2,
     is_dominant: r2.result.orifice.actual_area_m2 === result.result.orifice.actual_area_m2,
+    saved: savedMap[r2.result.relief_scenario] ?? null,
   }));
+  const dominantSaved = savedMap[result.result.relief_scenario] ?? null;
   // ⚠️ **嵌套 `dataIndex` 走 `path()`**（2026-12-05 · TODO-045 收口）——
   //    此前本文件**根本没用** `StrictColumns` ⇒ ⇒ ⇒ 这 4 条嵌套路径的
   //    `dataIndex` 是 antd 的 `string | string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默**
@@ -1491,7 +1636,11 @@ function ResultPanel({ result, allResults, designStage, error }: ResultPanelProp
       dataIndex: path(scenarioRows[0], 'result', 'relief_area', 'area_required_m2'),
       render: (v: number) => v.toExponential(4),
     },
-    { title: 'record_hash', dataIndex: 'record_hash' },
+    {
+      title: 'record_hash',
+      dataIndex: path(scenarioRows[0], 'saved'),
+      render: (saved: SavedResultInfo | null) => saved?.recordHash ?? '未保存',
+    },
   ];
 
   return (
@@ -1500,12 +1649,12 @@ function ResultPanel({ result, allResults, designStage, error }: ResultPanelProp
         <Col span={6}>
           <Statistic
             title="record_hash"
-            value={result.record_hash}
+            value={dominantSaved?.recordHash ?? '未保存'}
             data-testid="psv-record-hash"
           />
         </Col>
         <Col span={6}>
-          <Statistic title="lineage 数量" value={result.lineage_ids.length} />
+          <Statistic title="lineage 数量" value={dominantSaved?.lineageIds.length ?? 0} />
         </Col>
         <Col span={6}>
           <Statistic title="泄放面积 (m²)" value={r.relief_area.area_required_m2} precision={6} />
@@ -1516,12 +1665,12 @@ function ResultPanel({ result, allResults, designStage, error }: ResultPanelProp
       </Row>
 
       <Card title="出口流（PSV_CALCULATED）" size="small" data-testid="psv-outlet-card">
-        {result.outlet_stream_id ? (
+        {dominantSaved?.outletStreamId ? (
           <Descriptions size="small" column={2}>
             <Descriptions.Item label="Stream ID">
-              <code>{result.outlet_stream_id}</code>
+              <code>{dominantSaved.outletStreamId}</code>
             </Descriptions.Item>
-            <Descriptions.Item label="Name">{result.outlet_stream_name}</Descriptions.Item>
+            <Descriptions.Item label="Name">{dominantSaved.outletStreamName}</Descriptions.Item>
             <Descriptions.Item label="状态">
               <Tag color="default">DRAFT</Tag>
             </Descriptions.Item>
@@ -1530,7 +1679,7 @@ function ResultPanel({ result, allResults, designStage, error }: ResultPanelProp
             </Descriptions.Item>
           </Descriptions>
         ) : (
-          <Empty description="未生成出口流" />
+          <Empty description="保存后生成出口流" />
         )}
       </Card>
 

@@ -56,7 +56,7 @@ async def _calc_gas(e2e_client, e2e_seed, role_headers) -> dict:
         _seed_stream_id(e2e_seed),
     )
     r = await e2e_client.post(
-        "/api/v1/cv/calculate",
+        "/api/v1/cv/results",
         json=body,
         headers=role_headers("DESIGNER"),
     )

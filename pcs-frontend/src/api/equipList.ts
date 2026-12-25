@@ -52,6 +52,13 @@ export type EquipmentListPublishRequest = components['schemas']['EquipmentListPu
 /** 发布响应（契约 `EquipmentListPublishResponse`）。 */
 export type EquipmentListPublishResponse = components['schemas']['EquipmentListPublishResponse'];
 
+/** 动力配置引用的 BEDD 电力规格快照（契约 `EquipmentPowerReference`）。 */
+export type EquipmentPowerReference = components['schemas']['EquipmentPowerReference'];
+
+/** 设置/清除动力配置请求（契约 `EquipmentPowerReferenceRequest`）。 */
+export type EquipmentPowerReferenceRequest =
+  components['schemas']['EquipmentPowerReferenceRequest'];
+
 /**
  * 发布窗口快照（契约 `PublishWindowSnapshot`）。
  *
@@ -72,6 +79,15 @@ export const equipListApi = {
   /** GET /api/v1/equipment-list/{equipment_id}（单条）。 */
   get: (equipmentId: string): Promise<EquipListItem> =>
     api.get<EquipListItem>(`/equipment-list/${equipmentId}`).then((r) => r.data),
+
+  /** PATCH /api/v1/equipment-list/{id}/power-reference（引用 BEDD 电力规格定义）。 */
+  setPowerReference: (
+    equipmentId: string,
+    body: EquipmentPowerReferenceRequest,
+  ): Promise<EquipListItem> =>
+    api
+      .patch<EquipListItem>(`/equipment-list/${equipmentId}/power-reference`, body)
+      .then((r) => r.data),
 
   /** GET /api/v1/equipment-list/publish/preview（发布前 4 类计数 · 服务端判据）。 */
   preview: (projectId: string): Promise<PublishWindowSnapshot> =>

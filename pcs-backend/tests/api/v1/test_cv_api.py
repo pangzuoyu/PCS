@@ -20,9 +20,11 @@ from typing import Any
 
 import pytest
 import pytest_asyncio
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import create_access_token
+from app.models.calc import CvResult
 from app.models.project import Stream
 
 _HASH_RE = re.compile(r"^[0-9a-f]{16}$")
@@ -106,7 +108,7 @@ async def test_cv_calculate_post_success(
 ):
     """POST /cv/calculate happy path：201 + cv_result_id + outlet_stream_id + record_hash。"""
     r = await strict_client.post(
-        "/api/v1/cv/calculate",
+        "/api/v1/cv/results",
         json=_liquid_body(project_id, workspace_id, source_stream.stream_id),
         headers=_auth_headers(user_id),
     )
@@ -149,9 +151,10 @@ async def test_cv_calculate_openapi_contract(strict_client):
     assert r.status_code == 200, r.text
     spec = r.json()
 
-    # 路径存在 + POST 方法
+    # 路径存在 + POST 方法（只算 /calculate 与保存 /results 都在契约里）
     path = "/api/v1/cv/calculate"
     assert path in spec["paths"], f"OpenAPI 缺路径 {path}: {list(spec['paths'])}"
+    assert "/api/v1/cv/results" in spec["paths"], "/api/v1/cv/calculate 缺保存端点 /cv/results"
     post = spec["paths"][path].get("post")
     assert post is not None, f"OpenAPI {path} 缺 POST 方法"
     assert "requestBody" in post
@@ -195,7 +198,7 @@ async def test_cv_calculate_invalid_input_missing_source_stream(
     body = _liquid_body(project_id, workspace_id, source_stream_id=uuid.uuid4())
     del body["source_stream_id"]
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     # Pydantic ValidationError 标准 envelope：detail[*].type 包含 "missing"
@@ -220,7 +223,7 @@ async def test_cv_calculate_invalid_input_unknown_field(
     body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
     body["unknown_field_xyz"] = "should be rejected"
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     # extra='forbid' → Pydantic 抛 "extra_forbidden" 类型错误
@@ -249,7 +252,7 @@ async def test_cv_calculate_standard_profile_code_default(
     body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
     assert "standard_profile_code" not in body  # 确认未传
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     assert r.json()["standard_profile_code"] == "IEC_60534"
 
@@ -291,7 +294,7 @@ async def test_cv_calculate_missing_required_input_is_422(
     body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
     del body[missing]
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     assert payload["code"] == "CV_INVALID_INPUT", payload
@@ -316,7 +319,7 @@ async def test_cv_calculate_explicit_null_required_input_is_422(
     body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
     body["SG"] = None
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     assert r.json()["code"] == "CV_INVALID_INPUT", r.json()
 
@@ -337,8 +340,28 @@ async def test_cv_calculate_explicit_null_optionals_do_not_crash(
     for field in ("FL", "FF", "Pv", "Pc"):
         body[field] = None
 
-    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/results", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     payload = r.json()
     assert payload["Cv_calculated"] > 0, payload
 
+
+
+
+@pytest.mark.asyncio
+async def test_cv_calculate_compute_only_no_persist(
+    strict_client, db: AsyncSession, source_stream, project_id, user_id, workspace_id
+):
+    """POST /cv/calculate 只算不落库：200 + 无 CvResult 行。"""
+    r = await strict_client.post(
+        "/api/v1/cv/calculate",
+        json=_liquid_body(project_id, workspace_id, source_stream.stream_id),
+        headers=_auth_headers(user_id),
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["Cv_calculated"] > 0
+    assert "cv_result_id" not in body
+    assert "record_hash" not in body
+    rows = (await db.execute(select(CvResult))).scalars().all()
+    assert rows == []

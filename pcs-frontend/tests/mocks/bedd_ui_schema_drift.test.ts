@@ -52,7 +52,7 @@ function backendFieldPaths(): string[] {
       // ⚠️ 第 5 个元素在**后端源文件**里是 **Python 的 `None`**（不是 TS 的 `null`）
       //   ⇒ ⇒ ⇒ 两种都要容忍 ⇒ ⇒ ⇒ 否则「无单位」的那 35 条**一条都匹配不到**
       //   ⇒ ⇒ ⇒ ⇒ 守卫就只测到有单位的字段 ⇒ ⇒ ⇒ **半失效**。
-      /\("([a-z0-9_]+)",\s*"[^"]*",\s*"[A-Za-z]+",\s*"(number|text)"(?:,\s*(None|null|"[^"]*"))?\)/g;
+      /\("([a-z0-9_]+)",\s*"[^"]*",\s*"[A-Za-z]+",\s*"(number|text|utility_streams|electrical_specs)"(?:,\s*(None|null|"[^"]*"))?\)/g;
     let fieldMatch: RegExpExecArray | null;
     while ((fieldMatch = fieldRe.exec(groupBlock)) !== null) {
       paths.push(`${group}.${fieldMatch[1]}`);
@@ -89,7 +89,7 @@ describe('BEDD uiSchema · 前端 mock ↔ 后端字段表', () => {
       const end = i + 1 < groupStarts.length ? groupStarts[i + 1].start : block.length;
       const groupBlock = block.slice(start, end);
       const fieldRe =
-        /\("([a-z0-9_]+)",\s*"[^"]*",\s*"[A-Za-z]+",\s*"(number|text)",\s*(None|null|"[^"]*")\)/g;
+        /\("([a-z0-9_]+)",\s*"[^"]*",\s*"[A-Za-z]+",\s*"(number|text|utility_streams|electrical_specs)",\s*(None|null|"[^"]*")\)/g;
       let fm: RegExpExecArray | null;
       while ((fm = fieldRe.exec(groupBlock)) !== null) {
         backendUnits.set(
@@ -113,6 +113,16 @@ describe('BEDD uiSchema · 前端 mock ↔ 后端字段表', () => {
     for (const f of seedBeddUiSchema.fields) {
       expect(f.label, `字段 ${f.path} 的标签里还带单位`).not.toMatch(/\([^)]*\)$/);
     }
+  });
+
+  it('公用工程结构化字段映射到专用控件，旧文本字段隐藏', () => {
+    const byPath = new Map(seedBeddUiSchema.fields.map((f) => [f.path, f]));
+    expect(byPath.get('utilities.utility_streams')?.widget).toBe('UtilityStreams');
+    expect(byPath.get('utilities.electrical_specs')?.widget).toBe('ElectricalSpecs');
+    expect(byPath.get('utilities.steam')?.visible).toBe(false);
+    expect(byPath.get('utilities.water')?.visible).toBe(false);
+    expect(byPath.get('utilities.nitrogen')?.visible).toBe(false);
+    expect(byPath.get('utilities.electrical_frequency')?.visible).toBe(true);
   });
 
   it('⚠️ **分组集合一致**（后端 9 个分组）', () => {

@@ -267,6 +267,130 @@ async def test_api_list_equipment_unauthenticated_401(strict_client):
     assert r.status_code == 401
 
 
+async def test_api_power_reference_set_snapshot_and_clear(
+    strict_client, db_session, sample_user_token, pws_setup_with_pump,
+    grant_actor_project,
+):
+    """PATCH power-reference 引用已批准 BEDD 电力规格 → 响应/落库快照 → 可清除。"""
+    pws = pws_setup_with_pump
+    await grant_actor_project("test-user", pws["project_id"])
+    record = await sync_from_source(
+        source_module="PUMP",
+        source_service="pump_service",
+        source_record_id=pws["pump_id"],
+        db=db_session,
+    )
+    project = await db_session.get(Project, pws["project_id"])
+    project.bedd_json = {
+        "utilities": {
+            "electrical_specs": [
+                {
+                    "key": "elec_1",
+                    "name": "低压电机 380V",
+                    "load_type": "MOTOR",
+                    "voltage_v": 380,
+                    "phases": 3,
+                    "wires": 3,
+                    "frequency_hz": 50,
+                    "earthing": "TN-S",
+                }
+            ]
+        }
+    }
+    await db_session.commit()
+    headers = {"Authorization": f"Bearer {sample_user_token}"}
+
+    r = await strict_client.patch(
+        f"/api/v1/equipment-list/{record.equipment_id}/power-reference",
+        headers=headers,
+        json={"electrical_spec_key": "elec_1"},
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["power_reference"]["electrical_spec_key"] == "elec_1"
+    assert body["power_reference"]["voltage_v"] == 380
+    assert body["power_reference"]["frequency_hz"] == 50
+
+    listed = await strict_client.get(
+        "/api/v1/equipment-list",
+        headers=headers,
+        params={"project_id": str(pws["project_id"])},
+    )
+    assert listed.status_code == 200
+    item = next(
+        i for i in listed.json()["items"] if i["equipment_id"] == str(record.equipment_id)
+    )
+    assert item["power_reference"]["electrical_spec_key"] == "elec_1"
+
+    cleared = await strict_client.patch(
+        f"/api/v1/equipment-list/{record.equipment_id}/power-reference",
+        headers=headers,
+        json={"electrical_spec_key": None},
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["power_reference"] is None
+
+
+async def test_api_power_reference_unknown_spec_422_and_no_access_404(
+    strict_client, db_session, sample_user_token, pws_setup_with_pump,
+    grant_actor_project,
+):
+    pws = pws_setup_with_pump
+    await grant_actor_project("test-user", pws["project_id"])
+    record = await sync_from_source(
+        source_module="PUMP",
+        source_service="pump_service",
+        source_record_id=pws["pump_id"],
+        db=db_session,
+    )
+    headers = {"Authorization": f"Bearer {sample_user_token}"}
+    r = await strict_client.patch(
+        f"/api/v1/equipment-list/{record.equipment_id}/power-reference",
+        headers=headers,
+        json={"electrical_spec_key": "missing_key"},
+    )
+    assert r.status_code == 422, r.text
+    assert r.json().get("code") == "BEDD_ELECTRICAL_SPEC_NOT_FOUND"
+
+    other_pid = uuid.uuid4()
+    other_wid = uuid.uuid4()
+    other_ws = Workspace(
+        workspace_id=other_wid,
+        workspace_type="FORMAL",
+        project_id=other_pid,
+        name="other",
+    )
+    other_proj = Project(
+        project_id=other_pid,
+        project_no=f"P-{other_pid.hex[:8]}",
+        project_name="other",
+        owner_company="t",
+        location="t",
+        project_type="test",
+        design_phase="BASIC",
+        unit_system="SI",
+        status="ACTIVE",
+        workspace_id=other_wid,
+    )
+    other_eq = EquipmentList(
+        equipment_id=uuid.uuid4(),
+        type_code="PUMP",
+        equipment_name="other eq",
+        tag_number="P-OTHER",
+        project_id=other_pid,
+        workspace_id=other_wid,
+        sign_status="DRAFT",
+    )
+    db_session.add_all([other_ws, other_proj, other_eq])
+    await db_session.commit()
+    denied = await strict_client.patch(
+        f"/api/v1/equipment-list/{other_eq.equipment_id}/power-reference",
+        headers=headers,
+        json={"electrical_spec_key": "elec_1"},
+    )
+    assert denied.status_code == 404
+
+
 # ---------------------------------------------------------------------------
 # F-P2-009 audit log: DELETE equipment + write equipment_deletion_audit
 # ---------------------------------------------------------------------------

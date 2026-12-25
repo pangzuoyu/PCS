@@ -142,12 +142,12 @@ async def test_cv_calculate_同一条源流算两次都成功(
     body = _gas_body(pid, ws_id, stream_id)
 
     first = await strict_client.post(
-        "/api/v1/cv/calculate", json=body, headers=designer_headers
+        "/api/v1/cv/results", json=body, headers=designer_headers
     )
     assert first.status_code == 201, first.text
 
     second = await strict_client.post(
-        "/api/v1/cv/calculate", json=body, headers=designer_headers
+        "/api/v1/cv/results", json=body, headers=designer_headers
     )
     assert second.status_code == 201, (
         f"同一源流第二次算就炸了（{second.status_code}）：{second.text}"

@@ -1,6 +1,6 @@
 """P4-4-4 PUMP 链 API 测试（in-memory SQLite + httpx async client）。
 
-端点：POST /api/v1/pump/calc-chain
+端点：POST /api/v1/pump/calc-chain（只计算）+ POST /api/v1/pump/results（保存）
 
 覆盖（4 项验收）：
 1. happy path 200/201
@@ -151,19 +151,45 @@ async def test_api_calc_pump_chain_happy_path(
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
     await grant_actor_project("test-designer", project_id)
 
+    body = _happy_body(project_id, workspace_id, source_stream_id)
     r = await strict_client.post(
         "/api/v1/pump/calc-chain",
-        json=_happy_body(project_id, workspace_id, source_stream_id),
+        json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
     )
-    assert r.status_code == 201, r.text
+    assert r.status_code == 200, r.text
     data = r.json()
-    assert "pump_result_id" in data
-    assert "outlet_stream_id" in data
-    assert data["record_hash"] != ""
+    assert "pump_result_id" not in data
+    assert "outlet_stream_id" not in data
+    assert "record_hash" not in data
     assert data["result"]["overall_check_result"] in ("PASS", "WARNING", "FAIL")
     assert data["result"]["selection"]["pump_type"] == "CENTRIFUGAL"
     assert data["result"]["margin_m"] > 0.0
+
+    # 保存才落库
+    from sqlalchemy import func, select
+
+    from app.models.calc import PumpResult
+
+    count_before = (
+        await db_session.execute(select(func.count()).select_from(PumpResult))
+    ).scalar_one()
+    r = await strict_client.post(
+        "/api/v1/pump/results",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 201, r.text
+    saved = r.json()
+    assert "pump_result_id" in saved
+    assert "outlet_stream_id" in saved
+    assert saved["record_hash"] != ""
+    assert saved["sign_status"] == "DRAFT"
+    assert saved["result"]["overall_check_result"] in ("PASS", "WARNING", "FAIL")
+    count_after = (
+        await db_session.execute(select(func.count()).select_from(PumpResult))
+    ).scalar_one()
+    assert count_after == count_before + 1
 
 
 @pytest.mark.asyncio
@@ -201,7 +227,7 @@ async def test_api_calc_pump_chain_passes_fittings_and_discharge_chain(
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
     )
-    assert r.status_code == 201, r.text
+    assert r.status_code == 200, r.text
     result = r.json()["result"]
     assert result["suction_chain"]["total_K"] == pytest.approx(0.9 * 2 + 0.15)
     assert result["discharge_chain"]["total_K"] == pytest.approx(0.9 * 2 + 2.5)
@@ -294,8 +320,8 @@ async def test_api_calc_pump_chain_negative_margin_422(
     # margin < 0 时 service 返回 result 但 overall_check=FAIL；API 不阻断 201，
     # 由调用方处理 result.overall_check_result；如要严格 422 应在 API 层加护栏。
     # 本测试断言响应含 NEGATIVE_MARGIN：
-    assert r.status_code in (201, 422)
-    if r.status_code == 201:
+    assert r.status_code in (200, 422)
+    if r.status_code == 200:
         assert r.json()["result"]["overall_check_result"] == "FAIL"
         assert r.json()["result"]["overall_check_result_reason"] == "NEGATIVE_MARGIN"
     else:

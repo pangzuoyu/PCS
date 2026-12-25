@@ -48,7 +48,12 @@ from scripts.guard_candidate_verdicts import (
 #: ⇒ ⇒ ⇒ 全是**全局**模板端点（SYSTEM_ADMIN 一人全权 · E3）⇒ ⇒ ⇒ 判成
 #: `NO_GUARD_NEEDED` ⇒ ⇒ ⇒ **有角色闸、无项目归属守卫** ⇒ ⇒ ⇒ 于是是候选
 #: ⇒ ⇒ ⇒ 判定表 116 → **121**。
-VERDICT_BASELINE = 121
+#:
+#: ⚠️ **模板/配置资产批的 +4**：`GET /config/assets/{asset_id}`、
+#: `POST /config/assets/{asset_id}/reject`、`GET /config/templates`、
+#: `POST /config/templates/upload` ⇒ ⇒ 全局配置/模板面 ⇒ 判 `NO_GUARD_NEEDED`
+#: ⇒ ⇒ ⇒ 判定表 121 → **125**。
+VERDICT_BASELINE = 125
 
 #: **真缺口**条数的棘轮上限（**批 S2i 实测 = 0** · 批 S2h 是 3 ⇒ 全是 `locks`
 #: ⇒ ⇒ ⇒ 批 S2i 修完 ⇒ ⇒ ⇒ **归零** ⇒ ⇒ ⇒ 将来涨 1 条就是**新缺口**）。
@@ -79,7 +84,10 @@ REAL_GAP_MAX = 0
 #: `GET /admin/project-templates`（裁决实施批 F · Task 0）⇒ ⇒ ⇒ **全局**模板
 #: ⇒ ⇒ ⇒ 判成 `NO_GUARD_NEEDED`（同 `GET /project-templates`）
 #: ⇒ ⇒ ⇒ 候选 111 → **112** ⇒ ⇒ ⇒ **留痕**（不是工具退步）。
-CANDIDATE_MAX = 112
+#:
+#: ⚠️ **模板/配置资产批的 +2**：候选 112 → **114**（全局配置资产详情/驳回 +
+#: 全局模板列表/上传 · 均为 `NO_GUARD_NEEDED`，不是守卫被删）。
+CANDIDATE_MAX = 114
 
 
 def test_candidates_and_verdicts_are_in_sync() -> None:

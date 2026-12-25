@@ -613,6 +613,8 @@ _COLUMN_OVERRIDES: dict[tuple[str, str], object] = {
     ("ProjectCalculationStandardProfile", "discipline"): "PSV",
     # `circulation_type IN ('HORIZONTAL','VERTICAL')`
     ("ThermosiphonCirculationResult", "circulation_type"): "HORIZONTAL",
+    # `temperature_class IN ('LP','MP','HP','ULTRA_HIGH')`
+    ("UtilityHeatExchange", "temperature_class"): "LP",
 }
 
 

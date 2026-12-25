@@ -225,6 +225,36 @@ export const seedBedd: BeddResponse = {
       heat_transfer_oil: null,
       condensate: '回收',
       electrical: '110 kV 双回路',
+      electrical_specs: [
+        {
+          key: 'elec_1',
+          name: '低压电机 380V',
+          load_type: 'MOTOR',
+          min_power_kw: 1,
+          max_power_kw: 160,
+          voltage_v: 380,
+          secondary_voltage_v: null,
+          phases: 3,
+          wires: 3,
+          frequency_hz: 50,
+          earthing: 'TN-S',
+          notes: '低压动力电机',
+        },
+        {
+          key: 'elec_2',
+          name: '高压电机 10kV',
+          load_type: 'MOTOR',
+          min_power_kw: 160,
+          max_power_kw: 5000,
+          voltage_v: 10000,
+          secondary_voltage_v: null,
+          phases: 3,
+          wires: 3,
+          frequency_hz: 50,
+          earthing: 'TN-S',
+          notes: '大功率电机',
+        },
+      ],
     },
     emission_limits: {
       gas: 'GB 14554',
@@ -255,8 +285,36 @@ export const seedBedd: BeddResponse = {
  *
  * ⚠️ 控件类型与后端一致（Input / NumberInput）⇒ ⇒ 前端 SchemaForm 渲染一致。
  */
+type BeddUiFieldKind = 'number' | 'text' | 'utility_streams' | 'electrical_specs';
+
+const BEDD_LEGACY_UTILITY_FIELDS = new Set<string>([
+  'air',
+  'caustic',
+  'chemicals',
+  'condensate',
+  'cooling_water',
+  'deaerated_water',
+  'demineralized_water',
+  'electrical',
+  'fire_water',
+  'fuel_gas',
+  'fuel_oil',
+  'heat_transfer_oil',
+  'hydrogen',
+  'instrument_air',
+  'mdea',
+  'natural_gas',
+  'nitrogen',
+  'potable_water',
+  'process_fluids',
+  'process_water',
+  'raw_water',
+  'steam',
+  'water',
+]);
+
 const BEDD_UI_FIELDS: Array<
-  [string, string, string, 'number' | 'text', string | null]
+  [string, string, string, BeddUiFieldKind, string | null]
 > = [
   ['meteorology', 'temperature', '温度', 'number', 'degC'],
   ['meteorology', 'humidity', '湿度', 'number', '%'],
@@ -276,9 +334,18 @@ const BEDD_UI_FIELDS: Array<
   ['meteorology', 'temperature_min', '极端最低气温', 'number', 'degC'],
   ['meteorology', 'temperature_coldest_month', '最冷月平均气温', 'number', 'degC'],
   ['meteorology', 'temperature_hottest_month', '最热月平均气温', 'number', 'degC'],
-  ['meteorology', 'humidity_hottest_month', '最热月平均湿度', 'number', '%'],
+  ['meteorology', 'humidity_hottest_month', '最热月平均相对湿度', 'number', '%'],
+  ['meteorology', 'humidity_coldest_month', '最冷月平均相对湿度', 'number', '%'],
+  ['meteorology', 'humidity_max_monthly', '月平均相对湿度最大值', 'number', '%'],
+  ['meteorology', 'humidity_min_monthly', '月平均相对湿度最小值', 'number', '%'],
+  ['meteorology', 'dry_bulb_temp_summer', '夏季空调室外计算干球温度', 'number', 'degC'],
+  ['meteorology', 'humidity_design_summer', '夏季空调室外计算相对湿度', 'number', '%'],
+  ['meteorology', 'dry_bulb_temp_winter', '冬季空调室外计算干球温度', 'number', 'degC'],
+  ['meteorology', 'humidity_design_winter', '冬季空调室外计算相对湿度', 'number', '%'],
   ['meteorology', 'pressure_max', '极端最高气压', 'number', 'kPa'],
   ['meteorology', 'pressure_min', '极端最低气压', 'number', 'kPa'],
+  ['meteorology', 'pressure_summer', '夏季平均气压', 'number', 'kPa'],
+  ['meteorology', 'pressure_winter', '冬季平均气压', 'number', 'kPa'],
   ['meteorology', 'rainfall_24h', '24小时最大降雨', 'number', 'mm'],
   ['meteorology', 'rainfall_1h', '1小时最大降雨', 'number', 'mm'],
   ['meteorology', 'snow_pressure', '基本雪压', 'number', 'kPa'],
@@ -295,7 +362,23 @@ const BEDD_UI_FIELDS: Array<
   ['seismic', 'acceleration', '加速度', 'number', 'g'],
   ['seismic', 'group', '分组', 'text', null],
   ['seismic', 'site_category', '场地类别', 'text', null],
-  ['utilities', 'steam', '蒸汽', 'text', null],
+  ['utilities', 'utility_streams', '公用工程物流', 'utility_streams', null],
+  ['utilities', 'electrical_specs', '电力规格定义', 'electrical_specs', null],
+  ['utilities', 'electrical_frequency', '供电频率', 'number', 'Hz'],
+  ['utilities', 'electrical_voltage_variation', '电压允许波动', 'number', '%'],
+  ['utilities', 'electrical_frequency_variation', '频率允许波动', 'number', '%'],
+  ['utilities', 'motor_hv_threshold_kw', '高压电机功率阈值', 'number', 'kW'],
+  ['utilities', 'motor_hv_voltage', '高压电机电压', 'number', 'V'],
+  ['utilities', 'motor_lv_voltage', '低压电机电压', 'number', 'V'],
+  ['utilities', 'motor_small_threshold_kw', '小功率电机阈值', 'number', 'kW'],
+  ['utilities', 'motor_small_voltage', '小功率电机电压', 'number', 'V'],
+  ['utilities', 'lighting_voltage', '照明电压', 'number', 'V'],
+  ['utilities', 'instrument_ac_voltage', '仪表交流电压', 'number', 'V'],
+  ['utilities', 'instrument_dc_voltage', '仪表直流电压', 'number', 'V'],
+  ['utilities', 'ups_output_voltage', 'UPS/EPS 输出电压', 'number', 'V'],
+  ['utilities', 'control_dc_voltage', '控制直流电压', 'number', 'V'],
+  ['utilities', 'motor_environment', '电机环境条件', 'text', null],
+  ['utilities', 'steam', '蒸汽（原始文本）', 'text', null],
   ['utilities', 'water', '水', 'text', null],
   ['utilities', 'air', '空气', 'text', null],
   ['utilities', 'nitrogen', '氮气', 'text', null],
@@ -382,14 +465,26 @@ export const seedBeddUiSchema = {
   schema_version: '1.0.0',
   resource: 'bedd',
   fields: BEDD_UI_FIELDS.map(
-    ([group, key, label, kind, unit], i): UiSchemaField => ({
-      path: `${group}.${key}`,
-      label,
-      widget: kind === 'number' ? 'NumberInput' : 'Input',
-      order: (i % 20) * 10 + 10,
-      unit: unit,
-      unit_display: US_DISPLAY[`${group}.${key}`] ?? null,
-    }),
+    ([group, key, label, kind, unit], i): UiSchemaField => {
+      const widget: UiSchemaField['widget'] =
+        kind === 'number'
+          ? 'NumberInput'
+          : kind === 'utility_streams'
+            ? 'UtilityStreams'
+            : kind === 'electrical_specs'
+              ? 'ElectricalSpecs'
+              : 'Input';
+      const visible = !(group === 'utilities' && BEDD_LEGACY_UTILITY_FIELDS.has(key));
+      return {
+        path: `${group}.${key}`,
+        label,
+        widget,
+        order: (i % 20) * 10 + 10,
+        unit: unit,
+        unit_display: US_DISPLAY[`${group}.${key}`] ?? null,
+        visible,
+      };
+    },
   ),
 };
 

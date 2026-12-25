@@ -56,6 +56,14 @@ _CASES: list[tuple[str, str, tuple[str, ...], dict | None]] = [
      ("DESIGNER", "PROCESS_CONTROLLOR", "SYSTEM_ADMIN"), None),
     ("GET", "/api/v1/config/assets/{asset_id}/diff",
      ("DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"), None),
+    ("GET", "/api/v1/config/assets/{asset_id}",
+     ("DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"), None),
+    ("POST", "/api/v1/config/assets/{asset_id}/reject",
+     ("PROCESS_CONTROLLER", "SYSTEM_ADMIN"), None),
+    ("GET", "/api/v1/config/templates",
+     ("DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"), None),
+    ("POST", "/api/v1/config/templates/upload",
+     ("DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"), None),
 ]
 
 
@@ -80,6 +88,8 @@ async def test_role_gate_rejects_a_forbidden_role(strict_client, method, path, a
         kwargs["json"] = body
     if path.endswith("/diff"):
         kwargs["params"] = {"v1": str(uuid.uuid4()), "v2": str(uuid.uuid4())}
+    if path.endswith("/templates/upload"):
+        kwargs["files"] = {"file": ("role-gate.dotx", b"x", "application/octet-stream")}
 
     r = await getattr(strict_client, method.lower())(concrete, **kwargs)
     assert r.status_code == 403, (

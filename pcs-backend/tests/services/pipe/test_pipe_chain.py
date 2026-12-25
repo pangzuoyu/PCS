@@ -785,8 +785,10 @@ async def _build_full_project_workspace_stream(
 
 
 @pytest.mark.asyncio
-async def test_api_calc_chain_happy_path(strict_client, db_session, sample_designer_token, grant_actor_project):
-    """POST /api/v1/pipe/calc-chain：3 段全液相 → 200/201 + outlet 流。"""
+async def test_api_calc_chain_happy_path(
+    strict_client, db_session, sample_designer_token, grant_actor_project
+):
+    """POST /api/v1/pipe/calc-chain 只计算不落库；POST /pipe/results 才保存结果 + outlet 流。"""
     project_id = uuid.uuid4()
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
@@ -834,19 +836,29 @@ async def test_api_calc_chain_happy_path(strict_client, db_session, sample_desig
     }
     # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
     await grant_actor_project("test-designer", project_id)
+    from sqlalchemy import func, select
+
+    from app.models.calc import PipingResult
+
+    before_count = (
+        await db_session.execute(select(func.count()).select_from(PipingResult))
+    ).scalar_one()
     r = await strict_client.post(
         "/api/v1/pipe/calc-chain",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
     )
-    assert r.status_code == 201, r.text
-    data = r.json()
-    assert "chain_result_id" in data
-    assert "outlet_stream_id" in data
-    assert "record_hash" in data
-    assert len(data["record_hash"]) == 16
+    assert r.status_code == 200, r.text
+    computed = r.json()
+    after_calc_count = (
+        await db_session.execute(select(func.count()).select_from(PipingResult))
+    ).scalar_one()
+    assert after_calc_count == before_count, "计算不应落库"
+    assert "chain_result_id" not in computed
+    assert "outlet_stream_id" not in computed
+    assert "record_hash" not in computed
     # result dict 字段齐
-    res = data["result"]
+    res = computed["result"]
     assert "total_dp_pa" in res
     assert "dp_per_segment_pa" in res
     assert "outlet_pressure_pa" in res
@@ -855,6 +867,59 @@ async def test_api_calc_chain_happy_path(strict_client, db_session, sample_desig
     assert math.isclose(
         res["total_dp_pa"], GOLDEN["three_liquid_segments"]["total_dp_pa"], rel_tol=0.01
     )
+
+    # 保存才落库并生成出口流
+    from app.models.project import Stream
+
+    r = await strict_client.post(
+        "/api/v1/pipe/results",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 201, r.text
+    data = r.json()
+    assert "chain_result_id" in data
+    assert "outlet_stream_id" in data
+    assert "record_hash" in data
+    assert data["sign_status"] == "DRAFT"
+    assert len(data["record_hash"]) == 16
+    after_count = (
+        await db_session.execute(select(func.count()).select_from(PipingResult))
+    ).scalar_one()
+    assert after_count == before_count + 1
+    # 出口流 temp 列口径为 °C：298.15 K → 25.0 °C（不能直接把 K 写入）
+    outlet = await db_session.get(Stream, uuid.UUID(data["outlet_stream_id"]))
+    await db_session.refresh(outlet)
+    assert outlet is not None
+    assert outlet.temp is not None
+    assert math.isclose(outlet.temp, 25.0, rel_tol=1e-9)
+
+    # 提交校审：通用记录工作流（RECORD 矩阵 → IN_APPROVAL）
+    from app.services.signature_matrix_service import SignatureMatrixService
+
+    matrix = await SignatureMatrixService.create_matrix(
+        db_session,
+        matrix_name=f"pipe-matrix-{uuid.uuid4().hex[:8]}",
+        module="*",
+        doc_type="RECORD",
+        version_purpose="ISSUED_FOR_USE",
+        steps=[{"step_order": 1, "sign_role": "CHECKER"}],
+        status="ACTIVE",
+    )
+    await SignatureMatrixService.bind_to_project(
+        db_session,
+        project_id=project_id,
+        module="RECORD",
+        matrix_id=matrix.matrix_id,
+    )
+    await db_session.commit()
+    submit = await strict_client.post(
+        f"/api/v1/records/PipingResult/{data['chain_result_id']}/submit-approval",
+        json={"reason": "请校审"},
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert submit.status_code == 200, submit.text
+    assert submit.json()["to_status"] == "IN_APPROVAL"
 
 
 @pytest.mark.asyncio
@@ -1091,7 +1156,7 @@ async def test_api_calc_chain_reads_source_press_as_mpag_gauge(
     # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
     await grant_actor_project("test-designer", project_id)
     r = await strict_client.post(
-        "/api/v1/pipe/calc-chain",
+        "/api/v1/pipe/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
     )
@@ -1181,7 +1246,7 @@ async def test_api_calc_chain_outlet_stream_press_is_mpag_gauge(
     # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
     await grant_actor_project("test-designer", project_id)
     r = await strict_client.post(
-        "/api/v1/pipe/calc-chain",
+        "/api/v1/pipe/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
     )

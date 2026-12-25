@@ -10,7 +10,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
 import { CvComputePage } from '../../../src/pages/cv/CvComputePage';
-import type { CvCalculateRequest, CvCalculateResponse } from '../../../src/types/cv';
+import type {
+  CvCalculateRequest,
+  CvCalculateResultResponse,
+} from '../../../src/types/cv';
 
 // mock streamApi（CvComputePage 无 streams 注入时自取）
 vi.mock('../../../src/api/stream', () => ({
@@ -22,14 +25,32 @@ vi.mock('../../../src/api/stream', () => ({
   },
 }));
 
+const saveResultMock = vi.fn().mockResolvedValue({
+  cv_result_id: 'cv-1',
+  tag_number: 'CV-101',
+  record_hash: 'rh-cv-1',
+  outlet_stream_id: 'out-cv',
+  outlet_stream_name: 'OUT-CV-101',
+});
+const submitApprovalMock = vi.fn().mockResolvedValue(undefined);
+vi.mock('../../../src/api/cv', () => ({
+  cvApi: {
+    calculate: vi.fn(),
+    saveResult: (...args: unknown[]) => saveResultMock(...args),
+  },
+}));
+vi.mock('../../../src/api/recordActions', () => ({
+  recordActionsApi: {
+    submitApproval: (...args: unknown[]) => submitApprovalMock(...args),
+  },
+}));
+
 const streams = [
   { stream_id: 's-1', stream_name: 'FEED-101', sign_status: 'CHECKED' },
   { stream_id: 's-2', stream_name: 'OUT-201', sign_status: 'DRAFT' },
 ];
 
-const liquidResponse: CvCalculateResponse = {
-  cv_result_id: 'cv-1',
-  tag_number: 'CV-0001',
+const liquidResult: CvCalculateResultResponse = {
   fluid_phase: 'LIQUID',
   Cv_calculated: 42.5,
   Cv_selected: 50,
@@ -40,10 +61,9 @@ const liquidResponse: CvCalculateResponse = {
   fl: 0.85,
   flash_steam_rate_kg_s: 0.0042,
   masonelian_model: 'MASONELIAN_1973',
+  approximation_note: null,
   standard_profile_code: 'IEC_60534',
   design_stage: 'BASIC',
-  record_hash: 'cvhash123',
-  outlet_stream_id: 'os-1',
 };
 
 /**当前**打开**的那个下拉（antd 会把关掉的留在 DOM 里 ⇒ 不能取第一个）。*/
@@ -121,7 +141,7 @@ describe('CvComputePage — 渲染 (P6-5 前端补课)', () => {
 
 describe('CvComputePage — 气体相态载荷（TODO-274）', () => {
   it('GAS 路径 → 请求带 Q_Nm3h（标况流量）且 **不带** Q_m3h', async () => {
-    const spy = vi.fn((_req: CvCalculateRequest) => liquidResponse);
+    const spy = vi.fn((_req: CvCalculateRequest) => liquidResult);
     render(<CvComputePage streams={streams} onCalculate={spy} />);
     await selectPhase('气体 GAS');
     selectStreamAndCalculate();
@@ -131,7 +151,7 @@ describe('CvComputePage — 气体相态载荷（TODO-274）', () => {
   });
 
   it('LIQUID 路径 → 请求带 Q_m3h 且 **不带** Q_Nm3h', () => {
-    const spy = vi.fn((_req: CvCalculateRequest) => liquidResponse);
+    const spy = vi.fn((_req: CvCalculateRequest) => liquidResult);
     render(<CvComputePage streams={streams} onCalculate={spy} />);
     selectStreamAndCalculate();
     const req = spy.mock.calls[0][0];
@@ -147,8 +167,8 @@ describe('CvComputePage — 气体相态载荷（TODO-274）', () => {
   });
 
   it('TWO_PHASE → 结果区显示「近似值」说明', async () => {
-    const twoPhaseResponse: CvCalculateResponse = {
-      ...liquidResponse,
+    const twoPhaseResponse: CvCalculateResultResponse = {
+      ...liquidResult,
       fluid_phase: 'TWO_PHASE',
       approximation_note: '两相流（TWO_PHASE）当前按**气相近似分支**计算 ⇒ 结果为**近似值**',
     };
@@ -161,7 +181,7 @@ describe('CvComputePage — 气体相态载荷（TODO-274）', () => {
 
 describe('CvComputePage — 计算路径', () => {
   it('onCalculate 注入成功 → Cv + Masonelian fl 三字段渲染', () => {
-    render(<CvComputePage streams={streams} onCalculate={() => liquidResponse} />);
+    render(<CvComputePage streams={streams} onCalculate={() => liquidResult} />);
     selectStreamAndCalculate();
     expect(screen.getByTestId('cv-result-card')).toBeTruthy();
     expect(screen.getByTestId('cv-masonelian-model').textContent).toContain(
@@ -191,8 +211,8 @@ describe('CvComputePage — 计算路径', () => {
   });
 
   it('GAS 路径 → masonelian_model 为 null → 渲染 N/A 占位', () => {
-    const gasResponse: CvCalculateResponse = {
-      ...liquidResponse,
+    const gasResponse: CvCalculateResultResponse = {
+      ...liquidResult,
       fluid_phase: 'GAS',
       fl: null,
       flash_steam_rate_kg_s: null,
@@ -201,5 +221,24 @@ describe('CvComputePage — 计算路径', () => {
     render(<CvComputePage streams={streams} onCalculate={() => gasResponse} />);
     selectStreamAndCalculate();
     expect(screen.getByTestId('cv-masonelian-model').textContent).toContain('N/A');
+  });
+
+  it('计算后保存结果并提交校审（CvResult）', async () => {
+    saveResultMock.mockClear();
+    submitApprovalMock.mockClear();
+    render(<CvComputePage streams={streams} onCalculate={() => liquidResult} />);
+    selectStreamAndCalculate();
+
+    fireEvent.click(screen.getByTestId('cv-save'));
+    await waitFor(() => {
+      expect(saveResultMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('cv-save-status').textContent).toContain('已保存');
+    });
+
+    fireEvent.click(screen.getByTestId('cv-submit-review'));
+    await waitFor(() => {
+      expect(submitApprovalMock).toHaveBeenCalledWith('CvResult', 'cv-1');
+      expect(screen.getByTestId('cv-save-status').textContent).toContain('已提交校审');
+    });
   });
 });

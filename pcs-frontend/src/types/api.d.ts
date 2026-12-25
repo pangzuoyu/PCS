@@ -2465,16 +2465,29 @@ export interface paths {
         put?: never;
         /**
          * Calc Pipe Chain
-         * @description POST /api/v1/pipe/calc-chain：链式管道压降计算 + 落库 + outlet 流。
-         *
-         *     流程：
-         *     1. check_calc_inputs(db, [source_stream_id])：三步守卫
-         *     2. 读 source stream：取 press / temp 兜底
-         *     3. calc_chain → 链计算
-         *     4. persist_pipe_chain_result → piping_results + outlet_stream
-         *     5. commit + 返回响应
+         * @description POST /api/v1/pipe/calc-chain：链式管道压降计算（只计算，不落库）。
          */
         post: operations["calc_pipe_chain_api_v1_pipe_calc_chain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Pipe Chain Result
+         * @description POST /api/v1/pipe/results：保存计算结果（重算后写 piping_results + outlet 流）。
+         */
+        post: operations["save_pipe_chain_result_api_v1_pipe_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2519,9 +2532,29 @@ export interface paths {
         put?: never;
         /**
          * Calc Pump Chain
-         * @description POST /api/v1/pump/calc-chain：PUMP 链计算 + 落库 + outlet 流。
+         * @description POST /api/v1/pump/calc-chain：PUMP 链计算（只计算，不落库）。
          */
         post: operations["calc_pump_chain_api_v1_pump_calc_chain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pump/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Pump Chain Result
+         * @description POST /api/v1/pump/results：保存计算结果（重算后写 pump_results + outlet 流）。
+         */
+        post: operations["save_pump_chain_result_api_v1_pump_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3385,6 +3418,30 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment-list/{equipment_id}/power-reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Equipment Power Reference
+         * @description 绑定/清除设备动力配置引用的 BEDD 电力规格 key。
+         *
+         *     引用对象来自**当前生效** BEDD（`projects.bedd_json`）的
+         *     `utilities.electrical_specs`；保存时把解析出的规格字段作为快照写入
+         *     `design_parameters_json.power_reference`，供设备台账/动力表单直接显示。
+         */
+        patch: operations["update_equipment_power_reference_api_v1_equipment_list__equipment_id__power_reference_patch"];
         trace?: never;
     };
     "/api/v1/equipment-list/{equipment_id}/sync": {
@@ -4305,14 +4362,29 @@ export interface paths {
         put?: never;
         /**
          * Calculate Vessel
-         * @description POST /api/v1/vessel/calculate：vessel 尺寸 + 流体力学 + 两相 sizing 一次计算。
-         *
-         *     P6-4 T2：可选 sizing_spec 触发 two_phase_separator_sizing_service（C-08 V1.2
-         *     重写），填充 vessel_results 6 列 sizing；sizing_spec=None 时保持 V1.0 兼容。
-         *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         * @description POST /api/v1/vessel/calculate：只计算不落库。
          */
         post: operations["calculate_vessel_api_v1_vessel_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vessel/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Vessel Result
+         * @description POST /api/v1/vessel/results：服务端重算并落库。
+         */
+        post: operations["save_vessel_result_api_v1_vessel_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4330,11 +4402,29 @@ export interface paths {
         put?: never;
         /**
          * Calculate Sep Equip
-         * @description POST /api/v1/sep-equip/calculate：5 类型 sep_equip 一次计算。
-         *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         * @description POST /api/v1/sep-equip/calculate：只计算不落库。
          */
         post: operations["calculate_sep_equip_api_v1_sep_equip_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sep-equip/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Sep Equip Result
+         * @description POST /api/v1/sep-equip/results：服务端重算并落库。
+         */
+        post: operations["save_sep_equip_result_api_v1_sep_equip_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4352,11 +4442,33 @@ export interface paths {
         put?: never;
         /**
          * Calculate Psv
-         * @description POST /api/v1/psv/calculate：PSV 单工况计算落库。
+         * @description POST /api/v1/psv/calculate：PSV 单工况计算（只算不落库）。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
          */
         post: operations["calculate_psv_api_v1_psv_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Psv Result
+         * @description POST /api/v1/psv/results：PSV 单工况计算并落库（保存结果）。
+         *
+         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         */
+        post: operations["create_psv_result_api_v1_psv_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4482,18 +4594,29 @@ export interface paths {
         put?: never;
         /**
          * Cv Calculate
-         * @description POST /api/v1/cv/calculate：调节阀 Cv 单工况计算落库。
-         *
-         *     流程：
-         *     0. BLOCKER-3 P7-7+ 守卫: actor 必须有 req.project_id 访问权 (防 IDOR)
-         *     1. CvService.persist_calculate（调 CvEngine + 落 cv_results + outlet stream）
-         *     2. 查 outlet stream（upstream_stream_id == source_stream_id）
-         *     3. 组装 CvCalculateResponse 返回
-         *
-         *     Returns:
-         *         201 + cv_result_id + outlet_stream_id + 关键计算字段
+         * @description POST /api/v1/cv/calculate：调节阀 Cv 单工况计算（只算不落库）。
          */
         post: operations["cv_calculate_api_v1_cv_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cv/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cv Create Result
+         * @description POST /api/v1/cv/results：调节阀 Cv 单工况计算并落库。
+         */
+        post: operations["cv_create_result_api_v1_cv_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8717,10 +8840,28 @@ export interface components {
             temperature_hottest_month?: number | null;
             /** Humidity Hottest Month */
             humidity_hottest_month?: number | null;
+            /** Humidity Coldest Month */
+            humidity_coldest_month?: number | null;
+            /** Humidity Max Monthly */
+            humidity_max_monthly?: number | null;
+            /** Humidity Min Monthly */
+            humidity_min_monthly?: number | null;
+            /** Dry Bulb Temp Summer */
+            dry_bulb_temp_summer?: number | null;
+            /** Humidity Design Summer */
+            humidity_design_summer?: number | null;
+            /** Dry Bulb Temp Winter */
+            dry_bulb_temp_winter?: number | null;
+            /** Humidity Design Winter */
+            humidity_design_winter?: number | null;
             /** Pressure Max */
             pressure_max?: number | null;
             /** Pressure Min */
             pressure_min?: number | null;
+            /** Pressure Summer */
+            pressure_summer?: number | null;
+            /** Pressure Winter */
+            pressure_winter?: number | null;
             /** Rainfall 24H */
             rainfall_24h?: number | null;
             /** Rainfall 1H */
@@ -8943,6 +9084,38 @@ export interface components {
          * @description BEDD 分组「公用工程」（SPEC §7.5）。
          */
         BeddUtilities: {
+            /** Utility Streams */
+            utility_streams?: components["schemas"]["UtilityStreamSpec"][] | null;
+            /** Electrical Specs */
+            electrical_specs?: components["schemas"]["ElectricalSpec"][] | null;
+            /** Electrical Frequency */
+            electrical_frequency?: number | null;
+            /** Electrical Voltage Variation */
+            electrical_voltage_variation?: number | null;
+            /** Electrical Frequency Variation */
+            electrical_frequency_variation?: number | null;
+            /** Motor Hv Threshold Kw */
+            motor_hv_threshold_kw?: number | null;
+            /** Motor Hv Voltage */
+            motor_hv_voltage?: number | null;
+            /** Motor Lv Voltage */
+            motor_lv_voltage?: number | null;
+            /** Motor Small Threshold Kw */
+            motor_small_threshold_kw?: number | null;
+            /** Motor Small Voltage */
+            motor_small_voltage?: number | null;
+            /** Lighting Voltage */
+            lighting_voltage?: number | null;
+            /** Instrument Ac Voltage */
+            instrument_ac_voltage?: number | null;
+            /** Instrument Dc Voltage */
+            instrument_dc_voltage?: number | null;
+            /** Ups Output Voltage */
+            ups_output_voltage?: number | null;
+            /** Control Dc Voltage */
+            control_dc_voltage?: number | null;
+            /** Motor Environment */
+            motor_environment?: string | null;
             /** Steam */
             steam?: string | null;
             /** Water */
@@ -11399,6 +11572,81 @@ export interface components {
              */
             outlet_stream_id: string;
         };
+        /**
+         * CvCalculateResultResponse
+         * @description 调节阀 Cv 只算不落库响应（POST /api/v1/cv/calculate 200）。
+         */
+        CvCalculateResultResponse: {
+            /**
+             * Fluid Phase
+             * @description 流体相态 LIQUID/GAS/TWO_PHASE
+             * @enum {string}
+             */
+            fluid_phase: "LIQUID" | "GAS" | "TWO_PHASE";
+            /**
+             * Cv Calculated
+             * @description 计算 Cv（流量系数，US 单位制 GPM/psi）
+             */
+            Cv_calculated: number;
+            /**
+             * Cv Selected
+             * @description 圆整到标准系列的 Cv
+             */
+            Cv_selected?: number | null;
+            /**
+             * Choked
+             * @description 是否阻塞流（IEC 60534-2-1 §5.2.1/§6.3）
+             */
+            choked: boolean;
+            /**
+             * Cavitation
+             * @description 液体空化标记（IEC 60534-2-1 §5.3，LIQUID 路径）
+             * @default false
+             */
+            cavitation: boolean;
+            /**
+             * Flashing
+             * @description 液体闪蒸标记（IEC 60534-2-1 §5.4，LIQUID 路径）
+             * @default false
+             */
+            flashing: boolean;
+            /**
+             * Noise Sil Db
+             * @description 简化法噪音估算 dB（IEC 60534-8-3）
+             */
+            noise_sil_db?: number | null;
+            /**
+             * Fl
+             * @description Masonelian fl 修正系数
+             */
+            fl?: number | null;
+            /**
+             * Flash Steam Rate Kg S
+             * @description 闪蒸蒸汽量估算 kg/s
+             */
+            flash_steam_rate_kg_s?: number | null;
+            /**
+             * Masonelian Model
+             * @description Masonelian fl 模型口径
+             */
+            masonelian_model?: string | null;
+            /**
+             * Approximation Note
+             * @description 两相流近似说明
+             */
+            approximation_note?: string | null;
+            /**
+             * Standard Profile Code
+             * @description 执行标准 profile code
+             */
+            standard_profile_code: string;
+            /**
+             * Design Stage
+             * @description 设计阶段 BASIC/DETAIL
+             * @enum {string}
+             */
+            design_stage: "BASIC" | "DETAIL";
+        };
         /** CycloneResultPayload */
         CycloneResultPayload: {
             /** D Cylinder M */
@@ -12139,6 +12387,45 @@ export interface components {
             parallel_branches: number;
         };
         /**
+         * ElectricalSpec
+         * @description BEDD 电力规格定义；设备动力配置可直接按 `key` 引用。
+         */
+        ElectricalSpec: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Load Type
+             * @description 负荷类别（电机/照明/仪表/UPS 等）
+             */
+            load_type?: string | null;
+            /** Min Power Kw */
+            min_power_kw?: number | null;
+            /** Max Power Kw */
+            max_power_kw?: number | null;
+            /**
+             * Voltage V
+             * @description 主电压 V
+             */
+            voltage_v?: number | null;
+            /**
+             * Secondary Voltage V
+             * @description 次电压 V
+             */
+            secondary_voltage_v?: number | null;
+            /** Phases */
+            phases?: number | null;
+            /** Wires */
+            wires?: number | null;
+            /** Frequency Hz */
+            frequency_hz?: number | null;
+            /** Earthing */
+            earthing?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
          * EnthalpyRequest
          * @description 比焓请求（POST /psychro/enthalpy）。
          *
@@ -12422,6 +12709,8 @@ export interface components {
              * Format: uuid
              */
             workspace_id: string;
+            /** @description 设备动力配置引用的 BEDD 电力规格（存储于 design_parameters_json.power_reference） */
+            power_reference?: components["schemas"]["EquipmentPowerReference"] | null;
             /** Created At */
             created_at?: string | null;
             /** Updated At */
@@ -12656,6 +12945,41 @@ export interface components {
              * @description 已弃用别名：本次签发版本的创建时刻（ISO 8601 · UTC）
              */
             published_at?: string | null;
+        };
+        /**
+         * EquipmentPowerReference
+         * @description 设备动力配置引用的 BEDD 电力规格快照（按 `electrical_spec_key` 关联）。
+         */
+        EquipmentPowerReference: {
+            /** Electrical Spec Key */
+            electrical_spec_key: string;
+            /** Load Type */
+            load_type?: string | null;
+            /** Voltage V */
+            voltage_v?: number | null;
+            /** Secondary Voltage V */
+            secondary_voltage_v?: number | null;
+            /** Phases */
+            phases?: number | null;
+            /** Wires */
+            wires?: number | null;
+            /** Frequency Hz */
+            frequency_hz?: number | null;
+            /** Earthing */
+            earthing?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * EquipmentPowerReferenceRequest
+         * @description 设置/清除设备动力配置引用的电力规格 key。
+         */
+        EquipmentPowerReferenceRequest: {
+            /**
+             * Electrical Spec Key
+             * @description BEDD 生效文档 utilities.electrical_specs 的 key；null/空串表示清除
+             */
+            electrical_spec_key?: string | null;
         };
         /**
          * EquipmentStatus
@@ -17206,6 +17530,36 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * PipeChainSaveResponse
+         * @description POST /pipe/results 响应（保存计算结果）。
+         */
+        PipeChainSaveResponse: {
+            /**
+             * Chain Result Id
+             * Format: uuid
+             * @description PipingResult 主键 pipe_id（管段链计算结果 UUID）
+             */
+            chain_result_id: string;
+            /**
+             * Outlet Stream Id
+             * Format: uuid
+             * @description 出口流 UUID
+             */
+            outlet_stream_id: string;
+            /**
+             * Record Hash
+             * @description 16 hex 数值规范化哈希
+             */
+            record_hash: string;
+            /**
+             * Sign Status
+             * @description 记录签署状态（保存后为 DRAFT）
+             */
+            sign_status: string;
+            /** @description 链计算结果 */
+            result?: components["schemas"]["PipeChainResultPayload"];
+        };
+        /**
          * PipeClassCreate
          * @description 创建管号等级请求体（POST /pipe-classes，继承全部基类字段）。
          *
@@ -19346,6 +19700,27 @@ export interface components {
             discharge_chain?: components["schemas"]["PipeChainResultPayload"] | null;
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * PumpChainSaveResponse
+         * @description POST /pump/results 响应（保存计算结果）。
+         */
+        PumpChainSaveResponse: {
+            /**
+             * Pump Result Id
+             * Format: uuid
+             */
+            pump_result_id: string;
+            /**
+             * Outlet Stream Id
+             * Format: uuid
+             */
+            outlet_stream_id: string;
+            /** Record Hash */
+            record_hash: string;
+            /** Sign Status */
+            sign_status: string;
+            result: components["schemas"]["PumpChainResultPayload"];
         };
         /** PumpCurveInterpPayload */
         PumpCurveInterpPayload: {
@@ -26088,6 +26463,95 @@ export interface components {
             year: number;
         };
         /**
+         * UtilityStreamSpec
+         * @description BEDD 公用工程条件 → 批准后生成/同步为项目物流的规格。
+         *
+         *     `key` 是稳定引用键；批准发布时生成物流号 `stream_name`（缺省为
+         *     `BEDD-UTL-{key}`），BEDD 表/设备可按该物流号引用。
+         */
+        UtilityStreamSpec: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @default OTHER
+             * @enum {string}
+             */
+            category: "STEAM" | "CONDENSATE" | "WATER" | "AIR" | "NITROGEN" | "FUEL_GAS" | "NATURAL_GAS" | "FUEL_OIL" | "HYDROGEN" | "CAUSTIC" | "MDEA" | "HOT_OIL" | "OTHER";
+            /** Stream Name */
+            stream_name?: string | null;
+            /** Phase */
+            phase?: ("VAPOR" | "LIQUID" | "MIXED" | "SOLID") | null;
+            /**
+             * Temp
+             * @description 操作温度 °C
+             */
+            temp?: number | null;
+            /**
+             * Press
+             * @description 操作压力 MPaG
+             */
+            press?: number | null;
+            /**
+             * Temp Design
+             * @description 设计温度 °C
+             */
+            temp_design?: number | null;
+            /**
+             * Press Design
+             * @description 设计压力 MPaG
+             */
+            press_design?: number | null;
+            /**
+             * Mass Flow
+             * @description 质量流量 kg/h
+             */
+            mass_flow?: number | null;
+            /**
+             * Standard Flow
+             * @description 标况体积流量 Nm³/h
+             */
+            standard_flow?: number | null;
+            /**
+             * Volumetric Flow
+             * @description 工况体积流量 m³/h
+             */
+            volumetric_flow?: number | null;
+            /**
+             * Molecular Weight
+             * @description 分子量 kg/kmol
+             */
+            molecular_weight?: number | null;
+            /**
+             * Density
+             * @description 密度 kg/m³
+             */
+            density?: number | null;
+            /**
+             * Composition Json
+             * @description 组成（组分→分数）
+             */
+            composition_json?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Quality
+             * @description 质量/品质指标
+             */
+            quality?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Extra Specs
+             * @description 扩展设计条件（如温度/压力上下限）
+             */
+            extra_specs?: {
+                [key: string]: number;
+            } | null;
+        };
+        /**
          * ValidateRequest
          * @description 管道代码验证请求体（POST /project-pipe-code-configs/{id}/validate）。
          *
@@ -27306,26 +27770,9 @@ export interface components {
         };
         /**
          * CalcChainResponse
-         * @description POST /pipe/calc-chain 响应。
+         * @description POST /pipe/calc-chain 响应（只计算，不落库）。
          */
         app__api__v1__pipe__CalcChainResponse: {
-            /**
-             * Chain Result Id
-             * Format: uuid
-             * @description PipingResult 主键 pipe_id（管段链计算结果 UUID）
-             */
-            chain_result_id: string;
-            /**
-             * Outlet Stream Id
-             * Format: uuid
-             * @description 出口流 UUID
-             */
-            outlet_stream_id: string;
-            /**
-             * Record Hash
-             * @description 16 hex 数值规范化哈希
-             */
-            record_hash: string;
             /** @description 链计算结果 */
             result?: components["schemas"]["PipeChainResultPayload"];
         };
@@ -27511,7 +27958,7 @@ export interface components {
         };
         /**
          * CalculateResponse
-         * @description POST /psv/calculate 响应。
+         * @description POST /psv/results 响应（落库）。
          */
         app__api__v1__psv__CalculateResponse: {
             /**
@@ -27555,6 +28002,14 @@ export interface components {
              * @description 出口流名称
              */
             outlet_stream_name: string;
+        };
+        /**
+         * CalculateResultResponse
+         * @description POST /psv/calculate 响应（只算不落库）。
+         */
+        app__api__v1__psv__CalculateResultResponse: {
+            /** @description 完整 PSV 计算结果（scenario + aggregate + area + orifice + formula_ref） */
+            result?: components["schemas"]["PsvCalculateResultPayload"];
         };
         /**
          * CalcChainRequest
@@ -27610,21 +28065,9 @@ export interface components {
         };
         /**
          * CalcChainResponse
-         * @description POST /pump/calc-chain 响应。
+         * @description POST /pump/calc-chain 响应（只计算，不落库）。
          */
         app__api__v1__pump__CalcChainResponse: {
-            /**
-             * Pump Result Id
-             * Format: uuid
-             */
-            pump_result_id: string;
-            /**
-             * Outlet Stream Id
-             * Format: uuid
-             */
-            outlet_stream_id: string;
-            /** Record Hash */
-            record_hash: string;
             result: components["schemas"]["PumpChainResultPayload"];
         };
         /**
@@ -27703,6 +28146,17 @@ export interface components {
             outlet_stream_name: string;
         };
         /**
+         * CalculateResultResponse
+         * @description POST /sep-equip/calculate 响应（纯计算，不落库）。
+         */
+        app__api__v1__sep_equip__CalculateResultResponse: {
+            /**
+             * Result
+             * @description 设备类型对应 result
+             */
+            result?: components["schemas"]["CycloneResultPayload"] | components["schemas"]["MistEliminatorResultPayload"] | components["schemas"]["GravitySeparatorResultPayload"];
+        };
+        /**
          * CalculateRequest
          * @description POST /vessel/calculate 请求体。
          */
@@ -27771,6 +28225,14 @@ export interface components {
              * @description 出口流名称
              */
             outlet_stream_name: string;
+        };
+        /**
+         * CalculateResultResponse
+         * @description POST /vessel/calculate 响应（纯计算，不落库）。
+         */
+        app__api__v1__vessel__CalculateResultResponse: {
+            /** @description 合并 sizing + hydraulics + sizing_spec 结果 */
+            result?: components["schemas"]["VesselCalculateResultPayload"];
         };
     };
     responses: never;
@@ -32001,12 +32463,47 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["app__api__v1__pipe__CalcChainResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_pipe_chain_result_api_v1_pipe_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__v1__pipe__CalcChainRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipeChainSaveResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
@@ -32071,12 +32568,47 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["app__api__v1__pump__CalcChainResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_pump_chain_result_api_v1_pump_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__v1__pump__CalcChainRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PumpChainSaveResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
@@ -33543,6 +34075,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_equipment_power_reference_api_v1_equipment_list__equipment_id__power_reference_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                equipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentPowerReferenceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipListResponse"];
+                };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
             422: {
@@ -35202,6 +35771,41 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__api__v1__vessel__CalculateResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_vessel_result_api_v1_vessel_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__v1__vessel__CalculateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -35237,6 +35841,41 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__api__v1__sep_equip__CalculateResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_sep_equip_result_api_v1_sep_equip_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__v1__sep_equip__CalculateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -35257,6 +35896,41 @@ export interface operations {
         };
     };
     calculate_psv_api_v1_psv_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__v1__psv__CalculateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__api__v1__psv__CalculateResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_psv_result_api_v1_psv_results_post: {
         parameters: {
             query?: never;
             header?: {
@@ -35467,6 +36141,41 @@ export interface operations {
         };
     };
     cv_calculate_api_v1_cv_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CvCalculateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CvCalculateResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cv_create_result_api_v1_cv_results_post: {
         parameters: {
             query?: never;
             header?: {
