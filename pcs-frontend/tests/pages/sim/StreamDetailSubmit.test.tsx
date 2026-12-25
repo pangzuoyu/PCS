@@ -48,6 +48,16 @@ const streamUiSchema = {
 const server = setupServer(
   http.get('/api/v1/streams/:stream_id', () => HttpResponse.json(current)),
   http.get('/api/v1/meta/ui-schema/stream', () => HttpResponse.json(streamUiSchema)),
+  http.get('/api/v1/streams/:stream_id/properties', () =>
+    HttpResponse.json({
+      stream_id: current.stream_id,
+      user_provided: {},
+      calculated: {},
+      effective: {},
+      conflict_resolutions: {},
+    }),
+  ),
+  http.get('/api/v1/streams/:stream_id/review-log', () => HttpResponse.json([])),
   http.post('/api/v1/streams/:stream_id/submit', ({ params }) => {
     const id = String(params['stream_id']);
     submitCalls.push(id);
