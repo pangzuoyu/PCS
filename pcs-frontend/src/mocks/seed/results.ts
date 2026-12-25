@@ -38,6 +38,7 @@ type Filtration = components['schemas']['FiltrationResultResponse'];
 type Flare = components['schemas']['FlareResultResponse'];
 type OpenChannel = components['schemas']['OpenChannelResultResponse'];
 type Psychro = components['schemas']['PsychroResultResponse'];
+type HeatingValue = components['schemas']['HeatingValueResultResponse'];
 type CostEst = components['schemas']['CostEstResultResponse'];
 
 const CREATED_AT = '2026-10-20T10:22:31Z';
@@ -279,6 +280,34 @@ export const seedPsychroResults: Psychro[] = [
     saturation_w_mg_sm3: 9.4,
     saturation_w_lb_per_mmscf: 0.79,
     saturation_T_c: 19.1,
+    created_at: CREATED_AT,
+    updated_at: UPDATED_AT,
+  },
+];
+
+export const seedHeatingValueResults: HeatingValue[] = [
+  {
+    id: '99999999-9999-9999-9999-999999999999',
+    project_id: MOCK_PROJECT_ID,
+    workspace_id: WORKSPACE_ID,
+    tag_number: 'HV-001',
+    standard_profile_code: 'GPSA_FIG_23_2',
+    calc_type: 'GAS_HEATING_VALUE',
+    sign_status: 'DRAFT',
+    record_hash: '6f8be3d73580a9bc',
+    excess_air_pct: 0,
+    feed_mw_kg_per_kmol: 18.4,
+    hhv_mj_per_sm3: 39.8,
+    hhv_btu_per_scf: 1067,
+    lhv_mj_per_sm3: 35.9,
+    lhv_btu_per_scf: 1006,
+    stoichiometric_air_sm3_per_sm3: 9.85,
+    flue_gas_sm3_per_sm3: 10.6,
+    flue_gas_composition: { CO2: 0.087, H2O: 0.173, SO2: 0, N2: 0.73, O2: 0 },
+    flue_gas_mw_kg_per_kmol: 27.6,
+    formula_ref: { '74-82-8': 'GPSA_23-2' },
+    input_json: { compositions: [{ cas: '74-82-8', mol_frac: 1.0 }], excess_air_pct: 0 },
+    output_json: {},
     created_at: CREATED_AT,
     updated_at: UPDATED_AT,
   },

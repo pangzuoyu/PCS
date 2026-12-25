@@ -166,9 +166,10 @@ def test_record_type_registry_count_is_10():
     （8 个来源模块里**唯一**此前没登记的 ⇒ 缺它 ⇒ `change-impact` 的
     `_load_record` 按类名找不到模型 ⇒ PSV 的 STALE 记录进不去）。
     **BEDD 导入批修订**：+BeddRevision → 24 类（BEDD / BOD 版本审批）。
+    **COMMON 热值保存批修订**：+HeatingValueResult → 25 类（气体热值保存/校审）。
     """
-    assert len(RECORD_TYPE_REGISTRY) == 24, (
-        f"REGISTRY 应 24 类（BEDD 导入批 +BeddRevision），"
+    assert len(RECORD_TYPE_REGISTRY) == 25, (
+        f"REGISTRY 应 25 类（COMMON 热值保存批 +HeatingValueResult），"
         f"实际 {len(RECORD_TYPE_REGISTRY)}: {list(RECORD_TYPE_REGISTRY.keys())}"
     )
 

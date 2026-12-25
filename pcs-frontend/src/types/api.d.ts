@@ -7492,6 +7492,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/common/heating-value/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Heating Value Result
+         * @description 保存气体热值计算结果（POST → 201）。
+         *
+         *     服务端按入参重新计算后落库并完成 record_hash / 血缘收口。
+         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
+         */
+        post: operations["create_heating_value_result_api_v1_common_heating_value_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/imports/proii/preview": {
         parameters: {
             query?: never;
@@ -14738,6 +14761,191 @@ export interface components {
             formula_ref: {
                 [key: string]: string;
             };
+        };
+        /**
+         * HeatingValueResultCreateRequest
+         * @description 保存气体热值计算结果请求（POST /common/heating-value/results）。
+         *
+         *     请求复用计算入参（compositions / excess_air_pct）；服务端按入参**重新计算**
+         *     后落库（结果值不由客户端提供），并写入 record_hash / 血缘。
+         */
+        HeatingValueResultCreateRequest: {
+            /**
+             * Compositions
+             * @description 组分列表；每项含 cas (CAS 注册号) + mol_frac (摩尔分数)
+             */
+            compositions: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Excess Air Pct
+             * @description 过量空气百分比（0 = 化学计量；默认 0.0）
+             * @default 0
+             */
+            excess_air_pct: number;
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID（FK → projects）
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID（业务隔离）
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Standard Profile Code
+             * @description 标准档（默认 GPSA_FIG_23_2）
+             * @default GPSA_FIG_23_2
+             */
+            standard_profile_code: string;
+            /**
+             * Calc Type
+             * @description 计算类型（默认 GAS_HEATING_VALUE）
+             * @default GAS_HEATING_VALUE
+             */
+            calc_type: string;
+            /**
+             * Sign Status
+             * @description 签审状态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+        };
+        /**
+         * HeatingValueResultResponse
+         * @description 气体热值结果响应（保存 / 后续校审共用）。
+         */
+        HeatingValueResultResponse: {
+            /**
+             * Id
+             * Format: uuid
+             * @description heating_value_results.heating_value_id（PK）
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Standard Profile Code
+             * @description 标准档
+             */
+            standard_profile_code: string;
+            /**
+             * Calc Type
+             * @description 计算类型
+             */
+            calc_type: string;
+            /**
+             * Excess Air Pct
+             * @description 过量空气百分比
+             */
+            excess_air_pct?: number | null;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Feed Mw Kg Per Kmol
+             * @description 进料平均分子量 kg/kmol
+             */
+            feed_mw_kg_per_kmol?: number | null;
+            /**
+             * Hhv Mj Per Sm3
+             * @description 高位热值 MJ/sm³
+             */
+            hhv_mj_per_sm3?: number | null;
+            /**
+             * Hhv Btu Per Scf
+             * @description 高位热值 BTU/SCF
+             */
+            hhv_btu_per_scf?: number | null;
+            /**
+             * Lhv Mj Per Sm3
+             * @description 低位热值 MJ/sm³
+             */
+            lhv_mj_per_sm3?: number | null;
+            /**
+             * Lhv Btu Per Scf
+             * @description 低位热值 BTU/SCF
+             */
+            lhv_btu_per_scf?: number | null;
+            /**
+             * Stoichiometric Air Sm3 Per Sm3
+             * @description 化学计量空气 sm³ 空气/sm³ 燃料
+             */
+            stoichiometric_air_sm3_per_sm3?: number | null;
+            /**
+             * Flue Gas Sm3 Per Sm3
+             * @description 完全燃烧烟气 sm³ 烟气/sm³ 燃料
+             */
+            flue_gas_sm3_per_sm3?: number | null;
+            /** @description 烟气体积分数（CO2 / H2O / SO2 / N2 / O2） */
+            flue_gas_composition?: components["schemas"]["FlueGasComposition"] | null;
+            /**
+             * Flue Gas Mw Kg Per Kmol
+             * @description 烟气平均分子量 kg/kmol
+             */
+            flue_gas_mw_kg_per_kmol?: number | null;
+            /**
+             * Formula Ref
+             * @description CAS → 数据来源标记
+             */
+            formula_ref?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Input Json
+             * @description 入参快照
+             */
+            input_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Output Json
+             * @description 出参快照
+             */
+            output_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
         };
         /**
          * HumidityRatioRequest
@@ -41245,6 +41453,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HeatingValueCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_heating_value_result_api_v1_common_heating_value_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeatingValueResultCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeatingValueResultResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

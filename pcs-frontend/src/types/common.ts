@@ -100,3 +100,9 @@ export type HeatingValueCalcRequest = components['schemas']['HeatingValueCalcReq
 
 /** 气体热值计算响应：HHV/LHV 双单位 + 化学计量空气 + 烟气组成/MW + formula_ref 溯源。 */
 export type HeatingValueCalcResponse = components['schemas']['HeatingValueCalcResponse'];
+
+/** POST /common/heating-value/results 请求：计算入参 + project/workspace/tag + 默认标准档/类型/状态。 */
+export type HeatingValueResultCreateRequest = components['schemas']['HeatingValueResultCreateRequest'];
+
+/** POST /common/heating-value/results 响应（201）：落库结果（含 id / record_hash / 计算结果）。 */
+export type HeatingValueResultResponse = components['schemas']['HeatingValueResultResponse'];

@@ -15,6 +15,8 @@ import type {
   ComponentProperty,
   HeatingValueCalcRequest,
   HeatingValueCalcResponse,
+  HeatingValueResultCreateRequest,
+  HeatingValueResultResponse,
   ToxicityClass,
 } from '../types/common';
 
@@ -25,6 +27,13 @@ export const commonCalcApi = {
   ): Promise<HeatingValueCalcResponse> =>
     api
       .post<HeatingValueCalcResponse>('/common/heating-value/calculate', req)
+      .then((r) => r.data),
+  /**POST /api/v1/common/heating-value/results（保存气体热值结果，201）。*/
+  saveHeatingValueResult: (
+    req: HeatingValueResultCreateRequest,
+  ): Promise<HeatingValueResultResponse> =>
+    api
+      .post<HeatingValueResultResponse>('/common/heating-value/results', req)
       .then((r) => r.data),
 };
 

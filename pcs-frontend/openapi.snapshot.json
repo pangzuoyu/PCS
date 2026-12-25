@@ -24512,6 +24512,66 @@
         }
       }
     },
+    "/api/v1/common/heating-value/results": {
+      "post": {
+        "tags": [
+          "common"
+        ],
+        "summary": "Create Heating Value Result",
+        "description": "保存气体热值计算结果（POST → 201）。\n\n服务端按入参重新计算后落库并完成 record_hash / 血缘收口。\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。",
+        "operationId": "create_heating_value_result_api_v1_common_heating_value_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeatingValueResultCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeatingValueResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/imports/proii/preview": {
       "post": {
         "tags": [
@@ -38820,6 +38880,324 @@
         ],
         "title": "HeatingValueCalcResponse",
         "description": "气体热值计算响应（C-06 / spec §3.2.3.6）。\n\n业务（GPSA FIG. 23-2 + API 5B6 公式法）：\n\n- ``feed_mw_kg_per_kmol`` 进料平均分子量（kg/kmol）；\n- ``hhv_mj_per_sm3`` 高位热值（MJ/sm³，60°F 14.696 psia 标准条件）；\n- ``hhv_btu_per_scf`` 高位热值（BTU/SCF，与 sm³ 同基准条件）；\n- ``lhv_mj_per_sm3`` / ``lhv_btu_per_scf`` 同上 LHV 版；\n- ``stoichiometric_air_sm3_per_sm3`` 化学计量空气（sm³ 空气 / sm³ 燃料）；\n- ``flue_gas_sm3_per_sm3`` 完全燃烧烟气（sm³ 烟气 / sm³ 燃料）；\n- ``flue_gas_composition`` 烟气体积分数 dict（CO2 / H2O / SO2 / N2 / O2）；\n- ``flue_gas_mw_kg_per_kmol`` 烟气平均分子量；\n- ``formula_ref`` CAS → 数据来源标记（GPSA FIG. 23-2 / API 5B6 / MENDELEEV_FALLBACK）。"
+      },
+      "HeatingValueResultCreateRequest": {
+        "properties": {
+          "compositions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Compositions",
+            "description": "组分列表；每项含 cas (CAS 注册号) + mol_frac (摩尔分数)"
+          },
+          "excess_air_pct": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Excess Air Pct",
+            "description": "过量空气百分比（0 = 化学计量；默认 0.0）",
+            "default": 0.0
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID（FK → projects）"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID（业务隔离）"
+          },
+          "tag_number": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Tag Number",
+            "description": "位号（项目内唯一）"
+          },
+          "standard_profile_code": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Standard Profile Code",
+            "description": "标准档（默认 GPSA_FIG_23_2）",
+            "default": "GPSA_FIG_23_2"
+          },
+          "calc_type": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Calc Type",
+            "description": "计算类型（默认 GAS_HEATING_VALUE）",
+            "default": "GAS_HEATING_VALUE"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态（默认 DRAFT）",
+            "default": "DRAFT"
+          }
+        },
+        "type": "object",
+        "required": [
+          "compositions",
+          "project_id",
+          "workspace_id",
+          "tag_number"
+        ],
+        "title": "HeatingValueResultCreateRequest",
+        "description": "保存气体热值计算结果请求（POST /common/heating-value/results）。\n\n请求复用计算入参（compositions / excess_air_pct）；服务端按入参**重新计算**\n后落库（结果值不由客户端提供），并写入 record_hash / 血缘。"
+      },
+      "HeatingValueResultResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "heating_value_results.heating_value_id（PK）"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "title": "Tag Number",
+            "description": "位号"
+          },
+          "standard_profile_code": {
+            "type": "string",
+            "title": "Standard Profile Code",
+            "description": "标准档"
+          },
+          "calc_type": {
+            "type": "string",
+            "title": "Calc Type",
+            "description": "计算类型"
+          },
+          "excess_air_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excess Air Pct",
+            "description": "过量空气百分比"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash",
+            "description": "record_hash（16 hex）"
+          },
+          "feed_mw_kg_per_kmol": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feed Mw Kg Per Kmol",
+            "description": "进料平均分子量 kg/kmol"
+          },
+          "hhv_mj_per_sm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hhv Mj Per Sm3",
+            "description": "高位热值 MJ/sm³"
+          },
+          "hhv_btu_per_scf": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hhv Btu Per Scf",
+            "description": "高位热值 BTU/SCF"
+          },
+          "lhv_mj_per_sm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lhv Mj Per Sm3",
+            "description": "低位热值 MJ/sm³"
+          },
+          "lhv_btu_per_scf": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lhv Btu Per Scf",
+            "description": "低位热值 BTU/SCF"
+          },
+          "stoichiometric_air_sm3_per_sm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stoichiometric Air Sm3 Per Sm3",
+            "description": "化学计量空气 sm³ 空气/sm³ 燃料"
+          },
+          "flue_gas_sm3_per_sm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flue Gas Sm3 Per Sm3",
+            "description": "完全燃烧烟气 sm³ 烟气/sm³ 燃料"
+          },
+          "flue_gas_composition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlueGasComposition"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "烟气体积分数（CO2 / H2O / SO2 / N2 / O2）"
+          },
+          "flue_gas_mw_kg_per_kmol": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flue Gas Mw Kg Per Kmol",
+            "description": "烟气平均分子量 kg/kmol"
+          },
+          "formula_ref": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Ref",
+            "description": "CAS → 数据来源标记"
+          },
+          "input_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Json",
+            "description": "入参快照"
+          },
+          "output_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Json",
+            "description": "出参快照"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "创建时间"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "更新时间"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "standard_profile_code",
+          "calc_type",
+          "sign_status",
+          "created_at"
+        ],
+        "title": "HeatingValueResultResponse",
+        "description": "气体热值结果响应（保存 / 后续校审共用）。"
       },
       "HumidityRatioRequest": {
         "properties": {

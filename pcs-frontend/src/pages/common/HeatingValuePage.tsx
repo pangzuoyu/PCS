@@ -15,7 +15,9 @@ import {
   Card,
   Col,
   Form,
+  Input,
   InputNumber,
+  message,
   Row,
   Select,
   Space,
@@ -28,9 +30,12 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { commonCalcApi } from '../../api/common';
+import { recordActionsApi } from '../../api/recordActions';
+import { useProjectScope } from '../../hooks/useProjectScope';
 import type {
   HeatingValueCalcRequest,
   HeatingValueCalcResponse,
+  HeatingValueResultCreateRequest,
 } from '../../types/common';
 
 /**后端 PcsError envelope 解析（与 VesselComputePage 同模式）。*/
@@ -52,12 +57,27 @@ function coerceNum(v: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+interface CalcContext {
+  request: HeatingValueCalcRequest;
+  result: HeatingValueCalcResponse;
+}
+
 interface Props {
   /**可选：父组件注入时优先用（测试注入）；未注入则走 commonCalcApi。*/
   onCalculate?: (
     req: HeatingValueCalcRequest,
   ) => HeatingValueCalcResponse | undefined;
+  /**
+   * 可选：**项目 id 注入**（测试用；与 `onCalculate` 同模式）。
+   * 不注入 ⇒ 取顶栏当前项目（`useProjectScope`）。
+   */
+  projectId?: string | null;
+  /**可选：**工作区 id 注入**（测试用）；不注入 ⇒ 取顶栏当前工作区。*/
+  workspaceId?: string | null;
 }
+
+/** 位号默认值（保存结果时必填，用户可改）。*/
+const DEFAULT_TAG_NUMBER = 'HV-01';
 
 /**典型天然气默认行（甲烷 90 + 乙烷 5 + 丙烷 3 + CO₂ 2；GPSA 对账基准工况）。*/
 const DEFAULT_COMPOSITIONS = [
@@ -86,12 +106,36 @@ const FLUE_GAS_LABELS: Record<string, string> = {
   O2: 'O₂',
 };
 
-export function HeatingValuePage({ onCalculate: onCalculateProp }: Props): JSX.Element {
+export function HeatingValuePage({
+  onCalculate: onCalculateProp,
+  projectId: projectIdProp,
+  workspaceId: workspaceIdProp,
+}: Props): JSX.Element {
   const [compositions, setCompositions] = useState(DEFAULT_COMPOSITIONS);
   const [excessAirPct, setExcessAirPct] = useState(0);
   const [result, setResult] = useState<HeatingValueCalcResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
+  const [tagNumber, setTagNumber] = useState(DEFAULT_TAG_NUMBER);
+  const [calcContext, setCalcContext] = useState<CalcContext | null>(null);
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    recordHash: string;
+    tag: string;
+    status: 'DRAFT' | 'IN_APPROVAL';
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const scope = useProjectScope();
+  const effectiveProjectId = projectIdProp ?? scope.projectId;
+  const effectiveWorkspaceId = workspaceIdProp ?? scope.workspaceId;
+
+  const clearResult = () => {
+    setResult(null);
+    setCalcContext(null);
+    setSavedInfo(null);
+  };
 
   const setRow = (i: number, patch: Partial<{ cas: string; mol_frac: number }>) => {
     setCompositions((rows) => rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
@@ -103,7 +147,7 @@ export function HeatingValuePage({ onCalculate: onCalculateProp }: Props): JSX.E
     );
     if (valid.length === 0) {
       setError('请至少填写 1 行有效组分（CAS + 摩尔分数 > 0）');
-      setResult(null);
+      clearResult();
       return;
     }
     setError(null);
@@ -118,16 +162,81 @@ export function HeatingValuePage({ onCalculate: onCalculateProp }: Props): JSX.E
         : await commonCalcApi.calculateHeatingValue(req);
       if (!r) {
         setError('计算失败：返回空');
-        setResult(null);
+        clearResult();
         return;
       }
       setResult(r);
+      setCalcContext({ request: req, result: r });
+      setSavedInfo(null);
     } catch (err: unknown) {
       const env = extractPcsError(err);
       setError(env.message ?? '计算失败');
-      setResult(null);
+      clearResult();
     } finally {
       setCalculating(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (savedInfo) return savedInfo;
+    if (!calcContext) return null;
+    if (!effectiveProjectId || !effectiveWorkspaceId) {
+      setError('请先选择项目和工作区，再保存计算结果');
+      return null;
+    }
+    const tag = tagNumber.trim();
+    if (!tag) {
+      setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const req: HeatingValueResultCreateRequest = {
+        project_id: effectiveProjectId,
+        workspace_id: effectiveWorkspaceId,
+        tag_number: tag,
+        standard_profile_code: 'GPSA_FIG_23_2',
+        calc_type: 'GAS_HEATING_VALUE',
+        sign_status: 'DRAFT',
+        compositions: calcContext.request.compositions,
+        excess_air_pct: calcContext.request.excess_air_pct,
+      };
+      const saved = await commonCalcApi.saveHeatingValueResult(req);
+      const info = {
+        id: saved.id,
+        recordHash: saved.record_hash ?? '',
+        tag: saved.tag_number,
+        status: 'DRAFT' as const,
+      };
+      setSavedInfo(info);
+      message.success('计算结果已保存');
+      return info;
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '保存失败');
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!calcContext) return;
+    if (savedInfo?.status === 'IN_APPROVAL') return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const info = await handleSave();
+      if (!info) return;
+      await recordActionsApi.submitApproval('HeatingValueResult', info.id);
+      setSavedInfo({ ...info, status: 'IN_APPROVAL' });
+      message.success('已提交校审');
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '提交校审失败');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -144,14 +253,47 @@ export function HeatingValuePage({ onCalculate: onCalculateProp }: Props): JSX.E
       <PageHeader
         title="COMMON 气体热值"
         actions={
-          <Button
-            type="primary"
-            data-testid="heating-value-calculate"
-            onClick={handleCalculate}
-            loading={calculating}
-          >
-            计算
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              data-testid="heating-value-calculate"
+              onClick={handleCalculate}
+              loading={calculating}
+            >
+              计算
+            </Button>
+            <Button
+              data-testid="heating-value-save"
+              onClick={() => void handleSave()}
+              loading={saving}
+              disabled={
+                !result || !calcContext || Boolean(savedInfo) || submitting
+              }
+            >
+              保存
+            </Button>
+            <Button
+              data-testid="heating-value-submit-review"
+              onClick={() => void handleSubmitReview()}
+              loading={submitting}
+              disabled={
+                !result ||
+                !calcContext ||
+                savedInfo?.status === 'IN_APPROVAL' ||
+                saving
+              }
+            >
+              提交校审
+            </Button>
+            {savedInfo && (
+              <Tag
+                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'green'}
+                data-testid="heating-value-save-status"
+              >
+                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+              </Tag>
+            )}
+          </Space>
         }
       />
 
@@ -211,6 +353,17 @@ export function HeatingValuePage({ onCalculate: onCalculateProp }: Props): JSX.E
                   step={10}
                   style={{ width: '100%' }}
                   onChange={(v) => setExcessAirPct(v ?? 0)}
+                />
+              </Form.Item>
+              <Form.Item
+                label="位号（保存结果时必填，同一项目内唯一）"
+                style={{ marginTop: 12, marginBottom: 4 }}
+              >
+                <Input
+                  data-testid="heating-value-tag"
+                  value={tagNumber}
+                  onChange={(e) => setTagNumber(e.target.value)}
+                  placeholder={DEFAULT_TAG_NUMBER}
                 />
               </Form.Item>
               <Typography.Text type="secondary">
@@ -313,6 +466,16 @@ export function HeatingValuePage({ onCalculate: onCalculateProp }: Props): JSX.E
                     </Tag>
                   ))}
                 </div>
+                {savedInfo && (
+                  <Typography.Text
+                    type="secondary"
+                    style={{ display: 'block', marginTop: 12 }}
+                    data-testid="heating-value-saved-info"
+                  >
+                    已保存记录：{savedInfo.tag}（id={savedInfo.id}
+                    {savedInfo.recordHash ? `，hash=${savedInfo.recordHash}` : ''}）
+                  </Typography.Text>
+                )}
               </>
             ) : (
               !error && <Typography.Text type="secondary">填写组分后点击「计算」。</Typography.Text>

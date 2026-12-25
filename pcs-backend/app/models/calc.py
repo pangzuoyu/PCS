@@ -1200,6 +1200,86 @@ class PsychroResult(TaggedRecordMixin, RecordMixin, Base):
     )
 
 
+
+class HeatingValueResult(TaggedRecordMixin, RecordMixin, Base):
+    """COMMON 气体热值计算结果（heating_value_results 表）。
+
+    业务：GPSA FIG. 23-2 + API 5B6 公式法（C-06 / SPEC §3.2.3.6）。
+    与 ``CommonService.calculate_gas_heating_value`` 输出一一对应；
+    保存时由服务端按 compositions 重算后落库（客户端不得伪造结果）。
+
+    RECORD_TYPE_REGISTRY 注册键 = "HeatingValueResult"（送审/审批复用 9 态工作流）。
+    """
+
+    __tablename__ = "heating_value_results"
+    heating_value_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    hash_snapshot: Mapped[str | None] = mapped_column(
+        String(64),
+        comment="CIA 扫描基线快照（内容哈希 compute_content_hash；无血缘模块用，TODO-336）",
+    )
+    # 溯源
+    standard_profile_code: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="GPSA_FIG_23_2",
+        comment="标准档（默认 GPSA_FIG_23_2；C-07 String(16) 锁定）",
+    )
+    calc_type: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="GAS_HEATING_VALUE",
+        comment="计算类型（GAS_HEATING_VALUE）",
+    )
+    excess_air_pct: Mapped[float | None] = mapped_column(
+        Float, comment="过量空气百分比（0 = 化学计量）"
+    )
+    # 结果（平铺字段，对应 HeatingValueResult dataclass）
+    feed_mw_kg_per_kmol: Mapped[float | None] = mapped_column(
+        Float, comment="进料平均分子量 kg/kmol"
+    )
+    hhv_mj_per_sm3: Mapped[float | None] = mapped_column(
+        Float, comment="高位热值 MJ/sm³"
+    )
+    hhv_btu_per_scf: Mapped[float | None] = mapped_column(
+        Float, comment="高位热值 BTU/SCF"
+    )
+    lhv_mj_per_sm3: Mapped[float | None] = mapped_column(
+        Float, comment="低位热值 MJ/sm³"
+    )
+    lhv_btu_per_scf: Mapped[float | None] = mapped_column(
+        Float, comment="低位热值 BTU/SCF"
+    )
+    stoichiometric_air_sm3_per_sm3: Mapped[float | None] = mapped_column(
+        Float, comment="化学计量空气 sm³ 空气/sm³ 燃料"
+    )
+    flue_gas_sm3_per_sm3: Mapped[float | None] = mapped_column(
+        Float, comment="完全燃烧烟气 sm³ 烟气/sm³ 燃料"
+    )
+    flue_gas_mw_kg_per_kmol: Mapped[float | None] = mapped_column(
+        Float, comment="烟气平均分子量 kg/kmol"
+    )
+    # JSONB
+    flue_gas_composition: Mapped[dict | None] = mapped_column(
+        JSONB, comment="烟气体积分数（CO2/H2O/SO2/N2/O2）"
+    )
+    formula_ref: Mapped[dict | None] = mapped_column(
+        JSONB, comment="CAS → 数据来源标记"
+    )
+    input_json: Mapped[dict | None] = mapped_column(JSONB, comment="入参（compositions/excess_air_pct）")
+    output_json: Mapped[dict | None] = mapped_column(JSONB, comment="出参（计算结果完整快照）")
+
+    __table_args__ = (
+        Index("ix_heating_value_results_created_at", "created_at"),
+        UniqueConstraint(
+            "project_id",
+            "tag_number",
+            name="uq_heating_value_results_tag_per_project",
+        ),
+    )
+
+
 class OpenChannelResult(TaggedRecordMixin, Base):
     """明渠流计算结果（open_channel_results 表，P6-3 Task 30 扩展）。
 

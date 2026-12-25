@@ -28,6 +28,7 @@ import {
   seedFlareResults,
   seedOpenChannelResults,
   seedPsychroResults,
+  seedHeatingValueResults,
 } from './seed/results';
 import { resetProjectTemplateMocks } from './projectTemplates';
 import { resetConfigAssetMocks } from './configAssets';
@@ -37,6 +38,7 @@ type Filtration = components['schemas']['FiltrationResultResponse'];
 type Flare = components['schemas']['FlareResultResponse'];
 type OpenChannel = components['schemas']['OpenChannelResultResponse'];
 type Psychro = components['schemas']['PsychroResultResponse'];
+type HeatingValue = components['schemas']['HeatingValueResultResponse'];
 type CostEst = components['schemas']['CostEstResultResponse'];
 
 /**
@@ -59,6 +61,7 @@ export const flareResultStore: Flare[] = [...seedFlareResults];
 export const openChannelResultStore: OpenChannel[] = [...seedOpenChannelResults];
 export const psychroResultStore: Psychro[] = [...seedPsychroResults];
 export const costEstResultStore: CostEst[] = [...seedCostEstResults];
+export const heatingValueResultStore: HeatingValue[] = [...seedHeatingValueResults];
 
 /** 复位所有 mock store（每个测试之后调 ⇒ ⇒ ⇒ 跨用例污染归零）。 */
 export function resetMockStores(): void {
@@ -80,4 +83,6 @@ export function resetMockStores(): void {
   psychroResultStore.push(...seedPsychroResults);
   costEstResultStore.length = 0;
   costEstResultStore.push(...seedCostEstResults);
+  heatingValueResultStore.length = 0;
+  heatingValueResultStore.push(...seedHeatingValueResults);
 }

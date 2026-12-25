@@ -16,18 +16,29 @@ from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error as _to_http
+from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.db.session import get_db  # noqa: F401  预留项目级 DB 注入位
+from app.core.enums import RecordSignStatus9
+from app.core.errors import PcsError as CorePcsError
+from app.db.session import get_db
 from app.schemas.common import (
     AllowableStressResult,
     HeatingValueCalcRequest,
     HeatingValueCalcResponse,
+    HeatingValueResultCreateRequest,
+    HeatingValueResultResponse,
     MaterialDetail,
     MaterialSearchResult,
     SafetyResult,
 )
 from app.services.common_service import CommonService
+from app.services.heating_value_persist_service import (
+    HeatingValuePersistInputError,
+    save_heating_value_result,
+)
 
 router = APIRouter(prefix="/common", tags=["common"])
 
@@ -100,3 +111,57 @@ async def calculate_heating_value(
         payload.excess_air_pct,
     )
     return HeatingValueCalcResponse(**asdict(result))
+
+
+@router.post(
+    "/heating-value/results",
+    response_model=HeatingValueResultResponse,
+    status_code=201,
+)
+async def create_heating_value_result(
+    req: HeatingValueResultCreateRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> HeatingValueResultResponse:
+    """保存气体热值计算结果（POST → 201）。
+
+    服务端按入参重新计算后落库并完成 record_hash / 血缘收口。
+    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
+    """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db,
+        user_id=user.user_id,
+        project_id=req.project_id,
+        actor_roles=list(user.roles),
+    )
+    try:
+        sign_status_enum = RecordSignStatus9(req.sign_status)
+    except ValueError as e:
+        raise _to_http(
+            CorePcsError(
+                code="HEATING_VALUE_RESULT_SIGN_STATUS_INVALID",
+                message=f"sign_status={req.sign_status!r} 非法：{e}",
+                status=422,
+            )
+        ) from e
+    actor_id = getattr(user, "id", None) or getattr(user, "user_id", None)
+    try:
+        record = await save_heating_value_result(
+            db,
+            project_id=req.project_id,
+            workspace_id=req.workspace_id,
+            tag_number=req.tag_number,
+            standard_profile_code=req.standard_profile_code,
+            calc_type=req.calc_type,
+            compositions=req.compositions,
+            excess_air_pct=req.excess_air_pct,
+            sign_status=sign_status_enum,
+            created_by=actor_id,
+        )
+    except HeatingValuePersistInputError as e:
+        raise _to_http(
+            CorePcsError(code=e.code, message=e.message, status=422)
+        ) from e
+
+    return HeatingValueResultResponse.model_validate(record, from_attributes=True)

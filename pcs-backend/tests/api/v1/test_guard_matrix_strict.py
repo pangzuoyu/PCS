@@ -122,6 +122,7 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/checklist/projects/{project_id}/seed"),
         ("POST", "/cool-tower/heat-load-aggregator"),
         ("POST", "/cool-tower/merkel"),
+        ("POST", "/common/heating-value/results"),
         ("POST", "/cool-tower/results"),
         ("POST", "/filtration/ergun/calculate"),
         ("POST", "/filtration/results"),

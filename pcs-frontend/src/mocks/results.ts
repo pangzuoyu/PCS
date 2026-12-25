@@ -47,6 +47,7 @@ import {
   seedFlareResults,
   seedOpenChannelResults,
   seedPsychroResults,
+  seedHeatingValueResults,
 } from './seed/results';
 import {
   costEstResultStore,
@@ -54,6 +55,7 @@ import {
   flareResultStore,
   openChannelResultStore,
   psychroResultStore,
+  heatingValueResultStore,
 } from './store';
 
 /** 一行结果记录（契约形状 ⇒ 运行期按 dict 读写）。 */
@@ -123,6 +125,23 @@ const SPECS: ResultModuleSpec[] = [
     inputErrorCode: 'FLARE_PERSIST_INPUT_ERROR',
     requireBusinessField: true,
     signStatusErrorCode: 'FLARE_RESULT_SIGN_STATUS_INVALID',
+    mixinKeys: MIXIN_KEYS,
+  },
+  {
+    path: '/api/v1/common/heating-value/results',
+    store: heatingValueResultStore,
+    template: seedHeatingValueResults[0],
+    idField: 'id',
+    idPrefix: 'hv00001',
+    required: ['project_id', 'workspace_id', 'tag_number', 'calc_type'],
+    defaults: {
+      standard_profile_code: 'GPSA_FIG_23_2',
+      calc_type: 'GAS_HEATING_VALUE',
+      sign_status: 'DRAFT',
+    },
+    inputErrorCode: 'HEATING_VALUE_PERSIST_INPUT_ERROR',
+    requireBusinessField: true,
+    signStatusErrorCode: 'HEATING_VALUE_RESULT_SIGN_STATUS_INVALID',
     mixinKeys: MIXIN_KEYS,
   },
   {

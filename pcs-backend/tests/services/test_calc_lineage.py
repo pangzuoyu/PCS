@@ -82,6 +82,7 @@ def test_registry_contains_all_calc_record_types() -> None:
     8 个来源模块里唯一此前没登记的 ⇒ ⇒ ⇒ 缺它 ⇒ ⇒ ⇒ `change-impact`
     的 `_load_record` 按类名找不到模型 ⇒ ⇒ ⇒ PSV 记录进不去）。
     BEDD 导入批扩展为 24 类（+BeddRevision —— BEDD / BOD 版本审批）。
+    COMMON 热值保存批扩展为 25 类（+HeatingValueResult —— 气体热值结果保存）。
     """
     assert set(RECORD_TYPE_REGISTRY) == {
         "PipingResult",
@@ -120,6 +121,8 @@ def test_registry_contains_all_calc_record_types() -> None:
         "PsvResult",
         # BEDD 导入批新增：BEDD / BOD 版本审批
         "BeddRevision",
+        # COMMON 热值保存批新增：气体热值结果保存
+        "HeatingValueResult",
     }
 
 

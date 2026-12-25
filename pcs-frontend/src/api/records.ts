@@ -44,7 +44,7 @@ export type EditableRecordType = (typeof EDITABLE_RECORD_TYPES)[number];
  * ⇒ ⇒ **不要**把 `PmsItem` 加进 `EDITABLE_RECORD_TYPES` ⇒ ⇒ 那个清单
  * 会被 `/locks` 校验 ⇒ ⇒ 加错 ⇒ ⇒ 后端 404。
  */
-export type RecordActionModule = EditableRecordType | 'PmsItem' | 'BeddRevision' | 'FlashResult';
+export type RecordActionModule = EditableRecordType | 'PmsItem' | 'BeddRevision' | 'FlashResult' | 'HeatingValueResult';
 
 /**
  * 并发基线（SPEC §6.21 P9A-LCK-006）。

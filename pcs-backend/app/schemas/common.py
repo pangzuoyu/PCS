@@ -5,7 +5,10 @@ ESTIMATED（估算值）/ REFERENCE（标准规范值：ASME B31.3 Table A-1 / �
 """
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+import uuid
+from datetime import datetime
+
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 from app.schemas.payload_base import PayloadBase
 
@@ -167,3 +170,76 @@ class HeatingValueCalcResponse(BaseModel):
         ...,
         description="CAS → 数据来源标记；GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK",
     )
+
+
+class HeatingValueResultCreateRequest(HeatingValueCalcRequest):
+    """保存气体热值计算结果请求（POST /common/heating-value/results）。
+
+    请求复用计算入参（compositions / excess_air_pct）；服务端按入参**重新计算**
+    后落库（结果值不由客户端提供），并写入 record_hash / 血缘。
+    """
+
+    project_id: uuid.UUID = Field(..., description="项目 ID（FK → projects）")
+    workspace_id: uuid.UUID = Field(..., description="工作区 ID（业务隔离）")
+    tag_number: str = Field(
+        ..., min_length=1, max_length=50, description="位号（项目内唯一）"
+    )
+    standard_profile_code: str = Field(
+        "GPSA_FIG_23_2",
+        min_length=1,
+        max_length=16,
+        description="标准档（默认 GPSA_FIG_23_2）",
+    )
+    calc_type: str = Field(
+        "GAS_HEATING_VALUE",
+        min_length=1,
+        max_length=32,
+        description="计算类型（默认 GAS_HEATING_VALUE）",
+    )
+    sign_status: str = Field("DRAFT", description="签审状态（默认 DRAFT）")
+
+
+class HeatingValueResultResponse(BaseModel):
+    """气体热值结果响应（保存 / 后续校审共用）。"""
+
+    model_config = ConfigDict(
+        from_attributes=True, populate_by_name=True, extra="ignore"
+    )
+
+    id: uuid.UUID = Field(
+        ...,
+        validation_alias=AliasChoices("id", "heating_value_id"),
+        description="heating_value_results.heating_value_id（PK）",
+    )
+    project_id: uuid.UUID = Field(..., description="项目 ID")
+    workspace_id: uuid.UUID = Field(..., description="工作区 ID")
+    tag_number: str = Field(..., description="位号")
+    standard_profile_code: str = Field(..., description="标准档")
+    calc_type: str = Field(..., description="计算类型")
+    excess_air_pct: float | None = Field(None, description="过量空气百分比")
+    sign_status: str = Field(..., description="签审状态 9 态")
+    record_hash: str | None = Field(
+        None, description="record_hash（16 hex）"
+    )
+    feed_mw_kg_per_kmol: float | None = Field(None, description="进料平均分子量 kg/kmol")
+    hhv_mj_per_sm3: float | None = Field(None, description="高位热值 MJ/sm³")
+    hhv_btu_per_scf: float | None = Field(None, description="高位热值 BTU/SCF")
+    lhv_mj_per_sm3: float | None = Field(None, description="低位热值 MJ/sm³")
+    lhv_btu_per_scf: float | None = Field(None, description="低位热值 BTU/SCF")
+    stoichiometric_air_sm3_per_sm3: float | None = Field(
+        None, description="化学计量空气 sm³ 空气/sm³ 燃料"
+    )
+    flue_gas_sm3_per_sm3: float | None = Field(
+        None, description="完全燃烧烟气 sm³ 烟气/sm³ 燃料"
+    )
+    flue_gas_composition: FlueGasComposition | None = Field(
+        None, description="烟气体积分数（CO2 / H2O / SO2 / N2 / O2）"
+    )
+    flue_gas_mw_kg_per_kmol: float | None = Field(None, description="烟气平均分子量 kg/kmol")
+    formula_ref: dict[str, str] | None = Field(
+        None, description="CAS → 数据来源标记"
+    )
+    input_json: dict | None = Field(None, description="入参快照")
+    output_json: dict | None = Field(None, description="出参快照")
+    created_at: datetime = Field(..., description="创建时间")
+    updated_at: datetime | None = Field(None, description="更新时间")

@@ -6,6 +6,7 @@ ACL：读（DESIGNER + PROCESS_CONTROLLER + SYSTEM_ADMIN），无写操作。
 from __future__ import annotations
 
 import math
+import uuid
 
 import pytest
 
@@ -195,3 +196,135 @@ def test_common_service_allowable_stress_interp():
     result = CommonService.allowable_stress("A106-GrB", 250)
     assert "stress_mpa" in result
     assert result["interpolated"] is True
+
+
+# ---------------------------------------------------------------------------
+# 气体热值结果保存（POST /common/heating-value/results）
+# ---------------------------------------------------------------------------
+
+
+def _heating_value_result_body(
+    project_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    **overrides,
+) -> dict:
+    body = {
+        "project_id": str(project_id),
+        "workspace_id": str(workspace_id),
+        "tag_number": "HV-API-001",
+        "standard_profile_code": "GPSA_FIG_23_2",
+        "calc_type": "GAS_HEATING_VALUE",
+        "sign_status": "DRAFT",
+        "compositions": [{"cas": "74-82-8", "mol_frac": 1.0}],
+        "excess_air_pct": 0.0,
+    }
+    body.update(overrides)
+    return body
+
+
+async def test_save_heating_value_result_201(
+    strict_client, sample_user_token, make_granted_project
+):
+    """保存气体热值结果 → 201 + 结果字段 + record_hash 16 hex。"""
+    proj = await make_granted_project()
+    body = _heating_value_result_body(proj.project_id, proj.workspace_id)
+    r = await strict_client.post(
+        "/api/v1/common/heating-value/results",
+        json=body,
+        headers=_auth(sample_user_token),
+    )
+    assert r.status_code == 201, r.text
+    data = r.json()
+    assert data["id"]
+    assert data["project_id"] == str(proj.project_id)
+    assert data["workspace_id"] == str(proj.workspace_id)
+    assert data["tag_number"] == "HV-API-001"
+    assert data["sign_status"] == "DRAFT"
+    assert data["record_hash"] and len(data["record_hash"]) == 16
+    assert data["feed_mw_kg_per_kmol"] == pytest.approx(16.043, rel=1e-3)
+    assert data["hhv_mj_per_sm3"] > 0
+    assert data["flue_gas_composition"] is not None
+    assert data["formula_ref"]
+    assert data["input_json"]["compositions"] == body["compositions"]
+
+
+async def test_save_heating_value_result_invalid_sign_status_422(
+    strict_client, sample_user_token, make_granted_project
+):
+    """非法 sign_status → 422 统一错误码。"""
+    proj = await make_granted_project()
+    body = _heating_value_result_body(
+        proj.project_id, proj.workspace_id, sign_status="NOT_A_STATUS"
+    )
+    r = await strict_client.post(
+        "/api/v1/common/heating-value/results",
+        json=body,
+        headers=_auth(sample_user_token),
+    )
+    assert r.status_code == 422, r.text
+    assert r.json().get("code") == "HEATING_VALUE_RESULT_SIGN_STATUS_INVALID"
+
+
+async def test_save_heating_value_result_blank_tag_422(
+    strict_client, sample_user_token, make_granted_project
+):
+    """空白 tag_number → 422（service 层校验）。"""
+    proj = await make_granted_project()
+    body = _heating_value_result_body(
+        proj.project_id, proj.workspace_id, tag_number="   "
+    )
+    r = await strict_client.post(
+        "/api/v1/common/heating-value/results",
+        json=body,
+        headers=_auth(sample_user_token),
+    )
+    assert r.status_code == 422, r.text
+
+
+async def test_save_heating_value_result_cross_project_404(
+    strict_client, sample_user_token, make_granted_project
+):
+    """未授权项目 → 404（与不存在同形）。"""
+    await make_granted_project()
+    body = _heating_value_result_body(uuid.uuid4(), uuid.uuid4())
+    r = await strict_client.post(
+        "/api/v1/common/heating-value/results",
+        json=body,
+        headers=_auth(sample_user_token),
+    )
+    assert r.status_code == 404, r.text
+
+
+async def test_save_heating_value_result_unauthenticated(strict_client):
+    """缺 auth → 401/403。"""
+    body = _heating_value_result_body(uuid.uuid4(), uuid.uuid4())
+    r = await strict_client.post(
+        "/api/v1/common/heating-value/results", json=body
+    )
+    assert r.status_code in (401, 403), r.text
+
+
+async def test_save_heating_value_result_invalid_composition_no_write(
+    strict_client, sample_user_token, make_granted_project, db_session
+):
+    """未知 CAS → 404（计算异常）且不落库。"""
+    from sqlalchemy import func, select
+
+    from app.models.calc import HeatingValueResult as HeatingValueResultORM
+
+    proj = await make_granted_project()
+    body = _heating_value_result_body(
+        proj.project_id,
+        proj.workspace_id,
+        compositions=[{"cas": "0000-00-0", "mol_frac": 1.0}],
+    )
+    r = await strict_client.post(
+        "/api/v1/common/heating-value/results",
+        json=body,
+        headers=_auth(sample_user_token),
+    )
+    assert r.status_code == 404, r.text
+    count = await db_session.scalar(
+        select(func.count()).select_from(HeatingValueResultORM)
+    )
+    assert count == 0
