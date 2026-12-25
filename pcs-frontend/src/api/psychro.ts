@@ -10,6 +10,8 @@
 */
 import { api } from './client';
 import type {
+  PsychroResultCreateRequest,
+  PsychroResultResponse,
   SaturationWaterContentRequest,
   SaturationWaterContentResponse,
 } from '../types/psychro';
@@ -25,4 +27,9 @@ export const psychroApi = {
         req,
       )
       .then((r) => r.data),
+  /**POST /psychro/results（保存饱和水含量计算结果，201）。*/
+  saveSaturationWaterContent: (
+    req: PsychroResultCreateRequest,
+  ): Promise<PsychroResultResponse> =>
+    api.post<PsychroResultResponse>('/psychro/results', req).then((r) => r.data),
 };

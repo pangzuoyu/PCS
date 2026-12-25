@@ -22,8 +22,11 @@ import {
   Checkbox,
   Col,
   Form,
+  Input,
   InputNumber,
+  message,
   Row,
+  Space,
   Statistic,
   Tag,
   Typography,
@@ -31,8 +34,10 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { psychroApi } from '../../api/psychro';
+import { recordActionsApi } from '../../api/recordActions';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import type {
+  PsychroResultCreateRequest,
   SaturationWaterContentRequest,
   SaturationWaterContentResponse,
 } from '../../types/psychro';
@@ -63,6 +68,11 @@ const BASIS_SOURCE_LABEL: Record<string, string> = {
   STANDARD: '标准大气压（101.325 kPa）',
 };
 
+interface CalcContext {
+  request: SaturationWaterContentRequest;
+  result: SaturationWaterContentResponse;
+}
+
 interface Props {
   /**可选：父组件注入时优先用（测试注入）；未注入则走 psychroApi。*/
   onCalculate?: (
@@ -73,11 +83,61 @@ interface Props {
    * 不注入 ⇒ 取顶栏当前项目（`useProjectScope`）。
    */
   projectId?: string | null;
+  /**可选：**工作区 id 注入**（测试用）；不注入 ⇒ 取顶栏当前工作区。*/
+  workspaceId?: string | null;
+}
+
+/** 位号默认值（保存结果时必填，用户可改）。*/
+const DEFAULT_TAG_NUMBER = 'PSY-SAT-01';
+
+function finiteOrNull(v: unknown): number | null {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function buildSaveRequest(
+  ctx: CalcContext,
+  meta: { projectId: string; workspaceId: string; tagNumber: string },
+): PsychroResultCreateRequest {
+  const { request, result } = ctx;
+  return {
+    project_id: meta.projectId,
+    workspace_id: meta.workspaceId,
+    tag_number: meta.tagNumber,
+    standard_profile_code: 'ASHRAE_FUND_2021',
+    calc_type: 'SATURATION_W_CALC',
+    sign_status: 'DRAFT',
+    saturation_w_kg_kg: finiteOrNull(result.saturation_w_kg_kg),
+    saturation_w_mg_sm3: finiteOrNull(result.saturation_w_mg_sm3),
+    saturation_w_lb_per_mmscf: finiteOrNull(result.saturation_w_lb_per_mmscf),
+    saturation_T_c: finiteOrNull(result.saturation_T_c),
+    input_json: {
+      temperature_c: request.temperature_c,
+      ...(request.pressure_kpa != null
+        ? { pressure_kpa: request.pressure_kpa }
+        : {}),
+      ...(request.project_id ? { project_id: request.project_id } : {}),
+      ...(request.acidic_gas_composition
+        ? { acidic_gas_composition: request.acidic_gas_composition }
+        : {}),
+      units: request.units,
+    },
+    output_json: {
+      temperature_out_of_range: result.temperature_out_of_range,
+      warning_message: result.warning_message,
+      acidic_gas_correction_applied: result.acidic_gas_correction_applied,
+      acidic_gas_correction_factor: result.acidic_gas_correction_factor,
+      formula_ref: result.formula_ref,
+      atmosphere_pa: result.atmosphere_pa,
+      atmosphere_source: result.atmosphere_source,
+    },
+  };
 }
 
 export function SaturationWaterContentPage({
   onCalculate: onCalculateProp,
   projectId: projectIdProp,
+  workspaceId: workspaceIdProp,
 }: Props): JSX.Element {
   const [temperatureC, setTemperatureC] = useState(25);
   const [pressureKpa, setPressureKpa] = useState(101.325);
@@ -89,15 +149,32 @@ export function SaturationWaterContentPage({
   const [result, setResult] = useState<SaturationWaterContentResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
+  const [tagNumber, setTagNumber] = useState(DEFAULT_TAG_NUMBER);
+  const [calcContext, setCalcContext] = useState<CalcContext | null>(null);
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    recordHash: string;
+    tag: string;
+    status: 'DRAFT' | 'IN_APPROVAL';
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const scope = useProjectScope();
   const effectiveProjectId = projectIdProp ?? scope.projectId;
+  const effectiveWorkspaceId = workspaceIdProp ?? scope.workspaceId;
+
+  const clearResult = () => {
+    setResult(null);
+    setCalcContext(null);
+    setSavedInfo(null);
+  };
 
   const handleCalculate = async () => {
     setError(null);
     if (useProjectBasis && !effectiveProjectId) {
       setError('请先在顶栏选择项目（勾选「用项目 BEDD 基准气压」需要一个项目）');
-      setResult(null);
+      clearResult();
       return;
     }
     setCalculating(true);
@@ -120,16 +197,77 @@ export function SaturationWaterContentPage({
         : await psychroApi.calculateSaturationWaterContent(req);
       if (!r) {
         setError('计算失败：返回空');
-        setResult(null);
+        clearResult();
         return;
       }
       setResult(r);
+      setCalcContext({ request: req, result: r });
+      setSavedInfo(null);
     } catch (err: unknown) {
       const env = extractPcsError(err);
       setError(env.message ?? '计算失败');
-      setResult(null);
+      clearResult();
     } finally {
       setCalculating(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (savedInfo) return savedInfo;
+    if (!calcContext) return null;
+    if (!effectiveProjectId || !effectiveWorkspaceId) {
+      setError('请先选择项目和工作区，再保存计算结果');
+      return null;
+    }
+    const tag = tagNumber.trim();
+    if (!tag) {
+      setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const saved = await psychroApi.saveSaturationWaterContent(
+        buildSaveRequest(calcContext, {
+          projectId: effectiveProjectId,
+          workspaceId: effectiveWorkspaceId,
+          tagNumber: tag,
+        }),
+      );
+      const info = {
+        id: saved.id,
+        recordHash: saved.record_hash ?? '',
+        tag: saved.tag_number,
+        status: 'DRAFT' as const,
+      };
+      setSavedInfo(info);
+      message.success('计算结果已保存');
+      return info;
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '保存失败');
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!calcContext) return;
+    if (savedInfo?.status === 'IN_APPROVAL') return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const info = await handleSave();
+      if (!info) return;
+      await recordActionsApi.submitApproval('PsychroResult', info.id);
+      setSavedInfo({ ...info, status: 'IN_APPROVAL' });
+      message.success('已提交校审');
+    } catch (err: unknown) {
+      const env = extractPcsError(err);
+      setError(env.message ?? '提交校审失败');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -138,14 +276,47 @@ export function SaturationWaterContentPage({
       <PageHeader
         title="PSYCHRO 饱和水含量"
         actions={
-          <Button
-            type="primary"
-            data-testid="saturation-w-calculate"
-            onClick={handleCalculate}
-            loading={calculating}
-          >
-            计算
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              data-testid="saturation-w-calculate"
+              onClick={handleCalculate}
+              loading={calculating}
+            >
+              计算
+            </Button>
+            <Button
+              data-testid="saturation-w-save"
+              onClick={() => void handleSave()}
+              loading={saving}
+              disabled={
+                !result || !calcContext || Boolean(savedInfo) || submitting
+              }
+            >
+              保存
+            </Button>
+            <Button
+              data-testid="saturation-w-submit-review"
+              onClick={() => void handleSubmitReview()}
+              loading={submitting}
+              disabled={
+                !result ||
+                !calcContext ||
+                savedInfo?.status === 'IN_APPROVAL' ||
+                saving
+              }
+            >
+              提交校审
+            </Button>
+            {savedInfo && (
+              <Tag
+                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'green'}
+                data-testid="saturation-w-save-status"
+              >
+                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+              </Tag>
+            )}
+          </Space>
         }
       />
 
@@ -226,6 +397,14 @@ export function SaturationWaterContentPage({
                     IMPERIAL 英制
                   </Tag.CheckableTag>
                 </Row>
+              </Form.Item>
+              <Form.Item label="位号（保存结果时必填，同一项目内唯一）">
+                <Input
+                  data-testid="saturation-w-tag"
+                  value={tagNumber}
+                  onChange={(e) => setTagNumber(e.target.value)}
+                  placeholder={DEFAULT_TAG_NUMBER}
+                />
               </Form.Item>
               <Typography.Text type="secondary">
                 酸性气校正在 CO₂+H₂S &gt; 40 mol% 时自动触发（ISO 18453 简式）。
@@ -320,6 +499,16 @@ export function SaturationWaterContentPage({
                     </div>
                   </Col>
                 </Row>
+                {savedInfo && (
+                  <Typography.Text
+                    type="secondary"
+                    style={{ display: 'block', marginTop: 12 }}
+                    data-testid="saturation-w-saved-info"
+                  >
+                    已保存记录：{savedInfo.tag}（id={savedInfo.id}
+                    {savedInfo.recordHash ? `，hash=${savedInfo.recordHash}` : ''}）
+                  </Typography.Text>
+                )}
               </>
             ) : (
               !error && (

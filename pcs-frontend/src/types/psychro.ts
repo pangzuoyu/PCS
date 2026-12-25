@@ -57,7 +57,8 @@ export type PsychroCalcType =
   | 'WET_BULB'
   | 'ENTHALPY'
   | 'SPECIFIC_VOLUME'
-  | 'COOLING_COIL';
+  | 'COOLING_COIL'
+  | 'SATURATION_W_CALC';
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/psychro/humidity-ratio
@@ -125,6 +126,9 @@ export type CoolingCoilResponse = components['schemas']['CoolingCoilResponse'];
 
 /** POST /psychro/results 请求体：溯源 + 隔离（mixin 必填）+ calc_type + sign_status + 12 业务字段（按 PsychroResult ORM 列名平铺；service ``**payload`` 喂给 ORM）。 */
 export type PsychroResultCreateRequest = components['schemas']['PsychroResultCreateRequest'];
+
+/** POST /psychro/results 响应（201）：PsychroResult 行（含 id / record_hash）。 */
+export type PsychroResultResponse = components['schemas']['PsychroResultResponse'];
 
 // ---------------------------------------------------------------------------
 // 饱和水含量（C-17 / P6-4 T4；POST /psychro/saturation-water-content/calculate）
