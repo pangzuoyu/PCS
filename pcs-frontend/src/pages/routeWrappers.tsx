@@ -57,7 +57,8 @@ import { MerkelPage } from './cool_tower/MerkelPage';
 import { SaturationWaterContentPage } from './psychro/SaturationWaterContentPage';
 import { ApprovalPanelPage, type PendingApproval } from './config/ApprovalPanelPage';
 import { AssetListPage } from './config/AssetListPage';
-import { CoefficientTableEditorPage } from './config/CoefficientTableEditorPage';
+import { CoefficientTableEditorPage, type CoefficientRow } from './config/CoefficientTableEditorPage';
+import { contentToRows, rowsToContent } from './config/coefficientMapping';
 import { FormulaEditor, FormulaEditorPage } from './config/FormulaEditorPage';
 import { contentToFormula, emptyFormula, formulaToContent } from './config/formulaMapping';
 import { ProjectTemplatePage } from './config/ProjectTemplatePage';
@@ -396,7 +397,196 @@ export function ProjectTemplateRoute(): JSX.Element {
   return <ProjectTemplatePage />;
 }
 export function CoefficientEditorRoute(): JSX.Element {
-  return <CoefficientTableEditorPage rows={[]} />;
+  const {
+    data: assets,
+    error: listError,
+    reload: reloadAssets,
+  } = useFetch<ConfigAsset[]>('/api/v1/config/assets?category=CATEGORY_3', []);
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [creatingNew, setCreatingNew] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [loadedState, setLoadedState] = useState<{ name: string; status: string } | null>(null);
+  const [detailTick, setDetailTick] = useState(0);
+  const [pageKey, setPageKey] = useState(0);
+  const [rows, setRows] = useState<CoefficientRow[]>([]);
+  const [prevRows, setPrevRows] = useState<CoefficientRow[] | undefined>(undefined);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // 列表到位后默认选中第一条系数表（用户点「新建系数表」时不自动选）。
+  useEffect(() => {
+    if (!creatingNew && !selectedId && assets.length > 0) {
+      setSelectedId(assets[0].asset_id);
+    }
+  }, [assets, selectedId, creatingNew]);
+
+  useEffect(() => {
+    if (creatingNew || !selectedId) return;
+    let cancelled = false;
+    setLoadError(null);
+    void (async () => {
+      try {
+        const detail = await configAssetsApi.detail(selectedId);
+        if (cancelled) return;
+        const currentIdx = detail.versions.findIndex(
+          (v) => v.version_code === detail.asset.current_version,
+        );
+        const current = currentIdx >= 0 ? detail.versions[currentIdx] : detail.versions[0];
+        const prev =
+          currentIdx >= 0
+            ? detail.versions[currentIdx + 1]
+            : detail.versions[1];
+        setRows(contentToRows(current?.content_json));
+        setPrevRows(prev ? contentToRows(prev.content_json) : undefined);
+        setLoadedState({ name: detail.asset.name, status: detail.asset.status });
+        setPageKey((k) => k + 1);
+      } catch (err) {
+        if (cancelled) return;
+        const env = extractPcsError(err);
+        setLoadError(env?.message ?? '加载系数表失败');
+        setRows([]);
+        setPrevRows(undefined);
+        setLoadedState(null);
+        setPageKey((k) => k + 1);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, creatingNew, detailTick]);
+
+  async function save(next: CoefficientRow[]): Promise<void> {
+    setSaveError(null);
+    setSavedNote(null);
+    let name = loadedState?.name ?? '';
+    if (creatingNew || !selectedId) {
+      name = newName.trim();
+      if (!name) {
+        setSaveError('请填写系数表名称');
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      const content = rowsToContent(next);
+      if (creatingNew || !selectedId) {
+        const created = await configAssetsApi.createAsset('CATEGORY_3', name, content);
+        setCreatingNew(false);
+        setNewName('');
+        setSelectedId(created.asset_id);
+        setSavedNote(`已创建系数表 ${name}（${created.current_version ?? 'v1'}）`);
+      } else if (loadedState?.status === 'PUBLISHED') {
+        const version = await configAssetsApi.forkVersion(selectedId, content);
+        setSavedNote(`已分叉新版本 ${version.version_code}`);
+        setDetailTick((t) => t + 1);
+      } else {
+        const version = await configAssetsApi.createVersion(selectedId, content);
+        setSavedNote(`已保存为 ${version.version_code}`);
+        setDetailTick((t) => t + 1);
+      }
+      reloadAssets();
+    } catch (err) {
+      const env = extractPcsError(err);
+      setSaveError(
+        isPermissionError(err)
+          ? (env?.message ?? '权限不足：无法保存系数表')
+          : (env?.message ?? '保存失败'),
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div>
+      <Space style={{ marginBottom: 12 }} wrap>
+        <Select
+          data-testid="coefficient-asset-select"
+          style={{ width: 280 }}
+          placeholder="选择系数表"
+          value={creatingNew ? undefined : selectedId || undefined}
+          onChange={(id: string) => {
+            setCreatingNew(false);
+            setSelectedId(id);
+            setRows([]);
+            setPrevRows(undefined);
+            setSaveError(null);
+            setSavedNote(null);
+          }}
+          options={assets.map((a) => ({ value: a.asset_id, label: a.name }))}
+        />
+        <Button
+          data-testid="coefficient-new-btn"
+          onClick={() => {
+            setCreatingNew(true);
+            setSelectedId('');
+            setNewName('');
+            setRows([]);
+            setPrevRows(undefined);
+            setLoadedState(null);
+            setLoadError(null);
+            setSaveError(null);
+            setSavedNote(null);
+            setPageKey((k) => k + 1);
+          }}
+        >
+          新建系数表
+        </Button>
+        {creatingNew && (
+          <Input
+            data-testid="coefficient-new-name-input"
+            placeholder="系数表名称"
+            style={{ width: 220 }}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+          />
+        )}
+        {!creatingNew && selectedId && loadedState && (
+          <Typography.Text type="secondary" data-testid="coefficient-status">
+            {loadedState.name} · 当前状态：{loadedState.status}
+          </Typography.Text>
+        )}
+        {saving && <Typography.Text type="secondary">保存中…</Typography.Text>}
+      </Space>
+      {listError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={`加载系数表列表失败：${listError}`}
+        />
+      )}
+      {loadError && (
+        <Alert type="error" showIcon style={{ marginBottom: 12 }} message={loadError} />
+      )}
+      {saveError && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          data-testid="coefficient-save-error"
+          message={saveError}
+        />
+      )}
+      {savedNote && (
+        <Alert
+          type="success"
+          showIcon
+          style={{ marginBottom: 12 }}
+          data-testid="coefficient-saved-note"
+          message={savedNote}
+        />
+      )}
+      <CoefficientTableEditorPage
+        key={`${creatingNew ? 'new' : selectedId}:${pageKey}`}
+        rows={rows}
+        prevVersion={prevRows}
+        onSave={(next) => void save(next)}
+      />
+    </div>
+  );
 }
 const EMPTY_FORMULA: FormulaEditor = emptyFormula();
 

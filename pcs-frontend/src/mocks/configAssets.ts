@@ -40,6 +40,7 @@ import { http, HttpResponse } from 'msw';
 
 import { errorEnvelope, requireMockRole } from './auth';
 import { seedAssets } from './seed/config';
+import { ASSET_COEFF } from './seed/ids';
 import {
   CONFIG_DOUBLE_SIGNOFF_CATEGORIES,
   CONFIG_ERROR_CODES,
@@ -116,6 +117,25 @@ export function resetConfigAssetMocks(): void {
   rows = seedAssets.map((r) => ({ ...r }));
   approvals.clear();
   contents.clear();
+  // 系数表默认内容（dev 通道打开 /config/coefficient-editor 即可编辑，不是空表）
+  contents.set(`${ASSET_COEFF}:v2`, {
+    rows: [
+      {
+        row_id: 'r1',
+        condition: 'T 20~150℃',
+        factor_a: 1.2,
+        factor_b: 0.35,
+        source: 'TEMA RGP-T-2.4',
+      },
+      {
+        row_id: 'r2',
+        condition: 'T > 150℃',
+        factor_a: 1.45,
+        factor_b: 0.4,
+        source: 'TEMA RGP-T-2.4',
+      },
+    ],
+  });
 }
 
 /** 取某资产某版本的内容（缺省给可读占位）。 */
