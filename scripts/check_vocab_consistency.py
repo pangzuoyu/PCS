@@ -91,6 +91,8 @@ ALLOWED_BARE_VOCAB: dict[str, str] = {
     "ASHRAE_FUND_2021": "标准族代码（不是枚举词表）",
     "CTI_ATC_105": "标准族代码（不是枚举词表）",
     "IEC_60534": "标准族代码（不是枚举词表）",
+    "GPSA_FIG_23_2": "标准族代码（calc.py · 气体热值标准档）",
+    "GAS_HEATING_VALUE": "计算类型族（calc.py · 气体热值）",
     "CREATOR_ONLY": "可见性族（report.py）",
     "LOW": "优先级族（pms.py）",
     "NATURAL_GAS": "流体族（util.py）",

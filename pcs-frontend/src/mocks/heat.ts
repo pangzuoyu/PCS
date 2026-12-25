@@ -29,6 +29,7 @@ export const HEAT_MOCK_ID = "00000000-0000-0000-0000-000000000077";
 export const mockHeatImportResult: ImportHtriResponse = {
   calc_id: HEAT_MOCK_ID,
   calc_type: "HEAT",
+  sign_status: "DRAFT",
   record_hash: "b1c2d3e4f5061728",
   project_id: "00000000-0000-0000-0000-000000000001",
   equipment_no: "E-201",
@@ -43,6 +44,7 @@ export const mockHeatImportResult: ImportHtriResponse = {
 export const mockHeatDetail: HeatResultResponse = {
   calc_id: HEAT_MOCK_ID,
   calc_type: "HEAT",
+  sign_status: "DRAFT",
   project_id: "00000000-0000-0000-0000-000000000001",
   workspace_id: "00000000-0000-0000-0000-000000000002",
   tag_number: "E-201",
