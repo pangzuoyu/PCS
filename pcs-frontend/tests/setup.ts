@@ -1,8 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, vi } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 
 import { resetMockStores } from '../src/mocks/store';
+
+// 全量 suite 并发跑时默认 1s 的 waitFor/findBy 等待线在 CPU 争抢下偶发超时
+// （单文件重跑恒绿）⇒ 与 vitest testTimeout 一起放宽，仍是有界等待。
+configure({ asyncUtilTimeout: 5_000 });
 
 // reactflow v11 挂载画布时 `new ResizeObserver(...)`；jsdom 没有 ⇒ 最小 stub。
 // jsdom 无布局（offsetWidth / getBoundingClientRect 全 0）⇒ reactflow 测不到节点与

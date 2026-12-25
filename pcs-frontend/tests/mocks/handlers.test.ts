@@ -586,6 +586,9 @@ describe("通知 / 待办 mock 形状 ↔ OpenAPI（TODO-065）", () => {
       "/api/v1/config/assets/{asset_id}/fork",
       "/api/v1/config/assets/{asset_id}/reject",
       "/api/v1/config/assets/{asset_id}/versions",
+      // 2026-12-25：模板文件管理端点进了契约 ⇒ 棘轮同步
+      "/api/v1/config/templates",
+      "/api/v1/config/templates/upload",
       // 批 R · TODO-270：Merkel 冷却数端点进了契约 ⇒ 棘轮同步
       "/api/v1/cool-tower/merkel",
       // P9B-1：6 类结果记录的列表端点（2026-10-21 加入 ⇒ 棘轮同步）

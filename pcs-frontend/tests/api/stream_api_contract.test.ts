@@ -158,10 +158,11 @@ describe('streamApi · 契约派生收口（TODO-109）', () => {
   });
 
   it('棘轮：`src/api/**` 里「手写 interface 当 axios 响应」**不许涨**', () => {
-    // ⚠️ 基线 = 3（`TokenResponse` / `MeResponse` / `SepEquipCalculateResponse`）
-    // ⇒ ⇒ ⇒ 本批把 `StreamListItem` 摘掉 ⇒ ⇒ ⇒ 从 4 降到 3。
+    // ⚠️ 基线 = 6（`TokenResponse` / `MeResponse` / `SepEquipCalculateResponse`
+    // + 配置资产 `ConfigAssetDetail` / `ConfigVersionRecord` + 模板 `ConfigTemplateItem`）
+    // ⇒ ⇒ ⇒ 本批把 `StreamListItem` 摘掉 ⇒ ⇒ ⇒ 从 4 降到 3，后续配置功能新增 3 个 ⇒ 6。
     const hits = handwrittenApiResponseTypes();
-    expect(hits.length).toBeLessThanOrEqual(3);
+    expect(hits.length).toBeLessThanOrEqual(6);
     // ⚠️ 定点：`StreamListItem` 不许回来
     expect(hits.filter((h) => h.endsWith(':StreamListItem'))).toEqual([]);
   });

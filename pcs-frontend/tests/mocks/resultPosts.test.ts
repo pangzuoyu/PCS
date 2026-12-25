@@ -215,11 +215,11 @@ describe('mock 结果记录 POST（TODO-278）—— 5 类模块「保存后看�
     expect((await listOf('/flare/results')).total).toBe(before.total);
   });
 
-  it('5 个 handler 的路径都在 OpenAPI 里（防 typo ⇒ 契约漂移可见）', () => {
+  it('6 个 handler 的路径都在 OpenAPI 里（防 typo ⇒ 契约漂移可见）', () => {
     const openapi = JSON.parse(
       readFileSync(resolve(process.cwd(), 'openapi.snapshot.json'), 'utf8'),
     );
-    expect(resultPostHandlers).toHaveLength(5);
+    expect(resultPostHandlers).toHaveLength(6);
     for (const h of resultPostHandlers) {
       const path = (h as { info?: { path?: string } }).info?.path;
       expect(path, 'handler missing path').toBeDefined();
