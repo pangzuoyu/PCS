@@ -10,15 +10,16 @@
  * - 不收敛 → 红色警告 + 建议切换方法
  *
  * Props：
- *   streams: { stream_id: string; tag_number: string; sign_status: Stream['sign_status'] }[]
- *   onCalculate?: (input: FlashInput) => FlashResult | null | undefined
- *
- * V1：默认 in-memory 计算函数 mock（PR 简单分率恒等 / 其他留接口）。
+ *   streams?: 物流列表（测试注入）；缺省按项目作用域自取
+ *   onCalculate?: 计算函数（测试注入）；缺省调用 flashApi
  */
 import { useState } from 'react';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
 import { computeStreamLabel, useComputeStreams, type ComputeStreamLite } from '../../hooks/useComputeStreams';
 import { isCalcSelectableStreamStatus } from '../../types/stream';
+import { flashApi } from '../../api/flash';
+import { errorText } from '../../api/errors';
+import { recordActionsApi } from '../../api/recordActions';
 import {
   Alert,
   Button,
@@ -48,12 +49,14 @@ import type {
 interface Props {
   /**可选：未注入时按项目作用域自取。*/
   streams?: ComputeStreamLite[];
-  onCalculate?: (input: FlashInput) => FlashResult | null | undefined;
-  /** 失败时返回 `null` 或 `undefined` **都**表示「空」—— 页面里的守卫是
-   *  `if (!r)`，两者走同一条 `计算失败：返回空` 分支。真实调用方会是
-   *  fetch 包装器，失败时自然返回 null，所以类型必须收它；此前只写
-   *  `| undefined`，于是「返回 null 走失败分支」这件事被 `tsc` 禁止，
-   *  三个页面测试只能靠 `as` 或报错硬绕。 */
+  /**
+   * 可选计算函数（测试注入）。缺省走真实 `flashApi.calculate`。
+   * 失败可返回 `null`/`undefined` 或抛错，都走页面错误分支。
+   */
+  onCalculate?: (
+    input: FlashInput,
+    stream?: ComputeStreamLite,
+  ) => FlashResult | null | undefined | Promise<FlashResult | null | undefined>;
 }
 
 const THERMO_OPTIONS: { value: ThermoMethod; label: string }[] = [
@@ -71,22 +74,6 @@ const CALC_OPTIONS: { value: FlashCalcType; label: string }[] = [
   { value: 'DEW_POINT', label: '露点' },
 ];
 
-function defaultMockResult(input: FlashInput): FlashResult {
-  // V1 mock：根据输入条件估算一个简单结果
-  const vapor_fraction = input.calc_type === 'BUBBLE_POINT' ? 0 :
-    input.calc_type === 'DEW_POINT' ? 1 :
-    0.5;
-  return {
-    vapor_fraction,
-    liquid_composition: { C1: 0.4, C2: 0.3, C3: 0.3 },
-    vapor_composition: { C1: 0.6, C2: 0.3, C3: 0.1 },
-    h_kj_kg: 1500,
-    s_kj_kg_k: 4.5,
-    k_values: { C1: 2.5, C2: 1.0, C3: 0.3 },
-    converged: true,
-  };
-}
-
 export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): JSX.Element {
   const streams = useComputeStreams(streamsProp);
   const [input, setInput] = useState<Partial<FlashInput>>({
@@ -95,18 +82,26 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
   });
   const [result, setResult] = useState<FlashResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [calculating, setCalculating] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
-  const handleCalculate = () => {
+  const handleCalculate = async () => {
     if (!input.stream_id) {
       setError('请选择物流');
       return;
     }
     setError(null);
+    setSubmitted(false);
+    setCalculating(true);
     const finalInput = input as FlashInput;
+    const selectedStream = streams.find((s) => s.stream_id === finalInput.stream_id);
     try {
-      const r = onCalculate ? onCalculate(finalInput) : defaultMockResult(finalInput);
+      const r = onCalculate
+        ? await onCalculate(finalInput, selectedStream)
+        : await flashApi.calculate(finalInput, selectedStream?.composition_json);
       if (!r) {
         setError('计算失败：返回空');
         setResult(null);
@@ -114,16 +109,36 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
       }
       setResult(r);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : '未知错误');
+      setError(errorText(e, e instanceof Error ? e.message : '计算失败'));
       setResult(null);
+    } finally {
+      setCalculating(false);
     }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!result?.calc_id || submitting || submitted) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await recordActionsApi.submitApproval('FlashResult', result.calc_id);
+      setSubmitted(true);
+    } catch (e: unknown) {
+      setError(errorText(e, '提交校审失败'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAutoRecalc = () => {
+    void handleCalculate();
   };
 
   useAutoRecalcOnStreamChecked({
     streams,
     streamId: input.stream_id,
     hasResult: result !== null,
-    onRecalc: handleCalculate,
+    onRecalc: handleAutoRecalc,
   });
 
   const compColumns = [
@@ -165,13 +180,24 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
         title="FLASH 计算"
         module="FLASH"
         actions={
-          <Button
-            type="primary"
-            data-testid="flash-calculate"
-            onClick={handleCalculate}
-          >
-            计算
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              data-testid="flash-calculate"
+              loading={calculating}
+              onClick={() => void handleCalculate()}
+            >
+              计算
+            </Button>
+            <Button
+              data-testid="flash-submit-review"
+              loading={submitting}
+              disabled={!result?.calc_id || submitted || calculating}
+              onClick={() => void handleSubmitReview()}
+            >
+              {submitted ? '已提交校审' : '提交校审'}
+            </Button>
+          </Space>
         }
       />
 
@@ -228,7 +254,11 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
                 </Radio.Group>
               </Form.Item>
 
-              {(input.calc_type === 'PT' || input.calc_type === 'PH' || input.calc_type === 'PS') && (
+              {(input.calc_type === 'PT' ||
+                input.calc_type === 'PH' ||
+                input.calc_type === 'PS' ||
+                input.calc_type === 'BUBBLE_POINT' ||
+                input.calc_type === 'DEW_POINT') && (
                 <Space>
                   <Form.Item label="T (K)">
                     <InputNumber
@@ -295,15 +325,15 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
                   <Col span={8}>
                     <Statistic
                       title="H (kJ/kg)"
-                      value={result.h_kj_kg}
-                      precision={2}
+                      value={result.h_kj_kg ?? '—'}
+                      precision={typeof result.h_kj_kg === 'number' ? 2 : undefined}
                     />
                   </Col>
                   <Col span={8}>
                     <Statistic
                       title="S (kJ/(kg·K))"
-                      value={result.s_kj_kg_k}
-                      precision={3}
+                      value={result.s_kj_kg_k ?? '—'}
+                      precision={typeof result.s_kj_kg_k === 'number' ? 3 : undefined}
                     />
                   </Col>
                 </Row>
@@ -318,6 +348,29 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
                       </Tag>
                     )}
                   </Descriptions.Item>
+                  {result.saturation_t_k != null && (
+                    <Descriptions.Item label="饱和温度 (K)">
+                      {result.saturation_t_k}
+                    </Descriptions.Item>
+                  )}
+                  {result.saturation_p_pa != null && (
+                    <Descriptions.Item label="饱和压力 (Pa)">
+                      {result.saturation_p_pa}
+                    </Descriptions.Item>
+                  )}
+                  {result.calc_id && (
+                    <Descriptions.Item label="计算记录">
+                      <Space>
+                        <Tag color="green" data-testid="flash-saved">
+                          已保存
+                        </Tag>
+                        <Typography.Text type="secondary">
+                          {result.calc_id}
+                          {result.record_hash ? ` · hash ${result.record_hash}` : ''}
+                        </Typography.Text>
+                      </Space>
+                    </Descriptions.Item>
+                  )}
                 </Descriptions>
 
                 <Table
@@ -326,6 +379,7 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
                   columns={compColumns}
                   dataSource={compRows}
                   pagination={false}
+                  locale={{ emptyText: '当前计算类型不返回组成数据' }}
                   data-testid="flash-composition-table"
                 />
               </Space>

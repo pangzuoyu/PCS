@@ -42,6 +42,7 @@ import { projectTemplateHandlers } from "./projectTemplates";
 import { configAssetTransitionHandlers } from "./configAssets";
 import { streamSymbolHandlers } from "./domains/streamSymbols";
 import { pipeCodeHandlers } from "./domains/pipeCodes";
+import { flashHandlers } from "./domains/flash";
 
 import { authHandlers } from "./domains/auth";
 import { streamHandlers } from "./domains/streams";
@@ -101,6 +102,8 @@ export const handlers = [
   ...streamSymbolHandlers,
   // ⚠️ 项目级管道代码格式配置 / 生成 / 校验端点均在契约里 ⇒ 放契约组。
   ...pipeCodeHandlers,
+  // ⚠️ FLASH 计算三端点均在契约里 ⇒ 放契约组。
+  ...flashHandlers,
 ];
 
 /** 契约端点（参与 OpenAPI drift 校验）：meta 5 端点 + 签署矩阵 + 变更单。 */

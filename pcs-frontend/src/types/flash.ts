@@ -36,8 +36,16 @@ export interface FlashResult {
   vapor_fraction: number;
   liquid_composition: Record<string, number>;
   vapor_composition: Record<string, number>;
-  h_kj_kg: number;
-  s_kj_kg_k: number;
+  /** 后端当前只在部分路径返回焓/熵；缺失时页面显示「—」。 */
+  h_kj_kg?: number;
+  s_kj_kg_k?: number;
   k_values: Record<string, number>;
   converged: boolean;
+  /** 落库后的计算记录元信息（后端 /flash/calculate 自动落库）。 */
+  calc_id?: string;
+  record_hash?: string;
+  outlet_stream_id?: string | null;
+  /** 泡点/露点或 SATURATION 返回的饱和温度/压力。 */
+  saturation_t_k?: number;
+  saturation_p_pa?: number;
 }

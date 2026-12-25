@@ -25,7 +25,6 @@ import type { PipeClass } from '../types/pipeClass';
 import type { PipeNetGraph } from '../types/pipeNet';
 import type { ConfigAsset } from '../types/configAsset';
 import type { PipeInput, PipeLineListRow, PipeResult } from '../types/pipe';
-import type { FlashInput, FlashResult } from '../types/flash';
 import { DEV_BEARER } from '../constants/env';
 import { STREAM_101 } from '../mocks/seed/ids';
 
@@ -586,11 +585,7 @@ export function ToxicityRoute(): JSX.Element {
 
 // === 工艺计算 ===
 export function FlashRoute(): JSX.Element {
-  return (
-    <FlashComputePage
-      onCalculate={(_input: FlashInput): FlashResult | undefined => undefined}
-    />
-  );
+  return <FlashComputePage />;
 }
 export function PipeRoute(): JSX.Element {
   const { data: classes } = useFetch<PipeClass[]>('/api/v1/pipe-classes', []);

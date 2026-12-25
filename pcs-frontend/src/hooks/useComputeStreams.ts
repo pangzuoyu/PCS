@@ -28,6 +28,8 @@ export interface ComputeStreamLite {
   vapor_viscosity?: number | null;
   vapor_mass_rate?: number | null;
   vapor_actual_m3hr?: number | null;
+  /** 总组成 CAS→摩尔分率：FLASH 把后端 x/y 数组映射为组分键时使用。 */
+  composition_json?: Record<string, number> | null;
 }
 
 /**
@@ -73,6 +75,7 @@ export function useComputeStreams(
               vapor_viscosity: s.vapor_viscosity,
               vapor_mass_rate: s.vapor_mass_rate,
               vapor_actual_m3hr: s.vapor_actual_m3hr,
+              composition_json: s.composition_json,
             })),
           );
         })
