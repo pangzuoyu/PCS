@@ -41,6 +41,8 @@ interface Props {
   currentApprovalStep?: number;
   conflicts?: Conflict[];
   changeImpact?: { source: ChangeSource; records: AffectedRecord[] } | null;
+  /** [确认重算] / [批量确认重算] 回调（POST /change-impact/{rt}/{id}/confirm-recalc）。 */
+  onConfirmRecalc?: (recordIds: string[]) => void;
   uiSchema?: UiSchemaResponse;
   onBack?: () => void;
   onSubmit?: () => void;
@@ -60,6 +62,7 @@ export function StreamDetailPage({
   currentApprovalStep = 0,
   conflicts = [],
   changeImpact,
+  onConfirmRecalc,
   uiSchema,
   onBack,
   onSubmit,
@@ -182,6 +185,7 @@ export function StreamDetailPage({
           <ChangeImpactPanel
             changeSource={changeImpact.source}
             affectedRecords={changeImpact.records}
+            onConfirmRecalc={onConfirmRecalc}
             // ⚠️ **两个端点，不合并**（SPEC §6.7.1）：系统判定 confirm /
             // 人工判定 manual-adjust。`record_type` 已是注册表键 ⇒ 后端不 404。
             onConfirmSystem={(recordType, recordId) =>

@@ -14,9 +14,10 @@ import type { JSX } from 'react';
 import { Alert, Button, Input, Modal, Select, Space, Typography } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { changeImpactApi } from '../api/changeImpact';
 import { handleSessionOver } from '../api/client';
 import { describePcsError, extractPcsError, isPermissionError } from '../api/errors';
-import { streamApi } from '../api/stream';
+import { streamApi, type LineageGraph } from '../api/stream';
 import { configAssetsApi, type ConfigAssetDetail } from '../api/configAssets';
 import { configTemplatesApi, type ConfigTemplateItem } from '../api/configTemplates';
 import { useProjectScope } from '../hooks/useProjectScope';
@@ -27,6 +28,7 @@ import type { Stream } from '../types/stream';
 import {
   buildApprovalSteps,
   buildSignatureMatrix,
+  deriveChangeImpact,
   deriveConflicts,
   deriveSignatures,
 } from './sim/streamDetailData';
@@ -901,7 +903,8 @@ export function StreamDetailRoute(): JSX.Element {
   //
   // 可选块来源：matrix / approvalSteps 从 StreamResponse.approval_depth 推导；
   // signatures 从 review-log 当前送审轮次推导；conflicts 从 /properties 的
-  // conflict_resolutions 推导。changeImpact 仍无 GET 端点，保持不渲染。
+  // conflict_resolutions 推导；changeImpact 从 lineage graph 的 downstream
+  // 与物流最近变更字段推导（无独立 GET /change-impact 列表端点）。
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const role = useAuth((s) => s.role);
@@ -935,10 +938,16 @@ export function StreamDetailRoute(): JSX.Element {
     [],
     Boolean(stream),
   );
+  const { data: lineageGraph, reload: reloadLineage } = useFetch<LineageGraph | null>(
+    `/api/v1/lineage/streams/${streamId}/graph`,
+    null,
+    Boolean(stream),
+  );
   const matrix = stream ? buildSignatureMatrix(stream) : undefined;
   const approvalSteps = stream ? buildApprovalSteps(stream) : undefined;
   const signatures = stream ? deriveSignatures(reviewLog, stream.approval_depth) : undefined;
   const conflicts = stream ? deriveConflicts(properties) : [];
+  const changeImpact = stream ? deriveChangeImpact(stream, lineageGraph) : null;
   const currentApprovalStep =
     stream?.approval_step ?? (stream?.sign_status === 'IN_APPROVAL' ? 1 : 0);
   const [obsoleteOpen, setObsoleteOpen] = useState(false);
@@ -951,6 +960,22 @@ export function StreamDetailRoute(): JSX.Element {
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [recalcError, setRecalcError] = useState<string | null>(null);
+
+  async function confirmRecalc(recordIds: string[]): Promise<void> {
+    if (!changeImpact || recordIds.length === 0) return;
+    const targets = changeImpact.records.filter((r) => recordIds.includes(r.record_id));
+    if (targets.length === 0) return;
+    setRecalcError(null);
+    try {
+      for (const target of targets) {
+        await changeImpactApi.confirmRecalc(target.record_type, target.record_id);
+      }
+      reloadLineage();
+    } catch (err) {
+      setRecalcError(describePcsError(err, '确认重算失败'));
+    }
+  }
 
   async function confirmSubmit(): Promise<void> {
     if (!stream || submitting || stream.sign_status !== 'DRAFT') return;
@@ -1023,6 +1048,15 @@ export function StreamDetailRoute(): JSX.Element {
           style={{ marginBottom: 12 }}
         />
       )}
+      {recalcError && (
+        <Alert
+          type="error"
+          showIcon
+          message={recalcError}
+          data-testid="stream-detail-change-impact-error"
+          style={{ marginBottom: 12 }}
+        />
+      )}
       <StreamDetailPage
         stream={stream}
         readOnly={readOnly}
@@ -1032,6 +1066,8 @@ export function StreamDetailRoute(): JSX.Element {
         approvalSteps={approvalSteps}
         currentApprovalStep={currentApprovalStep}
         conflicts={conflicts}
+        changeImpact={changeImpact}
+        onConfirmRecalc={(ids) => void confirmRecalc(ids)}
         onBack={() => navigate('/sim/streams')}
         onSubmit={() => void confirmSubmit()}
         onObsolete={() => {

@@ -58,6 +58,9 @@ const server = setupServer(
     }),
   ),
   http.get('/api/v1/streams/:stream_id/review-log', () => HttpResponse.json([])),
+  http.get('/api/v1/lineage/streams/:record_id/graph', () =>
+    HttpResponse.json({ root: null, upstream: [], downstream: [] }),
+  ),
   http.post('/api/v1/streams/:stream_id/submit', ({ params }) => {
     const id = String(params['stream_id']);
     submitCalls.push(id);

@@ -6,12 +6,17 @@
  *   REVIEWER → APPROVER，见 stream_service.STREAM_APPROVAL_ROLES）
  * - 签署记录：`GET /streams/{id}/review-log` 当前送审轮次内的 PASS_CHECK
  * - 物性冲突：`GET /streams/{id}/properties` 的 conflict_resolutions
- *
- * changeImpact 仍无 GET 端点，保持不渲染。
+ * - 变更影响：`GET /api/v1/lineage/streams/{id}/graph` 的 downstream（该物流
+ *   派生出的计算结果）+ 物流最近变更记录（last_change_reason / last_changed_at）
  */
 import type { ApprovalStep } from '../../components/common/ApprovalStepBar';
+import type {
+  AffectedRecord,
+  ChangeSource,
+} from '../../components/common/ChangeImpactPanel';
 import type { Conflict, ConflictLevel } from '../../components/common/ConflictResolver';
 import type { SignatureRecord, SignatureStep } from '../../components/common/SignatureMatrix';
+import type { LineageGraph } from '../../api/stream';
 import type { Stream } from '../../types/stream';
 
 const STREAM_APPROVAL_ROLES = ['CHECKER', 'REVIEWER', 'APPROVER'] as const;
@@ -143,4 +148,55 @@ export function deriveConflicts(properties: unknown): Conflict[] {
       },
     ];
   });
+}
+
+export interface ChangeImpactData {
+  source: ChangeSource;
+  records: AffectedRecord[];
+}
+
+/**
+ * 从物流最近变更 + 下游血缘节点推导变更影响块。
+ *
+ * ⚠️ 没有 GET /change-impact 列表端点 ⇒ 用已有血缘图（streams 入口的
+ * downstream 即该物流派生出的计算结果）。只有在物流记录了变更
+ * （last_change_reason / last_changed_at）且存在下游结果时才显示，避免把
+ * 未发生变更的常规物流误报为「上游数据已变更」。
+ */
+export function deriveChangeImpact(
+  stream: Pick<
+    Stream,
+    'stream_name' | 'last_change_reason' | 'last_changed_at' | 'updated_at' | 'created_at'
+  >,
+  graph: Pick<LineageGraph, 'downstream'> | null | undefined,
+): ChangeImpactData | null {
+  if (!stream.last_change_reason && !stream.last_changed_at) return null;
+  const downstream = Array.isArray(graph?.downstream) ? graph.downstream : [];
+  const seen = new Set<string>();
+  const records: AffectedRecord[] = [];
+  for (const node of downstream) {
+    const recordId = typeof node?.record_id === 'string' ? node.record_id : '';
+    const recordType = typeof node?.record_type === 'string' ? node.record_type : '';
+    if (!recordId || !recordType || seen.has(recordId)) continue;
+    seen.add(recordId);
+    const summary =
+      typeof node.change_summary === 'string' ? node.change_summary.trim() : '';
+    records.push({
+      record_id: recordId,
+      record_type: recordType,
+      tag_number: recordId,
+      result_label: summary || '受影响的计算结果',
+    });
+  }
+  if (records.length === 0) return null;
+  const reason = stream.last_change_reason?.trim();
+  return {
+    source: {
+      description: reason ? `${stream.stream_name} · ${reason}` : stream.stream_name,
+      // StreamResponse 未暴露 last_changed_by ⇒ 不拿创建人冒充变更人。
+      changed_by: '—',
+      changed_at: stream.last_changed_at ?? stream.updated_at ?? stream.created_at,
+    },
+    records,
+  };
 }
