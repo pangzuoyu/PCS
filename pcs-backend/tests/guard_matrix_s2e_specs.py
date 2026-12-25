@@ -15,7 +15,7 @@
 | `cost-est` | **4** | 三个 calc + `POST /results` |
 | `imports` | **3** | 详情 · preview-streams · warnings |
 | `report` | **3** | status · download · hash |
-| `flash` | **3** | calculate · bubble · dew |
+| `flash` | **6** | calculate · bubble · dew + results |
 | `workspaces` | **1** | `GET /workspaces/{id}`（`PATCH .../archive` **豁免**）|
 | `sep-equip` | **1** | calculate |
 | `workflow-progress` | **1** | `GET /workflow-progress/{type}/{id}` |
@@ -524,12 +524,12 @@ def _report_specs() -> list[S2Spec]:
 
 
 # ---------------------------------------------------------------------------
-# 5) flash（3 条）+ 6) sep-equip（1 条）
+# 5) flash（6 条）+ 6) sep-equip（1 条）
 # ---------------------------------------------------------------------------
 
 
 def _flash_specs() -> list[S2Spec]:
-    """⇒ ⇒ ⇒ **`flash` 族**（3 条）。
+    """⇒ ⇒ ⇒ **`flash` 族**（6 条：3 只算 + 3 保存）。
 
     ⚠️ **主记录是 `Stream`** ⇒ ⇒ ⇒ 必须走 `prepare`（`StreamService.create`）
     ⇒ ⇒ ⇒ 请求体里的 `stream_id` = 主记录的 PK（`body_from_pk`）。
@@ -549,7 +549,7 @@ def _flash_specs() -> list[S2Spec]:
         "body_from_pk": ("stream_id",),
         "zero_write": "row+count",
         "zero_write_model": FlashResult,
-        "positive_status": 201,
+        "positive_status": 200,
     }
     return [
         S2Spec(
@@ -561,6 +561,13 @@ def _flash_specs() -> list[S2Spec]:
         ),
         S2Spec(
             method="POST",
+            path="/flash/results",
+            param="",
+            body={"calc_type": "PT_FLASH", "T_K": 335.0, "P_Pa": 1.0e6},
+            **{**common, "positive_status": 201},
+        ),
+        S2Spec(
+            method="POST",
             path="/flash/bubble",
             param="",
             body={"mode": "P", "value": 1.0e6},
@@ -568,10 +575,24 @@ def _flash_specs() -> list[S2Spec]:
         ),
         S2Spec(
             method="POST",
+            path="/flash/bubble/results",
+            param="",
+            body={"mode": "P", "value": 1.0e6},
+            **{**common, "positive_status": 201},
+        ),
+        S2Spec(
+            method="POST",
             path="/flash/dew",
             param="",
             body={"mode": "P", "value": 1.0e6},
             **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/flash/dew/results",
+            param="",
+            body={"mode": "P", "value": 1.0e6},
+            **{**common, "positive_status": 201},
         ),
     ]
 

@@ -155,7 +155,7 @@ def vessel_body(*, source_stream_id: uuid.UUID) -> dict[str, Any]:
 
 
 def flash_body(*, stream_id: uuid.UUID) -> dict[str, Any]:
-    """`POST /api/v1/flash/calculate` 的请求体（PT_FLASH · SI 单位）。"""
+    """`POST /api/v1/flash/results` 的请求体（PT_FLASH · SI 单位）。"""
     return {
         "calc_type": "PT_FLASH",
         "stream_id": str(stream_id),

@@ -1,9 +1,10 @@
 """P4-1-3 FLASH API + 落库 + 状态点联动 + 出口物流 集成测试。
 
 端到端验证（in-memory SQLite + httpx async）：
-- POST /api/v1/flash/calculate（PT_FLASH / PH_FLASH / PS_FLASH / SATURATION）
-- POST /api/v1/flash/bubble（mode=T 给 P 算 T_bubble；mode=P 给 T 算 P_bubble）
-- POST /api/v1/flash/dew（同上）
+- POST /api/v1/flash/calculate（只算不落库：PT_FLASH / PH_FLASH / PS_FLASH / SATURATION）
+- POST /api/v1/flash/results（计算并落库）
+- POST /api/v1/flash/bubble、/bubble/results（泡点只算 / 落库）
+- POST /api/v1/flash/dew、/dew/results（露点只算 / 落库）
 - 出口物流 DRAFT 态拒绝下游（403 STREAM_NOT_CHECKED）
 - 不可靠流守卫（422 STREAM_UNRELIABLE_BLOCKED）
 - stream 不存在（404 SIM_STREAM_NOT_FOUND）
@@ -131,7 +132,7 @@ async def test_calculate_pt_flash_happy_path(
 
     await grant_actor_project("test-designer", seeded_stream.project_id)
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
     )
@@ -166,7 +167,7 @@ async def test_calculate_pt_flash_lineage_in_db(
 
     await grant_actor_project("test-designer", seeded_stream.project_id)
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
     )
@@ -212,7 +213,7 @@ async def test_calculate_saturation_no_outlet_stream(
     body["T_K"] = 300.0  # 给 T → 求 P_sat
     body.pop("P_Pa")  # SATURATION 与 P_Pa 互斥
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=body,
         headers=designer_headers,
     )
@@ -246,7 +247,7 @@ async def test_calculate_bubble_T_matches_step2(
 
     await grant_actor_project("test-designer", seeded_stream.project_id)
     r = await strict_client.post(
-        "/api/v1/flash/bubble",
+        "/api/v1/flash/bubble/results",
         json={
             "stream_id": str(seeded_stream.stream_id),
             "mode": "P",
@@ -282,7 +283,7 @@ async def test_calculate_dew_T_matches_step2(
 
     await grant_actor_project("test-designer", seeded_stream.project_id)
     r = await strict_client.post(
-        "/api/v1/flash/dew",
+        "/api/v1/flash/dew/results",
         json={
             "stream_id": str(seeded_stream.stream_id),
             "mode": "P",
@@ -331,7 +332,7 @@ async def test_calculate_using_in_approval_outlet_stream_403(
 
     # 2. 用 IN_APPROVAL outlet 做下游 PT_FLASH 计算 → 403 STREAM_NOT_CHECKED
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(outlet.stream_id),
         headers=designer_headers,
     )
@@ -381,7 +382,7 @@ async def test_calculate_unreliable_stream_422(
     await db.refresh(sp)
 
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(sp.stream_id),
         headers=designer_headers,
     )
@@ -398,7 +399,7 @@ async def test_calculate_unreliable_stream_422(
 async def test_calculate_stream_not_found_404(strict_client, designer_headers):
     """stream_id 不在库 → 404 SIM_STREAM_NOT_FOUND。"""
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(uuid.uuid4()),
         headers=designer_headers,
     )
@@ -433,7 +434,7 @@ async def test_calculate_writes_vapor_fraction_to_stream(
 
     # 2. 跑 PT_FLASH（335K, 1MPa → vfrac ≈ 0.32）
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
     )
@@ -475,7 +476,7 @@ async def test_calculate_existing_vapor_fraction_logs_conflict(
 
     # 2. 跑 PT_FLASH
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
     )
@@ -574,7 +575,7 @@ async def test_writeback_pt_flash_writes_enthalpy(
     await grant_actor_project("test-designer", seeded_stream.project_id)
     # 跑 PT_FLASH（335K, 1MPa → 2-phase）
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
     )
@@ -616,7 +617,7 @@ async def test_writeback_ph_flash_writes_enthalpy(
     await grant_actor_project("test-designer", seeded_stream.project_id)
     # 1. 先 PT_FLASH 拿一个有效 vfrac + H（在 2-phase 区）
     r_pt = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
     )
@@ -631,7 +632,7 @@ async def test_writeback_ph_flash_writes_enthalpy(
 
     # 3. PH_FLASH（用刚算出的 H 作为 target）
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json={
             "calc_type": "PH_FLASH",
             "stream_id": str(seeded_stream.stream_id),
@@ -667,7 +668,7 @@ async def test_writeback_ps_flash_writes_entropy(
     await grant_actor_project("test-designer", seeded_stream.project_id)
     # 1. 先 PT_FLASH 拿 entropy 基准（2-phase 区）
     r_pt = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
     )
@@ -679,7 +680,7 @@ async def test_writeback_ps_flash_writes_entropy(
 
     # 3. PS_FLASH（用算出的 S 作为 target）
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json={
             "calc_type": "PS_FLASH",
             "stream_id": str(seeded_stream.stream_id),
@@ -728,7 +729,7 @@ async def test_writeback_user_value_wins_with_conflict(
 
     # 2. 跑 PH_FLASH（H_target=35000 在物理范围 [3e4, 4.2e4] 内）
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json={
             "calc_type": "PH_FLASH",
             "stream_id": str(seeded_stream.stream_id),
@@ -775,7 +776,7 @@ async def test_writeback_single_phase_no_vapor_fraction(
     await grant_actor_project("test-designer", seeded_stream.project_id)
     # v=1 路径：高温低压
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id, T_K=600.0, P_Pa=1.0e4),
         headers=designer_headers,
     )
@@ -819,7 +820,7 @@ async def test_writeback_single_phase_no_vapor_fraction(
     await db.refresh(sp2)
 
     r2 = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(sp2.stream_id, T_K=250.0, P_Pa=1.0e7),
         headers=designer_headers,
     )
@@ -850,7 +851,7 @@ async def test_writeback_estimated_marker_present(
     await grant_actor_project("test-designer", seeded_stream.project_id)
     # 跑 PT_FLASH（vfrac + enthalpy）
     r = await strict_client.post(
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
     )
@@ -881,3 +882,51 @@ def test_extract_composition_rejects_synthetic_pseudo_key():
         _extract_composition(stream)
     assert exc.value.code == "SIM_FLASH_UNSUPPORTED_PSEUDO_COMPONENT"
     assert exc.value.status == 422
+
+
+# ============================================================================
+# compute-only：/flash/calculate /bubble /dew 只算不落库
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_calculate_compute_only_no_persist(
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
+):
+    """POST /flash/calculate 只算不落库：200 + 无 FlashResult 行。"""
+    from app.models.calc import FlashResult
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r = await strict_client.post(
+        "/api/v1/flash/calculate",
+        json=_calc_pt_body(seeded_stream.stream_id),
+        headers=designer_headers,
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert "calc_id" not in body
+    assert "record_hash" not in body
+    assert "vapor_fraction" in body["result"]
+    rows = (await db.execute(select(FlashResult))).scalars().all()
+    assert rows == []
+
+
+@pytest.mark.asyncio
+async def test_bubble_compute_only_no_persist(
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
+):
+    """POST /flash/bubble 只算不落库：200 + 无 FlashResult 行。"""
+    from app.models.calc import FlashResult
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r = await strict_client.post(
+        "/api/v1/flash/bubble",
+        json={"stream_id": str(seeded_stream.stream_id), "mode": "P", "value": 1.0e6},
+        headers=designer_headers,
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert "calc_id" not in body
+    assert abs(body["bubble_T_K"] - 329.5939059867394) < 1e-2
+    rows = (await db.execute(select(FlashResult))).scalars().all()
+    assert rows == []

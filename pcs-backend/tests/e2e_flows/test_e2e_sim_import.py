@@ -97,7 +97,7 @@ async def test_e2e_002_sim_import_creates_streams_and_completes_properties(
     # ⇒ ⚠️ 「导入的物流进不了计算链」是**产品缺口** ⇒ 已登记（计划偏离 + TODO）。
     result = await post_calc(
         e2e_client,
-        "/api/v1/flash/calculate",
+        "/api/v1/flash/results",
         flash_body(stream_id=e2e_seed["stream_ids"][0]),
         headers=headers,
     )

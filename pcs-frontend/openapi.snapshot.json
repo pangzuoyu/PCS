@@ -10687,7 +10687,7 @@
           "flash"
         ],
         "summary": "Calculate Flash",
-        "description": "POST /api/v1/flash/calculate：PT/PH/PS_FLASH + SATURATION 统一入口。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN\nBLOCKER-3 守卫：req.stream_id 对应 stream.project_id 必须属于 user。",
+        "description": "POST /api/v1/flash/calculate：PT/PH/PS_FLASH + SATURATION 只算不落库。",
         "operationId": "calculate_flash_api_v1_flash_calculate_post",
         "parameters": [
           {
@@ -10718,12 +10718,12 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__api__v1__flash__CalculateResponse"
+                  "$ref": "#/components/schemas/FlashComputeResponse"
                 }
               }
             }
@@ -10747,7 +10747,7 @@
           "flash"
         ],
         "summary": "Calculate Bubble",
-        "description": "POST /api/v1/flash/bubble：mode=T 给 T 算 P_bubble；mode=P 给 P 算 T_bubble。\n\nBLOCKER-3 守卫：req.stream_id 对应 stream.project_id 必须属于 user。",
+        "description": "POST /api/v1/flash/bubble：泡点只算不落库。",
         "operationId": "calculate_bubble_api_v1_flash_bubble_post",
         "parameters": [
           {
@@ -10778,12 +10778,12 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BubbleDewResponse"
+                  "$ref": "#/components/schemas/BubbleDewComputeResponse"
                 }
               }
             }
@@ -10807,7 +10807,7 @@
           "flash"
         ],
         "summary": "Calculate Dew",
-        "description": "POST /api/v1/flash/dew：mode=T 给 T 算 P_dew；mode=P 给 P 算 T_dew。\n\nBLOCKER-3 守卫：req.stream_id 对应 stream.project_id 必须属于 user。",
+        "description": "POST /api/v1/flash/dew：露点只算不落库。",
         "operationId": "calculate_dew_api_v1_flash_dew_post",
         "parameters": [
           {
@@ -10838,12 +10838,12 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BubbleDewResponse"
+                  "$ref": "#/components/schemas/BubbleDewComputeResponse"
                 }
               }
             }
@@ -25856,6 +25856,186 @@
           }
         }
       }
+    },
+    "/api/v1/flash/results": {
+      "post": {
+        "tags": [
+          "flash"
+        ],
+        "summary": "Create Flash Result",
+        "description": "POST /api/v1/flash/results：计算并落库（保存计算结果）。",
+        "operationId": "create_flash_result_api_v1_flash_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__flash__CalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__flash__CalculateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flash/bubble/results": {
+      "post": {
+        "tags": [
+          "flash"
+        ],
+        "summary": "Create Bubble Result",
+        "description": "POST /api/v1/flash/bubble/results：泡点计算并落库。",
+        "operationId": "create_bubble_result_api_v1_flash_bubble_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BubbleDewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BubbleDewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flash/dew/results": {
+      "post": {
+        "tags": [
+          "flash"
+        ],
+        "summary": "Create Dew Result",
+        "description": "POST /api/v1/flash/dew/results：露点计算并落库。",
+        "operationId": "create_dew_result_api_v1_flash_dew_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BubbleDewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BubbleDewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -37256,6 +37436,28 @@
               }
             ],
             "title": "P Sat Pa"
+          },
+          "enthalpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enthalpy"
+          },
+          "entropy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entropy"
           }
         },
         "additionalProperties": true,
@@ -61360,6 +61562,96 @@
         ],
         "title": "CalculateResponse",
         "description": "POST /vessel/calculate 响应：vessel_id + record_hash + lineage_ids + outlet。"
+      },
+      "FlashComputeResponse": {
+        "properties": {
+          "calc_type": {
+            "type": "string",
+            "title": "Calc Type",
+            "description": "回显计算类型"
+          },
+          "stream_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stream Id",
+            "description": "输入流 UUID"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FlashCalculateResultPayload",
+            "description": "计算结果（PT/PH/PS/SATURATION 形状并集）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calc_type",
+          "stream_id"
+        ],
+        "title": "FlashComputeResponse",
+        "description": "POST /flash/calculate 只算不落库响应（200）。"
+      },
+      "BubbleDewComputeResponse": {
+        "properties": {
+          "calc_type": {
+            "type": "string",
+            "title": "Calc Type"
+          },
+          "stream_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stream Id"
+          },
+          "bubble_T_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bubble T K"
+          },
+          "bubble_P_Pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bubble P Pa"
+          },
+          "dew_T_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dew T K"
+          },
+          "dew_P_Pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dew P Pa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calc_type",
+          "stream_id"
+        ],
+        "title": "BubbleDewComputeResponse",
+        "description": "POST /flash/bubble 与 POST /flash/dew 只算不落库响应（200）。"
       }
     }
   }

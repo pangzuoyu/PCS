@@ -1,10 +1,15 @@
 /**
- * MSW mock —— FLASH 计算三端点（P4-1-3 契约）。
+ * MSW mock —— FLASH 计算/保存端点（P4-1-3 契约 + 只算不落库）。
  *
- * 端点均在 OpenAPI 契约里 ⇒ 放 `handlers` 组（参与 drift 校验）：
+ * 只算不落库（200，无 calc_id / record_hash / outlet）：
  * - `POST /api/v1/flash/calculate`
  * - `POST /api/v1/flash/bubble`
  * - `POST /api/v1/flash/dew`
+ *
+ * 保存计算结果（201，返回 calc_id / record_hash / outlet）：
+ * - `POST /api/v1/flash/results`
+ * - `POST /api/v1/flash/bubble/results`
+ * - `POST /api/v1/flash/dew/results`
  */
 import { http, HttpResponse } from 'msw';
 
@@ -28,8 +33,42 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
   }
 }
 
+function calculateResult(body: Record<string, unknown>): Record<string, unknown> {
+  const calcType = typeof body.calc_type === 'string' ? body.calc_type : 'PT_FLASH';
+  return {
+    vapor_fraction: 0.4,
+    y_vapor: [0.62, 0.38],
+    x_liquid: [0.24, 0.76],
+    P_Pa: typeof body.P_Pa === 'number' ? body.P_Pa : 1_000_000,
+    ...(calcType === 'PH_FLASH' && typeof body.H_target === 'number'
+      ? { enthalpy: body.H_target }
+      : {}),
+    ...(calcType === 'PS_FLASH' && typeof body.S_target === 'number'
+      ? { entropy: body.S_target }
+      : {}),
+  };
+}
+
 export const flashHandlers = [
   http.post('/api/v1/flash/calculate', async ({ request }) => {
+    const denied = requireMockRole(request, CALC_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    if (typeof body.stream_id !== 'string' || !body.stream_id) {
+      return HttpResponse.json(
+        errorEnvelope('FLASH_INPUT_ERROR', '必须给 stream_id'),
+        { status: 422 },
+      );
+    }
+    const calcType = typeof body.calc_type === 'string' ? body.calc_type : 'PT_FLASH';
+    return HttpResponse.json({
+      calc_type: calcType,
+      stream_id: body.stream_id,
+      result: calculateResult(body),
+    });
+  }),
+
+  http.post('/api/v1/flash/results', async ({ request }) => {
     const denied = requireMockRole(request, CALC_ROLES);
     if (denied) return denied;
     const body = await readBody(request);
@@ -47,12 +86,7 @@ export const flashHandlers = [
         record_hash: `abcdef0123456${String(seq).padStart(3, '0')}`.slice(0, 16),
         stream_id: body.stream_id,
         lineage_ids: [nextUuid(2)],
-        result: {
-          vapor_fraction: 0.4,
-          y_vapor: [0.62, 0.38],
-          x_liquid: [0.24, 0.76],
-          P_Pa: typeof body.P_Pa === 'number' ? body.P_Pa : 1_000_000,
-        },
+        result: calculateResult(body),
         outlet_stream_id: nextUuid(3),
         outlet_stream_name: `FLASH-OUT-${String(seq).padStart(3, '0')}`,
       },
@@ -61,6 +95,25 @@ export const flashHandlers = [
   }),
 
   http.post('/api/v1/flash/bubble', async ({ request }) => {
+    const denied = requireMockRole(request, CALC_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    if (typeof body.stream_id !== 'string' || !body.stream_id) {
+      return HttpResponse.json(
+        errorEnvelope('FLASH_INPUT_ERROR', '必须给 stream_id'),
+        { status: 422 },
+      );
+    }
+    const mode = body.mode === 'P' ? 'P' : 'T';
+    return HttpResponse.json({
+      calc_type: 'BUBBLE_POINT',
+      stream_id: body.stream_id,
+      bubble_T_K: mode === 'T' ? null : 320.5,
+      bubble_P_Pa: mode === 'P' ? null : 1_100_000,
+    });
+  }),
+
+  http.post('/api/v1/flash/bubble/results', async ({ request }) => {
     const denied = requireMockRole(request, CALC_ROLES);
     if (denied) return denied;
     const body = await readBody(request);
@@ -87,6 +140,25 @@ export const flashHandlers = [
   }),
 
   http.post('/api/v1/flash/dew', async ({ request }) => {
+    const denied = requireMockRole(request, CALC_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    if (typeof body.stream_id !== 'string' || !body.stream_id) {
+      return HttpResponse.json(
+        errorEnvelope('FLASH_INPUT_ERROR', '必须给 stream_id'),
+        { status: 422 },
+      );
+    }
+    const mode = body.mode === 'P' ? 'P' : 'T';
+    return HttpResponse.json({
+      calc_type: 'DEW_POINT',
+      stream_id: body.stream_id,
+      dew_T_K: mode === 'T' ? null : 330.5,
+      dew_P_Pa: mode === 'P' ? null : 900_000,
+    });
+  }),
+
+  http.post('/api/v1/flash/dew/results', async ({ request }) => {
     const denied = requireMockRole(request, CALC_ROLES);
     if (denied) return denied;
     const body = await readBody(request);

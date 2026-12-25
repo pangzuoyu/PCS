@@ -100,6 +100,8 @@ class FlashCalculateResultPayload(PayloadBase):
     h_fg_J_per_kg: float | None = Field(default=None, exclude_if=none_is_absent)
     T_sat_K: float | None = Field(default=None, exclude_if=none_is_absent)
     P_sat_Pa: float | None = Field(default=None, exclude_if=none_is_absent)
+    enthalpy: float | None = Field(default=None, exclude_if=none_is_absent)
+    entropy: float | None = Field(default=None, exclude_if=none_is_absent)
 
 
 # ───────────────────────────── PSV · /psv/calculate ─────────────────────────────

@@ -28,6 +28,7 @@ import {
   Descriptions,
   Form,
   InputNumber,
+  message,
   Radio,
   Row,
   Select,
@@ -81,10 +82,20 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
     calc_type: 'PT',
   });
   const [result, setResult] = useState<FlashResult | null>(null);
+  const [calcContext, setCalcContext] = useState<{
+    input: FlashInput;
+    stream?: ComputeStreamLite;
+  } | null>(null);
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    outletStreamId: string;
+    recordHash: string;
+    status: 'DRAFT' | 'IN_APPROVAL';
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
 
   const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
@@ -94,7 +105,7 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
       return;
     }
     setError(null);
-    setSubmitted(false);
+    setSavedInfo(null);
     setCalculating(true);
     const finalInput = input as FlashInput;
     const selectedStream = streams.find((s) => s.stream_id === finalInput.stream_id);
@@ -105,24 +116,63 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
       if (!r) {
         setError('计算失败：返回空');
         setResult(null);
+        setCalcContext(null);
         return;
       }
       setResult(r);
+      setCalcContext({ input: finalInput, stream: selectedStream });
     } catch (e: unknown) {
       setError(errorText(e, e instanceof Error ? e.message : '计算失败'));
       setResult(null);
+      setCalcContext(null);
     } finally {
       setCalculating(false);
     }
   };
 
+  const handleSave = async (): Promise<typeof savedInfo> => {
+    if (savedInfo) return savedInfo;
+    if (!calcContext) return null;
+    setSaving(true);
+    setError(null);
+    try {
+      const r = await flashApi.saveResult(
+        calcContext.input,
+        calcContext.stream?.composition_json,
+      );
+      if (!r.calc_id) {
+        setError('保存失败：未返回计算记录 ID');
+        return null;
+      }
+      const info = {
+        id: r.calc_id,
+        outletStreamId: r.outlet_stream_id ?? '',
+        recordHash: r.record_hash ?? '',
+        status: 'DRAFT' as const,
+      };
+      setResult(r);
+      setSavedInfo(info);
+      message.success('计算结果已保存');
+      return info;
+    } catch (e: unknown) {
+      setError(errorText(e, '保存失败'));
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSubmitReview = async () => {
-    if (!result?.calc_id || submitting || submitted) return;
+    if (!calcContext || submitting) return;
+    if (savedInfo?.status === 'IN_APPROVAL') return;
     setSubmitting(true);
     setError(null);
     try {
-      await recordActionsApi.submitApproval('FlashResult', result.calc_id);
-      setSubmitted(true);
+      const info = savedInfo ?? (await handleSave());
+      if (!info) return;
+      await recordActionsApi.submitApproval('FlashResult', info.id);
+      setSavedInfo({ ...info, status: 'IN_APPROVAL' });
+      message.success('已提交校审');
     } catch (e: unknown) {
       setError(errorText(e, '提交校审失败'));
     } finally {
@@ -190,13 +240,35 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
               计算
             </Button>
             <Button
+              data-testid="flash-save"
+              loading={saving}
+              disabled={!result || !calcContext || Boolean(savedInfo) || submitting}
+              onClick={() => void handleSave()}
+            >
+              保存
+            </Button>
+            <Button
+              type="primary"
               data-testid="flash-submit-review"
               loading={submitting}
-              disabled={!result?.calc_id || submitted || calculating}
+              disabled={
+                !result ||
+                !calcContext ||
+                savedInfo?.status === 'IN_APPROVAL' ||
+                saving
+              }
               onClick={() => void handleSubmitReview()}
             >
-              {submitted ? '已提交校审' : '提交校审'}
+              {savedInfo?.status === 'IN_APPROVAL' ? '已提交校审' : '提交校审'}
             </Button>
+            {savedInfo && (
+              <Tag
+                data-testid="flash-save-status"
+                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'default'}
+              >
+                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+              </Tag>
+            )}
           </Space>
         }
       />
@@ -358,15 +430,13 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
                       {result.saturation_p_pa}
                     </Descriptions.Item>
                   )}
-                  {result.calc_id && (
+                  {savedInfo && (
                     <Descriptions.Item label="计算记录">
                       <Space>
-                        <Tag color="green" data-testid="flash-saved">
-                          已保存
-                        </Tag>
+                        <Tag color="green">已保存</Tag>
                         <Typography.Text type="secondary">
-                          {result.calc_id}
-                          {result.record_hash ? ` · hash ${result.record_hash}` : ''}
+                          {savedInfo.id}
+                          {savedInfo.recordHash ? ` · hash ${savedInfo.recordHash}` : ''}
                         </Typography.Text>
                       </Space>
                     </Descriptions.Item>

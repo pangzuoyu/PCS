@@ -1,5 +1,6 @@
 /**
- * FlashComputePage — 接入真实 /flash/calculate 与提交校审回归测试。
+ * FlashComputePage — 接入真实 /flash/calculate（只算不落库）、
+ * /flash/results（保存）与提交校审回归测试。
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
@@ -35,20 +36,53 @@ function selectStream(label = 'FEED-101'): void {
   fireEvent.click(option);
 }
 
+function computeData(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    calc_type: 'PT_FLASH',
+    stream_id: 's-1',
+    result: {
+      vapor_fraction: 0.42,
+      y_vapor: [0.62, 0.38],
+      x_liquid: [0.24, 0.76],
+    },
+    ...overrides,
+  };
+}
+
 function mockCalculateResponse(overrides: Record<string, unknown> = {}): void {
+  apiMocks.post.mockResolvedValueOnce({ data: computeData(overrides) });
+}
+
+function mockSaveResponse(overrides: Record<string, unknown> = {}): void {
   apiMocks.post.mockResolvedValueOnce({
     data: {
       calc_id: 'calc-1',
       calc_type: 'PT_FLASH',
       record_hash: '0123456789abcdef',
       stream_id: 's-1',
+      lineage_ids: [],
       result: {
         vapor_fraction: 0.42,
         y_vapor: [0.62, 0.38],
         x_liquid: [0.24, 0.76],
       },
       outlet_stream_id: 'out-1',
+      outlet_stream_name: 'FLASH-OUT-001',
       ...overrides,
+    },
+  });
+}
+
+function mockSubmitResponse(): void {
+  apiMocks.post.mockResolvedValueOnce({
+    data: {
+      record_type: 'FlashResult',
+      record_id: 'calc-1',
+      from_status: 'DRAFT',
+      to_status: 'IN_APPROVAL',
+      approval_step: 1,
+      approval_depth: 2,
+      approval_role: 'CHECKER',
     },
   });
 }
@@ -60,8 +94,9 @@ describe('FlashComputePage — 后端计算链路', () => {
     apiMocks.get.mockResolvedValue({ data: [] });
   });
 
-  it('选择物流并输入 T/P 后计算 ⇒ 调 /flash/calculate 并渲染组成/K 值与已保存标记', async () => {
+  it('计算只算不落库 ⇒ 调 /flash/calculate、无已保存标记；点保存后才 POST /flash/results', async () => {
     mockCalculateResponse();
+    mockSaveResponse();
     render(<FlashComputePage streams={streams} />);
 
     selectStream();
@@ -80,25 +115,27 @@ describe('FlashComputePage — 后端计算链路', () => {
       P_Pa: 1_200_000,
     });
 
-    await waitFor(() => expect(screen.getByTestId('flash-saved')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('flash-composition-table')).toBeTruthy());
     expect(screen.getByTestId('flash-composition-table').textContent).toContain('C1');
     expect(screen.getByTestId('flash-composition-table').textContent).toContain('0.2400');
+    expect(screen.queryByTestId('flash-save-status')).toBeNull();
+    expect(screen.getByTestId('flash-save')).not.toBeDisabled();
     expect(screen.getByTestId('flash-submit-review')).not.toBeDisabled();
+
+    fireEvent.click(screen.getByTestId('flash-save'));
+
+    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(2));
+    expect(apiMocks.post.mock.calls[1][0]).toBe('/flash/results');
+    await waitFor(() =>
+      expect(screen.getByTestId('flash-save-status').textContent).toContain('已保存'),
+    );
+    expect(screen.getByTestId('flash-save')).toBeDisabled();
   });
 
-  it('计算成功后点「提交校审」⇒ POST /records/FlashResult/{id}/submit-approval', async () => {
+  it('计算成功后点「提交校审」⇒ 先自动保存 /flash/results，再提交审批', async () => {
     mockCalculateResponse();
-    apiMocks.post.mockResolvedValueOnce({
-      data: {
-        record_type: 'FlashResult',
-        record_id: 'calc-1',
-        from_status: 'DRAFT',
-        to_status: 'IN_APPROVAL',
-        approval_step: 1,
-        approval_depth: 2,
-        approval_role: 'CHECKER',
-      },
-    });
+    mockSaveResponse();
+    mockSubmitResponse();
     render(<FlashComputePage streams={streams} />);
 
     selectStream();
@@ -109,8 +146,9 @@ describe('FlashComputePage — 后端计算链路', () => {
 
     fireEvent.click(screen.getByTestId('flash-submit-review'));
 
-    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(2));
-    expect(apiMocks.post.mock.calls[1]).toEqual([
+    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(3));
+    expect(apiMocks.post.mock.calls[1][0]).toBe('/flash/results');
+    expect(apiMocks.post.mock.calls[2]).toEqual([
       '/records/FlashResult/calc-1/submit-approval',
       { reason: undefined },
     ]);
@@ -118,6 +156,24 @@ describe('FlashComputePage — 后端计算链路', () => {
       expect(screen.getByTestId('flash-submit-review').textContent).toContain('已提交校审'),
     );
     expect(screen.getByTestId('flash-submit-review')).toBeDisabled();
+    expect(screen.getByTestId('flash-save-status').textContent).toContain('已提交校审');
+  });
+
+  it('已保存后再点「提交校审」⇒ 不重复保存，直接提交审批', async () => {
+    mockCalculateResponse();
+    mockSaveResponse();
+    mockSubmitResponse();
+    render(<FlashComputePage streams={streams} />);
+
+    selectStream();
+    fireEvent.click(screen.getByTestId('flash-calculate'));
+    await waitFor(() => expect(screen.getByTestId('flash-save')).not.toBeDisabled());
+    fireEvent.click(screen.getByTestId('flash-save'));
+    await waitFor(() => expect(screen.getByTestId('flash-save')).toBeDisabled());
+
+    fireEvent.click(screen.getByTestId('flash-submit-review'));
+    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(3));
+    expect(apiMocks.post.mock.calls[2][0]).toBe('/records/FlashResult/calc-1/submit-approval');
   });
 
   it('后端计算报错 ⇒ 展示错误信息且不渲染结果', async () => {
@@ -138,8 +194,28 @@ describe('FlashComputePage — 后端计算链路', () => {
     expect(screen.queryByTestId('flash-vapor-fraction')).toBeNull();
   });
 
+  it('保存失败 ⇒ 展示错误且不显示已保存标记', async () => {
+    mockCalculateResponse();
+    apiMocks.post.mockRejectedValueOnce({
+      response: { status: 500, data: { code: 'HTTP_500', message: '保存失败' } },
+    });
+    render(<FlashComputePage streams={streams} />);
+
+    selectStream();
+    fireEvent.click(screen.getByTestId('flash-calculate'));
+    await waitFor(() => expect(screen.getByTestId('flash-save')).not.toBeDisabled());
+    fireEvent.click(screen.getByTestId('flash-save'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('flash-error').textContent).toContain('保存失败'),
+    );
+    expect(screen.queryByTestId('flash-save-status')).toBeNull();
+    expect(screen.getByTestId('flash-save')).not.toBeDisabled();
+  });
+
   it('提交校审失败 ⇒ 展示错误且按钮保持可用', async () => {
     mockCalculateResponse();
+    mockSaveResponse();
     apiMocks.post.mockRejectedValueOnce({
       response: { status: 409, data: { code: 'INVALID_STATE', message: '当前状态不可提交' } },
     });
@@ -155,16 +231,16 @@ describe('FlashComputePage — 后端计算链路', () => {
       expect(screen.getByTestId('flash-error').textContent).toContain('当前状态不可提交'),
     );
     expect(screen.getByTestId('flash-submit-review')).not.toBeDisabled();
+    expect(screen.getByTestId('flash-save-status').textContent).toContain('已保存');
   });
 
-  it('泡点：填 P 后计算走 /flash/bubble 并显示饱和压力', async () => {
+  it('泡点：填 P 后计算走 /flash/bubble 并显示饱和温度（只算不落库）', async () => {
     apiMocks.post.mockResolvedValueOnce({
       data: {
-        calc_id: 'calc-2',
         calc_type: 'BUBBLE_POINT',
-        record_hash: 'fedcba9876543210',
         stream_id: 's-1',
-        bubble_P_Pa: 1_000_000,
+        bubble_T_K: 320.5,
+        bubble_P_Pa: null,
       },
     });
     render(<FlashComputePage streams={streams} />);
@@ -179,7 +255,8 @@ describe('FlashComputePage — 后端计算链路', () => {
       '/flash/bubble',
       { stream_id: 's-1', mode: 'P', value: 1_100_000 },
     ]);
-    await waitFor(() => expect(screen.getByText('饱和压力 (Pa)')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('饱和温度 (K)')).toBeTruthy());
     expect(document.body.textContent).toContain('当前计算类型不返回组成数据');
+    expect(screen.queryByTestId('flash-save-status')).toBeNull();
   });
 });

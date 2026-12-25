@@ -41,7 +41,7 @@ export interface FlashResult {
   s_kj_kg_k?: number;
   k_values: Record<string, number>;
   converged: boolean;
-  /** 落库后的计算记录元信息（后端 /flash/calculate 自动落库）。 */
+  /** 落库后的计算记录元信息（仅 `flashApi.saveResult` 返回；只算不落库时缺省）。 */
   calc_id?: string;
   record_hash?: string;
   outlet_stream_id?: string | null;

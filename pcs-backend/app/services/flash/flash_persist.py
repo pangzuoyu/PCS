@@ -249,8 +249,9 @@ async def persist_pt_flash(
     T_K: float,
     P_Pa: float,
     actor: uuid.UUID | None = None,
+    persist: bool = True,
 ) -> dict[str, Any]:
-    """PT_FLASH 落库 + 状态点联动 + outlet 流。"""
+    """PT_FLASH 计算（persist=False 只算不落库，persist=True 落库 + outlet 流）。"""
     await check_calc_inputs(db, [stream_id])
     stream = await db.get(Stream, stream_id)
     if stream is None:
@@ -275,6 +276,19 @@ async def persist_pt_flash(
     s_calc = thermo.S_PT(
         zs, T_K, P_Pa, result.vapor_fraction, result.y_vapor, result.x_liquid
     )
+
+    if not persist:
+        return {
+            "calc_type": "PT_FLASH",
+            "stream_id": stream.stream_id,
+            "result": {
+                "vapor_fraction": result.vapor_fraction,
+                "y_vapor": result.y_vapor,
+                "x_liquid": result.x_liquid,
+                "enthalpy": h_calc,
+                "entropy": s_calc,
+            },
+        }
 
     # 构造 record
     record = FlashResult(
@@ -366,8 +380,9 @@ async def persist_ph_flash(
     T_K: float,
     H_target: float,
     actor: uuid.UUID | None = None,
+    persist: bool = True,
 ) -> dict[str, Any]:
-    """PH_FLASH 落库 + 状态点联动 + outlet 流。"""
+    """PH_FLASH 计算（persist=False 只算不落库，persist=True 落库 + outlet 流）。"""
     await check_calc_inputs(db, [stream_id])
     stream = await db.get(Stream, stream_id)
     if stream is None:
@@ -383,6 +398,19 @@ async def persist_ph_flash(
     thermo = build_thermo(system_type, zs, cass)
 
     P, vfrac, y, x = PH_FLASH(zs, T_K, H_target, thermo)
+
+    if not persist:
+        return {
+            "calc_type": "PH_FLASH",
+            "stream_id": stream.stream_id,
+            "result": {
+                "P_Pa": P,
+                "vapor_fraction": vfrac,
+                "y_vapor": y,
+                "x_liquid": x,
+                "enthalpy": H_target,
+            },
+        }
 
     # P4-1-4：PH_FLASH 显式提供 H（H_target），写入 record + 反向回写
     record = FlashResult(
@@ -461,8 +489,9 @@ async def persist_ps_flash(
     T_K: float,
     S_target: float,
     actor: uuid.UUID | None = None,
+    persist: bool = True,
 ) -> dict[str, Any]:
-    """PS_FLASH 落库 + 状态点联动 + outlet 流。"""
+    """PS_FLASH 计算（persist=False 只算不落库，persist=True 落库 + outlet 流）。"""
     await check_calc_inputs(db, [stream_id])
     stream = await db.get(Stream, stream_id)
     if stream is None:
@@ -478,6 +507,19 @@ async def persist_ps_flash(
     thermo = build_thermo(system_type, zs, cass)
 
     vfrac, y, x, P = PS_FLASH(zs, T_K, S_target, thermo)
+
+    if not persist:
+        return {
+            "calc_type": "PS_FLASH",
+            "stream_id": stream.stream_id,
+            "result": {
+                "P_Pa": P,
+                "vapor_fraction": vfrac,
+                "y_vapor": y,
+                "x_liquid": x,
+                "entropy": S_target,
+            },
+        }
 
     # P4-1-4：PS_FLASH 显式提供 S（S_target），写入 record + 反向回写
     record = FlashResult(
@@ -557,8 +599,9 @@ async def persist_saturation(
     P: float | None = None,
     T: float | None = None,
     actor: uuid.UUID | None = None,
+    persist: bool = True,
 ) -> dict[str, Any]:
-    """SATURATION 落库（纯组分计算，无 outlet 流）。"""
+    """SATURATION 计算（persist=False 只算不落库；true 落库，无 outlet 流）。"""
     # SATURATION 是纯组分计算，不做 check_calc_inputs 三步守卫（无组分输入）
     # 但仍校验 stream 存在（API 层校验 → 实际由 stream_id 走数据库）
     stream = await db.get(Stream, stream_id)
@@ -572,6 +615,21 @@ async def persist_saturation(
         )
 
     other, h_fg = SATURATION(fluid, P=P, T=T)
+    output = {
+        "other_var": other,
+        "h_fg_J_per_kg": h_fg,
+        **(
+            {"T_sat_K": other, "h_fg_J_per_kg": h_fg}
+            if P is not None
+            else {"P_sat_Pa": other, "h_fg_J_per_kg": h_fg}
+        ),
+    }
+    if not persist:
+        return {
+            "calc_type": "SATURATION",
+            "stream_id": stream.stream_id,
+            "result": output,
+        }
 
     record = FlashResult(
         tag_number=_generate_tag_number(stream.project_id),
@@ -581,16 +639,7 @@ async def persist_saturation(
         calc_type="SATURATION",
         method=_METHOD_DEFAULT,
         input_json={"fluid": fluid, "P_Pa": P, "T_K": T},
-        output_json={
-            "other_var": other,
-            "h_fg_J_per_kg": h_fg,
-            # 简化：明确键名供 API 响应直接读取
-            **(
-                {"T_sat_K": other, "h_fg_J_per_kg": h_fg}
-                if P is not None
-                else {"P_sat_Pa": other, "h_fg_J_per_kg": h_fg}
-            ),
-        },
+        output_json=output,
     )
     db.add(record)
     await db.flush()
@@ -619,8 +668,9 @@ async def persist_bubble(
     mode: str,  # "T" 给 T 求 P_bubble；"P" 给 P 求 T_bubble
     value: float,
     actor: uuid.UUID | None = None,
+    persist: bool = True,
 ) -> dict[str, Any]:
-    """BUBBLE 落库 + outlet 流（mode=T → BUBBLE_P；mode=P → BUBBLE_T）。"""
+    """BUBBLE 计算（persist=False 只算不落库；true 落库 + outlet 流）。"""
     await check_calc_inputs(db, [stream_id])
     stream = await db.get(Stream, stream_id)
     if stream is None:
@@ -655,6 +705,14 @@ async def persist_bubble(
             code="FLASH_INPUT_ERROR",
             status=422,
         )
+
+    if not persist:
+        return {
+            "calc_type": calc_type,
+            "stream_id": stream.stream_id,
+            "result": {result_label: result},
+            result_label: result,
+        }
 
     record = FlashResult(
         tag_number=_generate_tag_number(stream.project_id),
@@ -720,8 +778,9 @@ async def persist_dew(
     mode: str,  # "T" 给 T 求 P_dew；"P" 给 P 求 T_dew
     value: float,
     actor: uuid.UUID | None = None,
+    persist: bool = True,
 ) -> dict[str, Any]:
-    """DEW 落库 + outlet 流（mode=T → DEW_P；mode=P → DEW_T）。"""
+    """DEW 计算（persist=False 只算不落库；true 落库 + outlet 流）。"""
     await check_calc_inputs(db, [stream_id])
     stream = await db.get(Stream, stream_id)
     if stream is None:
@@ -754,6 +813,14 @@ async def persist_dew(
             code="FLASH_INPUT_ERROR",
             status=422,
         )
+
+    if not persist:
+        return {
+            "calc_type": calc_type,
+            "stream_id": stream.stream_id,
+            "result": {result_label: result},
+            result_label: result,
+        }
 
     record = FlashResult(
         tag_number=_generate_tag_number(stream.project_id),
@@ -826,8 +893,9 @@ async def persist_calculate(
     S_target: float | None = None,
     fluid: str | None = None,
     actor: uuid.UUID | None = None,
+    persist: bool = True,
 ) -> dict[str, Any]:
-    """POST /api/v1/flash/calculate 统一调度：按 calc_type 派发到对应 persist_* 函数。"""
+    """FLASH 统一调度：按 calc_type 派发；persist=False 时只算不落库。"""
     if calc_type == "PT_FLASH":
         if T_K is None or P_Pa is None:
             from app.services.exceptions import PcsError
@@ -838,7 +906,7 @@ async def persist_calculate(
                 status=422,
             )
         return await persist_pt_flash(
-            db, stream_id=stream_id, T_K=T_K, P_Pa=P_Pa, actor=actor
+            db, stream_id=stream_id, T_K=T_K, P_Pa=P_Pa, actor=actor, persist=persist
         )
     if calc_type == "PH_FLASH":
         if T_K is None or H_target is None:
@@ -850,7 +918,7 @@ async def persist_calculate(
                 status=422,
             )
         return await persist_ph_flash(
-            db, stream_id=stream_id, T_K=T_K, H_target=H_target, actor=actor
+            db, stream_id=stream_id, T_K=T_K, H_target=H_target, actor=actor, persist=persist
         )
     if calc_type == "PS_FLASH":
         if T_K is None or S_target is None:
@@ -862,7 +930,7 @@ async def persist_calculate(
                 status=422,
             )
         return await persist_ps_flash(
-            db, stream_id=stream_id, T_K=T_K, S_target=S_target, actor=actor
+            db, stream_id=stream_id, T_K=T_K, S_target=S_target, actor=actor, persist=persist
         )
     if calc_type == "SATURATION":
         if not fluid:
@@ -874,7 +942,7 @@ async def persist_calculate(
                 status=422,
             )
         return await persist_saturation(
-            db, stream_id=stream_id, fluid=fluid, P=P_Pa, T=T_K, actor=actor
+            db, stream_id=stream_id, fluid=fluid, P=P_Pa, T=T_K, actor=actor, persist=persist
         )
     from app.services.exceptions import PcsError
 
