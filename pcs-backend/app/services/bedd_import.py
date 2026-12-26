@@ -737,12 +737,16 @@ def _parse_electrical_specs(
     specs: list[dict[str, Any]] = []
     existing_keys = existing_keys or set()
     offset = 0
+    volt_pattern = re.compile(
+        r"(\d[\d,]*(?:\.\d+)?)\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(kV|V)(?:AC|DC)?",
+        re.I,
+    )
     for line in lines:
-        volt_match = re.search(
-            r"(\d[\d,]*(?:\.\d+)?)\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(kV|V)(?:AC|DC)?",
-            line,
-            re.I,
-        )
+        cells = [part.strip() for part in line.split("|", 1)]
+        value_text = cells[1] if len(cells) == 2 else line
+        # 标签单元格（如 "10kV switchgear closing /tripping"）里的电压不是供电电压；
+        # 优先从值单元格取电压，取不到再回退整行。
+        volt_match = volt_pattern.search(value_text) or volt_pattern.search(line)
         if not volt_match:
             continue
         primary = float(volt_match.group(1).replace(",", ""))
@@ -752,8 +756,14 @@ def _parse_electrical_specs(
             primary *= 1000.0
             if secondary is not None:
                 secondary *= 1000.0
-        prefix = line[: volt_match.start()].strip(" |,;；，")
-        name = re.sub(r"^[\d.、\s]+", "", prefix).strip(" |,;；，") or _clean_heading_name(heading)
+        if len(cells) == 2:
+            prefix = cells[0]
+        else:
+            prefix = line[: volt_match.start()].strip(" |,;；，")
+        name = (
+            re.sub(r"^(?:\d+[.、]\s*|\d+\s+)", "", prefix).strip(" |,;；，")
+            or _clean_heading_name(heading)
+        )
         lower = line.lower()
         load_type = "OTHER"
         for pattern, label in (
@@ -776,7 +786,9 @@ def _parse_electrical_specs(
         min_kw, max_kw = _parse_power_bounds(line)
         earthing = None
         earth_match = re.search(
-            r"(TN[\s-]*[SC]|IT|TT|non[\s-]*earth(?:ed)?|不接地|接地)", line, re.I
+            r"(?<![A-Za-z])(TN[\s-]*[SC]|IT|TT|non[\s-]*earth(?:ed)?|unearthed|不接地|接地)(?![A-Za-z])",
+            line,
+            re.I,
         )
         if earth_match:
             earthing = earth_match.group(1)

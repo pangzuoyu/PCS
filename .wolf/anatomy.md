@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T11:40:18.320Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T12:35:06.269Z
 > Files: 2374 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -764,7 +764,7 @@
 
 - `admin-guide.md` — PCS 管理员手册 (~2524 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
-- `user-guide.md` — PCS 用户手册 (~6249 tok)
+- `user-guide.md` — PCS 用户手册 (~6290 tok)
 
 ## docs/p6-gate-reports/
 
@@ -1922,7 +1922,7 @@
 - `alias_registry.py` — P3.x SIM-30：组分别名注册表（spec §8.3：≥50 项常见别名）。 (~2899 tok)
 - `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~4345 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
-- `bedd_import.py` — BEDD / Basis of Design 多格式导入解析。 (~12660 tok)
+- `bedd_import.py` — BEDD / Basis of Design 多格式导入解析。 (~12830 tok)
 - `bedd_version_service.py` — BEDD 版本：展平 / 差异 / 导入合并 / 创建送审 / 批准发布。 (~2945 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~5504 tok)
@@ -2600,7 +2600,7 @@
 - `test_atmosphere_snapshot.py` — 批 M · TODO-264：**基准大气压写入时钉死**（快照列 `atmosphere_pa`）。 (~5002 tok)
 - `test_atmosphere.py` — 批 L · TODO-260：**基准大气压接项目 BEDD 气压**（用户裁决 L-D1）。 (~2548 tok)
 - `test_audit_resource_index.py` — `audit_logs` 的 **(resource_type, resource_id) 复合索引**（TODO-291 #11a/#11b）。 (~888 tok)
-- `test_bedd_import.py` — BEDD/BOD 多格式导入解析测试（xlsx / docx / pdf 文本层 / OCR 回退）。 (~2541 tok)
+- `test_bedd_import.py` — BEDD/BOD 多格式导入解析测试（xlsx / docx / pdf 文本层 / OCR 回退）。 (~2828 tok)
 - `test_bedd_version_service.py` — BEDD 版本服务测试：展平 / 差异 / 导入合并 / 创建送审 / 批准发布。 (~4098 tok)
 - `test_broadcaster.py` — P9A C2：Redis pub/sub 推送（ADR-0049 §⑤ 的四条约束）。 (~2647 tok)
 - `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~2738 tok)

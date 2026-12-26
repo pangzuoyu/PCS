@@ -9365,3 +9365,9 @@
 | 19:40 | Edited pcs-frontend/src/api/records.ts | 2→3 lines | ~17 |
 | 19:40 | Edited pcs-frontend/src/api/records.ts | 2→7 lines | ~44 |
 | 19:40 | Edited pcs-frontend/src/pages/records/PendingApprovalsPage.tsx | expanded (+6 lines) | ~103 |
+| 20:26 | Edited docs/manual/user-guide.md | 1→2 lines | ~57 |
+| 20:34 | Edited pcs-backend/app/services/bedd_import.py | expanded (+7 lines) | ~306 |
+| 20:34 | Edited pcs-backend/app/services/bedd_import.py | 3→5 lines | ~52 |
+| 20:34 | Edited pcs-backend/tests/services/test_bedd_import.py | modified test_electrical_voltage_prefers_value_cell_and_earthing_word_boundary() | ~325 |
+| 20:34 | Edited pcs-backend/app/services/bedd_import.py | "^[\d.、\s]+" → "^(?:\d+[.、]\s*|\d+\s+)" | ~31 |
+| 20:35 | Edited pcs-backend/app/services/bedd_import.py | 1→4 lines | ~42 |

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-26T11:40:18.320Z",
+    "lastScanned": "2026-12-26T12:35:06.269Z",
     "fileCount": 2374,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "cbfad89f56f2a5603160a967eaaebccc3d460aa013931efa1faa4b917d1413cb",
-    "storeUpdatedAt": "2026-12-26T11:40:18.343Z",
-    "rootHash": "61ad0f90cb6c6e36"
+    "renderedHash": "fc8da9975beea4ec3ba2f3ce4ce4851f44bc0dab8b7a51071e6269980126dbf1",
+    "storeUpdatedAt": "2026-12-26T12:35:06.284Z",
+    "rootHash": "3e385a61c1b259f7"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -57148,11 +57148,11 @@
     },
     "docs/manual/user-guide.md": {
       "description": "PCS 用户手册",
-      "tokens": 6249,
-      "hash": "2dea0ebc714f649f",
-      "size": 45781,
-      "mtimeMs": 1798197400732.119,
-      "updatedAt": "2026-12-25T11:16:40.791Z",
+      "tokens": 6290,
+      "hash": "47046035406eacde",
+      "size": 46133,
+      "mtimeMs": 1798288001671.8584,
+      "updatedAt": "2026-12-26T12:26:41.730Z",
       "source": "hook"
     },
     "docs/manual/admin-guide.md": {
@@ -89969,11 +89969,11 @@
     },
     "pcs-backend/app/services/bedd_import.py": {
       "description": "BEDD / Basis of Design 多格式导入解析。",
-      "tokens": 12660,
-      "hash": "c2620435ef9f47d4",
-      "size": 45926,
-      "mtimeMs": 1798088992362.944,
-      "updatedAt": "2026-12-24T05:09:52.419Z",
+      "tokens": 12830,
+      "hash": "e436ef6affde503e",
+      "size": 46599,
+      "mtimeMs": 1798288506211.3914,
+      "updatedAt": "2026-12-26T12:35:06.269Z",
       "source": "hook",
       "symbols": [
         {
@@ -90008,193 +90008,193 @@
           "name": "_extract_press_mpag",
           "kind": "fn",
           "startLine": 468,
-          "endLine": 474,
-          "tokens": 75
+          "endLine": 478,
+          "tokens": 84
         },
         {
           "name": "_first_number",
           "kind": "fn",
-          "startLine": 475,
-          "endLine": 480,
+          "startLine": 479,
+          "endLine": 484,
           "tokens": 64
         },
         {
           "name": "_cell_press_mpag",
           "kind": "fn",
-          "startLine": 481,
-          "endLine": 492,
+          "startLine": 485,
+          "endLine": 496,
           "tokens": 112
         },
         {
           "name": "_parse_condition_rows",
           "kind": "fn",
-          "startLine": 493,
-          "endLine": 590,
-          "tokens": 1178
+          "startLine": 497,
+          "endLine": 595,
+          "tokens": 1183
         },
         {
           "name": "_extract_temp_c",
           "kind": "fn",
-          "startLine": 591,
-          "endLine": 601,
+          "startLine": 596,
+          "endLine": 606,
           "tokens": 97
         },
         {
           "name": "_extract_flow_mass_kg_h",
           "kind": "fn",
-          "startLine": 602,
-          "endLine": 609,
+          "startLine": 607,
+          "endLine": 614,
           "tokens": 89
         },
         {
           "name": "_extract_std_flow",
           "kind": "fn",
-          "startLine": 610,
-          "endLine": 614,
+          "startLine": 615,
+          "endLine": 619,
           "tokens": 60
         },
         {
           "name": "_extract_vol_flow",
           "kind": "fn",
-          "startLine": 615,
-          "endLine": 619,
+          "startLine": 620,
+          "endLine": 624,
           "tokens": 57
         },
         {
           "name": "_extract_labelled_value",
           "kind": "fn",
-          "startLine": 620,
-          "endLine": 624,
+          "startLine": 625,
+          "endLine": 629,
           "tokens": 60
         },
         {
           "name": "_parse_utility_stream",
           "kind": "fn",
-          "startLine": 625,
-          "endLine": 702,
-          "tokens": 877
+          "startLine": 630,
+          "endLine": 715,
+          "tokens": 904
         },
         {
           "name": "_parse_power_bounds",
           "kind": "fn",
-          "startLine": 703,
-          "endLine": 720,
+          "startLine": 716,
+          "endLine": 733,
           "tokens": 174
         },
         {
           "name": "_parse_electrical_specs",
           "kind": "fn",
-          "startLine": 721,
-          "endLine": 812,
-          "tokens": 1053
+          "startLine": 734,
+          "endLine": 837,
+          "tokens": 1182
         },
         {
           "name": "_cell_text",
           "kind": "fn",
-          "startLine": 813,
-          "endLine": 826,
+          "startLine": 838,
+          "endLine": 851,
           "tokens": 107
         },
         {
           "name": "_compact_cells",
           "kind": "fn",
-          "startLine": 827,
-          "endLine": 838,
+          "startLine": 852,
+          "endLine": 863,
           "tokens": 79
         },
         {
           "name": "_looks_like_heading",
           "kind": "fn",
-          "startLine": 839,
-          "endLine": 850,
+          "startLine": 864,
+          "endLine": 875,
           "tokens": 100
         },
         {
           "name": "_select_bedd_sheet",
           "kind": "fn",
-          "startLine": 851,
-          "endLine": 862,
+          "startLine": 876,
+          "endLine": 887,
           "tokens": 139
         },
         {
           "name": "_extract_xlsx",
           "kind": "fn",
-          "startLine": 863,
-          "endLine": 938,
+          "startLine": 888,
+          "endLine": 963,
           "tokens": 777
         },
         {
           "name": "_docx_table_lines",
           "kind": "fn",
-          "startLine": 939,
-          "endLine": 947,
+          "startLine": 964,
+          "endLine": 972,
           "tokens": 71
         },
         {
           "name": "_extract_docx",
           "kind": "fn",
-          "startLine": 948,
-          "endLine": 1004,
+          "startLine": 973,
+          "endLine": 1029,
           "tokens": 587
         },
         {
           "name": "_process_pdf_lines",
           "kind": "fn",
-          "startLine": 1005,
-          "endLine": 1015,
+          "startLine": 1030,
+          "endLine": 1040,
           "tokens": 97
         },
         {
           "name": "_pdf_text_layer",
           "kind": "fn",
-          "startLine": 1016,
-          "endLine": 1042,
+          "startLine": 1041,
+          "endLine": 1067,
           "tokens": 222
         },
         {
           "name": "_resolve_ocr_python",
           "kind": "fn",
-          "startLine": 1043,
-          "endLine": 1074,
+          "startLine": 1068,
+          "endLine": 1099,
           "tokens": 314
         },
         {
           "name": "_ocr_pdf",
           "kind": "fn",
-          "startLine": 1075,
-          "endLine": 1144,
+          "startLine": 1100,
+          "endLine": 1169,
           "tokens": 762
         },
         {
           "name": "_ocr_error",
           "kind": "fn",
-          "startLine": 1145,
-          "endLine": 1152,
+          "startLine": 1170,
+          "endLine": 1177,
           "tokens": 46
         },
         {
           "name": "_extract_pdf",
           "kind": "fn",
-          "startLine": 1153,
-          "endLine": 1171,
+          "startLine": 1178,
+          "endLine": 1196,
           "tokens": 168
         },
         {
           "name": "parse_bedd_file",
           "kind": "fn",
-          "startLine": 1172,
-          "endLine": 1211,
+          "startLine": 1197,
+          "endLine": 1236,
           "tokens": 351
         }
       ]
     },
     "pcs-backend/tests/services/test_bedd_import.py": {
       "description": "BEDD/BOD 多格式导入解析测试（xlsx / docx / pdf 文本层 / OCR 回退）。",
-      "tokens": 2541,
-      "hash": "dc69e27f00b6603e",
-      "size": 9171,
-      "mtimeMs": 1798088958504.4326,
-      "updatedAt": "2026-12-24T05:09:18.561Z",
+      "tokens": 2828,
+      "hash": "75abc92474e81049",
+      "size": 10180,
+      "mtimeMs": 1798288466703.9072,
+      "updatedAt": "2026-12-26T12:34:26.760Z",
       "source": "hook",
       "symbols": [
         {
@@ -90222,28 +90222,28 @@
           "name": "TestParseXlsx",
           "kind": "class",
           "startLine": 56,
-          "endLine": 162,
-          "tokens": 1298
+          "endLine": 185,
+          "tokens": 1585
         },
         {
           "name": "TestParseDocx",
           "kind": "class",
-          "startLine": 163,
-          "endLine": 184,
+          "startLine": 186,
+          "endLine": 207,
           "tokens": 236
         },
         {
           "name": "TestParsePdf",
           "kind": "class",
-          "startLine": 185,
-          "endLine": 225,
+          "startLine": 208,
+          "endLine": 248,
           "tokens": 415
         },
         {
           "name": "TestValidation",
           "kind": "class",
-          "startLine": 226,
-          "endLine": 242,
+          "startLine": 249,
+          "endLine": 265,
           "tokens": 194
         }
       ]

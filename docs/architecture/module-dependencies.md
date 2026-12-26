@@ -69,7 +69,7 @@ graph LR
 | `api.v1.deliverables` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.deliverable` · `app.schemas.deliverable` · `app.schemas.deliverable_actions` · `app.schemas.deliverable_progress` · `app.schemas.deliverable_write` · `app.services.deliverable_service` · `app.services.state_machine` · `app.services.todo_service` |
 | `api.v1.equip_lib` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.schemas.config` · `app.schemas.equip_lib` · `app.services.equip_lib_service` |
 | `api.v1.equip_list` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.equipment` · `app.models.project` · `app.models.util` · `app.schemas.bedd` · `app.schemas.equip_list` · `app.services.advisory_lock` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.equip_list` · `app.services.state_machine` · `app.services.user_project_service` |
-| `api.v1.filtration` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.filtration` · `app.services.edit_guard` · `app.services.filtration` |
+| `api.v1.filtration` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.filtration` · `app.services.edit_guard` · `app.services.filtration` |
 | `api.v1.flare` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.flare` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.flare` |
 | `api.v1.flash` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.schemas.calc_results` · `app.services.exceptions` · `app.services.flash` |
 | `api.v1.health` | `app.core.ai_cidr` · `app.core.config` · `app.db.session` · `app.services.broadcaster` · `app.services.system_setting_service` |
@@ -81,7 +81,7 @@ graph LR
 | `api.v1.metrics` | `app.core.config` |
 | `api.v1.mock_auth` | `app.core.config` · `app.core.errors` · `app.services.token_issuer` |
 | `api.v1.notifications` | `app.api.v1` · `app.db.session` · `app.schemas.notification` |
-| `api.v1.open_channel` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.open_channel` · `app.services.edit_guard` · `app.services.open_channel` |
+| `api.v1.open_channel` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.open_channel` · `app.services.edit_guard` · `app.services.open_channel` |
 | `api.v1.pipe` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.calc_results` · `app.services.atmosphere` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pressure_unit` |
 | `api.v1.pipe_classes` | `app.api.v1` · `app.db.session` · `app.schemas.pipe_class` · `app.services.pipe_class_service` |
 | `api.v1.pipe_codes` | `app.api.v1` · `app.db.session` · `app.services.pipe_code_generator` · `app.services.pipe_code_template_service` |

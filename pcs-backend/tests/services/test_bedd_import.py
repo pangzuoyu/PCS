@@ -159,6 +159,29 @@ class TestParseXlsx:
         assert second["min_power_kw"] == 160
         assert second["earthing"] == "TN-S"
 
+    async def test_electrical_voltage_prefers_value_cell_and_earthing_word_boundary(self):
+        data = _xlsx_bytes(
+            [
+                ["5.3 电气 Electrical", None],
+                ["10kV switchgear closing /tripping", "110 VDC Unearthed"],
+                [
+                    "Analyzer House Ventilation and Air Conditioner",
+                    "400VAC, 3 Phase, 4 Wire, 50Hz",
+                ],
+            ]
+        )
+        result = parse_bedd_file(data, "electrical.xlsx")
+        specs = result.proposed_document["utilities"]["electrical_specs"]
+        assert len(specs) == 2
+        switchgear, analyzer = specs
+        assert switchgear["name"] == "10kV switchgear closing /tripping"
+        assert switchgear["load_type"] == "SWITCHGEAR"
+        assert switchgear["voltage_v"] == 110
+        assert switchgear["earthing"] == "Unearthed"
+        assert analyzer["load_type"] == "INSTRUMENT"
+        assert analyzer["voltage_v"] == 400
+        assert "earthing" not in analyzer
+
 
 class TestParseDocx:
     async def test_table_fields_and_section_text(self):

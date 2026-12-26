@@ -300,6 +300,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 | **BEDD** | <a id="route-/bedd"></a>`/bedd` | 基本设计数据：页顶可切换单位制（SI，kPa·℃·m）；分组维护气象、水文、地质、地震、公用工程、排放限值、设计准则、安全消防、火炬、界面条件等；气象·气压同时为湿空气/冷却塔等提供项目基准。 |
 | **配置资产** | <a id="route-/config/asset-list"></a>`/config/asset-list` | 项目/模板/公式/系数表/模板文件/管道等级/符号复用/设备库等配置资产的统一入口：按类型筛选，展示名称、当前版本、子类、状态，支持查看、提交审批、发布、下架、版本历史、新建。 |
 | **状态页** | <a id="route-/status"></a>`/status` | 系统状态（DB / Redis / 队列 / worker/LDAP）：展示总体状态、探测时刻、各组件状态与耗时、待处理任务数、Worker 存活与最近心跳。 |
+| **待审核队列** | <a id="route-/records/pending"></a>`/records/pending` | 待审批记录汇总：列出当前用户可审批的待审记录（记录类型、位号/编号、状态、审批进度、审批角色、更新时间），支持刷新与打开详情抽屉执行通过/退回。 |
 | **未知路由** | <a id="route-/*"></a>`/*` | 兜底 404 页面：给出返回首页 / 登录入口。 |
 | **结果列表** | <a id="route-/results/cool-tower"></a>`/results/cool-tower` · <a id="route-/results/filtration"></a>`/results/filtration` · <a id="route-/results/flare"></a>`/results/flare` · <a id="route-/results/open-channel"></a>`/results/open-channel` · <a id="route-/results/psychro"></a>`/results/psychro` · <a id="route-/results/cost-est"></a>`/results/cost-est` | 各模块计算结果列表：展示位号、状态、记录哈希与各模块核心结果字段；支持查看详情、编辑、复制、发起变更；详见 §3.10.4。 |
 
