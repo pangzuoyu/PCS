@@ -8732,6 +8732,14 @@ export interface components {
             telecommunication?: string | null;
             /** Discipline Criteria */
             discipline_criteria?: string | null;
+            /** Design Life Detail */
+            design_life_detail?: string | null;
+            /** Annual Hours */
+            annual_hours?: number | null;
+            /** Operation Hours */
+            operation_hours?: number | null;
+            /** Operation Availability */
+            operation_availability?: number | null;
         };
         /**
          * BeddDocument
@@ -8791,6 +8799,34 @@ export interface components {
             geology?: string | null;
             /** Groundwater Depth */
             groundwater_depth?: number | null;
+            /** Geography */
+            geography?: string | null;
+            /** Tidal Datum */
+            tidal_datum?: string | null;
+            /** Tidal Diff Avg */
+            tidal_diff_avg?: number | null;
+            /** Tidal Diff Max */
+            tidal_diff_max?: number | null;
+            /** Tidal High Avg */
+            tidal_high_avg?: number | null;
+            /** Tidal Low Avg */
+            tidal_low_avg?: number | null;
+            /** Tidal Mean */
+            tidal_mean?: number | null;
+            /** Tidal Max Recorded */
+            tidal_max_recorded?: number | null;
+            /** Tidal Min Recorded */
+            tidal_min_recorded?: number | null;
+            /** Tidal Flood Duration */
+            tidal_flood_duration?: number | null;
+            /** Tidal Ebb Duration */
+            tidal_ebb_duration?: number | null;
+            /** Tidal Design Max 0Y */
+            tidal_design_max_0y?: number | null;
+            /** Tidal Design Max 100Y */
+            tidal_design_max_100y?: number | null;
+            /** Tidal Design Max 200Y */
+            tidal_design_max_200y?: number | null;
         };
         /**
          * BeddImportPreviewResponse
@@ -8904,6 +8940,74 @@ export interface components {
             wind_direction?: string | null;
             /** Frost Depth */
             frost_depth?: number | null;
+            /** Temperature Min Monthly */
+            temperature_min_monthly?: number | null;
+            /** Wind Summer */
+            wind_summer?: number | null;
+            /** Wind Winter */
+            wind_winter?: number | null;
+            /** Wind Typhoon Max */
+            wind_typhoon_max?: number | null;
+            /** Wind Frequency */
+            wind_frequency?: number | null;
+            /** Wind Direction Secondary */
+            wind_direction_secondary?: string | null;
+            /** Wind Direction Summer */
+            wind_direction_summer?: string | null;
+            /** Wind Direction Winter */
+            wind_direction_winter?: string | null;
+            /** Terrain Roughness */
+            terrain_roughness?: string | null;
+            /** Rainfall Annual Max */
+            rainfall_annual_max?: number | null;
+            /** Rainfall Annual Min */
+            rainfall_annual_min?: number | null;
+            /** Rainfall 30Min */
+            rainfall_30min?: number | null;
+            /** Rainfall 20Min */
+            rainfall_20min?: number | null;
+            /** Rainfall 10Min */
+            rainfall_10min?: number | null;
+            /** Rainfall 5D */
+            rainfall_5d?: number | null;
+            /** Rainfall Days */
+            rainfall_days?: number | null;
+            /** Rainfall Continuous Days */
+            rainfall_continuous_days?: number | null;
+            /** Rainfall Formula */
+            rainfall_formula?: string | null;
+            /** Evaporation Max Monthly */
+            evaporation_max_monthly?: number | null;
+            /** Evaporation Min Monthly */
+            evaporation_min_monthly?: number | null;
+            /** Snowfall Days Avg */
+            snowfall_days_avg?: number | null;
+            /** Snowfall Days Max */
+            snowfall_days_max?: number | null;
+            /** Snowfall Days Min */
+            snowfall_days_min?: number | null;
+            /** Snow Pressure 100 */
+            snow_pressure_100?: number | null;
+            /** Snow Load Note */
+            snow_load_note?: string | null;
+            /** Thunderstorm Max */
+            thunderstorm_max?: number | null;
+            /** Thunderstorm Min */
+            thunderstorm_min?: number | null;
+            /** Fog Max */
+            fog_max?: number | null;
+            /** Sunshine Max */
+            sunshine_max?: number | null;
+            /** Frost Days */
+            frost_days?: number | null;
+            /** Typhoon */
+            typhoon?: string | null;
+            /** Climate Summary */
+            climate_summary?: string | null;
+            /** Wind Notes */
+            wind_notes?: string | null;
+            /** Snow Depth Note */
+            snow_depth_note?: string | null;
         };
         /**
          * BeddResponse
@@ -9188,6 +9292,10 @@ export interface components {
             instrument_air?: string | null;
             /** Process Fluids */
             process_fluids?: string | null;
+            /** General Notes */
+            general_notes?: string | null;
+            /** Electrical Supply Voltage */
+            electrical_supply_voltage?: number | null;
         };
         /** Body_import_htri_api_v1_heat_import_htri_post */
         Body_import_htri_api_v1_heat_import_htri_post: {
