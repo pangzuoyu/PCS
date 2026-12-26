@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-25T12:06:59.154Z",
-    "fileCount": 2349,
+    "lastScanned": "2026-12-25T20:00:51.523Z",
+    "fileCount": 2352,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "78a96bb98b56b109003f8549cd24c327b7ba506cabb281a87398d71b413c7ce4",
-    "storeUpdatedAt": "2026-12-25T12:06:59.171Z",
-    "rootHash": "4a569528b6be3d98"
+    "renderedHash": "b22e897ea05ef91bfad7077177ff08e576e87aee15c2cf2a2999cb16440faee7",
+    "storeUpdatedAt": "2026-12-25T20:00:51.544Z",
+    "rootHash": "2a4bbfd12fd2dc7b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -90604,131 +90604,159 @@
     },
     "pcs-frontend/src/pages/psv/PsvComputePage.tsx": {
       "description": "PsvComputePage — PSV 安全阀计算界面（V1.2 SPEC §7.11.5）。",
-      "tokens": 20420,
-      "hash": "eaf6672b01b8f9dd",
-      "size": 76161,
-      "mtimeMs": 1798118187523.6438,
-      "updatedAt": "2026-12-24T13:16:27.581Z",
+      "tokens": 24089,
+      "hash": "94fbbe185f251a69",
+      "size": 89782,
+      "mtimeMs": 1798228851462.0518,
+      "updatedAt": "2026-12-25T20:00:51.523Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 73,
-          "endLine": 233,
-          "tokens": 1696
+          "startLine": 77,
+          "endLine": 242,
+          "tokens": 1725
         },
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 234,
-          "endLine": 240,
+          "startLine": 243,
+          "endLine": 249,
           "tokens": 32
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 241,
-          "endLine": 249,
+          "startLine": 250,
+          "endLine": 258,
           "tokens": 95
         },
         {
           "name": "extractScenarioValues",
           "kind": "fn",
-          "startLine": 250,
-          "endLine": 263,
+          "startLine": 259,
+          "endLine": 272,
           "tokens": 113
         },
         {
           "name": "PsvComputePage",
           "kind": "fn",
-          "startLine": 264,
-          "endLine": 765,
-          "tokens": 5722
+          "startLine": 273,
+          "endLine": 767,
+          "tokens": 5602
         },
         {
           "name": "InputPanelProps",
           "kind": "section",
-          "startLine": 766,
-          "endLine": 827,
-          "tokens": 623
+          "startLine": 768,
+          "endLine": 818,
+          "tokens": 514
         },
         {
           "name": "InputPanel",
           "kind": "fn",
-          "startLine": 828,
-          "endLine": 1404,
-          "tokens": 6832
+          "startLine": 819,
+          "endLine": 1453,
+          "tokens": 7566
         },
         {
           "name": "ScenarioFormsProps",
           "kind": "section",
-          "startLine": 1405,
-          "endLine": 1408,
-          "tokens": 19
+          "startLine": 1454,
+          "endLine": 1458,
+          "tokens": 33
         },
         {
           "name": "ScenarioParamsForms",
           "kind": "fn",
-          "startLine": 1409,
-          "endLine": 1433,
-          "tokens": 174
+          "startLine": 1459,
+          "endLine": 1497,
+          "tokens": 318
         },
         {
           "name": "ScenarioFormProps",
           "kind": "section",
-          "startLine": 1434,
-          "endLine": 1437,
-          "tokens": 18
+          "startLine": 1498,
+          "endLine": 1502,
+          "tokens": 30
         },
         {
           "name": "ScenarioParamsForm",
           "kind": "fn",
-          "startLine": 1438,
-          "endLine": 1512,
-          "tokens": 965
+          "startLine": 1503,
+          "endLine": 1602,
+          "tokens": 1161
         },
         {
           "name": "SizingFormProps",
           "kind": "section",
-          "startLine": 1513,
-          "endLine": 1516,
-          "tokens": 15
+          "startLine": 1603,
+          "endLine": 1607,
+          "tokens": 29
         },
         {
           "name": "SizingParamsForm",
           "kind": "fn",
-          "startLine": 1517,
-          "endLine": 1558,
-          "tokens": 525
+          "startLine": 1608,
+          "endLine": 1692,
+          "tokens": 889
         },
         {
           "name": "SavedResultInfo",
           "kind": "section",
-          "startLine": 1559,
-          "endLine": 1567,
+          "startLine": 1693,
+          "endLine": 1701,
           "tokens": 56
         },
         {
           "name": "ResultPanelProps",
           "kind": "section",
-          "startLine": 1568,
-          "endLine": 1575,
+          "startLine": 1702,
+          "endLine": 1709,
           "tokens": 64
+        },
+        {
+          "name": "checkResultColor",
+          "kind": "fn",
+          "startLine": 1710,
+          "endLine": 1716,
+          "tokens": 58
+        },
+        {
+          "name": "sizeSourceLabel",
+          "kind": "fn",
+          "startLine": 1717,
+          "endLine": 1722,
+          "tokens": 48
+        },
+        {
+          "name": "LineSectionView",
+          "kind": "fn",
+          "startLine": 1723,
+          "endLine": 1781,
+          "tokens": 782
+        },
+        {
+          "name": "ScenarioDetailCard",
+          "kind": "fn",
+          "startLine": 1782,
+          "endLine": 1996,
+          "tokens": 2368
         },
         {
           "name": "ResultPanel",
           "kind": "fn",
-          "startLine": 1576,
-          "endLine": 1814,
-          "tokens": 2566
+          "startLine": 1997,
+          "endLine": 2161,
+          "tokens": 1627
         },
         {
           "name": "buildScenarioParams",
           "kind": "fn",
-          "startLine": 1815,
-          "endLine": 1860,
-          "tokens": 367
+          "startLine": 2162,
+          "endLine": 2214,
+          "tokens": 406
         }
       ]
     },
@@ -91922,6 +91950,86 @@
       "mtimeMs": 1798200417968.379,
       "updatedAt": "2026-12-25T12:06:58.023Z",
       "source": "hook"
+    },
+    "pcs-frontend/src/styles/theme.ts": {
+      "description": "PCS AntD 5 主题映射 — 完整 15+ token + components 段",
+      "tokens": 705,
+      "hash": "83a04a2f3d5eef9b",
+      "size": 2678,
+      "mtimeMs": 1798227559423.8308,
+      "updatedAt": "2026-12-25T19:39:19.507Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/styles/theme.test.ts": {
+      "description": "AntD 主题色值回归守护。",
+      "tokens": 915,
+      "hash": "23732e2f68bd2b03",
+      "size": 3362,
+      "mtimeMs": 1798227566349.813,
+      "updatedAt": "2026-12-25T19:39:26.403Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "readTokensCss",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 23,
+          "tokens": 91
+        },
+        {
+          "name": "resolveVar",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 91,
+          "tokens": 716
+        }
+      ]
+    },
+    "pcs-backend/app/services/psv/relief_aggregator_service.py": {
+      "description": "P5-3-3 PSV 多工况叠加聚合。",
+      "tokens": 1286,
+      "hash": "a97873a22175e9ff",
+      "size": 5334,
+      "mtimeMs": 1798227570597.8018,
+      "updatedAt": "2026-12-25T19:39:30.657Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ReliefCase",
+          "kind": "class",
+          "startLine": 80,
+          "endLine": 96,
+          "tokens": 138
+        },
+        {
+          "name": "ReliefAggregateInput",
+          "kind": "class",
+          "startLine": 97,
+          "endLine": 103,
+          "tokens": 31
+        },
+        {
+          "name": "ReliefAggregateResult",
+          "kind": "class",
+          "startLine": 104,
+          "endLine": 124,
+          "tokens": 139
+        },
+        {
+          "name": "PsvAggregateInputError",
+          "kind": "class",
+          "startLine": 125,
+          "endLine": 134,
+          "tokens": 43
+        },
+        {
+          "name": "calc_relief_aggregate",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 182,
+          "tokens": 426
+        }
+      ]
     }
   }
 }

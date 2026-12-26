@@ -6,15 +6,17 @@
 - POST /api/v1/psv/calculate
     body: {
         source_stream_id,
-        relief_scenario: FIRE / CLOSED_VALVE / REACTION_RUNAWAY / THERMAL_EXPANSION,
+        relief_scenario: 内置 4 种公式工况 + PCS-DICT-009 通用工况（共 20 种）,
         scenario_params: 对应 Input dataclass 字段（FireCaseInput / ClosedValveInput /
                          ReactionRunawayInput / ThermalExpansionInput），
-        sizing_params: ReliefAreaInput 字段（phase + P_back + P_set + ...），
+        sizing_params: ReliefAreaInput 字段（phase + P_back + P_set + ...）；
+                        通用工况还需 relief_mass_flow_kgs > 0，
         standard_code?: API / GB / CUSTOM（默认项目默认），
         standard_version?: 7th / 2011 / 2024（默认推断），
         blowdown_fraction?: 0.05 默认，
-        inlet_size?: "4 inch" 默认，
-        outlet_size?: "6 inch" 默认
+        inlet_size?: 缺省 → 按选中孔口 + API 526 自动推导，
+        outlet_size?: 缺省 → 按选中孔口 + API 526 自动推导，
+        line_params?: 进出口管线长度 / 管件 K / 粗糙度（用于压降校核）
     }
 
 设计要点：
@@ -51,6 +53,11 @@ router = APIRouter(prefix="/psv", tags=["psv"])
 
 ReliefScenarioLit = Literal[
     "FIRE", "CLOSED_VALVE", "REACTION_RUNAWAY", "THERMAL_EXPANSION",
+    "BLOCKED_OUTLET", "OPEN_INLET", "EXTERNAL_FIRE", "COOLING_FAILURE",
+    "REFLUX_FAILURE", "TUBE_RUPTURE", "POWER_FAILURE", "STEAM_FAILURE",
+    "INSTRUMENT_AIR_FAILURE", "VAPOR_BLOWBY", "CV_FAILURE",
+    "EXCESSIVE_HEAT_INPUT", "CHECK_VALVE_FAILURE", "REVERSE_FLOW",
+    "BACK_OVERFILL", "SPILL_OVERFILL",
 ]
 StandardCodeLit = Literal["API", "GB", "CUSTOM"]
 
@@ -70,6 +77,18 @@ PsvRuptureDiscPositionLit = Literal["UPSTREAM", "DOWNSTREAM", "NONE"]
 PsvPilotTempClassLit = Literal["GENERAL", "HIGH_TEMP", "CRYOGENIC"]
 
 
+class LinePressureDropParamsRequest(BaseModel):
+    """PSV 进出口管线压降校核参数（全部可选，有工程默认值）。"""
+
+    model_config = ConfigDict(extra="ignore")
+
+    inlet_length_m: float = Field(default=5.0, gt=0, le=1000, description="入口管线长度 m")
+    outlet_length_m: float = Field(default=10.0, gt=0, le=1000, description="出口管线长度 m")
+    inlet_fittings_k: float = Field(default=0.5, ge=0, le=100, description="入口管件总局部阻力系数")
+    outlet_fittings_k: float = Field(default=1.5, ge=0, le=100, description="出口管件总局部阻力系数")
+    roughness_m: float = Field(default=4.6e-5, gt=0, le=1e-2, description="管道绝对粗糙度 m")
+
+
 class CalculateRequest(BaseModel):
     """POST /psv/calculate 请求体。
 
@@ -82,8 +101,8 @@ class CalculateRequest(BaseModel):
     source_stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 DRAFT/CHECKED）")
     relief_scenario: ReliefScenarioLit = Field(
         ...,
-        description="泄放场景：FIRE 火灾 / CLOSED_VALVE 出口阀关断 / "
-        "REACTION_RUNAWAY 反应失控 / THERMAL_EXPANSION 热膨胀",
+        description="泄放场景：内置 FIRE / CLOSED_VALVE / REACTION_RUNAWAY / "
+        "THERMAL_EXPANSION + PCS-DICT-009 其余 16 种通用工况",
     )
     scenario_params: dict[str, JsonValue] = Field(
         ...,
@@ -111,8 +130,18 @@ class CalculateRequest(BaseModel):
             "VAPOR=5% / LIQUID=10% / TWO_PHASE=10%；§3.5）"
         ),
     )
-    inlet_size: str = Field(default="4 inch", description="进口尺寸")
-    outlet_size: str = Field(default="6 inch", description="出口尺寸")
+    inlet_size: str | None = Field(
+        default=None,
+        description="进口尺寸；缺省由选中孔口按 API 526 自动推导",
+    )
+    outlet_size: str | None = Field(
+        default=None,
+        description="出口尺寸；缺省由选中孔口按 API 526 自动推导",
+    )
+    line_params: LinePressureDropParamsRequest | None = Field(
+        default=None,
+        description="进出口管线压降校核参数（缺省走工程默认值）",
+    )
 
     # ===== P5-OPEN-10 SUP-P5-PSV-002 V1.14 §4.1 选型 18 字段（全部 Optional + 默认值）=====
     valve_type: PsvValveTypeLit = Field(
@@ -180,9 +209,9 @@ class CalculateRequest(BaseModel):
         default=False,
         description="防火保护（影响 FIRE 工况计算；§3.2）",
     )
-    medium: PsvMediumLit = Field(
-        default="GAS",
-        description="介质 GAS / VAPOR / LIQUID / TWO_PHASE",
+    medium: PsvMediumLit | None = Field(
+        default=None,
+        description="介质 GAS / VAPOR / LIQUID / TWO_PHASE；缺省由 sizing_params.phase 派生",
     )
     service_note: str | None = Field(
         default=None,
@@ -271,6 +300,7 @@ def _psv_kwargs(req: CalculateRequest) -> dict:
         "blowdown_fraction": req.blowdown_fraction,
         "inlet_size": req.inlet_size,
         "outlet_size": req.outlet_size,
+        "line_params": req.line_params.model_dump() if req.line_params else None,
         "valve_type": req.valve_type,
         "body_material": req.body_material,
         "bellows_material": req.bellows_material,

@@ -115,6 +115,26 @@ def size_le(size_a: str, size_b: str) -> bool:
     return _parse_size_inch(size_a) <= _parse_size_inch(size_b)
 
 
+def size_to_meter(size: str) -> float:
+    """英寸尺寸字符串 → 米（用于压降校核的当量内径）。"""
+    return _parse_size_inch(size) * 0.0254
+
+
+def get_flange_sizes_for_orifice(
+    orifice: PsvOrificeSize,
+    flange_class: PsvFlangeClass | None = None,
+) -> tuple[str, str]:
+    """孔口 → API 526 标准 (入口尺寸, 出口尺寸)。
+
+    1500#/2500# 且孔口 G 时走高压档 2"×3"；其余走标准映射。
+    """
+    if orifice in API526_ORIFICE_TO_FLANGE_HIGH_PRESSURE and (
+        flange_class is not None and is_high_pressure_flange(flange_class)
+    ):
+        return API526_ORIFICE_TO_FLANGE_HIGH_PRESSURE[orifice]
+    return API526_ORIFICE_TO_FLANGE[orifice]
+
+
 def is_high_pressure_flange(flange_class: PsvFlangeClass) -> bool:
     """1500#/2500# → True（API 526 Table 5：2G3 高压档）。"""
     return flange_class in HIGH_PRESSURE_FLANGE_CLASSES
@@ -285,6 +305,8 @@ __all__ = [
     "HIGH_TEMP_LIGHT_GAS_MW_LIMIT",
     "API526_MIN_INLET",
     "get_candidate_orifices",
+    "get_flange_sizes_for_orifice",
+    "size_to_meter",
     "size_lt",
     "size_le",
     "is_high_pressure_flange",

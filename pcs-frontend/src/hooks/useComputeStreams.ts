@@ -14,6 +14,10 @@ export interface ComputeStreamLite {
   press?: number | null;
   mass_flow?: number | null;
   actual_vol_flow?: number | null;
+  molecular_weight?: number | null;
+  vapor_mw?: number | null;
+  vapor_z?: number | null;
+  liquid_compressibility_factor?: number | null;
   liquid_density?: number | null;
   liquid_viscosity_dynamic?: number | null;
   liquid_viscosity_kinematic?: number | null;
@@ -62,12 +66,17 @@ export function useComputeStreams(
               press: s.press,
               mass_flow: s.mass_flow,
               actual_vol_flow: s.actual_vol_flow,
+              molecular_weight: s.molecular_weight,
+              vapor_mw: s.vapor_mw,
+              vapor_z: s.vapor_z,
+              liquid_compressibility_factor: s.liquid_compressibility_factor,
               liquid_density: s.liquid_density,
               liquid_viscosity_dynamic: s.liquid_viscosity_dynamic,
               liquid_viscosity_kinematic: s.liquid_viscosity_kinematic,
               liquid_surface_tension: s.liquid_surface_tension,
               liquid_mass_rate: s.liquid_mass_rate,
               liquid_actual_m3hr: s.liquid_actual_m3hr,
+              vapor_pressure: s.tvp ?? null,
               vapor_fraction: s.vapor_fraction,
               liquid_fraction: s.liquid_fraction,
               is_mixed_phase: s.is_mixed_phase,

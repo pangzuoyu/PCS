@@ -335,6 +335,7 @@ graph LR
 | `services.psv.cdtp` | `app.services.exceptions` |
 | `services.psv.fire_case_service` | `app.services.exceptions` |
 | `services.psv.kb_service` | `app.services.psv` |
+| `services.psv.line_pressure_drop` | `app.services.exceptions` · `app.services.pipe` · `app.services.psv` |
 | `services.psv.orifice_flange` | `app.services.psv` |
 | `services.psv.orifice_service` | `app.services.exceptions` |
 | `services.psv.other_cases_service` | `app.services.exceptions` |

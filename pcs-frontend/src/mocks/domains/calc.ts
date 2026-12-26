@@ -7,6 +7,8 @@
  */
 import { http, HttpResponse } from "msw";
 
+import type { PsvResultBody } from "../../types/psv";
+
 import { heatHandlers } from "../heat";
 import {
   isAuthed,
@@ -76,15 +78,73 @@ const sepFullResponse = (tagNumber?: string): SepEquipCalculateResponse => ({
 
 export const calcHandlers = [
   // === P5-3 PSV 计算（只算不落库）===
-  http.post("/api/v1/psv/calculate", ({ request }) => {
+  http.post("/api/v1/psv/calculate", async ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ result: mockPsvCalculateResult.result }, { status: 200 });
+    const body = (await request.json().catch(() => ({}))) as {
+      relief_scenario?: string;
+      line_params?: Record<string, number>;
+    };
+    const scenario = body.relief_scenario ?? "FIRE";
+    const base = mockPsvCalculateResult.result as unknown as PsvResultBody;
+    const baseLine = base.line_pressure_drop!;
+    const phase = body.relief_scenario === "CLOSED_VALVE" ? "LIQUID" : base.relief_area.phase;
+    const factor = scenario === "FIRE" ? 1 : 0.6 + (scenario.length % 5) * 0.25;
+    const area = base.relief_area.area_required_m2 * factor;
+    const actualArea = base.orifice.actual_area_m2 * factor;
+    const lineParams = { ...baseLine.params, ...(body.line_params ?? {}) };
+    const inlet = {
+      ...baseLine.inlet,
+      length_m: lineParams.inlet_length_m,
+      fittings_k: lineParams.inlet_fittings_k,
+    };
+    const outlet = {
+      ...baseLine.outlet,
+      length_m: lineParams.outlet_length_m,
+      fittings_k: lineParams.outlet_fittings_k,
+    };
+    const result = {
+      ...base,
+      relief_scenario: scenario,
+      relief_case: { ...base.relief_case, scenario },
+      aggregate: { ...base.aggregate, dominant_scenario: scenario },
+      relief_area: {
+        ...base.relief_area,
+        area_required_m2: area,
+        phase,
+        medium: phase,
+      },
+      orifice: { ...base.orifice, actual_area_m2: actualArea, required_area_m2: area },
+      line_pressure_drop: {
+        ...baseLine,
+        fluid_phase: phase,
+        inlet,
+        outlet,
+        params: lineParams,
+      },
+      formula_ref_json: { ...base.formula_ref_json, dominant_scenario: scenario },
+    };
+    return HttpResponse.json({ result }, { status: 200 });
   }),
 
   // === P5-3 PSV 保存结果（入库 + 生成出口流）===
-  http.post("/api/v1/psv/results", ({ request }) => {
+  http.post("/api/v1/psv/results", async ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json(mockPsvCalculateResult, { status: 201 });
+    const body = (await request.json().catch(() => ({}))) as { relief_scenario?: string };
+    const scenario = body.relief_scenario ?? "FIRE";
+    const base = mockPsvCalculateResult.result as unknown as PsvResultBody;
+    return HttpResponse.json(
+      {
+        ...mockPsvCalculateResult,
+        result: {
+          ...base,
+          relief_scenario: scenario,
+          relief_case: base.relief_case ? { ...base.relief_case, scenario } : undefined,
+          aggregate: { ...base.aggregate, dominant_scenario: scenario },
+          formula_ref_json: { ...base.formula_ref_json, dominant_scenario: scenario },
+        },
+      },
+      { status: 201 },
+    );
   }),
 
   // === P5-3 PSV 项目标准配置 GET ===

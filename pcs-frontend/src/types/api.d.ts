@@ -16064,6 +16064,42 @@ export interface components {
             change_summary?: string | null;
         };
         /**
+         * LinePressureDropParamsRequest
+         * @description PSV 进出口管线压降校核参数（全部可选，有工程默认值）。
+         */
+        LinePressureDropParamsRequest: {
+            /**
+             * Inlet Length M
+             * @description 入口管线长度 m
+             * @default 5
+             */
+            inlet_length_m: number;
+            /**
+             * Outlet Length M
+             * @description 出口管线长度 m
+             * @default 10
+             */
+            outlet_length_m: number;
+            /**
+             * Inlet Fittings K
+             * @description 入口管件总局部阻力系数
+             * @default 0.5
+             */
+            inlet_fittings_k: number;
+            /**
+             * Outlet Fittings K
+             * @description 出口管件总局部阻力系数
+             * @default 1.5
+             */
+            outlet_fittings_k: number;
+            /**
+             * Roughness M
+             * @description 管道绝对粗糙度 m
+             * @default 0.000046
+             */
+            roughness_m: number;
+        };
+        /**
          * LineageGraphResponse
          * @description 血缘图 —— `{root, upstream, downstream}` **三键**（形状不变）。
          *
@@ -19077,10 +19113,19 @@ export interface components {
             inlet_size: string;
             /** Outlet Size */
             outlet_size: string;
+            /** Inlet Size Source */
+            inlet_size_source: string;
+            /** Outlet Size Source */
+            outlet_size_source: string;
+            line_pressure_drop: components["schemas"]["PsvLinePressureDropPayload"];
             /** Standard Profile Code */
             standard_profile_code: string;
             /** Standard Version */
             standard_version: string;
+            /** Standard Refs Json */
+            standard_refs_json: {
+                [key: string]: components["schemas"]["PsvFormulaRefPayload"];
+            };
             formula_ref_json: components["schemas"]["PsvFormulaRefsPayload"];
             /** Valve Type */
             valve_type: string;
@@ -19137,6 +19182,88 @@ export interface components {
             orifice: components["schemas"]["PsvFormulaRefPayload"];
             /** Dominant Scenario */
             dominant_scenario: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvLinePressureDropParamsPayload */
+        PsvLinePressureDropParamsPayload: {
+            /** Inlet Length M */
+            inlet_length_m: number;
+            /** Outlet Length M */
+            outlet_length_m: number;
+            /** Inlet Fittings K */
+            inlet_fittings_k: number;
+            /** Outlet Fittings K */
+            outlet_fittings_k: number;
+            /** Roughness M */
+            roughness_m: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvLinePressureDropPayload */
+        PsvLinePressureDropPayload: {
+            /** Source */
+            source: string;
+            /** Standard */
+            standard: string;
+            /** Fluid Phase */
+            fluid_phase: string;
+            inlet: components["schemas"]["PsvLineSectionPayload"];
+            outlet: components["schemas"]["PsvLineSectionPayload"];
+            params: components["schemas"]["PsvLinePressureDropParamsPayload"];
+            /** Warnings */
+            warnings: string[];
+            /** Check Result */
+            check_result: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvLineSectionPayload */
+        PsvLineSectionPayload: {
+            /** Side */
+            side: string;
+            /** Size */
+            size: string;
+            /** Diameter M */
+            diameter_m: number;
+            /** Length M */
+            length_m: number;
+            /** Fittings K */
+            fittings_k: number;
+            /** Flow Rate M3S */
+            flow_rate_m3s: number;
+            /** Fluid Density Kg M3 */
+            fluid_density_kg_m3: number;
+            /** Fluid Viscosity Pa S */
+            fluid_viscosity_pa_s: number;
+            /** Limit Pct */
+            limit_pct: number;
+            /** Dp Friction Pa */
+            dp_friction_pa?: number | null;
+            /** Dp Fittings Pa */
+            dp_fittings_pa?: number | null;
+            /** Dp Total Pa */
+            dp_total_pa?: number | null;
+            /** Dp Total Kpa */
+            dp_total_kpa?: number | null;
+            /** Dp Pct Of Set */
+            dp_pct_of_set?: number | null;
+            /** Built Up Backpressure Pct */
+            built_up_backpressure_pct?: number | null;
+            /** Friction Factor */
+            friction_factor?: number | null;
+            /** Reynolds */
+            reynolds?: number | null;
+            /** Flow Regime */
+            flow_regime?: string | null;
+            /** Confidence */
+            confidence?: string | null;
+            /** Need Two Phase */
+            need_two_phase?: boolean | null;
+            /** Check Result */
+            check_result: string;
+            /** Warnings */
+            warnings: string[];
         } & {
             [key: string]: unknown;
         };
@@ -27791,10 +27918,10 @@ export interface components {
             source_stream_id: string;
             /**
              * Relief Scenario
-             * @description 泄放场景：FIRE 火灾 / CLOSED_VALVE 出口阀关断 / REACTION_RUNAWAY 反应失控 / THERMAL_EXPANSION 热膨胀
+             * @description 泄放场景：内置 FIRE / CLOSED_VALVE / REACTION_RUNAWAY / THERMAL_EXPANSION + PCS-DICT-009 其余 16 种通用工况
              * @enum {string}
              */
-            relief_scenario: "FIRE" | "CLOSED_VALVE" | "REACTION_RUNAWAY" | "THERMAL_EXPANSION";
+            relief_scenario: "FIRE" | "CLOSED_VALVE" | "REACTION_RUNAWAY" | "THERMAL_EXPANSION" | "BLOCKED_OUTLET" | "OPEN_INLET" | "EXTERNAL_FIRE" | "COOLING_FAILURE" | "REFLUX_FAILURE" | "TUBE_RUPTURE" | "POWER_FAILURE" | "STEAM_FAILURE" | "INSTRUMENT_AIR_FAILURE" | "VAPOR_BLOWBY" | "CV_FAILURE" | "EXCESSIVE_HEAT_INPUT" | "CHECK_VALVE_FAILURE" | "REVERSE_FLOW" | "BACK_OVERFILL" | "SPILL_OVERFILL";
             /**
              * Scenario Params
              * @description 工况参数：按 relief_scenario 路由 FireCaseInput / ClosedValveInput / ReactionRunawayInput / ThermalExpansionInput 对应字段
@@ -27826,16 +27953,16 @@ export interface components {
             blowdown_fraction?: number | null;
             /**
              * Inlet Size
-             * @description 进口尺寸
-             * @default 4 inch
+             * @description 进口尺寸；缺省由选中孔口按 API 526 自动推导
              */
-            inlet_size: string;
+            inlet_size?: string | null;
             /**
              * Outlet Size
-             * @description 出口尺寸
-             * @default 6 inch
+             * @description 出口尺寸；缺省由选中孔口按 API 526 自动推导
              */
-            outlet_size: string;
+            outlet_size?: string | null;
+            /** @description 进出口管线压降校核参数（缺省走工程默认值） */
+            line_params?: components["schemas"]["LinePressureDropParamsRequest"] | null;
             /**
              * Valve Type
              * @description 阀型：SPRING_LOADED 弹簧式 / BALANCED_BELLOWS 平衡波纹管式 / PILOT_OPERATED 先导式 / RUPTURE_DISC 爆破膜式
@@ -27930,11 +28057,9 @@ export interface components {
             fire_protection: boolean;
             /**
              * Medium
-             * @description 介质 GAS / VAPOR / LIQUID / TWO_PHASE
-             * @default GAS
-             * @enum {string}
+             * @description 介质 GAS / VAPOR / LIQUID / TWO_PHASE；缺省由 sizing_params.phase 派生
              */
-            medium: "GAS" | "VAPOR" | "LIQUID" | "TWO_PHASE";
+            medium?: ("GAS" | "VAPOR" | "LIQUID" | "TWO_PHASE") | null;
             /**
              * Service Note
              * @description 服务工况备注（人工输入；含介质描述，用于波纹管材料兼容校验；§3.8）

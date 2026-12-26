@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-25T12:06:59.154Z
-> Files: 2349 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-25T20:00:51.523Z
+> Files: 2352 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -2055,6 +2055,10 @@
 - `pressure_drop_service.py` — P4-2-3：单相压降服务（Darcy-Weisbach + Colebrook + fittings K 值表 + 路由）。 (~6227 tok)
 - `two_phase_persist.py` — P4-2-4：两相压降落库 helper（two_phase_results 表）。 (~800 tok)
 
+## pcs-backend/app/services/psv/
+
+- `relief_aggregator_service.py` — P5-3-3 PSV 多工况叠加聚合。 (~1286 tok)
+
 ## pcs-backend/app/services/psychro/
 
 - `psychro_persist_service.py` — PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。 (~3458 tok)
@@ -3037,7 +3041,7 @@
 
 ## pcs-frontend/src/pages/psv/
 
-- `PsvComputePage.tsx` — PsvComputePage — PSV 安全阀计算界面（V1.2 SPEC §7.11.5）。 (~20420 tok)
+- `PsvComputePage.tsx` — PsvComputePage — PSV 安全阀计算界面（V1.2 SPEC §7.11.5）。 (~24089 tok)
 
 ## pcs-frontend/src/pages/psychro/
 
@@ -3115,6 +3119,10 @@
 - `auth.ts` — Zustand auth store 形状（双 token + 用户身份 + setSession 写入 + clear 清理）。 (~935 tok)
 - `degradation.ts` — 降级横幅的全局状态（P9B-1 · SPEC §6.21 P9A-LCK-004）。 (~182 tok)
 - `projectScope.ts` — 项目作用域 store（P10-H · T1 · TODO-194）。 (~3241 tok)
+
+## pcs-frontend/src/styles/
+
+- `theme.ts` — PCS AntD 5 主题映射 — 完整 15+ token + components 段 (~705 tok)
 
 ## pcs-frontend/src/types/
 
@@ -3384,6 +3392,10 @@
 ## pcs-frontend/tests/store/
 
 - `mock_session.test.ts` — dev-only mock 会话标记（2026-12-06）。 (~629 tok)
+
+## pcs-frontend/tests/styles/
+
+- `theme.test.ts` — AntD 主题色值回归守护。 (~915 tok)
 
 ## pcs-frontend/tests/types/
 

@@ -15,8 +15,8 @@
  * 注：本版本为纯前端多工况聚合，不动后端契约。后端单 scenario API 已被前端
  * 循环调用 + Promise.all 聚合，等价于"前端层多工况 max"。
  */
-import { useRef, useState } from 'react';
-import { isCalcSelectableStreamStatus } from '../../types/stream';
+import { useEffect, useRef, useState } from 'react';
+import { isCalcSelectableStreamStatus, resolveStreamPhase } from '../../types/stream';
 import type { JSX } from 'react';
 import {
   Alert,
@@ -51,6 +51,10 @@ import type {
   ClosedValveScenarioParams,
   ReactionRunawayScenarioParams,
   ThermalExpansionScenarioParams,
+  GenericScenarioParams,
+  GenericReliefScenario,
+  PsvLinePressureDropParams,
+  PsvLineSection,
   PsvCalculateRequest,
   PsvCalculateResultResponse,
   PsvStandardProfileCode,
@@ -81,14 +85,27 @@ const SCENARIO_OPTIONS: { value: ReliefScenario; label: string }[] = [
   { value: 'CLOSED_VALVE', label: '阀门关闭' },
   { value: 'REACTION_RUNAWAY', label: '反应失控' },
   { value: 'THERMAL_EXPANSION', label: '热膨胀' },
+  { value: 'BLOCKED_OUTLET', label: '出口堵塞' },
+  { value: 'EXTERNAL_FIRE', label: '外部火灾' },
+  { value: 'OPEN_INLET', label: '入口敞开' },
+  { value: 'COOLING_FAILURE', label: '冷却失效' },
+  { value: 'REFLUX_FAILURE', label: '回流中断' },
+  { value: 'TUBE_RUPTURE', label: '管束破裂' },
+  { value: 'POWER_FAILURE', label: '停电' },
+  { value: 'STEAM_FAILURE', label: '蒸汽中断' },
+  { value: 'INSTRUMENT_AIR_FAILURE', label: '仪表空气中断' },
+  { value: 'VAPOR_BLOWBY', label: '气相窜压' },
+  { value: 'CV_FAILURE', label: '调节阀失效' },
+  { value: 'EXCESSIVE_HEAT_INPUT', label: '过量供热' },
+  { value: 'CHECK_VALVE_FAILURE', label: '止回阀失效' },
+  { value: 'REVERSE_FLOW', label: '倒流' },
+  { value: 'BACK_OVERFILL', label: '倒流超装' },
+  { value: 'SPILL_OVERFILL', label: '溢流超装' },
 ];
 
-const SCENARIO_LABELS: Record<ReliefScenario, string> = {
-  FIRE: '火灾工况',
-  CLOSED_VALVE: '阀门关闭',
-  REACTION_RUNAWAY: '反应失控',
-  THERMAL_EXPANSION: '热膨胀',
-};
+const SCENARIO_LABELS: Record<ReliefScenario, string> = Object.fromEntries(
+  SCENARIO_OPTIONS.map((o) => [o.value, o.label]),
+) as Record<ReliefScenario, string>;
 
 const PHASE_OPTIONS: { value: ReliefPhase; label: string }[] = [
   { value: 'GAS', label: '气体' },
@@ -141,12 +158,18 @@ const FLANGE_CLASS_OPTIONS: { value: PsvFlangeClass; label: string }[] = [
   { value: '2500#', label: '2500#' },
 ];
 
-const MEDIUM_OPTIONS: { value: PsvMedium; label: string }[] = [
-  { value: 'GAS', label: '气体' },
-  { value: 'VAPOR', label: '蒸汽' },
-  { value: 'LIQUID', label: '液体' },
-  { value: 'TWO_PHASE', label: '两相流' },
-];
+const PHASE_TO_MEDIUM: Record<ReliefPhase, PsvMedium> = {
+  GAS: 'GAS',
+  LIQUID: 'LIQUID',
+  TWO_PHASE: 'TWO_PHASE',
+};
+
+const MEDIUM_LABELS: Record<PsvMedium, string> = {
+  GAS: '气体',
+  VAPOR: '蒸汽',
+  LIQUID: '液体',
+  TWO_PHASE: '两相流',
+};
 
 const BACK_PRESSURE_TYPE_OPTIONS: { value: PsvBackPressureType; label: string }[] = [
   { value: 'BUILT_UP', label: 'Built-up（泄放时产生）' },
@@ -166,31 +189,12 @@ const RUPTURE_DISC_POSITION_OPTIONS: { value: PsvRuptureDiscPosition; label: str
   { value: 'DOWNSTREAM', label: '下游（Kc = 1.00）' },
 ];
 
-const SIZE_OPTIONS = ['1 inch', '1.5 inch', '2 inch', '3 inch', '4 inch', '6 inch', '8 inch', '10 inch', '12 inch'];
-
 // API 526 孔口系列（顺序：D→T，面积递增）
 const ORIFICE_OPTIONS: { value: OrificeSize; label: string }[] = [
   'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'T',
 ].map((o) => ({ value: o as OrificeSize, label: `API 526 ${o}` }));
 
 const ORIFICE_ORDER: OrificeSize[] = ['D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'T'];
-
-// §3.3 API 526 孔口-法兰映射（前端用：反查候选孔口）
-// 与后端 API526_FLANGE_TO_ORIFICES（orifice_flange.py:75-85）完全对齐：
-// - 顺序约定：主候选在前（H > G），保留 "size 升序" 阅读
-// - 含 ('6 inch','10 inch'): ['R']（前端遗漏，后端完整）
-// 注：法兰等级过滤在后端 get_candidate_orifices() 处理（前端选 orifice_size 后透传 flange_class）
-const FLANGE_TO_ORIFICES: Record<string, OrificeSize[]> = {
-  '1 inch|2 inch': ['D'],
-  '1.5 inch|2.5 inch': ['E', 'F'],
-  '1.5 inch|3 inch': ['G'],
-  '2 inch|3 inch': ['H', 'G'], // H 主 + G 高压档
-  '3 inch|4 inch': ['J', 'K'],
-  '4 inch|6 inch': ['L', 'M', 'N'],
-  '6 inch|8 inch': ['P', 'Q'],
-  '6 inch|10 inch': ['R'],
-  '8 inch|10 inch': ['Q', 'R', 'T'],
-};
 
 // §3.5 吹扫范围按 (阀型, 介质)
 const BLOWDOWN_RANGE: Record<string, [number, number]> = {
@@ -221,15 +225,20 @@ const BACK_PRESSURE_MAX_BY_TYPE: Record<PsvValveType, Record<PsvBackPressureType
   RUPTURE_DISC: { BUILT_UP: null, SUPERIMPOSED: null },
 };
 
-const INLET_SIZE_DEFAULT = '4 inch';
-const OUTLET_SIZE_DEFAULT = '6 inch';
 const FLANGE_CLASS_DEFAULT: PsvFlangeClass = '300#';
 const VALVE_TYPE_DEFAULT: PsvValveType = 'SPRING_LOADED';
 const BODY_MATERIAL_DEFAULT: PsvBodyMaterial = 'SS316';
-const MEDIUM_DEFAULT: PsvMedium = 'GAS';
 const BACK_PRESSURE_TYPE_DEFAULT: PsvBackPressureType = 'BUILT_UP';
 const OVERPRESSURE_DEFAULT = 0.10;
 const OVERPRESSURE_FIRE = 0.16;
+
+const LINE_PARAMS_DEFAULT: PsvLinePressureDropParams = {
+  inlet_length_m: 5.0,
+  outlet_length_m: 10.0,
+  inlet_fittings_k: 0.5,
+  outlet_fittings_k: 1.5,
+  roughness_m: 4.6e-5,
+};
 
 interface PcsErrorEnvelope {
   code?: string;
@@ -273,12 +282,9 @@ export function PsvComputePage({
   // SUP-P5-PSV-002 V1.14 §5.1 安全阀选型全字段 state
   const [valveType, setValveType] = useState<PsvValveType>(VALVE_TYPE_DEFAULT);
   const [bodyMaterial, setBodyMaterial] = useState<PsvBodyMaterial>(BODY_MATERIAL_DEFAULT);
-  const [medium, setMedium] = useState<PsvMedium>(MEDIUM_DEFAULT);
   const [bellowsMaterial, setBellowsMaterial] = useState<PsvBellowsMaterial>('HASTELLOY_C276');
   const [valveBrand, setValveBrand] = useState<string>(''); // V1.14 P2-1 自由字符串
   const [valveBrandCustom, setValveBrandCustom] = useState<string>(''); // 其他品牌自由输入
-  const [inletSize, setInletSize] = useState<string>(INLET_SIZE_DEFAULT);
-  const [outletSize, setOutletSize] = useState<string>(OUTLET_SIZE_DEFAULT);
   const [flangeClass, setFlangeClass] = useState<PsvFlangeClass>(FLANGE_CLASS_DEFAULT);
   const [backPressureType, setBackPressureType] = useState<PsvBackPressureType>(BACK_PRESSURE_TYPE_DEFAULT);
   const [backPressurePct, setBackPressurePct] = useState<number>(0);
@@ -287,9 +293,6 @@ export function PsvComputePage({
   const [ruptureDiscPosition, setRuptureDiscPosition] = useState<PsvRuptureDiscPosition>('NONE');
   const [fireProtection, setFireProtection] = useState<boolean>(false);
   const [serviceNote, setServiceNote] = useState<string>('');
-  // H-P5-4d-3 — G15 Q/R/T 高温低分子量校验输入
-  const [fluidTemperatureC, setFluidTemperatureC] = useState<number | null>(null);
-  const [molecularWeight, setMolecularWeight] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -299,6 +302,19 @@ export function PsvComputePage({
   const [savedMap, setSavedMap] = useState<Record<string, SavedResultInfo>>({});
   const [error, setError] = useState<string | null>(null);
   const lastFormValuesRef = useRef<Record<string, number | undefined> | null>(null);
+
+  const selectedStream = streams.find((s) => s.stream_id === streamId);
+  // 介质由相态自动派生，不再让用户重复选择
+  const medium = PHASE_TO_MEDIUM[phase];
+
+  const handleStreamChange = (id: string | undefined) => {
+    setStreamId(id);
+    const picked = streams.find((s) => s.stream_id === id);
+    const resolvedPhase = picked ? resolveStreamPhase(picked) : null;
+    if (resolvedPhase === 'LIQUID') setPhase('LIQUID');
+    else if (resolvedPhase === 'VAPOR') setPhase('GAS');
+    else if (resolvedPhase === 'MIXED') setPhase('TWO_PHASE');
+  };
 
   // SUP-P5-PSV-002 V1.14 §5.2：先导式 / 爆破膜式 → 禁用提交 + 黄色提示
   const isUnsupportedValveType =
@@ -323,11 +339,8 @@ export function PsvComputePage({
   const effectiveBrand = valveBrand === '__other__' ? valveBrandCustom : valveBrand;
   const brandUnknown =
     effectiveBrand.length > 0 && !knownBrands.includes(effectiveBrand);
-  // §5.2 介质切换 → blowdown 范围动态
+  // §5.2 介质（由相态派生）→ blowdown 范围动态
   const blowdownRange = BLOWDOWN_RANGE[`${valveType}|${medium}`] ?? [0.05, 0.10];
-  // §5.2 入/出口尺寸 → 候选孔口（API 526 反查）
-  const candidateOrifices = FLANGE_TO_ORIFICES[`${inletSize}|${outletSize}`] ?? [];
-  const orificeMismatch = Boolean(inletSize) && Boolean(outletSize) && candidateOrifices.length === 0;
   // §5.1 T 孔口在 150# 下 65 psig 警告
   const tOrificeLowClassWarn =
     flangeClass === '150#' && orificeOverride === 'T';
@@ -371,18 +384,6 @@ export function PsvComputePage({
       message.error('平衡波纹管式必须选择波纹管材料（§3.5 必填）');
       return;
     }
-    // V1.14 §5.2：入/出口尺寸无候选孔口 → 阻止
-    if (orificeMismatch) {
-      message.error(`入/出口尺寸 ${inletSize} × ${outletSize} 与 API 526 孔口表无匹配`);
-      return;
-    }
-    // V1.14 §5.2：手动 override 不在候选孔口 → 阻止
-    if (orificeOverride && candidateOrifices.length > 0 && !candidateOrifices.includes(orificeOverride)) {
-      message.error(
-        `手动孔口 ${orificeOverride} 不在候选列表（${candidateOrifices.join('/')}），请选择候选内或修改尺寸`,
-      );
-      return;
-    }
     lastFormValuesRef.current = formValues;
     setLoading(true);
     setError(null);
@@ -398,6 +399,18 @@ export function PsvComputePage({
         rho_L_kg_m3: formValues.rho_L_kg_m3 as number,
         relief_mass_flow_kgs: formValues.relief_mass_flow_kgs as number,
       };
+      const lineParams: PsvLinePressureDropParams = {
+        inlet_length_m:
+          formValues.line_inlet_length_m ?? LINE_PARAMS_DEFAULT.inlet_length_m,
+        outlet_length_m:
+          formValues.line_outlet_length_m ?? LINE_PARAMS_DEFAULT.outlet_length_m,
+        inlet_fittings_k:
+          formValues.line_inlet_fittings_k ?? LINE_PARAMS_DEFAULT.inlet_fittings_k,
+        outlet_fittings_k:
+          formValues.line_outlet_fittings_k ?? LINE_PARAMS_DEFAULT.outlet_fittings_k,
+        roughness_m:
+          formValues.line_roughness_m ?? LINE_PARAMS_DEFAULT.roughness_m,
+      };
       // FIRE 工况自动 16%（V1.14 §3.5）
       const effectiveOverpressure =
         scenarios.includes('FIRE') && overpressurePct === OVERPRESSURE_DEFAULT
@@ -412,13 +425,11 @@ export function PsvComputePage({
             sizing_params: baseSizing,
             design_stage: designStage,
             blowdown_fraction: blowdown ?? BLOWDOWN_DEFAULT_BY_MEDIUM[medium],
-            // V1.14 §5.1 全字段（后端 extra='ignore' 静默兼容）
-            inlet_size: inletSize,
-            outlet_size: outletSize,
+            // 进出口尺寸缺省 → 后端按 API 526 选中孔口自动推导并做管线压降校核
+            line_params: lineParams,
             valve_type: valveType,
             body_material: bodyMaterial,
             bellows_material: valveType === 'BALANCED_BELLOWS' ? bellowsMaterial : null,
-            medium,
             flange_class: flangeClass,
             back_pressure_pct: backPressurePct,
             back_pressure_type: backPressureType,
@@ -433,9 +444,10 @@ export function PsvComputePage({
               backPressureType === 'SUPERIMPOSED' && backPressurePct > 0
                 ? (backPressurePct / 100) * (formValues.P_set_pa as number)
                 : null,
-            // H-P5-4d-3 — G15 Q/R/T 高温低分子量校验（API 520 §5.3.4）
-            fluid_temperature_c: fluidTemperatureC,
-            molecular_weight: molecularWeight,
+            // H-P5-4d-3 — G15 Q/R/T 高温低分子量校验（自动取自物流）
+            fluid_temperature_c: selectedStream?.temp ?? null,
+            molecular_weight:
+              selectedStream?.molecular_weight ?? selectedStream?.vapor_mw ?? null,
           };
           return req;
         });
@@ -682,7 +694,8 @@ export function PsvComputePage({
             children: (
               <InputPanel
                 streamId={streamId}
-                setStreamId={setStreamId}
+                setStreamId={handleStreamChange}
+                selectedStream={selectedStream}
                 scenarios={scenarios}
                 setScenarios={setScenarios}
                 phase={phase}
@@ -696,17 +709,12 @@ export function PsvComputePage({
                 bodyMaterial={bodyMaterial}
                 setBodyMaterial={setBodyMaterial}
                 medium={medium}
-                setMedium={setMedium}
                 bellowsMaterial={bellowsMaterial}
                 setBellowsMaterial={setBellowsMaterial}
                 valveBrand={valveBrand}
                 setValveBrand={setValveBrand}
                 valveBrandCustom={valveBrandCustom}
                 setValveBrandCustom={setValveBrandCustom}
-                inletSize={inletSize}
-                setInletSize={setInletSize}
-                outletSize={outletSize}
-                setOutletSize={setOutletSize}
                 flangeClass={flangeClass}
                 setFlangeClass={setFlangeClass}
                 backPressureType={backPressureType}
@@ -723,10 +731,6 @@ export function PsvComputePage({
                 setFireProtection={setFireProtection}
                 serviceNote={serviceNote}
                 setServiceNote={setServiceNote}
-                fluidTemperatureC={fluidTemperatureC}
-                setFluidTemperatureC={setFluidTemperatureC}
-                molecularWeight={molecularWeight}
-                setMolecularWeight={setMolecularWeight}
                 isUnsupportedValveType={isUnsupportedValveType}
                 bellowsConsultWarn={bellowsConsultWarn}
                 cdtpActive={cdtpActive}
@@ -734,8 +738,6 @@ export function PsvComputePage({
                 scenarioValveWarn={scenarioValveWarn}
                 brandUnknown={brandUnknown}
                 blowdownRange={blowdownRange}
-                candidateOrifices={candidateOrifices}
-                orificeMismatch={orificeMismatch}
                 tOrificeLowClassWarn={tOrificeLowClassWarn}
               />
             ),
@@ -766,6 +768,7 @@ export function PsvComputePage({
 interface InputPanelProps {
   streamId: string | undefined;
   setStreamId: (v: string | undefined) => void;
+  selectedStream: ComputeStreamLite | undefined;
   scenarios: ReliefScenario[];
   setScenarios: (v: ReliefScenario[]) => void;
   phase: ReliefPhase;
@@ -780,17 +783,12 @@ interface InputPanelProps {
   bodyMaterial: PsvBodyMaterial;
   setBodyMaterial: (v: PsvBodyMaterial) => void;
   medium: PsvMedium;
-  setMedium: (v: PsvMedium) => void;
   bellowsMaterial: PsvBellowsMaterial;
   setBellowsMaterial: (v: PsvBellowsMaterial) => void;
   valveBrand: string;
   setValveBrand: (v: string) => void;
   valveBrandCustom: string;
   setValveBrandCustom: (v: string) => void;
-  inletSize: string;
-  setInletSize: (v: string) => void;
-  outletSize: string;
-  setOutletSize: (v: string) => void;
   flangeClass: PsvFlangeClass;
   setFlangeClass: (v: PsvFlangeClass) => void;
   backPressureType: PsvBackPressureType;
@@ -807,11 +805,6 @@ interface InputPanelProps {
   setFireProtection: (v: boolean) => void;
   serviceNote: string;
   setServiceNote: (v: string) => void;
-  // H-P5-4d-3 — G15 Q/R/T 高温低分子量校验输入
-  fluidTemperatureC: number | null;
-  setFluidTemperatureC: (v: number | null) => void;
-  molecularWeight: number | null;
-  setMolecularWeight: (v: number | null) => void;
   // §5.2 联动派生
   isUnsupportedValveType: boolean;
   bellowsConsultWarn: boolean;
@@ -820,14 +813,13 @@ interface InputPanelProps {
   scenarioValveWarn: boolean;
   brandUnknown: boolean;
   blowdownRange: [number, number];
-  candidateOrifices: OrificeSize[];
-  orificeMismatch: boolean;
   tOrificeLowClassWarn: boolean;
 }
 
 function InputPanel({
   streamId,
   setStreamId,
+  selectedStream,
   scenarios,
   setScenarios,
   phase,
@@ -841,17 +833,12 @@ function InputPanel({
   bodyMaterial,
   setBodyMaterial,
   medium,
-  setMedium,
   bellowsMaterial,
   setBellowsMaterial,
   valveBrand,
   setValveBrand,
   valveBrandCustom,
   setValveBrandCustom,
-  inletSize,
-  setInletSize,
-  outletSize,
-  setOutletSize,
   flangeClass,
   setFlangeClass,
   backPressureType,
@@ -868,10 +855,6 @@ function InputPanel({
   setFireProtection,
   serviceNote,
   setServiceNote,
-  fluidTemperatureC,
-  setFluidTemperatureC,
-  molecularWeight,
-  setMolecularWeight,
   isUnsupportedValveType,
   bellowsConsultWarn,
   cdtpActive,
@@ -879,13 +862,40 @@ function InputPanel({
   scenarioValveWarn,
   brandUnknown,
   blowdownRange,
-  candidateOrifices,
-  orificeMismatch,
   tOrificeLowClassWarn,
 }: InputPanelProps): JSX.Element {
   const [form] = Form.useForm();
   // §5.2：阀体品牌（其他 → 自由输入）
   const effectiveBrand = valveBrand === '__other__' ? valveBrandCustom : valveBrand;
+
+  // 选中物流后，自动带出温度 / 分子量 / 密度 / 压缩因子，避免重复输入
+  useEffect(() => {
+    if (!selectedStream) return;
+    const patch: Record<string, number> = {};
+    if (selectedStream.temp != null) {
+      patch.T_k = selectedStream.temp + 273.15;
+    }
+    const mw = selectedStream.molecular_weight ?? selectedStream.vapor_mw;
+    if (mw != null && mw > 0) {
+      patch.M_kg_per_mol = mw / 1000;
+    }
+    if (phase === 'LIQUID') {
+      if (selectedStream.liquid_compressibility_factor != null) {
+        patch.Z = selectedStream.liquid_compressibility_factor;
+      }
+    } else if (selectedStream.vapor_z != null) {
+      patch.Z = selectedStream.vapor_z;
+    }
+    if (selectedStream.liquid_density != null) {
+      patch.rho_L_kg_m3 = selectedStream.liquid_density;
+      for (const sc of scenarios) {
+        if (sc === 'CLOSED_VALVE' || sc === 'THERMAL_EXPANSION') {
+          patch[`${sc}_rho_L_kg_m3`] = selectedStream.liquid_density;
+        }
+      }
+    }
+    form.setFieldsValue(patch);
+  }, [form, selectedStream, phase, scenarios]);
 
   const handleSubmit = async () => {
     const values = await form.validateFields();
@@ -922,6 +932,7 @@ function InputPanel({
                 data-testid="psv-scenario-select"
                 mode="multiple"
                 maxTagCount="responsive"
+                virtual={false}
                 value={scenarios}
                 onChange={(v) => setScenarios(v as ReliefScenario[])}
                 options={SCENARIO_OPTIONS}
@@ -1042,13 +1053,13 @@ function InputPanel({
                           </Form.Item>
                         </Col>
                         <Col span={12}>
-                          <Form.Item label="介质" required>
-                            <Select
-                              data-testid="psv-medium-select"
-                              value={medium}
-                              onChange={setMedium}
-                              options={MEDIUM_OPTIONS}
-                            />
+                          <Form.Item
+                            label="介质（由相态 / 物流自动派生）"
+                            extra="与所选物流相态保持一致，无需重复选择"
+                          >
+                            <Tag color="blue" data-testid="psv-medium-derived">
+                              {MEDIUM_LABELS[medium]}
+                            </Tag>
                           </Form.Item>
                         </Col>
                       </Row>
@@ -1095,28 +1106,15 @@ function InputPanel({
                         </Form.Item>
                       )}
 
+                      <Alert
+                        type="info"
+                        showIcon
+                        data-testid="psv-auto-size-note"
+                        message="进出口尺寸由 API 526 选中孔口自动推导，并联动管道压降服务校核入口/出口管线压降"
+                        style={{ marginBottom: 12 }}
+                      />
                       <Row gutter={16}>
-                        <Col span={8}>
-                          <Form.Item label="入口尺寸" required>
-                            <Select
-                              data-testid="psv-inlet-size-select"
-                              value={inletSize}
-                              onChange={setInletSize}
-                              options={SIZE_OPTIONS.map((s) => ({ value: s, label: s }))}
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col span={8}>
-                          <Form.Item label="出口尺寸" required>
-                            <Select
-                              data-testid="psv-outlet-size-select"
-                              value={outletSize}
-                              onChange={setOutletSize}
-                              options={SIZE_OPTIONS.map((s) => ({ value: s, label: s }))}
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col span={8}>
+                        <Col span={12}>
                           <Form.Item label="法兰等级" required>
                             <Select
                               data-testid="psv-flange-class-select"
@@ -1127,17 +1125,6 @@ function InputPanel({
                           </Form.Item>
                         </Col>
                       </Row>
-
-                      {/* §5.2 候选孔口提示（API 526 反查） */}
-                      {candidateOrifices.length > 0 ? (
-                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                          候选孔口（{candidateOrifices.join(' / ')}）
-                        </Typography.Text>
-                      ) : orificeMismatch ? (
-                        <Typography.Text type="danger" style={{ fontSize: 12 }}>
-                          警告：{inletSize} × {outletSize} 与 API 526 孔口表无匹配（§5.2）
-                        </Typography.Text>
-                      ) : null}
 
                       <Row gutter={16}>
                         <Col span={12}>
@@ -1286,36 +1273,76 @@ function InputPanel({
                         />
                       </Form.Item>
 
-                      {/* H-P5-4d-3 — G15 Q/R/T 高温低分子量校验（API 520 §5.3.4）*/}
+                      {/* H-P5-4d-3 — G15 Q/R/T 高温低分子量校验自动取物流数据 */}
+                      <Typography.Paragraph
+                        type="secondary"
+                        style={{ fontSize: 12, marginBottom: 0 }}
+                        data-testid="psv-g15-derived-note"
+                      >
+                        G15 高温 / 低分子量校验的流体温度与分子量自动取自所选物流，无需重复输入。
+                      </Typography.Paragraph>
+                    </>
+                  ),
+                },
+              ]}
+            />
+
+            <Collapse
+              data-testid="psv-line-params-collapse"
+              defaultActiveKey={['line']}
+              style={{ marginBottom: 12 }}
+              items={[
+                {
+                  key: 'line',
+                  label: <Tag color="cyan">进出口管线压降校核参数（与管道计算联动）</Tag>,
+                  children: (
+                    <>
                       <Row gutter={16}>
                         <Col span={12}>
-                          <Form.Item label="流体温度 °C（G15 校验）">
-                            <InputNumber
-                              data-testid="psv-fluid-temperature"
-                              min={-273}
-                              max={1000}
-                              step={1}
-                              value={fluidTemperatureC ?? undefined}
-                              onChange={(v) =>
-                                setFluidTemperatureC(v == null ? null : Number(v))
-                              }
-                              placeholder="例如：250"
-                            />
+                          <Form.Item
+                            label="入口管线长度 (m)"
+                            name="line_inlet_length_m"
+                            initialValue={LINE_PARAMS_DEFAULT.inlet_length_m}
+                          >
+                            <InputNumber min={0} step={0.5} style={{ width: '100%' }} data-testid="psv-line-inlet-length" />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
-                          <Form.Item label="分子量 kg/kmol（G15 校验）">
-                            <InputNumber
-                              data-testid="psv-molecular-weight"
-                              min={1}
-                              max={500}
-                              step={0.1}
-                              value={molecularWeight ?? undefined}
-                              onChange={(v) =>
-                                setMolecularWeight(v == null ? null : Number(v))
-                              }
-                              placeholder="例如：28 (空气/N₂)"
-                            />
+                          <Form.Item
+                            label="出口管线长度 (m)"
+                            name="line_outlet_length_m"
+                            initialValue={LINE_PARAMS_DEFAULT.outlet_length_m}
+                          >
+                            <InputNumber min={0} step={0.5} style={{ width: '100%' }} data-testid="psv-line-outlet-length" />
+                          </Form.Item>
+                        </Col>
+                      </Row>
+                      <Row gutter={16}>
+                        <Col span={8}>
+                          <Form.Item
+                            label="入口管件 K"
+                            name="line_inlet_fittings_k"
+                            initialValue={LINE_PARAMS_DEFAULT.inlet_fittings_k}
+                          >
+                            <InputNumber min={0} step={0.1} style={{ width: '100%' }} />
+                          </Form.Item>
+                        </Col>
+                        <Col span={8}>
+                          <Form.Item
+                            label="出口管件 K"
+                            name="line_outlet_fittings_k"
+                            initialValue={LINE_PARAMS_DEFAULT.outlet_fittings_k}
+                          >
+                            <InputNumber min={0} step={0.1} style={{ width: '100%' }} />
+                          </Form.Item>
+                        </Col>
+                        <Col span={8}>
+                          <Form.Item
+                            label="管道粗糙度 (m)"
+                            name="line_roughness_m"
+                            initialValue={LINE_PARAMS_DEFAULT.roughness_m}
+                          >
+                            <InputNumber min={0.000001} step={0.00001} style={{ width: '100%' }} />
                           </Form.Item>
                         </Col>
                       </Row>
@@ -1325,8 +1352,8 @@ function InputPanel({
               ]}
             />
 
-            <ScenarioParamsForms scenarios={scenarios} />
-            <SizingParamsForm phase={phase} />
+            <ScenarioParamsForms scenarios={scenarios} selectedStream={selectedStream} />
+            <SizingParamsForm phase={phase} selectedStream={selectedStream} />
 
             <Form.Item>
               <Button
@@ -1364,13 +1391,34 @@ function InputPanel({
                 </Space>
               )}
             </Descriptions.Item>
-            <Descriptions.Item label="相态">{phase}</Descriptions.Item>
+            <Descriptions.Item label="相态 / 介质">
+              {phase}（介质自动派生：{MEDIUM_LABELS[medium]}）
+            </Descriptions.Item>
+            <Descriptions.Item label="物流自动带出">
+              {selectedStream ? (
+                <Space wrap size={4}>
+                  {selectedStream.temp != null && <Tag>温度 {selectedStream.temp} °C</Tag>}
+                  {(selectedStream.molecular_weight ?? selectedStream.vapor_mw) != null && (
+                    <Tag>分子量 {selectedStream.molecular_weight ?? selectedStream.vapor_mw} g/mol</Tag>
+                  )}
+                  {selectedStream.liquid_density != null && (
+                    <Tag>液密度 {selectedStream.liquid_density} kg/m³</Tag>
+                  )}
+                  {selectedStream.vapor_density != null && (
+                    <Tag>气密度 {selectedStream.vapor_density} kg/m³</Tag>
+                  )}
+                  {selectedStream.vapor_z != null && <Tag>Z={selectedStream.vapor_z}</Tag>}
+                </Space>
+              ) : (
+                <Typography.Text type="secondary">选择物流后自动带出温度 / 分子量 / 密度 / Z</Typography.Text>
+              )}
+            </Descriptions.Item>
             <Descriptions.Item label="阀体选型（SUP-P5-PSV-002 V1.14）">
               <Space wrap size={4}>
                 <Tag color="cyan">
                   {VALVE_TYPE_OPTIONS.find((o) => o.value === valveType)?.label ?? valveType}
                 </Tag>
-                <Tag color="blue">{medium}</Tag>
+                <Tag color="blue">介质 {MEDIUM_LABELS[medium]}</Tag>
                 {valveType === 'BALANCED_BELLOWS' && (
                   <Tag color="geekblue">{bellowsMaterial}</Tag>
                 )}
@@ -1378,7 +1426,7 @@ function InputPanel({
                   <Tag color="purple">品牌={effectiveBrand}</Tag>
                 )}
                 <Tag color="blue">{flangeClass}</Tag>
-                <Tag>{inletSize} / {outletSize}</Tag>
+                <Tag color="green">进出口尺寸：API 526 自动推导</Tag>
                 <Tag color="orange">
                   背压 {backPressurePct}% ({backPressureType})
                 </Tag>
@@ -1390,7 +1438,8 @@ function InputPanel({
           </Descriptions>
           <Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>
             多工况 → 提交时对每个勾选工况并行 POST /api/v1/psv/calculate →
-            取 orifice.actual_area_m2 最大者为主导工况。结果区展示主导详情 + 多工况对比表。
+            取 orifice.actual_area_m2 最大者为主导工况。结果区展示每个工况的完整明细 +
+            主导摘要 + 多工况对比表，并联动管道压降服务校核进出口管线压降。
           </Typography.Paragraph>
         </Card>
       </Col>
@@ -1404,9 +1453,18 @@ function InputPanel({
 
 interface ScenarioFormsProps {
   scenarios: ReliefScenario[];
+  selectedStream: ComputeStreamLite | undefined;
 }
 
-function ScenarioParamsForms({ scenarios }: ScenarioFormsProps): JSX.Element {
+function ScenarioParamsForms({ scenarios, selectedStream }: ScenarioFormsProps): JSX.Element {
+  const [openKeys, setOpenKeys] = useState<ReliefScenario[]>(scenarios);
+  useEffect(() => {
+    setOpenKeys((prev) => {
+      const kept = prev.filter((s) => scenarios.includes(s));
+      const added = scenarios.filter((s) => !prev.includes(s));
+      return [...kept, ...added];
+    });
+  }, [scenarios]);
   if (scenarios.length === 0) {
     return (
       <Alert
@@ -1421,11 +1479,17 @@ function ScenarioParamsForms({ scenarios }: ScenarioFormsProps): JSX.Element {
   return (
     <Collapse
       data-testid="psv-scenario-collapse"
-      defaultActiveKey={scenarios}
+      activeKey={openKeys}
+      onChange={(keys) => setOpenKeys(keys as ReliefScenario[])}
       items={scenarios.map((s) => ({
         key: s,
         label: <Tag color="purple">{SCENARIO_LABELS[s]}</Tag>,
-        children: <ScenarioParamsForm scenario={s} />,
+        children: (
+          <ScenarioParamsForm
+            scenario={s}
+            liquidDensityFromStream={selectedStream?.liquid_density ?? null}
+          />
+        ),
       }))}
     />
   );
@@ -1433,10 +1497,16 @@ function ScenarioParamsForms({ scenarios }: ScenarioFormsProps): JSX.Element {
 
 interface ScenarioFormProps {
   scenario: ReliefScenario;
+  liquidDensityFromStream: number | null;
 }
 
-function ScenarioParamsForm({ scenario }: ScenarioFormProps): JSX.Element {
+function ScenarioParamsForm({
+  scenario,
+  liquidDensityFromStream,
+}: ScenarioFormProps): JSX.Element {
   const prefix = `${scenario}_`;
+  const rhoExtra = liquidDensityFromStream != null ? '自动取自所选物流' : undefined;
+  const rhoDisabled = liquidDensityFromStream != null;
   if (scenario === 'FIRE') {
     return (
       <>
@@ -1464,8 +1534,13 @@ function ScenarioParamsForm({ scenario }: ScenarioFormProps): JSX.Element {
         <Form.Item label="管段容积 V_pipe (m³)" name={`${prefix}V_pipe_m3`} initialValue={0.1}>
           <InputNumber min={0.0001} step={0.01} style={{ width: '100%' }} />
         </Form.Item>
-        <Form.Item label="液体密度 ρ_L (kg/m³)" name={`${prefix}rho_L_kg_m3`} initialValue={850}>
-          <InputNumber min={1} step={10} style={{ width: '100%' }} />
+        <Form.Item
+          label="液体密度 ρ_L (kg/m³)"
+          name={`${prefix}rho_L_kg_m3`}
+          initialValue={liquidDensityFromStream ?? 850}
+          extra={rhoExtra}
+        >
+          <InputNumber min={1} step={10} style={{ width: '100%' }} disabled={rhoDisabled} />
         </Form.Item>
         <Form.Item label="隔离时间 t_isolation (s)" name={`${prefix}t_isolation_s`} initialValue={600}>
           <InputNumber min={1} step={10} style={{ width: '100%' }} />
@@ -1485,24 +1560,39 @@ function ScenarioParamsForm({ scenario }: ScenarioFormProps): JSX.Element {
       </>
     );
   }
-  return (
-    <>
-      <Form.Item label="液体体积 V_L (m³)" name={`${prefix}V_L_m3`} initialValue={1.0}>
+  if (scenario === 'THERMAL_EXPANSION') {
+    return (
+      <>
+        <Form.Item label="液体体积 V_L (m³)" name={`${prefix}V_L_m3`} initialValue={1.0}>
         <InputNumber min={0.0001} step={0.1} style={{ width: '100%' }} />
       </Form.Item>
-      <Form.Item label="液体密度 ρ_L (kg/m³)" name={`${prefix}rho_L_kg_m3`} initialValue={1000}>
-        <InputNumber min={1} step={10} style={{ width: '100%' }} />
-      </Form.Item>
-      <Form.Item label="体膨胀系数 β (1/K)" name={`${prefix}beta_per_k`} initialValue={0.0001}>
-        <InputNumber min={0} step={0.0001} style={{ width: '100%' }} />
-      </Form.Item>
-      <Form.Item label="温升 ΔT (K)" name={`${prefix}delta_T_k`} initialValue={30}>
-        <InputNumber min={0} step={1} style={{ width: '100%' }} />
-      </Form.Item>
-      <Form.Item label="加热时间 t_heat (s)" name={`${prefix}t_heat_s`} initialValue={3600}>
-        <InputNumber min={1} step={60} style={{ width: '100%' }} />
-      </Form.Item>
-    </>
+        <Form.Item
+          label="液体密度 ρ_L (kg/m³)"
+          name={`${prefix}rho_L_kg_m3`}
+          initialValue={liquidDensityFromStream ?? 1000}
+          extra={rhoExtra}
+        >
+          <InputNumber min={1} step={10} style={{ width: '100%' }} disabled={rhoDisabled} />
+        </Form.Item>
+        <Form.Item label="体膨胀系数 β (1/K)" name={`${prefix}beta_per_k`} initialValue={0.0001}>
+          <InputNumber min={0} step={0.0001} style={{ width: '100%' }} />
+        </Form.Item>
+        <Form.Item label="温升 ΔT (K)" name={`${prefix}delta_T_k`} initialValue={30}>
+          <InputNumber min={0} step={1} style={{ width: '100%' }} />
+        </Form.Item>
+        <Form.Item label="加热时间 t_heat (s)" name={`${prefix}t_heat_s`} initialValue={3600}>
+          <InputNumber min={1} step={60} style={{ width: '100%' }} />
+        </Form.Item>
+      </>
+    );
+  }
+  return (
+    <Alert
+      type="info"
+      showIcon
+      data-testid={`psv-generic-scenario-note-${scenario}`}
+      message={`${SCENARIO_LABELS[scenario]}：通用工况无需额外场景参数，泄放量自动取下方「所需泄放量 W」(kg/s)`}
+    />
   );
 }
 
@@ -1512,10 +1602,18 @@ function ScenarioParamsForm({ scenario }: ScenarioFormProps): JSX.Element {
 
 interface SizingFormProps {
   phase: ReliefPhase;
+  selectedStream: ComputeStreamLite | undefined;
 }
 
-function SizingParamsForm({ phase }: SizingFormProps): JSX.Element {
+function SizingParamsForm({ phase, selectedStream }: SizingFormProps): JSX.Element {
   const showGas = phase !== 'LIQUID';
+  const streamTempC = selectedStream?.temp ?? null;
+  const streamMw = selectedStream?.molecular_weight ?? selectedStream?.vapor_mw ?? null;
+  const streamZ =
+    phase === 'LIQUID'
+      ? selectedStream?.liquid_compressibility_factor ?? null
+      : selectedStream?.vapor_z ?? null;
+  const streamRhoL = selectedStream?.liquid_density ?? null;
   return (
     <>
       <Form.Item label="所需泄放量 W (kg/s)" name="relief_mass_flow_kgs" initialValue={0.005} rules={[{ required: true }]}>
@@ -1529,14 +1627,40 @@ function SizingParamsForm({ phase }: SizingFormProps): JSX.Element {
       </Form.Item>
       {showGas && (
         <>
-          <Form.Item label="温度 T (K)" name="T_k" initialValue={350}>
-            <InputNumber min={0} step={1} style={{ width: '100%' }} />
+          <Form.Item
+            label="温度 T (K)"
+            name="T_k"
+            initialValue={streamTempC != null ? streamTempC + 273.15 : 350}
+            extra={streamTempC != null ? '自动取自物流温度' : undefined}
+          >
+            <InputNumber min={0} step={1} style={{ width: '100%' }} disabled={streamTempC != null} />
           </Form.Item>
-          <Form.Item label="分子量 M (kg/mol)" name="M_kg_per_mol" initialValue={0.029}>
-            <InputNumber min={0.001} step={0.001} style={{ width: '100%' }} />
+          <Form.Item
+            label="分子量 M (kg/mol)"
+            name="M_kg_per_mol"
+            initialValue={streamMw != null && streamMw > 0 ? streamMw / 1000 : 0.029}
+            extra={streamMw != null && streamMw > 0 ? '自动取自物流分子量' : undefined}
+          >
+            <InputNumber
+              min={0.001}
+              step={0.001}
+              style={{ width: '100%' }}
+              disabled={streamMw != null && streamMw > 0}
+            />
           </Form.Item>
-          <Form.Item label="压缩因子 Z" name="Z" initialValue={1.0}>
-            <InputNumber min={0.01} max={5} step={0.01} style={{ width: '100%' }} />
+          <Form.Item
+            label="压缩因子 Z"
+            name="Z"
+            initialValue={streamZ ?? 1.0}
+            extra={streamZ != null ? '自动取自物流压缩因子' : undefined}
+          >
+            <InputNumber
+              min={0.01}
+              max={5}
+              step={0.01}
+              style={{ width: '100%' }}
+              disabled={streamZ != null}
+            />
           </Form.Item>
           <Form.Item label="比热容比 k_cp" name="k_cp_ratio" initialValue={1.4}>
             <InputNumber min={1.0} max={2.0} step={0.01} style={{ width: '100%' }} />
@@ -1544,8 +1668,18 @@ function SizingParamsForm({ phase }: SizingFormProps): JSX.Element {
         </>
       )}
       {phase === 'LIQUID' && (
-        <Form.Item label="液体密度 ρ_L (kg/m³)" name="rho_L_kg_m3" initialValue={850}>
-          <InputNumber min={1} step={10} style={{ width: '100%' }} />
+        <Form.Item
+          label="液体密度 ρ_L (kg/m³)"
+          name="rho_L_kg_m3"
+          initialValue={streamRhoL ?? 850}
+          extra={streamRhoL != null ? '自动取自物流液相密度' : undefined}
+        >
+          <InputNumber
+            min={1}
+            step={10}
+            style={{ width: '100%' }}
+            disabled={streamRhoL != null}
+          />
         </Form.Item>
       )}
     </>
@@ -1573,6 +1707,293 @@ interface ResultPanelProps {
   error: string | null;
 }
 
+function checkResultColor(result?: string): string {
+  if (result === 'PASS') return 'green';
+  if (result === 'WARNING') return 'orange';
+  if (result === 'FAIL') return 'red';
+  return 'default';
+}
+
+function sizeSourceLabel(source?: string): string {
+  if (source === 'AUTO_API526') return 'API 526 自动推导';
+  if (source === 'MANUAL') return '手动指定';
+  return '未标注';
+}
+
+function LineSectionView({
+  scenario,
+  section,
+}: {
+  scenario: string;
+  section: PsvLineSection;
+}): JSX.Element {
+  const title = section.side === 'inlet' ? '入口管线' : section.side === 'outlet' ? '出口管线' : section.side;
+  return (
+    <Card
+      size="small"
+      type="inner"
+      title={
+        <Space>
+          <span>{title}</span>
+          <Tag color={checkResultColor(section.check_result)}>{section.check_result}</Tag>
+        </Space>
+      }
+      data-testid={`psv-line-section-${scenario}-${section.side}`}
+    >
+      <Descriptions size="small" column={2}>
+        <Descriptions.Item label="尺寸">{section.size}</Descriptions.Item>
+        <Descriptions.Item label="管径 (m)">{section.diameter_m}</Descriptions.Item>
+        <Descriptions.Item label="管长 (m)">{section.length_m}</Descriptions.Item>
+        <Descriptions.Item label="管件 K">{section.fittings_k}</Descriptions.Item>
+        <Descriptions.Item label="体积流量 (m³/s)">{section.flow_rate_m3s}</Descriptions.Item>
+        <Descriptions.Item label="密度 (kg/m³)">{section.fluid_density_kg_m3}</Descriptions.Item>
+        <Descriptions.Item label="粘度 (Pa·s)">{section.fluid_viscosity_pa_s}</Descriptions.Item>
+        <Descriptions.Item label="摩擦系数">{section.friction_factor ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="雷诺数">{section.reynolds ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="流态">{section.flow_regime ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="置信度">{section.confidence ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="限值 (%)">{section.limit_pct}</Descriptions.Item>
+        <Descriptions.Item label="摩擦压降 (Pa)">{section.dp_friction_pa ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="局部压降 (Pa)">{section.dp_fittings_pa ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="总压降 (kPa)">
+          <span data-testid={`psv-line-dp-${scenario}-${section.side}`}>
+            {section.dp_total_kpa ?? '—'}
+          </span>
+        </Descriptions.Item>
+        <Descriptions.Item label="占定压 (%)">{section.dp_pct_of_set ?? '—'}</Descriptions.Item>
+        {section.built_up_backpressure_pct != null && (
+          <Descriptions.Item label="累积背压 (%)">{section.built_up_backpressure_pct}</Descriptions.Item>
+        )}
+        {section.need_two_phase != null && (
+          <Descriptions.Item label="需两相评估">{section.need_two_phase ? '是' : '否'}</Descriptions.Item>
+        )}
+      </Descriptions>
+      {section.warnings.length > 0 && (
+        <Space direction="vertical" size={4} style={{ width: '100%' }}>
+          {section.warnings.map((w, i) => (
+            <Alert key={i} type="warning" showIcon message={w} />
+          ))}
+        </Space>
+      )}
+    </Card>
+  );
+}
+
+function ScenarioDetailCard({
+  response,
+  isDominant,
+  detail,
+  saved,
+}: {
+  response: PsvCalculateResultResponse;
+  isDominant: boolean;
+  detail: boolean;
+  saved: SavedResultInfo | null;
+}): JSX.Element {
+  const r = response.result;
+  const scenario = r.relief_scenario;
+  const phase = r.relief_area.phase ?? r.relief_area.medium ?? '—';
+  const inletSize = r.inlet_size ?? r.orifice.inlet_size ?? '—';
+  const outletSize = r.outlet_size ?? r.orifice.outlet_size ?? '—';
+  const line = r.line_pressure_drop;
+  const refs = r.standard_refs_json ?? {};
+  const refEntries = Object.entries(refs);
+  return (
+    <Card
+      size="small"
+      data-testid={`psv-scenario-detail-${scenario}`}
+      title={
+        <Space wrap>
+          <Tag color="purple">{SCENARIO_LABELS[scenario] ?? scenario}</Tag>
+          {isDominant && <Tag color="gold">主导工况（最大喉径）</Tag>}
+        </Space>
+      }
+      extra={
+        saved ? (
+          <Tag color={saved.status === 'IN_APPROVAL' ? 'processing' : 'default'}>
+            {saved.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+          </Tag>
+        ) : (
+          <Tag>未保存</Tag>
+        )
+      }
+    >
+      <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Descriptions size="small" column={2}>
+          <Descriptions.Item label="工况">{SCENARIO_LABELS[scenario] ?? scenario}</Descriptions.Item>
+          <Descriptions.Item label="相态">{phase}</Descriptions.Item>
+          <Descriptions.Item label="所需泄放面积 (m²)">
+            {r.relief_area.area_required_m2}
+          </Descriptions.Item>
+          <Descriptions.Item label="当量直径 (m)">
+            {r.relief_area.orifice_diameter_m ?? '—'}
+          </Descriptions.Item>
+          <Descriptions.Item label="选中孔口">
+            <Tag color="cyan">{r.orifice.selected_size}</Tag>
+          </Descriptions.Item>
+          <Descriptions.Item label="孔口实际面积 (m²)">
+            {r.orifice.actual_area_m2}
+          </Descriptions.Item>
+          <Descriptions.Item label="孔口所需面积 (m²)">
+            {r.orifice.required_area_m2 ?? '—'}
+          </Descriptions.Item>
+          <Descriptions.Item label="过尺寸比">
+            {r.orifice.oversize_ratio ?? '—'}
+          </Descriptions.Item>
+          <Descriptions.Item label="入口尺寸">
+            <Space size={4}>
+              <Tag data-testid={`psv-scenario-inlet-size-${scenario}`}>{inletSize}</Tag>
+              <Tag>{sizeSourceLabel(r.inlet_size_source)}</Tag>
+            </Space>
+          </Descriptions.Item>
+          <Descriptions.Item label="出口尺寸">
+            <Space size={4}>
+              <Tag data-testid={`psv-scenario-outlet-size-${scenario}`}>{outletSize}</Tag>
+              <Tag>{sizeSourceLabel(r.outlet_size_source)}</Tag>
+            </Space>
+          </Descriptions.Item>
+          <Descriptions.Item label="整定压力 (Pa)">{r.set_pressure_pa}</Descriptions.Item>
+          <Descriptions.Item label="吹扫 (blowdown)">{r.blowdown_fraction * 100}%</Descriptions.Item>
+          {r.orifice.oversize_warning && (
+            <Descriptions.Item label="过尺寸提示">{r.orifice.oversize_warning}</Descriptions.Item>
+          )}
+        </Descriptions>
+
+        {r.relief_case && (
+          <Card
+            size="small"
+            type="inner"
+            title="泄放量"
+            data-testid={`psv-relief-case-${scenario}`}
+          >
+            <Descriptions size="small" column={2}>
+              <Descriptions.Item label="质量流量 (kg/s)">
+                {r.relief_case.relief_mass_flow_kgs}
+              </Descriptions.Item>
+              <Descriptions.Item label="体积流量 (m³/s)">
+                {r.relief_case.relief_volume_flow_m3s}
+              </Descriptions.Item>
+              <Descriptions.Item label="公式引用">
+                {r.relief_case.formula_ref.standard} {r.relief_case.formula_ref.version}{' '}
+                {r.relief_case.formula_ref.clause}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
+
+        {line && (
+          <Card
+            size="small"
+            type="inner"
+            title="进出口管线压降校核（联动管道压降服务）"
+            extra={<Tag color={checkResultColor(line.check_result)}>{line.check_result}</Tag>}
+            data-testid={`psv-line-pressure-drop-${scenario}`}
+          >
+            <Space direction="vertical" size={8} style={{ width: '100%' }}>
+              <Descriptions size="small" column={3}>
+                <Descriptions.Item label="流体相态">{line.fluid_phase}</Descriptions.Item>
+                <Descriptions.Item label="来源">{line.source}</Descriptions.Item>
+                <Descriptions.Item label="标准">{line.standard}</Descriptions.Item>
+              </Descriptions>
+              <LineSectionView scenario={scenario} section={line.inlet} />
+              <LineSectionView scenario={scenario} section={line.outlet} />
+              {line.warnings.length > 0 && (
+                <Space direction="vertical" size={4} style={{ width: '100%' }}>
+                  {line.warnings.map((w, i) => (
+                    <Alert key={i} type="warning" showIcon message={w} />
+                  ))}
+                </Space>
+              )}
+            </Space>
+          </Card>
+        )}
+
+        {detail && r.valve_type !== undefined && (
+          <Card
+            size="small"
+            type="inner"
+            title="选型响应（SUP-P5-PSV-002 V1.14）"
+            data-testid={isDominant ? 'psv-selection-result-card' : undefined}
+          >
+            <Descriptions size="small" column={2}>
+              <Descriptions.Item label="阀体型式">
+                <Tag color="cyan">{r.valve_type}</Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label="阀体材料">
+                <Tag color="blue">{r.body_material}</Tag>
+              </Descriptions.Item>
+              {r.bellows_material && (
+                <Descriptions.Item label="波纹管材料">
+                  <Tag color="geekblue">{r.bellows_material}</Tag>
+                </Descriptions.Item>
+              )}
+              <Descriptions.Item label="法兰等级">
+                <Tag>{r.flange_class}</Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label="背压">
+                {r.back_pressure_pct}% ({r.back_pressure_type})
+              </Descriptions.Item>
+              <Descriptions.Item label="超压">
+                {(r.overpressure_pct ?? 0) * 100}%
+              </Descriptions.Item>
+              <Descriptions.Item label="Kb 修正">
+                <Tag color="cyan">
+                  {r.kb_factor?.toFixed(4) ?? '—'} ({r.kb_source ?? '—'})
+                </Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label="CDTP 修正">
+                {r.cdtp_applied ? <Tag color="green">已应用</Tag> : <Tag>否</Tag>}
+              </Descriptions.Item>
+              {r.rupture_disc_kc != null && (
+                <Descriptions.Item label="爆破膜 Kc">
+                  <Tag color="orange">{r.rupture_disc_kc}</Tag>
+                </Descriptions.Item>
+              )}
+              {r.valve_brand && (
+                <Descriptions.Item label="阀体品牌">
+                  <Tag color="purple">{r.valve_brand}</Tag>
+                </Descriptions.Item>
+              )}
+            </Descriptions>
+          </Card>
+        )}
+
+        {detail && r.warnings && r.warnings.length > 0 && (
+          <Card
+            size="small"
+            type="inner"
+            title="V1.14 §6 警告（G18/G19/G22/G23/G24/G25）"
+            data-testid={isDominant ? 'psv-warnings-card' : undefined}
+          >
+            <Space direction="vertical" size={4} style={{ width: '100%' }}>
+              {r.warnings.map((w, i) => (
+                <Alert key={i} type="warning" showIcon message={w} />
+              ))}
+            </Space>
+          </Card>
+        )}
+
+        {refEntries.length > 0 && (
+          <Card
+            size="small"
+            type="inner"
+            title="标准溯源"
+            data-testid={isDominant ? 'psv-formula-ref-card' : undefined}
+          >
+            <Descriptions size="small" column={1}>
+              {refEntries.map(([key, ref]) => (
+                <Descriptions.Item key={key} label={key}>
+                  {ref.standard} {ref.version} {ref.clause}
+                </Descriptions.Item>
+              ))}
+            </Descriptions>
+          </Card>
+        )}
+      </Space>
+    </Card>
+  );
+}
+
 function ResultPanel({
   result,
   allResults,
@@ -1592,18 +2013,20 @@ function ResultPanel({
   const r = result.result;
   const detail = designStage === 'DETAIL';
   const dominantScenario = r.aggregate.dominant_scenario;
+  const resultsList = allResults ?? [result];
 
   // ⚠️ **多工况对比的行类型** = 契约类型 + 一个**派生**字段 `is_dominant`
   type ScenarioRow = PsvCalculateResultResponse & {
     is_dominant: boolean;
     saved: SavedResultInfo | null;
   };
-  const scenarioRows: ScenarioRow[] = (allResults ?? []).map((r2) => ({
+  const scenarioRows: ScenarioRow[] = resultsList.map((r2) => ({
     ...r2,
-    is_dominant: r2.result.orifice.actual_area_m2 === result.result.orifice.actual_area_m2,
+    is_dominant: r2.result.relief_scenario === dominantScenario,
     saved: savedMap[r2.result.relief_scenario] ?? null,
   }));
-  const dominantSaved = savedMap[result.result.relief_scenario] ?? null;
+  const dominantSaved =
+    savedMap[dominantScenario] ?? savedMap[result.result.relief_scenario] ?? null;
   // ⚠️ **嵌套 `dataIndex` 走 `path()`**（2026-12-05 · TODO-045 收口）——
   //    此前本文件**根本没用** `StrictColumns` ⇒ ⇒ ⇒ 这 4 条嵌套路径的
   //    `dataIndex` 是 antd 的 `string | string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默**
@@ -1615,6 +2038,12 @@ function ResultPanel({
       title: '工况',
       dataIndex: path(scenarioRows[0], 'result', 'relief_scenario'),
       render: (s: ReliefScenario) => SCENARIO_LABELS[s] ?? s,
+    },
+    {
+      title: '相态',
+      dataIndex: path(scenarioRows[0], 'result', 'relief_area', 'phase'),
+      render: (v: ReliefPhase | undefined, row: ScenarioRow) =>
+        v ?? row.result.relief_area.medium ?? '—',
     },
     {
       title: '孔口',
@@ -1697,79 +2126,19 @@ function ResultPanel({
         </Descriptions>
       </Card>
 
-      <Card title="relief_area / orifice" size="small">
-        <Descriptions size="small" column={2}>
-          <Descriptions.Item label="area_required_m2">
-            {r.relief_area.area_required_m2}
-          </Descriptions.Item>
-          <Descriptions.Item label="medium">{r.relief_area.medium}</Descriptions.Item>
-          <Descriptions.Item label="orifice.selected_size">
-            {r.orifice.selected_size}
-          </Descriptions.Item>
-          <Descriptions.Item label="actual_area_m2">{r.orifice.actual_area_m2}</Descriptions.Item>
-          <Descriptions.Item label="inlet_size">{r.orifice.inlet_size}</Descriptions.Item>
-          <Descriptions.Item label="outlet_size">{r.orifice.outlet_size}</Descriptions.Item>
-        </Descriptions>
-      </Card>
+      {scenarioRows.map((row) => (
+        <ScenarioDetailCard
+          key={row.result.relief_scenario}
+          response={row}
+          isDominant={row.is_dominant}
+          detail={detail}
+          saved={row.saved}
+        />
+      ))}
 
-      {detail && r.valve_type !== undefined && (
-        <Card title="选型响应（SUP-P5-PSV-002 V1.14）" size="small" data-testid="psv-selection-result-card">
-          <Descriptions size="small" column={2}>
-            <Descriptions.Item label="阀体型式">
-              <Tag color="cyan">{r.valve_type}</Tag>
-            </Descriptions.Item>
-            <Descriptions.Item label="阀体材料">
-              <Tag color="blue">{r.body_material}</Tag>
-            </Descriptions.Item>
-            {r.bellows_material && (
-              <Descriptions.Item label="波纹管材料">
-                <Tag color="geekblue">{r.bellows_material}</Tag>
-              </Descriptions.Item>
-            )}
-            <Descriptions.Item label="法兰等级">
-              <Tag>{r.flange_class}</Tag>
-            </Descriptions.Item>
-            <Descriptions.Item label="背压">
-              {r.back_pressure_pct}% ({r.back_pressure_type})
-            </Descriptions.Item>
-            <Descriptions.Item label="超压">
-              {(r.overpressure_pct ?? 0) * 100}%
-            </Descriptions.Item>
-            <Descriptions.Item label="Kb 修正">
-              <Tag color="cyan">
-                {r.kb_factor?.toFixed(4) ?? '—'} ({r.kb_source ?? '—'})
-              </Tag>
-            </Descriptions.Item>
-            <Descriptions.Item label="CDTP 修正">
-              {r.cdtp_applied ? <Tag color="green">已应用</Tag> : <Tag>否</Tag>}
-            </Descriptions.Item>
-            {r.rupture_disc_kc != null && (
-              <Descriptions.Item label="爆破膜 Kc">
-                <Tag color="orange">{r.rupture_disc_kc}</Tag>
-              </Descriptions.Item>
-            )}
-            {r.valve_brand && (
-              <Descriptions.Item label="阀体品牌">
-                <Tag color="purple">{r.valve_brand}</Tag>
-              </Descriptions.Item>
-            )}
-          </Descriptions>
-        </Card>
-      )}
-
-      {detail && r.warnings && r.warnings.length > 0 && (
-        <Card title="V1.14 §6 警告（G18/G19/G22/G23/G24/G25）" size="small" data-testid="psv-warnings-card">
-          <Space direction="vertical" size={4} style={{ width: '100%' }}>
-            {r.warnings.map((w, i) => (
-              <Alert key={i} type="warning" showIcon message={w} />
-            ))}
-          </Space>
-        </Card>
-      )}
-
-      {allResults && allResults.length > 1 && (
+      {resultsList.length > 1 && (
         <Card
-          title={`多工况对比（共 ${allResults.length} 工况，最大喉径 = 主导）`}
+          title={`多工况对比（共 ${resultsList.length} 工况，最大喉径 = 主导）`}
           size="small"
           data-testid="psv-multi-scenario-table-card"
         >
@@ -1782,34 +2151,12 @@ function ResultPanel({
           />
         </Card>
       )}
-
-      {detail && (
-        <Card title="标准溯源（DETAIL 模式）" size="small" data-testid="psv-formula-ref-card">
-          <Table
-            size="small"
-            rowKey="key"
-            pagination={false}
-            dataSource={Object.entries(r.standard_refs_json).map(([k, v]) => ({
-              key: k,
-              standard: v.standard,
-              version: v.version,
-              clause: v.clause,
-            }))}
-            columns={[
-              { title: '子项', dataIndex: 'key', width: 120 },
-              { title: 'standard', dataIndex: 'standard' },
-              { title: 'version', dataIndex: 'version', width: 100 },
-              { title: 'clause', dataIndex: 'clause' },
-            ]}
-          />
-        </Card>
-      )}
     </Space>
   );
 }
 
 // ---------------------------------------------------------------------------
-// scenario_params 构造器（按 4 种 relief_scenario 路由）
+// scenario_params 构造器（内置 4 工况 + 通用 16 工况）
 // ---------------------------------------------------------------------------
 
 function buildScenarioParams(
@@ -1853,6 +2200,12 @@ function buildScenarioParams(
         beta_per_k: values.beta_per_k,
         delta_T_k: values.delta_T_k,
         t_heat_s: values.t_heat_s,
+      };
+      return p;
+    }
+    default: {
+      const p: GenericScenarioParams = {
+        kind: scenario as GenericReliefScenario,
       };
       return p;
     }

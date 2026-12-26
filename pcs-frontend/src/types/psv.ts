@@ -17,12 +17,34 @@
 /** PSV 项目标准集代号：API（520/521 美标）/ GB（12241 国标）/ CUSTOM（用户自定义）。 */
 export type PsvStandardProfileCode = 'API' | 'GB' | 'CUSTOM';
 
-/** 泄放场景 4 类：火灾 FIRE / 出口阀关断 CLOSED_VALVE / 反应失控 REACTION_RUNAWAY / 热膨胀 THERMAL_EXPANSION（API 521 9th §3.4~3.7）。 */
-export type ReliefScenario =
+/** 内置公式工况 4 类：火灾 / 出口阀关断 / 反应失控 / 热膨胀（API 521 9th §3.4~3.7）。 */
+export type BuiltinReliefScenario =
   | 'FIRE'
   | 'CLOSED_VALVE'
   | 'REACTION_RUNAWAY'
   | 'THERMAL_EXPANSION';
+
+/** PCS-DICT-009 通用泄放工况 16 类：泄放量由工艺分析给定，走统一面积/孔口链。 */
+export type GenericReliefScenario =
+  | 'BLOCKED_OUTLET'
+  | 'EXTERNAL_FIRE'
+  | 'OPEN_INLET'
+  | 'COOLING_FAILURE'
+  | 'REFLUX_FAILURE'
+  | 'TUBE_RUPTURE'
+  | 'POWER_FAILURE'
+  | 'STEAM_FAILURE'
+  | 'INSTRUMENT_AIR_FAILURE'
+  | 'VAPOR_BLOWBY'
+  | 'CV_FAILURE'
+  | 'EXCESSIVE_HEAT_INPUT'
+  | 'CHECK_VALVE_FAILURE'
+  | 'REVERSE_FLOW'
+  | 'BACK_OVERFILL'
+  | 'SPILL_OVERFILL';
+
+/** 泄放场景 20 类：内置 4 类 + 通用 16 类（PCS-DICT-009）。 */
+export type ReliefScenario = BuiltinReliefScenario | GenericReliefScenario;
 
 /** 设计阶段：基础设计 BASIC ≤25 列 / 详细设计 DETAIL 完整（驱动一览表列切换）。 */
 export type DesignStage = 'BASIC' | 'DETAIL';
@@ -155,12 +177,18 @@ export interface ThermalExpansionScenarioParams extends ScenarioParamsBase {
   t_heat_s: number;
 }
 
-/** 4 场景参数并集（按 kind 字段区分）；后端 PSV calculate 按此 dispatch。 */
+/** 通用工况参数：泄放量取 sizing_params.relief_mass_flow_kgs，scenario_params 只传 kind。 */
+export interface GenericScenarioParams extends ScenarioParamsBase {
+  kind: GenericReliefScenario;
+}
+
+/** 20 场景参数并集（按 kind 字段区分）；后端 PSV calculate 按此 dispatch。 */
 export type ScenarioParams =
   | FireScenarioParams
   | ClosedValveScenarioParams
   | ReactionRunawayScenarioParams
-  | ThermalExpansionScenarioParams;
+  | ThermalExpansionScenarioParams
+  | GenericScenarioParams;
 
 // ---------------------------------------------------------------------------
 // sizing_params（GAS / LIQUID / TWO_PHASE 三相态）
@@ -198,10 +226,13 @@ export interface PsvCalculateRequest {
   blowdown_fraction?: number;
   inlet_size?: string | null;
   outlet_size?: string | null;
+  /** 进出口管线压降校核参数（缺省走后端工程默认值）。 */
+  line_params?: PsvLinePressureDropParams;
   valve_type?: PsvValveType;
   body_material?: PsvBodyMaterial;
   bellows_material?: PsvBellowsMaterial | null;
-  medium?: PsvMedium;
+  /** 缺省由 sizing_params.phase 自动派生。 */
+  medium?: PsvMedium | null;
   flange_class?: PsvFlangeClass;
   back_pressure_pct?: number | null;
   back_pressure_type?: PsvBackPressureType;
@@ -230,33 +261,102 @@ export interface PsvAggregateResult {
   per_scenario_json: Record<string, unknown>;
 }
 
-/** PSV 泄放面积结果：所需面积 m² + 介质相态 + 公式引用 + 可选 ω 方法（C7-b Annex C.2.2）+ 可选孔口表兜底标记（orifice_table 不全时填 incomplete_fallback）。 */
+/** PSV 泄放面积结果：所需面积 m² + 相态 + 公式引用 + 可选 ω 方法 + 可选孔口表兜底标记。 */
 export interface PsvReliefAreaResult {
   area_required_m2: number;
-  medium: ReliefPhase;
+  orifice_diameter_m?: number;
+  phase: ReliefPhase;
+  /** 兼容旧测试/旧响应字段；后端以 phase 为准。 */
+  medium?: ReliefPhase;
   formula_ref: FormulaRef;
   omega_method?: 'ω';
-  orifice_table_status?: 'incomplete_fallback';
+  orifice_table_status?: string;
 }
 
-/** PSV 选型孔口结果：选中尺寸 + 实际面积 + 进出口口径。 */
+/** PSV 选型孔口结果：选中尺寸 + 实际面积 + 公式引用；进出口尺寸由根级字段承载。 */
 export interface PsvOrificeResult {
   selected_size: OrificeSize;
   actual_area_m2: number;
-  inlet_size: string;
-  outlet_size: string;
+  required_area_m2?: number;
+  oversize_ratio?: number;
+  oversize_warning?: string | null;
+  formula_ref?: FormulaRef;
+  inlet_size?: string;
+  outlet_size?: string;
+}
+
+/** 管线单段压降校核结果。 */
+export interface PsvLineSection {
+  side: 'inlet' | 'outlet' | string;
+  size: string;
+  diameter_m: number;
+  length_m: number;
+  fittings_k: number;
+  flow_rate_m3s: number;
+  fluid_density_kg_m3: number;
+  fluid_viscosity_pa_s: number;
+  limit_pct: number;
+  dp_friction_pa?: number | null;
+  dp_fittings_pa?: number | null;
+  dp_total_pa?: number | null;
+  dp_total_kpa?: number | null;
+  dp_pct_of_set?: number | null;
+  built_up_backpressure_pct?: number | null;
+  friction_factor?: number | null;
+  reynolds?: number | null;
+  flow_regime?: string | null;
+  confidence?: string | null;
+  need_two_phase?: boolean | null;
+  check_result: 'PASS' | 'WARNING' | 'FAIL' | 'SKIPPED' | string;
+  warnings: string[];
+}
+
+/** PSV 进出口管线压降校核参数。 */
+export interface PsvLinePressureDropParams {
+  inlet_length_m: number;
+  outlet_length_m: number;
+  inlet_fittings_k: number;
+  outlet_fittings_k: number;
+  roughness_m: number;
+}
+
+/** PSV 进出口管线压降校核结果（复用管道压降服务）。 */
+export interface PsvLinePressureDrop {
+  source: string;
+  standard: string;
+  fluid_phase: string;
+  inlet: PsvLineSection;
+  outlet: PsvLineSection;
+  params: PsvLinePressureDropParams;
+  warnings: string[];
+  check_result: 'PASS' | 'WARNING' | 'FAIL' | 'SKIPPED' | string;
+}
+
+/** 单工况泄放量结果。 */
+export interface PsvReliefCaseResult {
+  scenario: ReliefScenario;
+  relief_mass_flow_kgs: number;
+  relief_volume_flow_m3s: number;
+  formula_ref: FormulaRef;
 }
 
 /** PSV 计算结果主体：泄放场景 + 聚合结果 + 泄放面积 + 选型孔口 + 定压等。 */
 export interface PsvResultBody {
   relief_scenario: ReliefScenario;
+  relief_case?: PsvReliefCaseResult;
   aggregate: PsvAggregateResult;
   relief_area: PsvReliefAreaResult;
   orifice: PsvOrificeResult;
   set_pressure_pa: number;
   blowdown_fraction: number;
+  inlet_size?: string;
+  outlet_size?: string;
+  inlet_size_source?: 'AUTO_API526' | 'MANUAL' | string;
+  outlet_size_source?: 'AUTO_API526' | 'MANUAL' | string;
+  line_pressure_drop?: PsvLinePressureDrop;
   standard_profile_code: PsvStandardProfileCode;
-  standard_refs_json: Record<string, FormulaRef>;
+  standard_version?: string;
+  standard_refs_json?: Record<string, FormulaRef>;
   formula_ref_json: {
     dominant_scenario: string;
     fire_case_or_other: FormulaRef;
@@ -268,8 +368,6 @@ export interface PsvResultBody {
   valve_type?: PsvValveType;
   body_material?: PsvBodyMaterial;
   bellows_material?: PsvBellowsMaterial | null;
-  inlet_size?: string | null;
-  outlet_size?: string | null;
   flange_class?: PsvFlangeClass;
   back_pressure_pct?: number | null;
   back_pressure_type?: PsvBackPressureType;

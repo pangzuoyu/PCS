@@ -292,8 +292,23 @@ async def test_calculate_psv_fire_db_record(
     assert record.relief_capacity > 0
     assert record.orifice_area > 0
     assert record.blowdown == 0.05
-    assert record.inlet_size == "4 inch"
-    assert record.outlet_size == "6 inch"
+    # 未手传尺寸 ⇒ 由选中孔口按 API 526 自动推导并落库
+    from app.services.psv.orifice_flange import get_flange_sizes_for_orifice
+
+    exp_inlet, exp_outlet = get_flange_sizes_for_orifice(
+        body["result"]["orifice"]["selected_size"],
+        body["result"]["flange_class"],
+    )
+    assert record.inlet_size == exp_inlet
+    assert record.outlet_size == exp_outlet
+    assert body["result"]["inlet_size_source"] == "AUTO_API526"
+    assert body["result"]["standard_refs_json"]["fire_case"]["standard"] == "API_521"
+    # 进出口管线压降校核随结果返回
+    line_dp = body["result"]["line_pressure_drop"]
+    assert line_dp["source"] == "PIPE_PRESSURE_DROP_SERVICE"
+    assert line_dp["inlet"]["size"] == exp_inlet
+    assert line_dp["outlet"]["size"] == exp_outlet
+    assert line_dp["check_result"] in ("PASS", "WARNING", "FAIL")
     assert record.relief_scenario == ["FIRE"]
     # 5 JSONB
     assert record.standard_profile_code == "API"  # 默认走 API/7th
@@ -333,6 +348,52 @@ async def test_calculate_psv_4_scenarios(
     scenario = body_fn(checked_stream.stream_id)["relief_scenario"]
     assert body["result"]["relief_scenario"] == scenario
     assert body["result"]["aggregate"]["dominant_scenario"] == scenario
+
+
+_GENERIC_SCENARIOS = [
+    "BLOCKED_OUTLET", "OPEN_INLET", "EXTERNAL_FIRE", "COOLING_FAILURE",
+    "REFLUX_FAILURE", "TUBE_RUPTURE", "POWER_FAILURE", "STEAM_FAILURE",
+    "INSTRUMENT_AIR_FAILURE", "VAPOR_BLOWBY", "CV_FAILURE",
+    "EXCESSIVE_HEAT_INPUT", "CHECK_VALVE_FAILURE", "REVERSE_FLOW",
+    "BACK_OVERFILL", "SPILL_OVERFILL",
+]
+
+
+@pytest.mark.parametrize("scenario", _GENERIC_SCENARIOS)
+@pytest.mark.asyncio
+async def test_calculate_psv_generic_scenarios(
+    strict_client, checked_stream, designer_headers, scenario
+):
+    """PCS-DICT-009 通用工况：给定 relief_mass_flow_kgs → 面积/孔口选型。"""
+    body = _fire_body(checked_stream.stream_id)
+    body["relief_scenario"] = scenario
+    body["scenario_params"] = {}
+    r = await strict_client.post(
+        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+    )
+    assert r.status_code == 200, r.text
+    result = r.json()["result"]
+    assert result["relief_scenario"] == scenario
+    assert result["relief_case"]["scenario"] == scenario
+    assert result["relief_case"]["relief_mass_flow_kgs"] == pytest.approx(0.005)
+    assert result["relief_area"]["area_required_m2"] > 0
+    assert result["relief_case"]["formula_ref"]["clause"].startswith("§5.15")
+
+
+@pytest.mark.asyncio
+async def test_calculate_psv_generic_missing_flow_422(
+    strict_client, checked_stream, designer_headers
+):
+    """通用工况未提供 >0 relief_mass_flow_kgs → 422 PSV_INPUT_ERROR。"""
+    body = _fire_body(checked_stream.stream_id)
+    body["relief_scenario"] = "CV_FAILURE"
+    body["scenario_params"] = {}
+    body["sizing_params"]["relief_mass_flow_kgs"] = 0
+    r = await strict_client.post(
+        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["code"] == "PSV_INPUT_ERROR"
 
 
 # ============================================================================

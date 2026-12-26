@@ -344,3 +344,63 @@ def test_generate_tag_number_format_8hex_uppercase():
     tag = _generate_tag_number(uuid.uuid4())
     match = re.match(r"^PSV-([0-9A-F]{8})$", tag)
     assert match is not None, f"tag {tag} 不匹配 PSV-XXXXXXXX 格式"
+
+# ============================================================================
+# 4. 通用工况（PCS-DICT-009 16 种）dispatcher
+# ============================================================================
+
+
+def test_dispatch_generic_external_fire():
+    """通用工况使用 sizing_params.relief_mass_flow_kgs。"""
+    relief_case = _dispatch_scenario_calc(
+        scenario="EXTERNAL_FIRE",
+        scenario_params={},
+        standard="API",
+        version="7th",
+        sizing_params={
+            "relief_mass_flow_kgs": 0.25,
+            "phase": "GAS",
+            "T_k": 400.0,
+            "M_kg_per_mol": 0.03,
+            "Z": 1.0,
+            "P_back_pa": 200_000.0,
+            "P_set_pa": 400_000.0,
+        },
+    )
+    assert relief_case.scenario == "EXTERNAL_FIRE"
+    assert relief_case.relief_mass_flow_kgs == pytest.approx(0.25)
+    assert relief_case.relief_volume_flow_m3s > 0
+    assert relief_case.formula_ref["standard"] == "API_521"
+    assert relief_case.formula_ref["clause"].startswith("§5.15")
+
+
+def test_dispatch_generic_liquid_uses_density():
+    relief_case = _dispatch_scenario_calc(
+        scenario="CV_FAILURE",
+        scenario_params={},
+        standard="GB",
+        version="2024",
+        sizing_params={
+            "relief_mass_flow_kgs": 0.85,
+            "phase": "LIQUID",
+            "rho_L_kg_m3": 850.0,
+        },
+    )
+    assert relief_case.scenario == "CV_FAILURE"
+    assert relief_case.relief_volume_flow_m3s == pytest.approx(0.001)
+    assert relief_case.formula_ref["standard"] == "GB150"
+
+
+def test_dispatch_generic_requires_positive_mass_flow():
+    from app.services.exceptions import PcsError
+
+    with pytest.raises(PcsError) as exc_info:
+        _dispatch_scenario_calc(
+            scenario="CV_FAILURE",
+            scenario_params={},
+            standard="API",
+            version="7th",
+            sizing_params={"relief_mass_flow_kgs": 0},
+        )
+    assert exc_info.value.code == "PSV_INPUT_ERROR"
+    assert exc_info.value.status == 422

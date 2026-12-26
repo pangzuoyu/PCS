@@ -3,34 +3,38 @@ import { theme } from 'antd';
 /**
  * PCS AntD 5 主题映射 — 完整 15+ token + components 段
  * UI Spec: docs/PCS-UI-SPEC.md §2 + UI-UX-Pro-Max D-1 Gap 3
- * 所有 token 值走 CSS 变量（pcs-frontend/src/styles/tokens.css），避免色值硬编码
+ *
+ * ⚠️ AntD 的 color 算法需要**真实色值**（hex / rgba），不接受 `var(--...)`：
+ * darkAlgorithm 解析 CSS 变量失败会降级成近黑色（rgb(3,3,3)），选中态按钮/
+ * 下拉框/输入框边框文字因此变成黑字。故此处色值与 tokens.css 保持一致，
+ * 由 tests/styles/theme.test.ts 守护两处不漂移。
  */
 export const antdTheme = {
   algorithm: theme.darkAlgorithm,
   token: {
     /* 背景 */
-    colorBgBase: 'var(--bg-canvas)',
-    colorBgContainer: 'var(--bg-panel)',
-    colorBgElevated: 'var(--bg-elevated)',
-    colorBgLayout: 'var(--bg-canvas)',
+    colorBgBase: '#0B0F14',
+    colorBgContainer: '#111820',
+    colorBgElevated: '#18222C',
+    colorBgLayout: '#0B0F14',
     /* 边框 */
-    colorBorder: 'var(--border-default)',
-    colorBorderSecondary: 'var(--border-subtle)',
+    colorBorder: '#243040',
+    colorBorderSecondary: '#1A232D',
     /* 主色 */
-    colorPrimary: 'var(--accent-primary)',
-    colorPrimaryHover: 'var(--accent-hover)',
-    colorPrimaryActive: 'var(--accent-active)',
+    colorPrimary: '#00B4D8',
+    colorPrimaryHover: '#22C7E8',
+    colorPrimaryActive: '#0093B0',
     /* 语义 */
-    colorSuccess: 'var(--semantic-success)',
-    colorWarning: 'var(--semantic-warning)',
-    colorError: 'var(--semantic-danger)',
-    colorInfo: 'var(--semantic-info)',
+    colorSuccess: '#2EA043',
+    colorWarning: '#D29922',
+    colorError: '#F85149',
+    colorInfo: '#2F81F7',
     /* 文字 */
-    colorText: 'var(--text-primary)',
-    colorTextSecondary: 'var(--text-secondary)',
-    colorTextTertiary: 'var(--text-tertiary)',
-    colorTextDescription: 'var(--text-secondary)',
-    colorTextDisabled: 'var(--text-disabled)',
+    colorText: '#E6EDF3',
+    colorTextSecondary: '#8B98A5',
+    colorTextTertiary: '#5A6773',
+    colorTextDescription: '#8B98A5',
+    colorTextDisabled: '#5A6773',
     /* 字体 */
     fontFamily: 'var(--font-ui)',
     fontFamilyCode: 'var(--font-mono)',
@@ -58,43 +62,43 @@ export const antdTheme = {
     Input: {
       controlHeight: 32,
       paddingBlock: 6,
-      colorBgContainer: 'var(--input-bg)',
+      colorBgContainer: '#0D1319',
     },
     InputNumber: {
       controlHeight: 32,
     },
     Select: {
       controlHeight: 32,
-      optionSelectedBg: 'var(--accent-subtle)',
+      optionSelectedBg: 'rgba(0, 180, 216, 0.12)',
     },
     DatePicker: { controlHeight: 32 },
     Table: {
-      headerBg: 'var(--table-header-bg)',
-      rowHoverBg: 'var(--table-row-hover-bg)',
-      borderColor: 'var(--table-border)',
+      headerBg: '#18222C',
+      rowHoverBg: '#1C2833',
+      borderColor: '#1A232D',
       cellPaddingBlock: 6,
       cellPaddingInline: 12,
     },
     Modal: {
-      contentBg: 'var(--bg-panel)',
-      headerBg: 'var(--bg-panel)',
+      contentBg: '#111820',
+      headerBg: '#111820',
     },
     Drawer: {
-      colorBgElevated: 'var(--bg-elevated)',
+      colorBgElevated: '#18222C',
     },
     Menu: {
       itemBg: 'transparent',
-      itemSelectedBg: 'var(--accent-subtle)',
-      itemSelectedColor: 'var(--accent-primary)',
+      itemSelectedBg: 'rgba(0, 180, 216, 0.12)',
+      itemSelectedColor: '#00B4D8',
     },
     Layout: {
-      headerBg: 'var(--bg-panel)',
-      bodyBg: 'var(--bg-canvas)',
-      siderBg: 'var(--bg-panel)',
+      headerBg: '#111820',
+      bodyBg: '#0B0F14',
+      siderBg: '#111820',
     },
     Tabs: {
-      itemSelectedColor: 'var(--accent-primary)',
-      inkBarColor: 'var(--accent-primary)',
+      itemSelectedColor: '#00B4D8',
+      inkBarColor: '#00B4D8',
     },
   },
 };

@@ -151,6 +151,50 @@ class PsvFormulaRefsPayload(PayloadBase):
     dominant_scenario: str
 
 
+class PsvLineSectionPayload(PayloadBase):
+    side: str
+    size: str
+    diameter_m: float
+    length_m: float
+    fittings_k: float
+    flow_rate_m3s: float
+    fluid_density_kg_m3: float
+    fluid_viscosity_pa_s: float
+    limit_pct: float
+    dp_friction_pa: float | None = None
+    dp_fittings_pa: float | None = None
+    dp_total_pa: float | None = None
+    dp_total_kpa: float | None = None
+    dp_pct_of_set: float | None = None
+    built_up_backpressure_pct: float | None = None
+    friction_factor: float | None = None
+    reynolds: float | None = None
+    flow_regime: str | None = None
+    confidence: str | None = None
+    need_two_phase: bool | None = None
+    check_result: str
+    warnings: list[str]
+
+
+class PsvLinePressureDropParamsPayload(PayloadBase):
+    inlet_length_m: float
+    outlet_length_m: float
+    inlet_fittings_k: float
+    outlet_fittings_k: float
+    roughness_m: float
+
+
+class PsvLinePressureDropPayload(PayloadBase):
+    source: str
+    standard: str
+    fluid_phase: str
+    inlet: PsvLineSectionPayload
+    outlet: PsvLineSectionPayload
+    params: PsvLinePressureDropParamsPayload
+    warnings: list[str]
+    check_result: str
+
+
 class PsvCalculateResultPayload(PayloadBase):
     relief_scenario: str
     relief_case: PsvReliefCasePayload
@@ -161,8 +205,12 @@ class PsvCalculateResultPayload(PayloadBase):
     blowdown_fraction: float
     inlet_size: str
     outlet_size: str
+    inlet_size_source: str
+    outlet_size_source: str
+    line_pressure_drop: PsvLinePressureDropPayload
     standard_profile_code: str
     standard_version: str
+    standard_refs_json: dict[str, PsvFormulaRefPayload]
     formula_ref_json: PsvFormulaRefsPayload
     valve_type: str
     body_material: str

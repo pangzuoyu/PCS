@@ -17,18 +17,64 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Final, Literal
 
 from app.services.exceptions import PcsError
 
 # ---------- 类型别名 ----------
 
+# 内置公式工况（P5 4 种，按专属输入自动计算泄放量）
+BUILTIN_SCENARIOS: Final[tuple[str, ...]] = (
+    "FIRE",
+    "CLOSED_VALVE",
+    "REACTION_RUNAWAY",
+    "THERMAL_EXPANSION",
+)
+
+# PCS-DICT-009 其余泄放工况（16 种；含 EXTERNAL_FIRE）—— 泄放量由工艺工况分析给出，
+# 通过 sizing_params.relief_mass_flow_kgs 输入后走统一的泄放面积/孔口选型。
+GENERIC_SCENARIOS: Final[frozenset[str]] = frozenset(
+    {
+        "BLOCKED_OUTLET",
+        "EXTERNAL_FIRE",
+        "OPEN_INLET",
+        "COOLING_FAILURE",
+        "REFLUX_FAILURE",
+        "TUBE_RUPTURE",
+        "POWER_FAILURE",
+        "STEAM_FAILURE",
+        "INSTRUMENT_AIR_FAILURE",
+        "VAPOR_BLOWBY",
+        "CV_FAILURE",
+        "EXCESSIVE_HEAT_INPUT",
+        "CHECK_VALVE_FAILURE",
+        "REVERSE_FLOW",
+        "BACK_OVERFILL",
+        "SPILL_OVERFILL",
+    }
+)
 
 Scenario = Literal[
     "FIRE",
     "CLOSED_VALVE",
     "REACTION_RUNAWAY",
     "THERMAL_EXPANSION",
+    "BLOCKED_OUTLET",
+    "OPEN_INLET",
+    "EXTERNAL_FIRE",
+    "COOLING_FAILURE",
+    "REFLUX_FAILURE",
+    "TUBE_RUPTURE",
+    "POWER_FAILURE",
+    "STEAM_FAILURE",
+    "INSTRUMENT_AIR_FAILURE",
+    "VAPOR_BLOWBY",
+    "CV_FAILURE",
+    "EXCESSIVE_HEAT_INPUT",
+    "CHECK_VALVE_FAILURE",
+    "REVERSE_FLOW",
+    "BACK_OVERFILL",
+    "SPILL_OVERFILL",
 ]
 
 
@@ -37,7 +83,7 @@ class ReliefCase:
     """单个泄放工况（P5-3-3 聚合单元）。
 
     字段：
-      - scenario: 工况类别（4 种 Literal）
+      - scenario: 工况类别（内置 4 种公式工况 + 通用给定泄放量工况）
       - relief_mass_flow_kgs: 泄放质量流量 kg/s（来自 P5-3-1 / P5-3-2 子计算）
       - relief_volume_flow_m3s: 泄放体积流量 m³/s
       - formula_ref: 子工况公式溯源（P5-3-1 FireCaseFormulaRef 或 P5-3-2 OtherCaseFormulaRef）

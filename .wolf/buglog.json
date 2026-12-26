@@ -10881,6 +10881,66 @@
       "fix_commit": "a9d3e300",
       "occurrences": 1,
       "last_seen": "2026-12-24"
+    },
+    {
+      "id": "bug-2416",
+      "timestamp": "2026-12-26T04:05:00+08:00",
+      "error_message": "安全阀等页面部分下拉框和按钮字体黑色、可视性差，与其他页面不统一",
+      "file": "pcs-frontend/src/styles/theme.ts",
+      "root_cause": "AntD ConfigProvider 主题 token 使用 CSS var(--...) 字符串，antd v5 darkAlgorithm 无法解析成色值（回退 rgb(3,3,3)），导致组件文字/箭头为黑色",
+      "fix": "theme.ts 中 colorBg/colorText/colorBorder 等 token 与组件色改为真实 hex/rgba，仅 fontFamily 保留 CSS var；新增 tests/styles/theme.test.ts 断言 token 与 tokens.css 一致且不以 var( 开头",
+      "tags": [
+        "frontend",
+        "theme",
+        "antd",
+        "dark-mode",
+        "psv"
+      ],
+      "related_bugs": [],
+      "fix_commit": "abe385f8",
+      "occurrences": 1,
+      "last_seen": "2026-12-26"
+    },
+    {
+      "id": "bug-2417",
+      "timestamp": "2026-12-26T04:05:00+08:00",
+      "error_message": "安全阀计算页只有 4 个泄放工况可选，且计算结果只显示主导工况",
+      "file": "pcs-frontend/src/pages/psv/PsvComputePage.tsx + pcs-backend/app/services/psv/relief_aggregator_service.py",
+      "root_cause": "前端 SCENARIO_OPTIONS 仅列 4 个内置场景；结果区只渲染主导 result 未遍历 allResults；后端缺少 EXTERNAL_FIRE 及通用工况 relief_mass_flow 换算路径",
+      "fix": "前后端场景枚举扩为 4 内置 + 16 通用（共 20，含 EXTERNAL_FIRE）；通用工况统一按 relief_mass_flow_kgs 生成 ReliefCase 复用 API 526 计算；前端结果区遍历 allResults 渲染各工况明细卡（面积/孔口/尺寸/压降/warnings/溯源），mock 与测试同步",
+      "tags": [
+        "psv",
+        "scenario",
+        "multi-case",
+        "api-526",
+        "frontend",
+        "backend"
+      ],
+      "related_bugs": [],
+      "fix_commit": "abe385f8",
+      "occurrences": 1,
+      "last_seen": "2026-12-26"
+    },
+    {
+      "id": "bug-2418",
+      "timestamp": "2026-12-26T04:05:00+08:00",
+      "error_message": "安全阀输入重复：已选物流仍要求选介质/温度/分子量/密度，且要求手选进出口尺寸而非由压降校核确定",
+      "file": "pcs-frontend/src/pages/psv/PsvComputePage.tsx + pcs-backend/app/services/psv/psv_persist.py + pcs-backend/app/services/psv/line_pressure_drop.py",
+      "root_cause": "页面未从所选物流带出物性与相态；medium 作为独立输入而非由 phase 派生；进出口尺寸手选且无 API 520 管道压降校核",
+      "fix": "选中物流自动带出相态/温度/分子量/Z/液相密度并禁用重复字段，medium 由 phase 只读派生；新增 line_pressure_drop.py 复用 pipe pressure_drop_service 校核入口/出口管线压降（API 520 限值），进出口尺寸按 API 526 孔口-法兰映射自动推导（inlet/outlet_size_source），前端展示派生物与压降结果",
+      "tags": [
+        "psv",
+        "input-ux",
+        "api-520",
+        "line-pressure-drop",
+        "pipe-link",
+        "frontend",
+        "backend"
+      ],
+      "related_bugs": [],
+      "fix_commit": "abe385f8",
+      "occurrences": 1,
+      "last_seen": "2026-12-26"
     }
   ]
 }

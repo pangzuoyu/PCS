@@ -51,10 +51,21 @@ vi.mock('../../../src/api/recordActions', () => ({
 }));
 
 const streams = [
-  { stream_id: 's-1', tag_number: 'FEED-101', sign_status: 'CHECKED' },
+  {
+    stream_id: 's-1',
+    tag_number: 'FEED-101',
+    sign_status: 'CHECKED',
+    phase: 'VAPOR' as const,
+    temp: 120,
+    molecular_weight: 30,
+    vapor_z: 0.95,
+    liquid_density: 900,
+    liquid_compressibility_factor: 0.0012,
+  },
 ];
 
 function makeResponse(scenario: string, area: number, orifice = 'D') {
+  const phase = scenario === 'CLOSED_VALVE' ? 'LIQUID' : 'GAS';
   return {
     calc_id: `calc-${scenario}`,
     calc_type: 'PSV' as const,
@@ -66,6 +77,12 @@ function makeResponse(scenario: string, area: number, orifice = 'D') {
     relief_scenario: scenario,
     result: {
       relief_scenario: scenario,
+      relief_case: {
+        scenario,
+        relief_mass_flow_kgs: 0.5,
+        relief_volume_flow_m3s: 0.4,
+        formula_ref: { standard: 'API', version: '521', clause: '5.3' },
+      },
       aggregate: {
         dominant_scenario: scenario,
         case_count: 1,
@@ -73,7 +90,8 @@ function makeResponse(scenario: string, area: number, orifice = 'D') {
       },
       relief_area: {
         area_required_m2: area,
-        medium: 'GAS' as const,
+        phase: phase as 'GAS' | 'LIQUID',
+        medium: phase as 'GAS' | 'LIQUID',
         formula_ref: { standard: 'API', version: '521', clause: '5.3' },
       },
       orifice: {
@@ -84,8 +102,76 @@ function makeResponse(scenario: string, area: number, orifice = 'D') {
       },
       set_pressure_pa: 200000,
       blowdown_fraction: 0.05,
+      inlet_size: '2 inch',
+      outlet_size: '3 inch',
+      inlet_size_source: 'AUTO_API526',
+      outlet_size_source: 'AUTO_API526',
+      line_pressure_drop: {
+        source: 'PIPE_PRESSURE_DROP_SERVICE',
+        standard: 'API_520',
+        fluid_phase: phase,
+        inlet: {
+          side: 'inlet',
+          size: '2 inch',
+          diameter_m: 0.0525,
+          length_m: 5,
+          fittings_k: 0.5,
+          flow_rate_m3s: 0.4,
+          fluid_density_kg_m3: 2.5,
+          fluid_viscosity_pa_s: 0.000012,
+          limit_pct: 3,
+          dp_friction_pa: 1200,
+          dp_fittings_pa: 300,
+          dp_total_pa: 1500,
+          dp_total_kpa: 1.5,
+          dp_pct_of_set: 0.75,
+          friction_factor: 0.021,
+          reynolds: 120000,
+          flow_regime: 'TURBULENT',
+          confidence: 'HIGH',
+          need_two_phase: false,
+          check_result: 'PASS',
+          warnings: [],
+        },
+        outlet: {
+          side: 'outlet',
+          size: '3 inch',
+          diameter_m: 0.0779,
+          length_m: 10,
+          fittings_k: 1.5,
+          flow_rate_m3s: 0.4,
+          fluid_density_kg_m3: 2.5,
+          fluid_viscosity_pa_s: 0.000012,
+          limit_pct: 10,
+          dp_friction_pa: 900,
+          dp_fittings_pa: 500,
+          dp_total_pa: 1400,
+          dp_total_kpa: 1.4,
+          dp_pct_of_set: 0.7,
+          built_up_backpressure_pct: 0.7,
+          friction_factor: 0.02,
+          reynolds: 80000,
+          flow_regime: 'TURBULENT',
+          confidence: 'HIGH',
+          need_two_phase: false,
+          check_result: 'PASS',
+          warnings: [],
+        },
+        params: {
+          inlet_length_m: 5,
+          outlet_length_m: 10,
+          inlet_fittings_k: 0.5,
+          outlet_fittings_k: 1.5,
+          roughness_m: 0.000046,
+        },
+        warnings: [],
+        check_result: 'PASS',
+      },
       standard_profile_code: 'API' as const,
-      standard_refs_json: {},
+      standard_refs_json: {
+        relief_area: { standard: 'API', version: '520', clause: '5.6' },
+        orifice: { standard: 'API', version: '526', clause: '4.1' },
+      },
       formula_ref_json: {
         dominant_scenario: scenario,
         fire_case_or_other: { standard: 'API', version: '521', clause: '5.3' },
@@ -207,6 +293,28 @@ describe('PsvComputePage — 多工况 P5-3-7', () => {
     //    `makeResponse('CLOSED_VALVE', 0.005, 'F')` ⇒ 孔口尺寸 = 'F'
     //    ⇒ ⇒ ⇒ 它只可能来自 `['result','orifice','selected_size']` 这条路径。
     expect(within(tableCard).getByText('F')).toBeTruthy();
+
+    // 每个工况都渲染完整明细（不只主导工况）
+    expect(screen.getByTestId('psv-scenario-detail-FIRE')).toBeTruthy();
+    expect(screen.getByTestId('psv-scenario-detail-CLOSED_VALVE')).toBeTruthy();
+    expect(screen.getByTestId('psv-line-pressure-drop-FIRE')).toBeTruthy();
+    expect(screen.getByTestId('psv-line-pressure-drop-CLOSED_VALVE')).toBeTruthy();
+    expect(screen.getByTestId('psv-line-dp-FIRE-inlet').textContent).toContain('1.5');
+    expect(screen.getByTestId('psv-line-dp-CLOSED_VALVE-outlet').textContent).toContain('1.4');
+
+    // 请求不再传介质/进出口尺寸，改由后端派生；携带管线压降参数与物流物性
+    const firstReq = calculateMock.mock.calls[0][0] as Record<string, unknown>;
+    expect(firstReq).not.toHaveProperty('medium');
+    expect(firstReq).not.toHaveProperty('inlet_size');
+    expect(firstReq).not.toHaveProperty('outlet_size');
+    expect(firstReq.line_params).toMatchObject({
+      inlet_length_m: 5,
+      outlet_length_m: 10,
+      inlet_fittings_k: 0.5,
+      outlet_fittings_k: 1.5,
+    });
+    expect(firstReq.fluid_temperature_c).toBe(120);
+    expect(firstReq.molecular_weight).toBe(30);
   }, 15000);
 });
 
@@ -253,8 +361,10 @@ describe('PsvComputePage — 安全阀选型 SUP-P5-PSV-002 §5.1', () => {
     expect(screen.getByTestId('psv-selection-collapse')).toBeTruthy();
     expect(screen.getByTestId('psv-valve-type-radio')).toBeTruthy();
     expect(screen.getByTestId('psv-body-material-select')).toBeTruthy();
-    expect(screen.getByTestId('psv-inlet-size-select')).toBeTruthy();
-    expect(screen.getByTestId('psv-outlet-size-select')).toBeTruthy();
+    expect(screen.getByTestId('psv-auto-size-note')).toBeTruthy();
+    expect(screen.queryByTestId('psv-inlet-size-select')).toBeNull();
+    expect(screen.queryByTestId('psv-outlet-size-select')).toBeNull();
+    expect(screen.getByTestId('psv-line-params-collapse')).toBeTruthy();
     expect(screen.getByTestId('psv-blowdown-input')).toBeTruthy();
     expect(screen.getByTestId('psv-orifice-override-select')).toBeTruthy();
   });
@@ -368,7 +478,8 @@ describe('PsvComputePage — 安全阀选型 SUP-P5-PSV-002 §5.1', () => {
 
   it('SUP-P5-PSV-002 V1.14 §5.1：V1.14 全字段 UI 存在（阀体材料/介质/法兰等级/背压/超压/Kb/爆破膜/防火/服务备注）', () => {
     render(<PsvComputePage streams={streams} />);
-    expect(screen.getByTestId('psv-medium-select')).toBeTruthy();
+    expect(screen.getByTestId('psv-medium-derived')).toBeTruthy();
+    expect(screen.queryByTestId('psv-medium-select')).toBeNull();
     expect(screen.getByTestId('psv-flange-class-select')).toBeTruthy();
     expect(screen.getByTestId('psv-bp-type-radio')).toBeTruthy();
     expect(screen.getByTestId('psv-bp-pct-input')).toBeTruthy();
@@ -378,4 +489,95 @@ describe('PsvComputePage — 安全阀选型 SUP-P5-PSV-002 §5.1', () => {
     expect(screen.getByTestId('psv-fire-protection-check')).toBeTruthy();
     expect(screen.getByTestId('psv-service-note')).toBeTruthy();
   });
+});
+
+function getOpenSelectDropdown(): HTMLElement {
+  const dropdowns = Array.from(document.querySelectorAll('.ant-select-dropdown')).filter(
+    (el) => !el.classList.contains('ant-select-dropdown-hidden'),
+  );
+  expect(dropdowns.length).toBeGreaterThan(0);
+  return dropdowns[dropdowns.length - 1] as HTMLElement;
+}
+
+describe('PsvComputePage — 工况扩展与物流物性自动带出', () => {
+  beforeEach(() => {
+    calculateMock.mockReset();
+  });
+
+  async function pickFirstStream() {
+    const streamSelect = screen.getByTestId('psv-stream-select');
+    fireEvent.mouseDown(streamSelect.querySelector('.ant-select-selector') as HTMLElement);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = getOpenSelectDropdown();
+    const opt = within(dropdown).getByText('FEED-101').closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(opt);
+  }
+
+  it('泄放工况下拉提供 20 个工况（内置 4 + 通用 16）', async () => {
+    render(<PsvComputePage streams={streams} />);
+    const scenarioSelect = screen.getByTestId('psv-scenario-select');
+    fireEvent.mouseDown(scenarioSelect.querySelector('.ant-select-selector') as HTMLElement);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = getOpenSelectDropdown();
+    const options = dropdown.querySelectorAll('.ant-select-item-option');
+    expect(options.length).toBe(20);
+    expect(within(dropdown).getByText('火灾工况')).toBeTruthy();
+    expect(within(dropdown).getByText('外部火灾')).toBeTruthy();
+    expect(within(dropdown).getByText('溢流超装')).toBeTruthy();
+  });
+
+  it('选中物流后自动带出温度 / 分子量 / 压缩因子（不再要求重复输入）', async () => {
+    render(<PsvComputePage streams={streams} />);
+    await pickFirstStream();
+
+    await waitFor(() => {
+      const tempInput = screen.getByLabelText('温度 T (K)') as HTMLInputElement;
+      expect(tempInput.value).toBe('393.15');
+      expect(tempInput.disabled).toBe(true);
+    });
+    const mwInput = screen.getByLabelText('分子量 M (kg/mol)') as HTMLInputElement;
+    expect(Number(mwInput.value)).toBeCloseTo(0.03, 6);
+    expect(mwInput.disabled).toBe(true);
+    const zInput = screen.getByLabelText('压缩因子 Z') as HTMLInputElement;
+    expect(zInput.value).toBe('0.95');
+    expect(zInput.disabled).toBe(true);
+  });
+
+  it('通用工况选中后显示说明，提交时 scenario_params 仅传 kind', async () => {
+    calculateMock.mockImplementation(async (req: { relief_scenario: string }) =>
+      makeResponse(req.relief_scenario, 0.001),
+    );
+    render(<PsvComputePage streams={streams} />);
+    await pickFirstStream();
+
+    const scenarioSelect = screen.getByTestId('psv-scenario-select');
+    fireEvent.mouseDown(scenarioSelect.querySelector('.ant-select-selector') as HTMLElement);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = getOpenSelectDropdown();
+    const blockedOpt = within(dropdown).getByText('出口堵塞').closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(blockedOpt);
+    fireEvent.click(screen.getByTestId('psv-compute-page'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('psv-generic-scenario-note-BLOCKED_OUTLET')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByTestId('psv-calculate'));
+    await waitFor(() => {
+      expect(calculateMock).toHaveBeenCalledTimes(2);
+    });
+    const blockedCall = calculateMock.mock.calls.find(
+      (call) => (call[0] as { relief_scenario: string }).relief_scenario === 'BLOCKED_OUTLET',
+    );
+    expect(blockedCall).toBeTruthy();
+    expect((blockedCall![0] as { scenario_params: unknown }).scenario_params).toEqual({
+      kind: 'BLOCKED_OUTLET',
+    });
+  }, 15000);
 });

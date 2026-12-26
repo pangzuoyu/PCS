@@ -41789,6 +41789,53 @@
         "title": "LatestLineageResponse",
         "description": "血缘摘要。"
       },
+      "LinePressureDropParamsRequest": {
+        "properties": {
+          "inlet_length_m": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Inlet Length M",
+            "description": "入口管线长度 m",
+            "default": 5.0
+          },
+          "outlet_length_m": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Outlet Length M",
+            "description": "出口管线长度 m",
+            "default": 10.0
+          },
+          "inlet_fittings_k": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Inlet Fittings K",
+            "description": "入口管件总局部阻力系数",
+            "default": 0.5
+          },
+          "outlet_fittings_k": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Outlet Fittings K",
+            "description": "出口管件总局部阻力系数",
+            "default": 1.5
+          },
+          "roughness_m": {
+            "type": "number",
+            "maximum": 0.01,
+            "exclusiveMinimum": 0.0,
+            "title": "Roughness M",
+            "description": "管道绝对粗糙度 m",
+            "default": 4.6e-05
+          }
+        },
+        "type": "object",
+        "title": "LinePressureDropParamsRequest",
+        "description": "PSV 进出口管线压降校核参数（全部可选，有工程默认值）。"
+      },
       "LineageGraphResponse": {
         "properties": {
           "root": {
@@ -46867,6 +46914,17 @@
             "type": "string",
             "title": "Outlet Size"
           },
+          "inlet_size_source": {
+            "type": "string",
+            "title": "Inlet Size Source"
+          },
+          "outlet_size_source": {
+            "type": "string",
+            "title": "Outlet Size Source"
+          },
+          "line_pressure_drop": {
+            "$ref": "#/components/schemas/PsvLinePressureDropPayload"
+          },
           "standard_profile_code": {
             "type": "string",
             "title": "Standard Profile Code"
@@ -46874,6 +46932,13 @@
           "standard_version": {
             "type": "string",
             "title": "Standard Version"
+          },
+          "standard_refs_json": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PsvFormulaRefPayload"
+            },
+            "type": "object",
+            "title": "Standard Refs Json"
           },
           "formula_ref_json": {
             "$ref": "#/components/schemas/PsvFormulaRefsPayload"
@@ -47000,8 +47065,12 @@
           "blowdown_fraction",
           "inlet_size",
           "outlet_size",
+          "inlet_size_source",
+          "outlet_size_source",
+          "line_pressure_drop",
           "standard_profile_code",
           "standard_version",
+          "standard_refs_json",
           "formula_ref_json",
           "valve_type",
           "body_material",
@@ -47072,6 +47141,277 @@
           "dominant_scenario"
         ],
         "title": "PsvFormulaRefsPayload"
+      },
+      "PsvLinePressureDropParamsPayload": {
+        "properties": {
+          "inlet_length_m": {
+            "type": "number",
+            "title": "Inlet Length M"
+          },
+          "outlet_length_m": {
+            "type": "number",
+            "title": "Outlet Length M"
+          },
+          "inlet_fittings_k": {
+            "type": "number",
+            "title": "Inlet Fittings K"
+          },
+          "outlet_fittings_k": {
+            "type": "number",
+            "title": "Outlet Fittings K"
+          },
+          "roughness_m": {
+            "type": "number",
+            "title": "Roughness M"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "inlet_length_m",
+          "outlet_length_m",
+          "inlet_fittings_k",
+          "outlet_fittings_k",
+          "roughness_m"
+        ],
+        "title": "PsvLinePressureDropParamsPayload"
+      },
+      "PsvLinePressureDropPayload": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "standard": {
+            "type": "string",
+            "title": "Standard"
+          },
+          "fluid_phase": {
+            "type": "string",
+            "title": "Fluid Phase"
+          },
+          "inlet": {
+            "$ref": "#/components/schemas/PsvLineSectionPayload"
+          },
+          "outlet": {
+            "$ref": "#/components/schemas/PsvLineSectionPayload"
+          },
+          "params": {
+            "$ref": "#/components/schemas/PsvLinePressureDropParamsPayload"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "check_result": {
+            "type": "string",
+            "title": "Check Result"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "source",
+          "standard",
+          "fluid_phase",
+          "inlet",
+          "outlet",
+          "params",
+          "warnings",
+          "check_result"
+        ],
+        "title": "PsvLinePressureDropPayload"
+      },
+      "PsvLineSectionPayload": {
+        "properties": {
+          "side": {
+            "type": "string",
+            "title": "Side"
+          },
+          "size": {
+            "type": "string",
+            "title": "Size"
+          },
+          "diameter_m": {
+            "type": "number",
+            "title": "Diameter M"
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "fittings_k": {
+            "type": "number",
+            "title": "Fittings K"
+          },
+          "flow_rate_m3s": {
+            "type": "number",
+            "title": "Flow Rate M3S"
+          },
+          "fluid_density_kg_m3": {
+            "type": "number",
+            "title": "Fluid Density Kg M3"
+          },
+          "fluid_viscosity_pa_s": {
+            "type": "number",
+            "title": "Fluid Viscosity Pa S"
+          },
+          "limit_pct": {
+            "type": "number",
+            "title": "Limit Pct"
+          },
+          "dp_friction_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dp Friction Pa"
+          },
+          "dp_fittings_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dp Fittings Pa"
+          },
+          "dp_total_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dp Total Pa"
+          },
+          "dp_total_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dp Total Kpa"
+          },
+          "dp_pct_of_set": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dp Pct Of Set"
+          },
+          "built_up_backpressure_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Built Up Backpressure Pct"
+          },
+          "friction_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Friction Factor"
+          },
+          "reynolds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reynolds"
+          },
+          "flow_regime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Regime"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "need_two_phase": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Need Two Phase"
+          },
+          "check_result": {
+            "type": "string",
+            "title": "Check Result"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "side",
+          "size",
+          "diameter_m",
+          "length_m",
+          "fittings_k",
+          "flow_rate_m3s",
+          "fluid_density_kg_m3",
+          "fluid_viscosity_pa_s",
+          "limit_pct",
+          "check_result",
+          "warnings"
+        ],
+        "title": "PsvLineSectionPayload"
       },
       "PsvOrificePayload": {
         "properties": {
@@ -63017,10 +63357,26 @@
               "FIRE",
               "CLOSED_VALVE",
               "REACTION_RUNAWAY",
-              "THERMAL_EXPANSION"
+              "THERMAL_EXPANSION",
+              "BLOCKED_OUTLET",
+              "OPEN_INLET",
+              "EXTERNAL_FIRE",
+              "COOLING_FAILURE",
+              "REFLUX_FAILURE",
+              "TUBE_RUPTURE",
+              "POWER_FAILURE",
+              "STEAM_FAILURE",
+              "INSTRUMENT_AIR_FAILURE",
+              "VAPOR_BLOWBY",
+              "CV_FAILURE",
+              "EXCESSIVE_HEAT_INPUT",
+              "CHECK_VALVE_FAILURE",
+              "REVERSE_FLOW",
+              "BACK_OVERFILL",
+              "SPILL_OVERFILL"
             ],
             "title": "Relief Scenario",
-            "description": "泄放场景：FIRE 火灾 / CLOSED_VALVE 出口阀关断 / REACTION_RUNAWAY 反应失控 / THERMAL_EXPANSION 热膨胀"
+            "description": "泄放场景：内置 FIRE / CLOSED_VALVE / REACTION_RUNAWAY / THERMAL_EXPANSION + PCS-DICT-009 其余 16 种通用工况"
           },
           "scenario_params": {
             "additionalProperties": {
@@ -63080,16 +63436,39 @@
             "description": "blowdown 占比（API 520 惯例 5%）；None → 按 medium 派生（GAS=5% / VAPOR=5% / LIQUID=10% / TWO_PHASE=10%；§3.5）"
           },
           "inlet_size": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Inlet Size",
-            "description": "进口尺寸",
-            "default": "4 inch"
+            "description": "进口尺寸；缺省由选中孔口按 API 526 自动推导"
           },
           "outlet_size": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Outlet Size",
-            "description": "出口尺寸",
-            "default": "6 inch"
+            "description": "出口尺寸；缺省由选中孔口按 API 526 自动推导"
+          },
+          "line_params": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinePressureDropParamsRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "进出口管线压降校核参数（缺省走工程默认值）"
           },
           "valve_type": {
             "type": "string",
@@ -63269,16 +63648,22 @@
             "default": false
           },
           "medium": {
-            "type": "string",
-            "enum": [
-              "GAS",
-              "VAPOR",
-              "LIQUID",
-              "TWO_PHASE"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "GAS",
+                  "VAPOR",
+                  "LIQUID",
+                  "TWO_PHASE"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Medium",
-            "description": "介质 GAS / VAPOR / LIQUID / TWO_PHASE",
-            "default": "GAS"
+            "description": "介质 GAS / VAPOR / LIQUID / TWO_PHASE；缺省由 sizing_params.phase 派生"
           },
           "service_note": {
             "anyOf": [
