@@ -10897,7 +10897,7 @@
         "psv"
       ],
       "related_bugs": [],
-      "fix_commit": "abe385f8",
+      "fix_commit": "8cc05aac",
       "occurrences": 1,
       "last_seen": "2026-12-26"
     },
@@ -10917,7 +10917,7 @@
         "backend"
       ],
       "related_bugs": [],
-      "fix_commit": "abe385f8",
+      "fix_commit": "8cc05aac",
       "occurrences": 1,
       "last_seen": "2026-12-26"
     },
@@ -10938,7 +10938,7 @@
         "backend"
       ],
       "related_bugs": [],
-      "fix_commit": "abe385f8",
+      "fix_commit": "8cc05aac",
       "occurrences": 1,
       "last_seen": "2026-12-26"
     }
