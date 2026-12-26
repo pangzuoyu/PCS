@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T12:35:06.269Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T12:40:19.848Z
 > Files: 2374 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -2988,7 +2988,7 @@
 
 ## pcs-frontend/src/pages/bedd/
 
-- `BeddPage.tsx` — BeddPage — BEDD 文档（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~6992 tok)
+- `BeddPage.tsx` — BeddPage — BEDD 文档（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~7208 tok)
 - `UnitSystemSwitch.tsx` — 单位制切换（P10-K · W-4 · SPEC §7.5 单位制切换）。 (~1220 tok)
 - `UtilityEditors.tsx` — BEDD 公用工程结构化编辑器（UtilityStreams / ElectricalSpecs）。 (~5912 tok)
 
@@ -3277,7 +3277,7 @@
 
 ## pcs-frontend/tests/pages/bedd/
 
-- `BeddPage.test.tsx` — `BeddPage` 测试（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~3191 tok)
+- `BeddPage.test.tsx` — `BeddPage` 测试（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~4118 tok)
 - `UnitSystemSwitch.test.tsx` — `UnitSystemSwitch` 的**词表来源**测试（TODO-213 · P10-K 验收唯一未达成项）。 (~870 tok)
 - `UtilityEditors.test.tsx` — BEDD 公用工程结构化编辑器测试（UtilityStreams / ElectricalSpecs）。 (~839 tok)
 

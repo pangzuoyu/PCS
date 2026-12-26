@@ -283,6 +283,50 @@ describe('BeddPage — 待审批版本', () => {
     expect((screen.getByTestId('bedd-import') as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('待审批版本 ⇒ 表单展示版本快照内容（不是空白生效文档）', async () => {
+    get.mockImplementation((url: string) => {
+      if (url === '/meta/ui-schema/bedd') return Promise.resolve({ data: UI_SCHEMA } as never);
+      if (url === '/projects/p1/bedd') {
+        return Promise.resolve({
+          data: {
+            project_id: 'p1',
+            document: {},
+            active_version_no: null,
+            pending_revision: {
+              revision_id: '11111111-1111-1111-1111-111111111111',
+              project_id: 'p1',
+              version_no: 3,
+              sign_status: 'IN_APPROVAL',
+              source_type: 'IMPORT',
+              source_filename: 'sample.docx',
+              change_count: 46,
+              approval_step: 1,
+              approval_depth: 2,
+            },
+          },
+        } as never);
+      }
+      if (url === '/projects/p1/bedd/revisions/11111111-1111-1111-1111-111111111111') {
+        return Promise.resolve({
+          data: {
+            revision_id: '11111111-1111-1111-1111-111111111111',
+            document: { meteorology: { temperature: 28.6, humidity_max_monthly: 88 } },
+          },
+        } as never);
+      }
+      return Promise.reject({ response: { status: 404 } } as never);
+    });
+
+    render(<BeddPage />);
+    await waitFor(() => expect(screen.getByTestId('bedd-pending')).toBeTruthy());
+    await waitFor(() =>
+      expect((screen.getByTestId('control-temperature') as HTMLInputElement).value).toBe('28.6'),
+    );
+    expect(
+      (screen.getByTestId('control-humidity_max_monthly') as HTMLInputElement).value,
+    ).toBe('88');
+  });
+
   it('已退回版本 ⇒ 显示退回状态并允许继续修改/导入', async () => {
     get.mockImplementation((url: string) => {
       if (url === '/meta/ui-schema/bedd') return Promise.resolve({ data: UI_SCHEMA } as never);

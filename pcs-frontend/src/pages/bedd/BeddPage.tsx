@@ -231,7 +231,19 @@ export function BeddPage(): JSX.Element {
         setUnitSystem(project.unit_system);
       }
       setFields(schema.fields ?? []);
-      const document = (res.document ?? {}) as Record<string, unknown>;
+      const pendingSummary = (res.pending_revision ?? null) as BeddRevisionSummary | null;
+      // 有进行中的待审批/退回版本时展示该版本的内容，而不是只显示尚未生效的旧文档
+      let document = (res.document ?? {}) as Record<string, unknown>;
+      if (pendingSummary?.revision_id) {
+        try {
+          const detail = await beddApi.getRevision(projectId, pendingSummary.revision_id);
+          if (detail.document) {
+            document = detail.document as Record<string, unknown>;
+          }
+        } catch {
+          // 版本详情读取失败时回退到生效文档，不阻塞页面
+        }
+      }
       const next: Record<string, Record<string, unknown>> = {};
       for (const [group, values] of Object.entries(document)) {
         if (values && typeof values === 'object') {
@@ -239,7 +251,7 @@ export function BeddPage(): JSX.Element {
         }
       }
       setDoc(next);
-      setPending((res.pending_revision ?? null) as BeddRevisionSummary | null);
+      setPending(pendingSummary);
       setActiveVersionNo(res.active_version_no ?? null);
       setActiveAppliedAt(res.active_applied_at ?? null);
     } catch (err) {
@@ -478,8 +490,8 @@ export function BeddPage(): JSX.Element {
             <Space direction="vertical" style={{ width: '100%' }}>
               <Typography.Text type="secondary">
                 {locked
-                  ? '新版本批准后才会写入生效文档；待处理期间不能再次保存或导入。'
-                  : '该版本已退回：可重新提交审批，或继续修改后创建新版本。'}
+                  ? '当前展示待审批版本的内容（只读）；批准后才会写入生效文档，待处理期间不能再次保存或导入。'
+                  : '当前展示已退回版本的内容；可重新提交审批，或修改后创建新版本。'}
               </Typography.Text>
               {projectId ? (
                 <RecordActions

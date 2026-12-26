@@ -54,6 +54,22 @@ _DRY_BULB_HUMIDITY_RE = re.compile(
 _DRY_BULB_HUMIDITY_CN_RE = re.compile(
     r"干球温度[^0-9+-]*([-+]?\d+(?:\.\d+)?)\s*(?:°\s*|[oO]\s*)?(?:C|℃)[^0-9]*([-+]?\d+(?:\.\d+)?)\s*%([^）)]*)"
 )
+_PREVAILING_WIND_RE = re.compile(
+    r"annual\s+prevailing\s+wind\s+direction\s+and\s+frequency\s*[:：]\s*"
+    r"([A-Za-z][A-Za-z\-/]*)\s*[;；,，]\s*(\d+(?:\.\d+)?)\s*%",
+    re.I,
+)
+# 纯数值小节标题：清空父级文本目标，避免整段气象/地震文本污染上一个章节字段
+_SECTION_RESET_RE = re.compile(
+    r"^(?:\d+(?:\.\d+)*\s*)?"
+    r"(?:temperature|humidity|barometric\s+pressure|evaporation|snowfall|"
+    r"thunderstorm|fog|sunshine(?:\s+duration)?|frost|seismic|地震)$",
+    re.I,
+)
+_UNMATCHED_ONLY_FIELDS = {
+    ("meteorology", "rainfall_formula"),
+    ("meteorology", "wind_notes"),
+}
 _UTILITY_CATEGORY: dict[str, str] = {
     "steam": "STEAM",
     "condensate": "CONDENSATE",
@@ -272,14 +288,27 @@ class _ExtractionState:
             self.append_text("design_criteria", "discipline_criteria", heading)
             return True
 
+        if _SECTION_RESET_RE.match(label):
+            self.current_target = None
+            self.interface_mode = False
+            return True
+
         for pattern, group, field_name in SECTION_RULES:
             if re.search(pattern, label, re.I):
                 self.current_target = (group, field_name)
                 self.interface_mode = False
-                if group == "utilities":
+                if group == "utilities" and field_name != "general_notes":
                     self._utility_heading = heading
                     self._utility_target = (group, field_name)
                     self._utility_lines = []
+                elif group == "hydrology_geology" and field_name == "tidal":
+                    datum = re.search(
+                        r"\(([^)]*(?:elevation|datum|高程|基准)[^)]*)\)",
+                        heading,
+                        re.I,
+                    )
+                    if datum:
+                        self.set_text("hydrology_geology", "tidal_datum", datum.group(1))
                 return True
 
         if clear_if_unmapped or level <= 1:
@@ -308,6 +337,7 @@ class _ExtractionState:
         self.record_line(line)
 
         if self.design_life_mode:
+            self.append_text("design_criteria", "design_life_detail", line)
             for match in _DESIGN_LIFE_LINE_RE.finditer(line):
                 try:
                     self.design_life_values.append(float(match.group(1)))
@@ -336,13 +366,31 @@ class _ExtractionState:
             )
             self.set_numeric("meteorology", f"humidity_design_{suffix}", humidity_value)
 
+        snow_depth_note = re.search(
+            r"maximum\s+snowfall\s+depth\s*\(([^)]*)\)", line, re.I
+        )
+        if snow_depth_note:
+            self.set_text(
+                "meteorology", "snow_depth_note", snow_depth_note.group(1)
+            )
+
+        prevailing = _PREVAILING_WIND_RE.search(line)
+        if prevailing:
+            matched_rule = True
+            self.set_text("meteorology", "wind_direction", prevailing.group(1))
+            self.set_numeric(
+                "meteorology", "wind_frequency", float(prevailing.group(2))
+            )
+
         # 段落式特殊规则（如 "seismic fortification ... 7 degree"）
         for pattern, group, field_name, kind, unit in SPECIAL_RULES:
             match = re.search(pattern, line, re.I)
             if not match:
                 continue
             matched_rule = True
-            raw_value = normalize_text(match.group(1))
+            raw_value = normalize_text(
+                match.group(1) if match.groups() else match.group(0)
+            )
             if kind == "number":
                 try:
                     num = float(raw_value)
@@ -397,7 +445,8 @@ class _ExtractionState:
             self._route_interface(line)
         elif self.current_target:
             group, field_name = self.current_target
-            self.append_text(group, field_name, line)
+            if not (matched_rule and (group, field_name) in _UNMATCHED_ONLY_FIELDS):
+                self.append_text(group, field_name, line)
         elif not matched_rule:
             if len(self.unmapped) < MAX_UNMAPPED_LINES:
                 self.unmapped.append(line[:1000])
@@ -641,17 +690,19 @@ def _parse_utility_stream(
     op_lines = [ln for ln in lines if ln not in design_lines] or lines
     design_text = " ".join(design_lines)
     op_text = " ".join(op_lines)
+    has_row = row is not None
     row = row or {}
     press = row.get("press")
     temp = row.get("temp")
-    if press is None:
-        press = _extract_press_mpag(op_text)
-    if temp is None:
-        temp = _extract_temp_c(op_text)
-    if press is None and design_lines:
-        press = _extract_press_mpag(joined)
-    if temp is None and design_lines:
-        temp = _extract_temp_c(joined)
+    if not has_row:
+        if press is None:
+            press = _extract_press_mpag(op_text)
+        if temp is None:
+            temp = _extract_temp_c(op_text)
+        if press is None and design_lines:
+            press = _extract_press_mpag(joined)
+        if temp is None and design_lines:
+            temp = _extract_temp_c(joined)
     press_design = row.get("press_design")
     temp_design = row.get("temp_design")
     if press_design is None and design_text:
@@ -741,7 +792,10 @@ def _parse_electrical_specs(
         r"(\d[\d,]*(?:\.\d+)?)\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(kV|V)(?:AC|DC)?",
         re.I,
     )
+    has_table_rows = any("|" in line for line in lines)
     for line in lines:
+        if has_table_rows and "|" not in line:
+            continue
         cells = [part.strip() for part in line.split("|", 1)]
         value_text = cells[1] if len(cells) == 2 else line
         # 标签单元格（如 "10kV switchgear closing /tripping"）里的电压不是供电电压；

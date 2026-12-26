@@ -9371,3 +9371,7 @@
 | 20:34 | Edited pcs-backend/tests/services/test_bedd_import.py | modified test_electrical_voltage_prefers_value_cell_and_earthing_word_boundary() | ~325 |
 | 20:34 | Edited pcs-backend/app/services/bedd_import.py | "^[\d.、\s]+" → "^(?:\d+[.、]\s*|\d+\s+)" | ~31 |
 | 20:35 | Edited pcs-backend/app/services/bedd_import.py | 1→4 lines | ~42 |
+| 20:39 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | added error handling | ~256 |
+| 20:39 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | 5→5 lines | ~79 |
+| 20:39 | Edited pcs-frontend/tests/pages/bedd/BeddPage.test.tsx | added 3 condition(s) | ~495 |
+| 20:40 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | 3→3 lines | ~42 |

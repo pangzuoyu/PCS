@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-26T12:35:06.269Z",
+    "lastScanned": "2026-12-26T12:40:19.848Z",
     "fileCount": 2374,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "fc8da9975beea4ec3ba2f3ce4ce4851f44bc0dab8b7a51071e6269980126dbf1",
-    "storeUpdatedAt": "2026-12-26T12:35:06.284Z",
-    "rootHash": "3e385a61c1b259f7"
+    "renderedHash": "c7acb163048b39480720db34326486423bf14d4c5887db0da4e614243b0e9a58",
+    "storeUpdatedAt": "2026-12-26T12:40:19.864Z",
+    "rootHash": "5587fa39b58bccf8"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -51928,40 +51928,40 @@
     },
     "pcs-frontend/src/pages/bedd/BeddPage.tsx": {
       "description": "BeddPage — BEDD 文档（P10-H · T2 · TODO-195 · SPEC §7.5）。",
-      "tokens": 6992,
-      "hash": "594c81b2006ad382",
-      "size": 25713,
-      "mtimeMs": 1798088397546.5476,
-      "updatedAt": "2026-12-24T04:59:57.604Z",
+      "tokens": 7208,
+      "hash": "6b016d3bf5eae39a",
+      "size": 26691,
+      "mtimeMs": 1798288819790.5725,
+      "updatedAt": "2026-12-26T12:40:19.848Z",
       "source": "hook",
       "symbols": [
         {
           "name": "formatValue",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 110,
+          "startLine": 84,
+          "endLine": 111,
           "tokens": 304
         },
         {
           "name": "DiffTableProps",
           "kind": "section",
-          "startLine": 111,
-          "endLine": 115,
+          "startLine": 112,
+          "endLine": 116,
           "tokens": 22
         },
         {
           "name": "DiffTable",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 183,
+          "startLine": 117,
+          "endLine": 184,
           "tokens": 521
         },
         {
           "name": "BeddPage",
           "kind": "fn",
-          "startLine": 184,
-          "endLine": 746,
-          "tokens": 5494
+          "startLine": 185,
+          "endLine": 765,
+          "tokens": 5697
         }
       ]
     },
@@ -53285,11 +53285,11 @@
     },
     "pcs-frontend/tests/pages/bedd/BeddPage.test.tsx": {
       "description": "`BeddPage` 测试（P10-H · T2 · TODO-195 · SPEC §7.5）。",
-      "tokens": 3191,
-      "hash": "227382c6b6858d22",
-      "size": 12175,
-      "mtimeMs": 1798088881588.112,
-      "updatedAt": "2026-12-24T05:08:01.647Z",
+      "tokens": 4118,
+      "hash": "95d042668bee6973",
+      "size": 15536,
+      "mtimeMs": 1798288792046.3132,
+      "updatedAt": "2026-12-26T12:39:52.101Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-23-p10h.md": {

@@ -112,11 +112,9 @@ def normalize_unit(unit: str | None) -> str:
 # 这些标签与某条数值规则部分相似，但不应写入该数值字段
 IGNORED_NUMERIC_PATTERNS: tuple[str, ...] = (
     r"soil\s+monthly\s+average\s+temperature|土壤最热月平均温度",
-    r"monthly\s+average\s+temperature\s+(?:maximum|minimum)",
     r"average\s+(?:minimum|maximum)\s+temperature\s+for\s+a\s+(?:coldest|hottest)\s+month",
     r"最冷月平均最低气温|最热月平均最高气温",
     r"历年月平均(?:最高|最低)气温",
-    r"annual\s+average\s+rainfall\s+(?:time|days?)",
 )
 
 NUMERIC_RULES: tuple[tuple[str, str, str], ...] = (
@@ -124,7 +122,8 @@ NUMERIC_RULES: tuple[tuple[str, str, str], ...] = (
     (r"极端最高气温|绝对最高气温|extreme\s+high\s+temperature|extreme\s+maximum\s+temperature|absolute\s+highest\s+temperature", "meteorology", "temperature_max"),
     (r"极端最低气温|绝对最低气温|extreme\s+low\s+temperature|extreme\s+minimum\s+temperature|absolute\s+lowest\s+temperature", "meteorology", "temperature_min"),
     (r"最冷月(?:月)?平均气温|average\s+temperature\s+in\s+the\s+coldest\s+month|average\s+temperature\s+for\s+a\s+coldest\s+month", "meteorology", "temperature_coldest_month"),
-    (r"最热月(?:月)?平均气温|average\s+temperature\s+in\s+the\s+hottest\s+month|average\s+temperature\s+for\s+a\s+hottest\s+month", "meteorology", "temperature_hottest_month"),
+    (r"最热月(?:月)?平均气温|average\s+temperature\s+in\s+the\s+hottest\s+month|average\s+temperature\s+for\s+a\s+hottest\s+month|monthly\s+average\s+temperature\s+maximum\s+temperature|monthly\s+average\s+temperature\s+max(?:imum)?", "meteorology", "temperature_hottest_month"),
+    (r"monthly\s+average\s+temperature\s+minimum\s+temperature|monthly\s+average\s+temperature\s+min(?:imum)?", "meteorology", "temperature_min_monthly"),
     (r"年平均气温|annual\s+average\s+(?:air\s+)?temperature|annual\s+mean\s+(?:air\s+)?temperature", "meteorology", "temperature"),
     # 湿度（先具体后通用：最大/最小月均不能落最热月）
     (r"月平均相对湿度最大值|maximum\s+monthly\s+average\s+relative\s+humidity|max(?:imum)?\s+monthly\s+(?:average\s+)?relative\s+humidity", "meteorology", "humidity_max_monthly"),
@@ -135,28 +134,61 @@ NUMERIC_RULES: tuple[tuple[str, str, str], ...] = (
     # 气压
     (r"绝对最高气压|extreme\s+maximum\s+(?:atmosphere\s+)?pressure|absolute\s+highest\s+(?:air\s+)?pressure", "meteorology", "pressure_max"),
     (r"绝对最低气压|extreme\s+minimum\s+(?:atmosphere\s+)?pressure|absolute\s+lowest\s+(?:air\s+)?pressure", "meteorology", "pressure_min"),
-    (r"夏季平均气压|summer\s+average\s+(?:atmosphere\s+|air\s+)?pressure", "meteorology", "pressure_summer"),
-    (r"冬季平均气压|winter\s+average\s+(?:atmosphere\s+|air\s+)?pressure", "meteorology", "pressure_winter"),
+    (r"夏季平均气压|summer\s+average\s+(?:atmosphere\s+|air\s+)?pressure|average\s+(?:atmosphere\s+|air\s+)?pressure\s+in\s+summer", "meteorology", "pressure_summer"),
+    (r"冬季平均气压|winter\s+average\s+(?:atmosphere\s+|air\s+)?pressure|average\s+(?:atmosphere\s+|air\s+)?pressure\s+in\s+winter", "meteorology", "pressure_winter"),
     (r"年平均气压|annual\s+average\s+(?:atmosphere\s+|air\s+)?pressure|annual\s+mean\s+(?:atmosphere\s+|air\s+)?pressure", "meteorology", "pressure"),
     # 风
     (r"瞬时最大风速|instantaneous\s+maximum\s+wind\s+speed|extreme\s+wind\s+velocity", "meteorology", "wind_instant_max"),
+    (r"maximum\s+typhoon|最大台风|台风.*?(?:平均)?风速", "meteorology", "wind_typhoon_max"),
+    (r"monthly\s+average\s+wind\s+velocity\s+in\s+summer|夏季平均风速|summer\s+monthly\s+average\s+wind", "meteorology", "wind_summer"),
+    (r"monthly\s+average\s+wind\s+velocity\s+in\s+winter|冬季平均风速|winter\s+monthly\s+average\s+wind", "meteorology", "wind_winter"),
     (r"基本风压值?|basic\s+wind\s+pressure", "meteorology", "wind_pressure"),
-    (r"年平均风速|annual\s+average\s+wind\s+speed|annual\s+mean\s+wind\s+speed", "meteorology", "wind"),
+    (r"年平均风速|annual\s+average\s+wind\s+(?:speed|velocity)|annual\s+mean\s+wind\s+(?:speed|velocity)", "meteorology", "wind"),
     # 降雨/降雪/蒸发/日照/雷暴/雾
-    (r"24\s*小时最大降雨量|maximum\s+(?:daily\s+)?rainfall\s+in\s+24\s*h", "meteorology", "rainfall_24h"),
-    (r"1\s*小时最大降雨量|maximum\s+rainfall\s+in\s+1\s*h", "meteorology", "rainfall_1h"),
+    (r"24\s*小时最大降雨量|maximum\s+(?:daily\s+)?rainfall\s+in\s+24\s*h|daily\s+maximum\s+rainfall", "meteorology", "rainfall_24h"),
+    (r"1\s*小时最大降雨量|maximum\s+rainfall\s+in\s+1\s*h|hourly\s+maximum\s+rainfall", "meteorology", "rainfall_1h"),
+    (r"maximum\s+rainfall\s+in\s+30\s*min(?:ute)?s?", "meteorology", "rainfall_30min"),
+    (r"maximum\s+rainfall\s+in\s+20\s*min(?:ute)?s?", "meteorology", "rainfall_20min"),
+    (r"maximum\s+rainfall\s+in\s+10\s*min(?:ute)?s?", "meteorology", "rainfall_10min"),
+    (r"maximum\s+rainfall\s+in\s+a\s+time|maximum\s+rainfall\s+in\s+5\s*days", "meteorology", "rainfall_5d"),
+    (r"annual\s+maximum\s+rainfall|年最大降雨量", "meteorology", "rainfall_annual_max"),
+    (r"annual\s+minimum\s+rainfall|年最小降雨量", "meteorology", "rainfall_annual_min"),
+    (r"annual\s+average\s+rainfall\s+days?|annual\s+(?:average\s+)?rainfall\s+(?:time|days?)|年平均降雨日数", "meteorology", "rainfall_days"),
+    (r"maximum\s+days\s+of\s+continuous\s+rainfall|continuous\s+rainfall\s+days|最长连续降雨日数", "meteorology", "rainfall_continuous_days"),
     (r"年平均降雨量|annual\s+(?:average|mean)\s+rainfall(?!\s*(?:time|days?|日数))", "meteorology", "rainfall"),
-    (r"基本雪压值?|basic\s+(?:value\s+of\s+)?snow\s+pressure", "meteorology", "snow_pressure"),
-    (r"最大积雪高度|最大积雪深度|maximum\s+height\s+of\s+snow\s+cover|maximum\s+snow\s+depth", "meteorology", "snow_depth_max"),
-    (r"年最大降雪量|maximu[nm]\s+(?:yearly\s+)?snowfall|annual\s+(?:maximum\s+)?snowfall", "meteorology", "snowfall"),
+    (r"basic\s+snow\s+load|基本雪压值?|basic\s+(?:value\s+of\s+)?snow\s+pressure", "meteorology", "snow_pressure"),
+    (r"最大积雪高度|最大积雪深度|maximum\s+height\s+of\s+snow\s+cover|maximum\s+snow(?:fall)?\s+depth", "meteorology", "snow_depth_max"),
+    (r"average\s+snowfall\s+days?(?:\s+in\s+recorded\s+history)?|年平均降雪日数", "meteorology", "snowfall_days_avg"),
+    (r"maximum\s+snowfall\s+days?(?:\s+in\s+recorded\s+history)?|最大降雪日数", "meteorology", "snowfall_days_max"),
+    (r"minimum\s+snowfall\s+days?(?:\s+in\s+recorded\s+history)?|最小降雪日数", "meteorology", "snowfall_days_min"),
+    (r"年最大降雪量|maximu[nm]\s+(?:yearly\s+)?snowfall(?!\s+days)|annual\s+(?:maximum\s+)?snowfall", "meteorology", "snowfall"),
+    (r"maximum\s+monthly\s+evaporation|月最大蒸发量", "meteorology", "evaporation_max_monthly"),
+    (r"minimum\s+monthly\s+evaporation|月最小蒸发量", "meteorology", "evaporation_min_monthly"),
     (r"年蒸发量|annual\s+(?:average\s+)?evaporation", "meteorology", "evaporation"),
-    (r"历年平均日照时数|年平均日照时数|annual\s+average\s+sunshine|average\s+sunshine\s+time", "meteorology", "sunshine"),
-    (r"年平均雷暴日数|annual\s+(?:average|maximum)\s+thunderstorm\s+(?:time|days?)", "meteorology", "thunderstorm"),
-    (r"年平均雾日|annual\s+average\s+fog\s+days?", "meteorology", "fog"),
+    (r"annual\s+maximum\s+sunshine(?:\s+duration)?|年最大日照时数", "meteorology", "sunshine_max"),
+    (r"历年平均日照时数|年平均日照时数|annual\s+average\s+sunshine(?:\s+duration)?|average\s+sunshine\s+time", "meteorology", "sunshine"),
+    (r"max\.?\s+thunderstorm(?:\s+days?)?|maximum\s+thunderstorm(?:\s+days?)?|annual\s+maximum\s+thunderstorm(?:\s+days?)?|最大雷暴日数", "meteorology", "thunderstorm_max"),
+    (r"min\.?\s+thunderstorm(?:\s+days?)?|minimum\s+thunderstorm(?:\s+days?)?|最小雷暴日数", "meteorology", "thunderstorm_min"),
+    (r"年平均雷暴日数|annual\s+average\s+thunderstorm\s+(?:time|days?)", "meteorology", "thunderstorm"),
+    (r"maximum\s+foggy?\s+days?(?:\s+in\s+recorded\s+history)?|max\.?\s+fog\s+days?(?:\s+in\s+recorded\s+history)?|最大雾日数", "meteorology", "fog_max"),
+    (r"年平均雾日|average\s+foggy?\s+days?(?:\s+in\s+recorded\s+history)?|annual\s+average\s+fog\s+days?(?:\s+in\s+recorded\s+history)?", "meteorology", "fog"),
     (r"年太阳辐射|annual\s+(?:average\s+)?solar\s+radiation", "meteorology", "solar_radiation"),
+    (r"annual\s+average\s+frost\s+time|frost\s+days?|年平均霜期", "meteorology", "frost_days"),
     (r"冻土层厚度|冻土深度|thickness\s+of\s+frozen\s+soil|frost\s+depth", "meteorology", "frost_depth"),
     (r"海拔高度|^海拔$|altitude|site\s+elevation", "meteorology", "altitude"),
-    # 水文地质
+    # 水文地质（潮汐特征值）
+    (r"annual\s+average\s+differential\s+tidal\s+level|年平均潮差", "hydrology_geology", "tidal_diff_avg"),
+    (r"maximum\s+differential\s+tidal\s+level|最大潮差", "hydrology_geology", "tidal_diff_max"),
+    (r"annual\s+average\s+high\s+tidal\s+level|年平均高潮位", "hydrology_geology", "tidal_high_avg"),
+    (r"annual\s+average\s+low\s+tidal\s+level|年平均低潮位", "hydrology_geology", "tidal_low_avg"),
+    (r"average\s+tidal\s+level|平均潮位", "hydrology_geology", "tidal_mean"),
+    (r"maximum\s+tidal\s+level\s+in\s+recorded\s+history|历史最高潮位", "hydrology_geology", "tidal_max_recorded"),
+    (r"minimum\s+tidal\s+level\s+in\s+recorded\s+history|历史最低潮位", "hydrology_geology", "tidal_min_recorded"),
+    (r"annual\s+average\s+flood\s+tidal\s+duration|年平均涨潮历时", "hydrology_geology", "tidal_flood_duration"),
+    (r"annual\s+average\s+ebb\s+tidal\s+duration|年平均落潮历时", "hydrology_geology", "tidal_ebb_duration"),
+    (r"designed\s+maximum\s+tidal\s+level\s*\(once\s+in\s+0[\s-]*year\)|设计最高潮位0年重现期", "hydrology_geology", "tidal_design_max_0y"),
+    (r"designed\s+maximum\s+tidal\s+level\s*\(once\s+in\s+100[\s-]*year\)|设计最高潮位100年重现期", "hydrology_geology", "tidal_design_max_100y"),
+    (r"designed\s+maximum\s+tidal\s+level\s*\(once\s+in\s+200[\s-]*year\)|设计最高潮位200年重现期", "hydrology_geology", "tidal_design_max_200y"),
     (r"场地地下水深度|地下水深度|depth\s+of\s+ground\s*water|groundwater\s+depth", "hydrology_geology", "groundwater_depth"),
     # 地震
     (r"设计基本地震加速度|design\s+basic\s+acceleration(?:\s+of\s+ground\s+motion)?", "seismic", "acceleration"),
@@ -188,6 +220,9 @@ TEXT_RULES: tuple[tuple[str, str, str], ...] = (
     (r"地震设防烈度|抗震设防烈度|seismic\s+fortification\s+intensity", "seismic", "intensity"),
     (r"设计地震分组|design\s+earthquake\s+group|classification\s+of\s+design\s+earthquake", "seismic", "group"),
     (r"场地类别|site\s+classification|site\s+category", "seismic", "site_category"),
+    (r"secondary\s+prevailing\s+wind\s+direction|次主导风向", "meteorology", "wind_direction_secondary"),
+    (r"prevailing\s+wind\s+direction\s+in\s+summer|夏季主导风向", "meteorology", "wind_direction_summer"),
+    (r"prevailing\s+wind\s+direction\s+in\s+winter|冬季主导风向", "meteorology", "wind_direction_winter"),
     (r"电机环境条件|motor\s+environment", "utilities", "motor_environment"),
 )
 
@@ -223,6 +258,76 @@ SPECIAL_RULES: tuple[tuple[str, str, str, str, str | None], ...] = (
         "text",
         None,
     ),
+    (
+        r"terrain\s+roughness\s+category\s*[:：]?\s*([A-D])\b",
+        "meteorology",
+        "terrain_roughness",
+        "text",
+        None,
+    ),
+    (
+        r"(\d+(?:\.\d+)?)\s*kn/m2\s*\(\s*n\s*=\s*100\s*\)",
+        "meteorology",
+        "snow_pressure_100",
+        "number",
+        "kn/m2",
+    ),
+    (
+        r"^\*\s*0\.30\s*kn/m2\s+is\s+adopted\s+for\s+static\s+equipment/silo\s+calculation\.?$",
+        "meteorology",
+        "snow_load_note",
+        "text",
+        None,
+    ),
+    (
+        r"operate\s+throughout\s+the\s+year\s*\(\s*(\d+(?:\.\d+)?)\s*hours?",
+        "design_criteria",
+        "annual_hours",
+        "number",
+        "h",
+    ),
+    (
+        r"plant\s+overall\s+operating\s+hours\s+for\s+design[^0-9]*(\d+(?:\.\d+)?)\s*%",
+        "design_criteria",
+        "operation_availability",
+        "number",
+        "%",
+    ),
+    (
+        r"operating\s+hours.*?=\s*(\d+(?:\.\d+)?)\s*hours?\b",
+        "design_criteria",
+        "operation_hours",
+        "number",
+        "h",
+    ),
+    (
+        r"(\d+(?:\.\d+)?)\s*kv\s+feeds?\b",
+        "utilities",
+        "electrical_supply_voltage",
+        "number",
+        "kv",
+    ),
+    (
+        r"rated\s+frequency\s+of\s+(\d+(?:\.\d+)?)\s*hz",
+        "utilities",
+        "electrical_frequency",
+        "number",
+        "hz",
+    ),
+    (
+        r"voltage[s]?\s+variations?\s+(?:ranging\s+)?within\s+(?:±|\+/-)?(\d+(?:\.\d+)?)\s*%",
+        "utilities",
+        "electrical_voltage_variation",
+        "number",
+        "%",
+    ),
+    (
+        r"frequency\s+variations?\s+(?:ranging\s+)?within\s+(?:±|\+/-)?(\d+(?:\.\d+)?)\s*%",
+        "utilities",
+        "electrical_frequency_variation",
+        "number",
+        "%",
+    ),
 )
 
 
@@ -247,10 +352,19 @@ SECTION_RULES: tuple[tuple[str, str, str], ...] = (
     (r"instrumentation\s+and\s+control|instrument\s+and\s+control", "design_criteria", "instrumentation_control"),
     (r"telecommunication", "design_criteria", "telecommunication"),
     (r"discipline\s+design\s+criteria|专业设计准则", "design_criteria", "discipline_criteria"),
+    # 气象/地理/台风（具体项先于通用）
+    (r"geographical\s+position|地理位置", "hydrology_geology", "geography"),
+    (r"meteorological\s+and\s+climate|气象与气候", "meteorology", "climate_summary"),
+    (r"^rainfall$|^降雨$|^降水$", "meteorology", "rainfall_formula"),
+    (r"^wind$|^风$", "meteorology", "wind_notes"),
+    (r"soil\s+average\s+temperature|土壤平均温度|^soil$|土壤", "meteorology", "soil"),
+    (r"typhoon|台风", "meteorology", "typhoon"),
     # 水体/水文
     (r"潮位|潮汐|tidal|tides?", "hydrology_geology", "tidal"),
     (r"河流|river|surface\s+water", "hydrology_geology", "river"),
-    (r"地质|geology|geotechnical", "hydrology_geology", "geology"),
+    (r"environmental\s+and\s+geotechnical\s+data|岩土|地质|geology|geotechnical", "hydrology_geology", "geology"),
+    # 公用工程总说明
+    (r"^utilities$|^公用工程$", "utilities", "general_notes"),
     # 公用工程（先具体后通用）
     (r"凝结水|凝液|condensate", "utilities", "condensate"),
     (r"除氧水|deaerated\s+water|deoxygenated\s+water", "utilities", "deaerated_water"),
@@ -354,6 +468,49 @@ _UNIT_TABLES: dict[str, dict[str, float]] = {
     "flare_radiation": {"kw/m2": 1.0, "w/m2": 0.001},
 }
 
+_UNIT_TABLES.update({
+    "temperature_min_monthly": {"degc": 1.0, "degf": 5.0 / 9.0, "k": 1.0},
+    "wind_summer": {"m/s": 1.0, "km/h": 1.0 / 3.6},
+    "wind_winter": {"m/s": 1.0, "km/h": 1.0 / 3.6},
+    "wind_typhoon_max": {"m/s": 1.0, "km/h": 1.0 / 3.6},
+    "wind_frequency": {"%": 1.0},
+    "rainfall_annual_max": {"mm": 1.0, "cm": 10.0, "m": 1000.0},
+    "rainfall_annual_min": {"mm": 1.0, "cm": 10.0, "m": 1000.0},
+    "rainfall_30min": {"mm": 1.0, "cm": 10.0, "m": 1000.0},
+    "rainfall_20min": {"mm": 1.0, "cm": 10.0, "m": 1000.0},
+    "rainfall_10min": {"mm": 1.0, "cm": 10.0, "m": 1000.0},
+    "rainfall_5d": {"mm": 1.0, "cm": 10.0, "m": 1000.0},
+    "rainfall_days": {"d": 1.0, "d/a": 1.0},
+    "rainfall_continuous_days": {"d": 1.0},
+    "evaporation_max_monthly": {"mm": 1.0, "cm": 10.0, "m": 1000.0},
+    "evaporation_min_monthly": {"mm": 1.0, "cm": 10.0, "m": 1000.0},
+    "snowfall_days_avg": {"d": 1.0, "d/a": 1.0},
+    "snowfall_days_max": {"d": 1.0, "d/a": 1.0},
+    "snowfall_days_min": {"d": 1.0, "d/a": 1.0},
+    "snow_pressure_100": {"kpa": 1.0, "pa": 0.001, "kn/m2": 1.0},
+    "thunderstorm_max": {"d": 1.0, "d/a": 1.0},
+    "thunderstorm_min": {"d": 1.0, "d/a": 1.0},
+    "fog_max": {"d": 1.0, "d/a": 1.0},
+    "sunshine_max": {"h": 1.0, "h/a": 1.0},
+    "frost_days": {"d": 1.0, "d/a": 1.0},
+    "tidal_diff_avg": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_diff_max": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_high_avg": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_low_avg": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_mean": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_max_recorded": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_min_recorded": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_design_max_0y": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_design_max_100y": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_design_max_200y": {"m": 1.0, "cm": 0.01, "mm": 0.001},
+    "tidal_flood_duration": {"h": 1.0},
+    "tidal_ebb_duration": {"h": 1.0},
+    "electrical_supply_voltage": {"v": 1.0, "kv": 1000.0},
+    "annual_hours": {"h": 1.0, "h/a": 1.0},
+    "operation_hours": {"h": 1.0, "h/a": 1.0},
+    "operation_availability": {"%": 1.0},
+})
+
 _FIELD_KIND: dict[tuple[str, str], str] = {
     (group, key): kind
     for group, fields in BEDD_FIELDS.items()
@@ -377,6 +534,9 @@ def field_unit(group: str, field: str) -> str | None:
 def validate_rule_targets() -> None:
     """规则表里的目标字段必须存在于 BEDD_FIELDS（单测守护）。"""
     for _pat, group, field in (*NUMERIC_RULES, *TEXT_RULES, *SECTION_RULES):
+        if (group, field) not in _FIELD_KIND:
+            raise ValueError(f"unknown BEDD field in import rules: {group}.{field}")
+    for _pat, group, field, _kind, _unit in SPECIAL_RULES:
         if (group, field) not in _FIELD_KIND:
             raise ValueError(f"unknown BEDD field in import rules: {group}.{field}")
 
