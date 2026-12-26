@@ -46,6 +46,24 @@ from app.services.psv.fire_case_service import (
     FireCaseInput,
     calc_fire_case,
 )
+from app.services.psv.hg20570_cases_service import (
+    ClosedValveInput,
+    CvFailureInput,
+    ExcessiveHeatInput,
+    MaxVaporFlowInput,
+    PowerFailureInput,
+    ReactionRunawayInput,
+    TubeRuptureInput,
+    calc_closed_valve_case,
+    calc_cooling_failure_case,
+    calc_cv_failure_case,
+    calc_excessive_heat_input_case,
+    calc_non_condensable_case,
+    calc_power_failure_case,
+    calc_reaction_runaway_case,
+    calc_tube_rupture_case,
+    calc_volatile_ingress_case,
+)
 from app.services.psv.line_pressure_drop import (
     PsvLinePressureDropParams,
     calc_psv_line_pressure_drop,
@@ -56,15 +74,10 @@ from app.services.psv.orifice_service import (
     select_orifice_api526,
 )
 from app.services.psv.other_cases_service import (
-    ClosedValveInput,
-    ReactionRunawayInput,
     ThermalExpansionInput,
-    calc_closed_valve_case,
-    calc_reaction_runaway_case,
     calc_thermal_expansion_case,
 )
 from app.services.psv.relief_aggregator_service import (
-    GENERIC_SCENARIOS,
     ReliefAggregateInput,
     ReliefCase,
     Scenario,
@@ -73,6 +86,7 @@ from app.services.psv.relief_aggregator_service import (
 from app.services.psv.relief_area_service import (
     ReliefAreaInput,
     calc_relief_area,
+    calc_relieving_pressure_pa,
 )
 
 # P5-3-6 formula_version：固定锚点（CIA 引擎版本对齐时一并 bump）
@@ -132,11 +146,11 @@ def _default_standard_refs() -> dict:
         "fire_case": {
             "standard": "API_521",
             "version": "7th",
-            "clause": "§5.15.2.2.1 / Table 5",
+            "clause": "§4.4.13.2.4.2 Eq.7/8 & Table 5",
         },
         "relief_area": {
             "standard": "API_520",
-            "version": "7th",
+            "version": "9th",
             "clause": "§5.6.3",
         },
         "orifice": {
@@ -202,65 +216,72 @@ def _infer_default_version(profile: ProjectCalculationStandardProfile) -> str:
 # ---------- Scenario dispatcher ----------
 
 
-def _generic_relief_case(
-    scenario: Scenario,
-    sizing_params: dict[str, Any] | None,
-    standard: str,
-    version: str,
-) -> ReliefCase:
-    """通用泄放工况：按用户给定的 relief_mass_flow_kgs 生成 ReliefCase。
-
-    泄放量由工艺工况分析给出（API 521 §5.15），本函数只负责换算体积流量；
-    后续泄放面积与孔口选型复用统一公式链。
-    """
-    params = sizing_params or {}
-    raw_w = params.get("relief_mass_flow_kgs")
-    try:
-        w_mass = float(raw_w) if raw_w is not None else 0.0
-    except (TypeError, ValueError):
-        w_mass = 0.0
-    if w_mass <= 0:
-        raise PcsError(
-            f"relief_scenario={scenario} 为通用工况，需通过 "
-            "sizing_params.relief_mass_flow_kgs 提供 > 0 的泄放质量流量",
-            code="PSV_INPUT_ERROR",
-            status=422,
-        )
-
-    phase = str(params.get("phase") or "GAS")
-    if phase == "LIQUID":
-        rho = float(params.get("rho_L_kg_m3") or 0.0)
-        density = rho if rho > 0 else 1000.0
-    elif phase == "TWO_PHASE":
-        rho = float(params.get("rho_L_kg_m3") or 0.0)
-        density = rho if rho > 0 else 500.0
-    else:
-        t_k = float(params.get("T_k") or 300.0)
-        m_kg = float(params.get("M_kg_per_mol") or 0.029)
-        z = float(params.get("Z") or 1.0)
-        p_pa = max(
-            float(params.get("P_back_pa") or 0.0),
-            float(params.get("P_set_pa") or 0.0),
-            101_325.0,
-        )
-        density = (
-            p_pa * m_kg / (z * 8.314 * t_k)
-            if t_k > 0 and z > 0 and m_kg > 0
-            else 1.0
-        )
-    q_vol = w_mass / max(density, 1e-9)
-    standard_ref = "API_521" if standard == "API" else (
-        "GB150" if standard == "GB" else standard
+def _unsupported_scenario(scenario: str, standard: str, reason: str) -> PcsError:
+    return PcsError(
+        f"relief_scenario={scenario} 在 standard={standard} 下不受支持：{reason}",
+        code="PSV_PROFILE_INSUFFICIENT",
+        status=422,
+        details={"insufficient_case": scenario.lower(), "standard": standard},
     )
+
+
+def _scenario_input(cls: type, scenario_params: dict, defaults: dict[str, Any]) -> Any:
+    """按 dataclass 字段过滤输入，并用源流属性补全未填写的工程默认值。"""
+    valid = {f.name for f in dataclasses.fields(cls)}
+    merged = {k: v for k, v in scenario_params.items() if k in valid}
+    for key, value in defaults.items():
+        if key in valid and merged.get(key) is None and value is not None:
+            merged[key] = value
+    return cls(**merged)
+
+
+def _stream_scenario_defaults(stream: Any, sizing_params: dict[str, Any]) -> dict[str, Any]:
+    """从已选源流提取工况公式可直接复用的物性（避免前端重复输入）。"""
+    if stream is None:
+        return {}
+    phase = str(sizing_params.get("phase") or "GAS").upper()
+    out: dict[str, Any] = {}
+    liquid_density = getattr(stream, "liquid_density", None)
+    vapor_density = getattr(stream, "vapor_density", None)
+    if phase == "LIQUID":
+        rho = liquid_density or sizing_params.get("rho_L_kg_m3")
+        if rho:
+            out["rho_kg_m3"] = float(rho)
+            out["rho_l_kg_m3"] = float(rho)
+    else:
+        if vapor_density:
+            out["rho_kg_m3"] = float(vapor_density)
+            out["gas_density_kg_m3"] = float(vapor_density)
+    temp_c = getattr(stream, "temp", None)
+    if temp_c is not None:
+        out["relieving_temp_k"] = float(temp_c) + 273.15
+    mw = getattr(stream, "vapor_mw", None) or getattr(stream, "molecular_weight", None)
+    if mw is not None and float(mw) > 0:
+        # Stream 的分子量为 g/mol，可压缩孔口公式使用 kg/mol
+        out["molecular_weight_kg_per_mol"] = float(mw) / 1000.0
+    z = getattr(stream, "vapor_z", None)
+    if z is not None and float(z) > 0:
+        out["z_factor"] = float(z)
+    return out
+
+
+def _other_case_standard(
+    scenario: str, profile: str, standard: str
+) -> str:
+    if profile == "API":
+        return "API"
+    if profile in ("GB", "HG"):
+        return "HG"
+    raise _unsupported_scenario(scenario, standard, "无对应标准工况公式")
+
+
+def _make_case(scenario: Scenario, result: Any) -> ReliefCase:
     return ReliefCase(
         scenario=scenario,
-        relief_mass_flow_kgs=w_mass,
-        relief_volume_flow_m3s=q_vol,
-        formula_ref={
-            "standard": standard_ref,
-            "version": version,
-            "clause": "§5.15 用户指定泄放工况（给定泄放量）",
-        },
+        relief_mass_flow_kgs=result.relief_mass_flow_kgs,
+        relief_volume_flow_m3s=result.relief_volume_flow_m3s,
+        formula_ref=_formula_ref_to_dict(result.formula_ref),
+        warnings=tuple(getattr(result, "warnings", ())),
     )
 
 
@@ -270,54 +291,78 @@ def _dispatch_scenario_calc(
     standard: str,
     version: str,
     sizing_params: dict[str, Any] | None = None,
+    stream: Any = None,
 ) -> ReliefCase:
     """按 scenario 分发调对应 calc 函数，构造 ReliefCase。
 
-    Returns:
-        ReliefCase（scenario + relief_mass_flow_kgs + relief_volume_flow_m3s + formula_ref）
+    仅允许有标准公式与公式溯源的工况；不再接受通用工况手填 W 旁路。
     """
+    profile = standard.upper()
+    sizing_params = sizing_params or {}
+    defaults = _stream_scenario_defaults(stream, sizing_params)
     if scenario == "FIRE":
+        fire_standard = profile if profile in ("API", "GB", "HG") else None
+        if fire_standard is None:
+            raise _unsupported_scenario(scenario, standard, "无火灾工况标准公式")
         inp = FireCaseInput(**scenario_params)
-        result = calc_fire_case(inp, standard=standard, version=version)  # type: ignore[arg-type]
-        return ReliefCase(
-            scenario="FIRE",
-            relief_mass_flow_kgs=result.relief_mass_flow_kgs,
-            relief_volume_flow_m3s=result.relief_volume_flow_m3s,
-            formula_ref=_formula_ref_to_dict(result.formula_ref),
+        result = calc_fire_case(
+            inp,
+            standard=fire_standard,  # type: ignore[arg-type]
+            version=version,
         )
-    if scenario == "CLOSED_VALVE":
-        inp = ClosedValveInput(**scenario_params)
-        result = calc_closed_valve_case(inp)
-        return ReliefCase(
-            scenario="CLOSED_VALVE",
-            relief_mass_flow_kgs=result.relief_mass_flow_kgs,
-            relief_volume_flow_m3s=result.relief_volume_flow_m3s,
-            formula_ref=_formula_ref_to_dict(result.formula_ref),
-        )
-    if scenario == "REACTION_RUNAWAY":
-        inp = ReactionRunawayInput(**scenario_params)
-        result = calc_reaction_runaway_case(inp)
-        return ReliefCase(
-            scenario="REACTION_RUNAWAY",
-            relief_mass_flow_kgs=result.relief_mass_flow_kgs,
-            relief_volume_flow_m3s=result.relief_volume_flow_m3s,
-            formula_ref=_formula_ref_to_dict(result.formula_ref),
-        )
+        return _make_case("FIRE", result)
     if scenario == "THERMAL_EXPANSION":
-        inp = ThermalExpansionInput(**scenario_params)
-        result = calc_thermal_expansion_case(inp)
-        return ReliefCase(
-            scenario="THERMAL_EXPANSION",
-            relief_mass_flow_kgs=result.relief_mass_flow_kgs,
-            relief_volume_flow_m3s=result.relief_volume_flow_m3s,
-            formula_ref=_formula_ref_to_dict(result.formula_ref),
+        expansion_standard = _other_case_standard(scenario, profile, standard)
+        inp = _scenario_input(ThermalExpansionInput, scenario_params, defaults)
+        result = calc_thermal_expansion_case(
+            inp,
+            standard=expansion_standard,  # type: ignore[arg-type]
+            version=version,
         )
-    if scenario in GENERIC_SCENARIOS:
-        return _generic_relief_case(scenario, sizing_params, standard, version)
-    raise PcsError(
-        f"relief_scenario={scenario} 不在支持范围",
-        code="PSV_INPUT_ERROR",
-        status=422,
+        return _make_case("THERMAL_EXPANSION", result)
+
+    if scenario == "CLOSED_VALVE":
+        expansion_standard = _other_case_standard(scenario, profile, standard)
+        inp = _scenario_input(ClosedValveInput, scenario_params, defaults)
+        return _make_case(
+            scenario,
+            calc_closed_valve_case(
+                inp, standard=expansion_standard, version=version,  # type: ignore[arg-type]
+            ),
+        )
+    if scenario == "COOLING_FAILURE":
+        inp = _scenario_input(MaxVaporFlowInput, scenario_params, defaults)
+        return _make_case(scenario, calc_cooling_failure_case(inp))
+    if scenario == "POWER_FAILURE":
+        inp = _scenario_input(PowerFailureInput, scenario_params, defaults)
+        return _make_case(scenario, calc_power_failure_case(inp))
+    if scenario == "NON_CONDENSABLE":
+        inp = _scenario_input(MaxVaporFlowInput, scenario_params, defaults)
+        return _make_case(scenario, calc_non_condensable_case(inp))
+    if scenario == "CV_FAILURE":
+        inp = _scenario_input(CvFailureInput, scenario_params, defaults)
+        return _make_case(scenario, calc_cv_failure_case(inp))
+    if scenario == "EXCESSIVE_HEAT_INPUT":
+        expansion_standard = _other_case_standard(scenario, profile, standard)
+        inp = _scenario_input(ExcessiveHeatInput, scenario_params, defaults)
+        return _make_case(
+            scenario,
+            calc_excessive_heat_input_case(
+                inp, standard=expansion_standard, version=version,  # type: ignore[arg-type]
+            ),
+        )
+    if scenario == "TUBE_RUPTURE":
+        inp = _scenario_input(TubeRuptureInput, scenario_params, defaults)
+        return _make_case(scenario, calc_tube_rupture_case(inp))
+    if scenario == "VOLATILE_INGRESS":
+        return _make_case(scenario, calc_volatile_ingress_case())
+    if scenario == "REACTION_RUNAWAY":
+        inp = _scenario_input(ReactionRunawayInput, scenario_params, defaults)
+        return _make_case(scenario, calc_reaction_runaway_case(inp))
+    raise _unsupported_scenario(
+        scenario,
+        standard,
+        "该工况无标准公式或规则定义",
     )
 
 
@@ -357,6 +402,15 @@ async def compute_psv_calculate(
     fluid_temperature_c: float | None = None,
     molecular_weight: float | None = None,
     calculated_area_m2: float | None = None,
+    # ===== HG/T 20570.2 3.1–3.8 选型属性 =====
+    lift_type: str | None = None,
+    has_lever: bool | None = None,
+    has_radiator: bool | None = None,
+    bonnet_type: str | None = None,
+    leak_to_atmosphere_allowed: bool | None = None,
+    media_hazardous: bool = False,
+    important_service: bool = False,
+    backup_valve_installed: bool | None = None,
 ) -> dict[str, Any]:
     """PSV 计算（只算不落库）：scenario → aggregate → area → orifice → validate。"""
     # 1. 三步守卫
@@ -390,15 +444,32 @@ async def compute_psv_calculate(
     relief_case = _dispatch_scenario_calc(
         relief_scenario, scenario_params, profile_code, version,
         sizing_params=sizing_params,
+        stream=stream,
     )
 
     # 5. 构造 ReliefAggregateInput（单工况 V1 简化）
     aggregate = calc_relief_aggregate(ReliefAggregateInput(cases=(relief_case,)))
 
-    # 6. 调泄放面积计算
-    area_input = ReliefAreaInput(**sizing_params)
+    # 6. 调泄放面积计算：泄放量必须取聚合后的工况计算值，不接受前端手填 W
+    relief_pressure_pa = calc_relieving_pressure_pa(
+        set_pressure_pa=set_pressure_pa,
+        overpressure_pct=overpressure_pct,
+    )
+    valid_area_fields = {f.name for f in dataclasses.fields(ReliefAreaInput)}
+    area_params: dict[str, Any] = {
+        k: v for k, v in sizing_params.items() if k in valid_area_fields
+    }
+    phase = str(area_params.get("phase") or "GAS").upper()
+    area_params["phase"] = "GAS" if phase == "VAPOR" else phase
+    area_params["relief_mass_flow_kgs"] = aggregate.max_relief_mass_flow_kgs
+    area_params["P_set_pa"] = set_pressure_pa
+    area_params["P_back_pa"] = sizing_params.get("P_back_pa", 101_325.0)
+    area_params["P_relief_pa"] = relief_pressure_pa
+    area_params["overpressure_pct"] = overpressure_pct
+    area_input = ReliefAreaInput(**area_params)
+    area_standard = "API" if profile_code.upper() == "API" else "HG"
     area_result = calc_relief_area(
-        area_input, standard=profile_code,  # type: ignore[arg-type]
+        area_input, standard=area_standard,  # type: ignore[arg-type]
     )
 
     # 7. 调孔口选型
@@ -448,6 +519,14 @@ async def compute_psv_calculate(
             "molecular_weight": molecular_weight,
             "calculated_area_m2": calculated_area_m2,
             "relief_scenario": relief_scenario,
+            "lift_type": lift_type,
+            "has_lever": has_lever,
+            "has_radiator": has_radiator,
+            "bonnet_type": bonnet_type,
+            "leak_to_atmosphere_allowed": leak_to_atmosphere_allowed,
+            "media_hazardous": media_hazardous,
+            "important_service": important_service,
+            "backup_valve_installed": backup_valve_installed,
         }
     )
 
@@ -497,7 +576,11 @@ async def compute_psv_calculate(
         },
         line_params=PsvLinePressureDropParams(**line_param_kwargs),
     )
-    all_warnings = [*validated.warnings, *line_drop["warnings"]]
+    all_warnings = [
+        *relief_case.warnings,
+        *validated.warnings,
+        *line_drop["warnings"],
+    ]
 
     out_result: dict[str, Any] = {
         "relief_scenario": relief_scenario,
@@ -516,6 +599,7 @@ async def compute_psv_calculate(
         "relief_area": _dataclass_to_dict(area_result),
         "orifice": _dataclass_to_dict(orifice_result),
         "set_pressure_pa": set_pressure_pa,
+        "relief_pressure_pa": relief_pressure_pa,
         "blowdown_fraction": blowdown_db,
         "inlet_size": inlet_size,
         "outlet_size": outlet_size,
@@ -542,6 +626,11 @@ async def compute_psv_calculate(
         "rupture_disc_kc": validated.rupture_disc_kc,
         "fire_protection": fire_protection,
         "candidates": validated.candidates,
+        "lift_type": lift_type,
+        "has_lever": has_lever,
+        "has_radiator": has_radiator,
+        "bonnet_type": bonnet_type,
+        "selection_recommendations": validated.selection_recommendations,
         "warnings": all_warnings,
     }
     return {
@@ -561,6 +650,7 @@ async def compute_psv_calculate(
         "out_result": out_result,
         "relief_scenario": relief_scenario,
         "set_pressure_pa": set_pressure_pa,
+        "relief_pressure_pa": relief_pressure_pa,
         "inlet_size": inlet_size,
         "outlet_size": outlet_size,
         "valve_type": valve_type,
@@ -614,6 +704,14 @@ async def persist_psv_calculate(
     fluid_temperature_c: float | None = None,
     molecular_weight: float | None = None,
     calculated_area_m2: float | None = None,
+    lift_type: str | None = None,
+    has_lever: bool | None = None,
+    has_radiator: bool | None = None,
+    bonnet_type: str | None = None,
+    leak_to_atmosphere_allowed: bool | None = None,
+    media_hazardous: bool = False,
+    important_service: bool = False,
+    backup_valve_installed: bool | None = None,
 ) -> dict[str, Any]:
     """PSV 计算落库：调用 compute_psv_calculate 后写入 PsvResult + outlet。"""
     core = await compute_psv_calculate(
@@ -648,6 +746,14 @@ async def persist_psv_calculate(
         fluid_temperature_c=fluid_temperature_c,
         molecular_weight=molecular_weight,
         calculated_area_m2=calculated_area_m2,
+        lift_type=lift_type,
+        has_lever=has_lever,
+        has_radiator=has_radiator,
+        bonnet_type=bonnet_type,
+        leak_to_atmosphere_allowed=leak_to_atmosphere_allowed,
+        media_hazardous=media_hazardous,
+        important_service=important_service,
+        backup_valve_installed=backup_valve_installed,
     )
     stream = core["stream"]
     aggregate = core["aggregate"]
@@ -711,6 +817,7 @@ async def persist_psv_calculate(
             "relief_scenario": relief_scenario,
             "dominant_scenario": aggregate.dominant_scenario,
             "set_pressure_pa": set_pressure_pa,
+            "relief_pressure_pa": core["relief_pressure_pa"],
             "relief_capacity_kgs": aggregate.max_relief_mass_flow_kgs,
             "orifice_designation": orifice_result.selected_size,
             "orifice_area_m2": orifice_result.actual_area_m2,

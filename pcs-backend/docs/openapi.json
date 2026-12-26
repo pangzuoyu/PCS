@@ -47045,6 +47045,57 @@
             "type": "array",
             "title": "Candidates"
           },
+          "lift_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lift Type"
+          },
+          "has_lever": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Lever"
+          },
+          "has_radiator": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Radiator"
+          },
+          "bonnet_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonnet Type"
+          },
+          "selection_recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/PsvSelectionRecommendationPayload"
+            },
+            "type": "array",
+            "title": "Selection Recommendations"
+          },
           "warnings": {
             "items": {
               "type": "string"
@@ -47518,6 +47569,130 @@
           "formula_ref"
         ],
         "title": "PsvReliefCasePayload"
+      },
+      "PsvSelectionRecommendationPayload": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "applicable": {
+            "type": "boolean",
+            "title": "Applicable"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "satisfied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Satisfied"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "suggested_lift_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Lift Type"
+          },
+          "suggested_has_lever": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Has Lever"
+          },
+          "suggested_has_radiator": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Has Radiator"
+          },
+          "suggested_bonnet_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Bonnet Type"
+          },
+          "suggested_valve_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Valve Type"
+          },
+          "suggested_backup_valve": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Backup Valve"
+          },
+          "suggested_rupture_disc_position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Rupture Disc Position"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "rule_id",
+          "title",
+          "applicable",
+          "required",
+          "satisfied",
+          "message"
+        ],
+        "title": "PsvSelectionRecommendationPayload",
+        "description": "HG/T 20570.2 资料 3.1–3.8 安全阀选型建议 / 校验条目。"
       },
       "PsychroResultCreateRequest": {
         "properties": {
@@ -63355,28 +63530,19 @@
             "type": "string",
             "enum": [
               "FIRE",
-              "CLOSED_VALVE",
-              "REACTION_RUNAWAY",
               "THERMAL_EXPANSION",
-              "BLOCKED_OUTLET",
-              "OPEN_INLET",
-              "EXTERNAL_FIRE",
+              "CLOSED_VALVE",
               "COOLING_FAILURE",
-              "REFLUX_FAILURE",
-              "TUBE_RUPTURE",
               "POWER_FAILURE",
-              "STEAM_FAILURE",
-              "INSTRUMENT_AIR_FAILURE",
-              "VAPOR_BLOWBY",
+              "NON_CONDENSABLE",
               "CV_FAILURE",
               "EXCESSIVE_HEAT_INPUT",
-              "CHECK_VALVE_FAILURE",
-              "REVERSE_FLOW",
-              "BACK_OVERFILL",
-              "SPILL_OVERFILL"
+              "VOLATILE_INGRESS",
+              "TUBE_RUPTURE",
+              "REACTION_RUNAWAY"
             ],
             "title": "Relief Scenario",
-            "description": "泄放场景：内置 FIRE / CLOSED_VALVE / REACTION_RUNAWAY / THERMAL_EXPANSION + PCS-DICT-009 其余 16 种通用工况"
+            "description": "泄放场景：FIRE / THERMAL_EXPANSION / CLOSED_VALVE / COOLING_FAILURE / POWER_FAILURE / NON_CONDENSABLE / CV_FAILURE / EXCESSIVE_HEAT_INPUT / VOLATILE_INGRESS / TUBE_RUPTURE / REACTION_RUNAWAY"
           },
           "scenario_params": {
             "additionalProperties": {
@@ -63384,7 +63550,7 @@
             },
             "type": "object",
             "title": "Scenario Params",
-            "description": "工况参数：按 relief_scenario 路由 FireCaseInput / ClosedValveInput / ReactionRunawayInput / ThermalExpansionInput 对应字段"
+            "description": "工况参数：按 relief_scenario 路由对应 HG/T 20570.2 §7 或 API 521/520 输入 dataclass 字段"
           },
           "sizing_params": {
             "additionalProperties": {
@@ -63401,6 +63567,7 @@
                 "enum": [
                   "API",
                   "GB",
+                  "HG",
                   "CUSTOM"
                 ]
               },
@@ -63409,7 +63576,7 @@
               }
             ],
             "title": "Standard Code",
-            "description": "API / GB / CUSTOM；缺省走项目默认 PSV profile"
+            "description": "API / GB / HG / CUSTOM；缺省走项目默认 PSV profile"
           },
           "standard_version": {
             "anyOf": [
@@ -63564,7 +63731,7 @@
           "overpressure_pct": {
             "type": "number",
             "title": "Overpressure Pct",
-            "description": "超压百分比 10/16/21（API 520 §5.3.1）",
+            "description": "超压百分比 0.10/0.21（火灾工况统一 21%；API 520 §5.3.1）",
             "default": 0.1
           },
           "orifice_override": {
@@ -63712,6 +63879,98 @@
             ],
             "title": "Calculated Area M2",
             "description": "计算泄放面积 m²（G9 orifice_override < 计算面积 校验用；§4.2 G9）"
+          },
+          "lift_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "FULL_LIFT",
+                  "MICRO_LIFT"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lift Type",
+            "description": "阀瓣开启型式：FULL_LIFT 全启式 / MICRO_LIFT 微启式"
+          },
+          "has_lever": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Lever",
+            "description": "是否带扳手（水蒸气/空气可选）"
+          },
+          "has_radiator": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Radiator",
+            "description": "是否带散热片（设定压力 >3MPa 且温度 >235°C 气体应选）"
+          },
+          "bonnet_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OPEN",
+                  "CLOSED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonnet Type",
+            "description": "阀帽型式：OPEN 开式 / CLOSED 闭式"
+          },
+          "leak_to_atmosphere_allowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leak To Atmosphere Allowed",
+            "description": "介质是否允许泄漏至大气（决定开式/闭式阀帽）"
+          },
+          "media_hazardous": {
+            "type": "boolean",
+            "title": "Media Hazardous",
+            "description": "介质是否有剧毒/强腐蚀/极度危险（应选波纹管安全阀）",
+            "default": false
+          },
+          "important_service": {
+            "type": "boolean",
+            "title": "Important Service",
+            "description": "是否重要场合（建议设置互为备用的两个安全阀）",
+            "default": false
+          },
+          "backup_valve_installed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Valve Installed",
+            "description": "是否已设置备用安全阀"
           }
         },
         "type": "object",

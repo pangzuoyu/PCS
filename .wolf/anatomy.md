@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-25T20:00:51.523Z
-> Files: 2352 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T10:56:44.526Z
+> Files: 2371 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -564,7 +564,7 @@
 - `PCS-PLAN-P3.2-SIM-P3X.md` — PCS P3.2 SIM P3.x 续推计划 V1.1 (~2629 tok)
 - `PCS-PLAN-P3.2-SIM.md` — PCS P3.2 SIM 实施 Writing-Plan（V1.0，2026-09-08） (~7883 tok)
 - `PCS-PLAN-P4-CORE-ENGINE.md` — P4 核心计算引擎（第一批）实施计划 V1.1 (~2992 tok)
-- `PCS-PLAN-P5-DEVICE-EQUIPMENT.md` — P5 设备计算模块（第二批）实施计划 V1.10 (~20491 tok)
+- `PCS-PLAN-P5-DEVICE-EQUIPMENT.md` — P5 设备计算模块（第二批）实施计划 V1.10 (~20627 tok)
 - `PCS-PLAN-P9-PREP.md` — P9-Prep 实施计划（alembic 闸门 + 4 份 ADR + P1 端点清单 + MFA 决议） (~14616 tok)
 - `PCS-PLAN-P9A-5-债项清理.md` — P9A-5 计划：`record_type` 词表归一（TODO-060）+ cost_est 项目隔离（TODO-061） (~1158 tok)
 - `PCS-PLAN-P9A-DLV-007-签署矩阵与变更单观测.md` — P9A-DLV-007 + TODO-057 实施计划：签署矩阵的取得 + 变更单的观测写入点 (~4934 tok)
@@ -1789,7 +1789,7 @@
 - `project_templates.py` — 项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。 (~2664 tok)
 - `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5358 tok)
 - `psv_standard_profiles.py` — P5-3-6 PSV 项目标准配置 API。 (~2584 tok)
-- `psv.py` — P5-3-6 PSV API：POST /calculate 端点契约。 (~3700 tok)
+- `psv.py` — P5-3-6 PSV API：POST /calculate 端点契约。 (~4499 tok)
 - `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~8037 tok)
 - `pump.py` — P4-4-4 PUMP 链 API。 (~3257 tok)
 - `record_edits.py` — 记录编辑审计读端点（TODO-066 · P9B-2 · T1）。 (~1053 tok)
@@ -1873,7 +1873,7 @@
 - `ai.py` — AI 预留接口的请求/响应 schema（P10-A · Task T9）。 (~928 tok)
 - `audit.py` — Audit Query Pydantic schemas (F-P2-009 Sprint 3 / Issue 5). (~782 tok)
 - `bedd.py` — BEDD 文档结构（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~3544 tok)
-- `calc_results.py` — A6 计算链结果载荷 schema（`TODO-039` / `TODO-355`）。 (~2000 tok)
+- `calc_results.py` — A6 计算链结果载荷 schema（`TODO-039` / `TODO-355`）。 (~2788 tok)
 - `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1194 tok)
 - `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~4669 tok)
 - `cost_est.py` — COST_EST Pydantic 请求/响应模型（SPEC §3.2.8 P6-3 Task 36）。 (~3384 tok)
@@ -2057,7 +2057,16 @@
 
 ## pcs-backend/app/services/psv/
 
-- `relief_aggregator_service.py` — P5-3-3 PSV 多工况叠加聚合。 (~1286 tok)
+- `__init__.py` — P5-3 PSV 安全阀模块。 (~1302 tok)
+- `fire_case_service.py` — PSV 外部火灾工况泄放量计算。 (~3380 tok)
+- `hg20570_cases_service.py` — HG/T 20570.2-95 §7 事故工况泄放量计算（除外部火灾外）。 (~6397 tok)
+- `other_cases_service.py` — PSV 其他有标准闭式解的泄放工况。 (~1428 tok)
+- `psv_persist.py` — P5-3-6 PSV 计算落库 + outlet 流（service 层）。 (~9105 tok)
+- `relief_aggregator_service.py` — P5-3-3 PSV 多工况叠加聚合。 (~1240 tok)
+- `relief_area_service.py` — P5-3-4 PSV 泄放面积（API 520 + GB/T 12241 双路径 + ω 法两相流）。 (~6322 tok)
+- `valve_selection_rules.py` — 安全阀选型规则校验 / 选型建议（HG/T 20570.2 资料 3.1–3.8）。 (~3146 tok)
+- `valve_selection_types.py` — SUP-P5-PSV-002 V1.14 §3.2 类型定义 + ValidatedParams 容器。 (~2462 tok)
+- `valve_validation.py` — SUP-P5-PSV-002 V1.14 §4.2 validate_valve_params（G7-G25 全拦截/警告）。 (~3739 tok)
 
 ## pcs-backend/app/services/psychro/
 
@@ -2347,7 +2356,7 @@
 - `test_project_template_defaults_api.py` — 模板的「默认单位制」（D1）+「BEDD 默认值」（D3）—— P10-K · TODO-210。 (~2290 tok)
 - `test_project_template_governance_api.py` — 模板**治理面**端点测试（裁决实施批 E · TODO-206 · E2/E3）。 (~3011 tok)
 - `test_project_wizard_api.py` — 项目向导的后端面（P10-K · W-2b/W-2d/W-3/W-3d/W-8）。 (~4096 tok)
-- `test_psv_api.py` — P5-3-6 PSV API + 落库 + outlet_stream + 标准 profile 集成测试。 (~8462 tok)
+- `test_psv_api.py` — P5-3-6 PSV API + 落库 + outlet_stream + 标准 profile 集成测试。 (~10206 tok)
 - `test_psychro_api.py` — P6-2 Task 26 PSYCHRO API 端点契约测试。 (~6873 tok)
 - `test_psychro_saturation_project_basis.py` — POST /psychro/saturation-water-content/calculate 的**基准大气压**（批 O · TODO-268）。 (~2318 tok)
 - `test_pump.py` — P4-4-4 PUMP 链 API 测试（in-memory SQLite + httpx async client）。 (~2944 tok)
@@ -2733,7 +2742,13 @@
 
 ## pcs-backend/tests/services/psv/
 
-- `test_relief_area.py` — P5-3-4 PSV 泄放面积（API 520 + GB/T 12241 + ω 法两相流）测试。 (~5412 tok)
+- `test_fire_case.py` — PSV 外部火灾工况测试（API 521 / GB/T 150.1 / HG/T 20570.2）。 (~3098 tok)
+- `test_hg20570_cases.py` — HG/T 20570.2-95 §7 事故工况泄放量公式单元测试。 (~3242 tok)
+- `test_other_cases.py` — PSV 其他工况测试：仅保留有标准闭式解的液体热膨胀工况。 (~1008 tok)
+- `test_psv_persist.py` — P5-3-6 PSV 落库 service dispatcher + helpers 单元测试。 (~3305 tok)
+- `test_relief_aggregator.py` — PSV 多工况叠加聚合测试（仅支持有标准公式的工况）。 (~1167 tok)
+- `test_relief_area.py` — PSV 泄放面积测试（API 520 / HG/T 20570.2-95 / 两相流）。 (~3813 tok)
+- `test_valve_selection_rules.py` — HG/T 20570.2 资料 3.1–3.8 选型规则建议 / 校验测试。 (~1996 tok)
 
 ## pcs-backend/tests/services/psychro/
 
@@ -2894,7 +2909,7 @@
 
 ## pcs-frontend/src/hooks/
 
-- `useComputeStreams.ts` — 契约字段（管段物流号）；旧测试 fixture 可能只带 tag_number。 (~636 tok)
+- `useComputeStreams.ts` — 契约字段（管段物流号）；旧测试 fixture 可能只带 tag_number。 (~1212 tok)
 - `useEditBaseline.ts` — 三档并发基线判定（P9B-1 · SPEC §6.21 P9A-LCK-006 · ADR-0048 §⑥）。 (~824 tok)
 - `useEditLock.ts` — 编辑锁 hook（P9B-1 · SPEC §6.21 P9A-LCK-001~005 · ADR-0048）。 (~1439 tok)
 - `useProjectScope.ts` — `useProjectScope` —— 当前**项目作用域**（P10-H · T1 · TODO-194）。 (~760 tok)
@@ -2914,7 +2929,7 @@
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~418 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
 - `configAssets.ts` — MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。 (~2903 tok)
-- `fixtures.ts` — MSW mock 的**共享 fixture / helper**（TODO-098 拆分产物）。 (~7049 tok)
+- `fixtures.ts` — MSW mock 的**共享 fixture / helper**（TODO-098 拆分产物）。 (~7661 tok)
 - `handlers.ts` — MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16） (~1346 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1463 tok)
 - `imports.ts` — SIM 导入 MSW handlers（Excel 模板 / 预览 / 提交）· TODO-243。 (~634 tok)
@@ -2997,7 +3012,7 @@
 
 ## pcs-frontend/src/pages/cv/
 
-- `CvComputePage.tsx` — CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。 (~4185 tok)
+- `CvComputePage.tsx` — CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。 (~6616 tok)
 
 ## pcs-frontend/src/pages/deliverables/
 
@@ -3041,7 +3056,7 @@
 
 ## pcs-frontend/src/pages/psv/
 
-- `PsvComputePage.tsx` — PsvComputePage — PSV 安全阀计算界面（V1.2 SPEC §7.11.5）。 (~24089 tok)
+- `PsvComputePage.tsx` — PsvComputePage — PSV 安全阀计算界面（V1.2 SPEC §7.11.5）。 (~35144 tok)
 
 ## pcs-frontend/src/pages/psychro/
 
@@ -3132,6 +3147,7 @@
 - `flash.ts` — FLASH 模块类型（P45-3-4 / Task 31）。 (~434 tok)
 - `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~1168 tok)
 - `pipeClass.ts` — PIPE_CLASS 模块类型（P45-3-2 / Task 29）。 (~444 tok)
+- `psv.ts` — PSV 模块类型（P5-3 frontend / Task 1）。 (~5152 tok)
 - `psychro.ts` — PSYCHRO 模块类型（P6-2 frontend / Task 27）。 (~2021 tok)
 - `pump.ts` — PUMP 模块类型（P45-3-7 / Task 34，按详细计算表补充输入项）。 (~1882 tok)
 - `stream.ts` — Stream 类型定义（P45-3-1 / Task 28）。 (~1025 tok)
@@ -3166,7 +3182,7 @@
 - `records_api.test.ts` — 记录域 API 客户端的**请求契约**（P9B-1 Task T1）。 (~1821 tok)
 - `session_over_codes.test.ts` — 401「会话结束码」白名单（P9B-4 评审 #1）。 (~1244 tok)
 - `signature_matrices_api.test.ts` — 签署矩阵管理 API 客户端的**请求契约**（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1650 tok)
-- `stream_api_contract.test.ts` — `streamApi` 的**手写轻量子集**收口（TODO-109）。 (~1575 tok)
+- `stream_api_contract.test.ts` — `streamApi` 的**手写轻量子集**收口（TODO-109）。 (~1691 tok)
 - `stream_api.test.ts` — streamApi 真跑测试（P5 frontend 全栈收口 / OPEN-6 · TODO-109 收口后）。 (~848 tok)
 - `stream_batch_api.test.ts` — `streamApi.batchSubmitForReview` 的**形状守卫**必须**带上信封**（TODO-298 · M-2）。 (~672 tok)
 
@@ -3281,7 +3297,7 @@
 
 ## pcs-frontend/tests/pages/cv/
 
-- `CvComputePage.test.tsx` — CvComputePage 测试（P6-5 前端补课 / 3 计算页之三）。 (~2454 tok)
+- `CvComputePage.test.tsx` — CvComputePage 测试（P6-5 前端补课 / 3 计算页之三）。 (~3324 tok)
 
 ## pcs-frontend/tests/pages/deliverables/
 
@@ -3318,7 +3334,7 @@
 
 ## pcs-frontend/tests/pages/psv/
 
-- `PsvComputePage.test.tsx` — PsvComputePage 测试（P5-3-6 + 多工况 P5-3-7，对齐 V1.2 SPEC §7.11.5）。 (~4424 tok)
+- `PsvComputePage.test.tsx` — PsvComputePage 测试（P5-3-6 + 多工况 P5-3-7，对齐 V1.2 SPEC §7.11.5）。 (~9061 tok)
 
 ## pcs-frontend/tests/pages/psychro/
 
@@ -3427,7 +3443,10 @@
 
 - `工艺专用综合计算软件需求规格说明书 Web版 P8.md` (~6023 tok)
 - `P10 AI预留与测试部署开发规格说明书.md` — app/api/v1/ai/__init__.py (~5187 tok)
+- `PCS-DICT-009.md` — Declares enum (~3798 tok)
 - `PCS-DICT-ALL-003 V3.6.md` — Declares seed (~3318 tok)
 - `PCS-REQ-2026-002-SPEC-P9 P9 工作流与权限开发规格说明书（修订版）.md` — 变更	原因 (~12092 tok)
 - `PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md` (~12130 tok)
 - `PCS-SPEC-P3-SIM SIM 模块 输入.md` — Declares VAPOR (~14371 tok)
+- `SUP-P5-PSV-001 PSV 多标准.md` (~14093 tok)
+- `SUP-P5-PSV-002 PSV 安全阀选型.md` — V1.15：资料 3.1–3.8 选型属性 (~10153 tok)

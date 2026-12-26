@@ -51,6 +51,7 @@ from app.services.psv.orifice_flange import (
     size_lt,
 )
 from app.services.psv.orifice_service import orifice_area_m2
+from app.services.psv.valve_selection_rules import evaluate_selection_rules
 from app.services.psv.valve_selection_types import (
     BACK_PRESSURE_MAX_BY_TYPE,
     BLOWDOWN_DEFAULT_BY_MEDIUM,
@@ -302,6 +303,10 @@ def validate_valve_params(req: Any) -> ValidatedParams:
                     f"G13: 阀体材料 {body_material} 在湿 H₂S/强氧化介质需专项评估（占位）"
                 )
 
+    # ============ 资料 3.1–3.8 选型规则建议/校验 ============
+    selection_recommendations, selection_warnings = evaluate_selection_rules(req)
+    warnings.extend(selection_warnings)
+
     # ============ 装配 ValidatedParams ============
     return ValidatedParams(
         valve_type=valve_type,
@@ -316,6 +321,7 @@ def validate_valve_params(req: Any) -> ValidatedParams:
         rupture_disc_kc=RUPTURE_DISC_KC.get(rupture_disc_position),
         candidates=candidates,
         orifice_override_validated=orifice_override_validated,
+        selection_recommendations=selection_recommendations,
         warnings=warnings,
     )
 

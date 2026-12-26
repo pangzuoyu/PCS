@@ -9175,3 +9175,152 @@
 | 03:39 | Edited pcs-backend/app/services/psv/relief_aggregator_service.py | expanded (+44 lines) | ~373 |
 | 04:00 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | inline fix | ~25 |
 | 04:00 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | modified resolveStreamPhase() | ~88 |
+| 10:25 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | 2→4 lines | ~40 |
+| 10:25 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | 2→6 lines | ~57 |
+| 10:26 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | 2→4 lines | ~56 |
+| 10:26 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | 2→6 lines | ~80 |
+| 10:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | inline fix | ~10 |
+| 10:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 7→11 lines | ~149 |
+| 10:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | modified positive() | ~404 |
+| 10:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | added optional chaining | ~1652 |
+| 10:27 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | expanded (+100 lines) | ~1716 |
+| 10:28 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | — | ~0 |
+| 10:28 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 12→12 lines | ~63 |
+| 10:28 | Edited pcs-frontend/tests/pages/cv/CvComputePage.test.tsx | modified selectStreamAndCalculate() | ~128 |
+| 10:28 | Edited pcs-frontend/tests/pages/cv/CvComputePage.test.tsx | expanded (+82 lines) | ~876 |
+| 10:32 | Edited pcs-frontend/tests/api/stream_api_contract.test.ts | added 1 condition(s) | ~277 |
+| 10:34 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | CSS: BUILTIN_RELIEF_SCENARIOS | ~56 |
+| 10:34 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 1→4 lines | ~56 |
+| 10:34 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 3→5 lines | ~57 |
+| 10:34 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 2→6 lines | ~79 |
+| 10:34 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | modified if() | ~630 |
+| 10:34 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | CSS: required, required | ~193 |
+| 10:34 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | CSS: requiresManualReliefFlow, message, marginBottom | ~366 |
+| 10:34 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | CSS: required | ~150 |
+| 10:35 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 5→5 lines | ~54 |
+| 10:35 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 6→8 lines | ~98 |
+| 10:36 | Edited pcs-frontend/tests/pages/psv/PsvComputePage.test.tsx | expanded (+52 lines) | ~620 |
+| 10:43 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 3→4 lines | ~47 |
+| 11:14 | Created pcs-backend/app/services/psv/fire_case_service.py | — | ~3380 |
+| 11:15 | Created pcs-backend/app/services/psv/other_cases_service.py | — | ~1428 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | 1→2 lines | ~26 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | expanded (+13 lines) | ~138 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | expanded (+7 lines) | ~148 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | modified calc_relieving_pressure_pa() | ~330 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | modified _gas_area_api520() | ~42 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | expanded (+6 lines) | ~291 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | 8→9 lines | ~67 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | 15→16 lines | ~172 |
+| 11:16 | Edited pcs-backend/app/services/psv/relief_area_service.py | 8→9 lines | ~78 |
+| 11:17 | Edited pcs-backend/app/services/psv/relief_area_service.py | 12→14 lines | ~119 |
+| 11:17 | Edited pcs-backend/app/services/psv/relief_area_service.py | modified _hg_gas_area_mm2() | ~1234 |
+| 11:17 | Edited pcs-backend/app/services/psv/relief_area_service.py | calc_relief_area_gb12241() → calc_relief_area_hg20570() | ~40 |
+| 11:17 | Edited pcs-backend/app/services/psv/relief_area_service.py | 4→6 lines | ~49 |
+| 11:17 | Edited pcs-backend/app/services/psv/relief_aggregator_service.py | reduced (-40 lines) | ~84 |
+| 11:18 | Edited pcs-backend/app/services/psv/__init__.py | 9→10 lines | ~72 |
+| 11:18 | Edited pcs-backend/app/services/psv/__init__.py | 12→8 lines | ~71 |
+| 11:18 | Edited pcs-backend/app/services/psv/__init__.py | 3→5 lines | ~38 |
+| 11:18 | Edited pcs-backend/app/services/psv/__init__.py | 12→9 lines | ~87 |
+| 11:18 | Edited pcs-backend/app/services/psv/__init__.py | 2→4 lines | ~40 |
+| 11:18 | Edited pcs-backend/app/services/psv/psv_persist.py | 19→15 lines | ~110 |
+| 11:18 | Edited pcs-backend/app/services/psv/psv_persist.py | 15→15 lines | ~122 |
+| 11:18 | Edited pcs-backend/app/services/psv/psv_persist.py | modified _unsupported_scenario() | ~623 |
+| 11:19 | Edited pcs-backend/app/services/psv/psv_persist.py | expanded (+16 lines) | ~296 |
+| 11:19 | Edited pcs-backend/app/services/psv/psv_persist.py | 2→3 lines | ~39 |
+| 11:19 | Edited pcs-backend/app/services/psv/psv_persist.py | 3→4 lines | ~49 |
+| 11:19 | Edited pcs-backend/app/services/psv/psv_persist.py | 2→3 lines | ~52 |
+| 11:19 | Edited pcs-backend/app/api/v1/psv.py | 5→5 lines | ~88 |
+| 11:19 | Edited pcs-backend/app/api/v1/psv.py | reduced (-7 lines) | ~32 |
+| 11:19 | Edited pcs-backend/app/api/v1/psv.py | 12→11 lines | ~95 |
+| 11:19 | Edited pcs-backend/app/api/v1/psv.py | "API / GB / CUSTOM；缺省走项目默认" → "API / GB / HG / CUSTOM；缺省" | ~19 |
+| 11:21 | Created pcs-backend/tests/services/psv/test_fire_case.py | — | ~3098 |
+| 11:21 | Created pcs-backend/tests/services/psv/test_other_cases.py | — | ~1008 |
+| 11:21 | Created pcs-backend/tests/services/psv/test_relief_aggregator.py | — | ~1078 |
+| 11:22 | Created pcs-backend/tests/services/psv/test_relief_area.py | — | ~3813 |
+| 11:22 | Edited pcs-backend/app/services/psv/relief_aggregator_service.py | modified enumerate() | ~89 |
+| 11:22 | Edited pcs-backend/tests/services/psv/test_psv_persist.py | modified test_dispatch_unsupported_scenario_raises_profile_insufficient() | ~543 |
+| 11:22 | Edited pcs-backend/tests/services/psv/test_psv_persist.py | modified test_dispatch_no_generic_manual_w_path() | ~210 |
+| 11:26 | Edited pcs-backend/tests/api/v1/test_psv_api.py | modified _fire_body() | ~398 |
+| 11:26 | Edited pcs-backend/tests/api/v1/test_psv_api.py | 2→4 lines | ~67 |
+| 11:26 | Edited pcs-backend/tests/api/v1/test_psv_api.py | modified test_calculate_psv_supported_scenarios() | ~805 |
+| 11:27 | Edited pcs-backend/tests/api/v1/test_psv_api.py | 3→3 lines | ~51 |
+| 12:29 | Created pcs-backend/app/services/psv/hg20570_cases_service.py | — | ~6405 |
+| 12:29 | Edited pcs-backend/app/services/psv/relief_aggregator_service.py | expanded (+20 lines) | ~360 |
+| 12:29 | Edited pcs-backend/app/services/psv/hg20570_cases_service.py | 2→1 lines | ~6 |
+| 12:30 | Edited pcs-backend/app/services/psv/psv_persist.py | expanded (+18 lines) | ~172 |
+| 12:30 | Edited pcs-backend/app/services/psv/psv_persist.py | modified _scenario_input() | ~1616 |
+| 12:30 | Edited pcs-backend/app/services/psv/psv_persist.py | 4→5 lines | ~50 |
+| 12:30 | Edited pcs-backend/app/services/psv/psv_persist.py | 1→5 lines | ~34 |
+| 12:31 | Edited pcs-backend/app/api/v1/psv.py | expanded (+12 lines) | ~77 |
+| 12:31 | Edited pcs-backend/app/api/v1/psv.py | 9→13 lines | ~136 |
+| 12:31 | Edited pcs-backend/app/api/v1/psv.py | 3→3 lines | ~45 |
+| 12:31 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+21 lines) | ~210 |
+| 12:31 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+19 lines) | ~178 |
+| 12:32 | Edited pcs-backend/tests/services/psv/test_relief_aggregator.py | "CLOSED_VALVE" → "BLOCKED_OUTLET" | ~16 |
+| 12:32 | Edited pcs-backend/tests/services/psv/test_psv_persist.py | modified test_dispatch_unsupported_scenario_raises_profile_insufficient() | ~62 |
+| 12:32 | Edited pcs-backend/tests/api/v1/test_psv_api.py | 4→3 lines | ~27 |
+| 12:32 | Created pcs-backend/tests/services/psv/test_hg20570_cases.py | — | ~3242 |
+| 12:33 | Edited pcs-backend/tests/api/v1/test_psv_api.py | modified test_calculate_psv_supported_scenarios() | ~1463 |
+| 12:33 | Edited pcs-backend/tests/api/v1/test_psv_api.py | 4→6 lines | ~64 |
+| 12:34 | Edited pcs-backend/tests/api/v1/test_psv_api.py | 2→2 lines | ~20 |
+| 12:34 | Edited pcs-backend/tests/api/v1/test_psv_api.py | 2→2 lines | ~20 |
+| 18:47 | Created pcs-backend/app/services/psv/valve_selection_rules.py | — | ~3114 |
+| 18:47 | Edited pcs-backend/app/services/psv/valve_selection_types.py | 3→4 lines | ~63 |
+| 18:47 | Edited pcs-backend/app/services/psv/valve_selection_types.py | 3→4 lines | ~62 |
+| 18:47 | Edited pcs-backend/app/services/psv/valve_selection_types.py | 2→4 lines | ~26 |
+| 18:47 | Edited pcs-backend/app/services/psv/valve_selection_types.py | 5→9 lines | ~89 |
+| 18:47 | Edited pcs-backend/app/services/psv/valve_validation.py | added 1 import(s) | ~54 |
+| 18:47 | Edited pcs-backend/app/services/psv/valve_validation.py | 16→21 lines | ~231 |
+| 18:47 | Edited pcs-backend/app/services/psv/psv_persist.py | expanded (+9 lines) | ~168 |
+| 18:47 | Edited pcs-backend/app/services/psv/psv_persist.py | expanded (+8 lines) | ~158 |
+| 18:47 | Edited pcs-backend/app/services/psv/psv_persist.py | 4→9 lines | ~97 |
+| 18:47 | Edited pcs-backend/app/services/psv/psv_persist.py | expanded (+8 lines) | ~154 |
+| 18:47 | Edited pcs-backend/app/services/psv/psv_persist.py | expanded (+8 lines) | ~136 |
+| 18:47 | Edited pcs-backend/app/api/v1/psv.py | 2→4 lines | ~67 |
+| 18:47 | Edited pcs-backend/app/api/v1/psv.py | 4→4 lines | ~38 |
+| 18:47 | Edited pcs-backend/app/api/v1/psv.py | expanded (+33 lines) | ~331 |
+| 18:47 | Edited pcs-backend/app/api/v1/psv.py | expanded (+8 lines) | ~142 |
+| 18:47 | Edited pcs-backend/app/schemas/calc_results.py | modified PsvSelectionRecommendationPayload() | ~661 |
+| 18:48 | Created pcs-backend/tests/services/psv/test_valve_selection_rules.py | — | ~1996 |
+| 18:49 | Edited pcs-frontend/src/types/psv.ts | expanded (+23 lines) | ~247 |
+| 18:49 | Edited pcs-frontend/src/types/psv.ts | expanded (+9 lines) | ~148 |
+| 18:49 | Edited pcs-frontend/src/types/psv.ts | 4→9 lines | ~80 |
+| 18:49 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 2→4 lines | ~22 |
+| 18:49 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | CSS: LIFT_TYPE_OPTIONS, BONNET_TYPE_OPTIONS, BOOL_OPTIONS | ~180 |
+| 18:49 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | 2→2 lines | ~19 |
+| 18:49 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | expanded (+9 lines) | ~222 |
+| 18:49 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | inline fix | ~7 |
+| 18:49 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | added nullish coalescing | ~126 |
+| 18:49 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | expanded (+104 lines) | ~1853 |
+| 18:49 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | expanded (+63 lines) | ~901 |
+| 18:50 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | inline fix | ~24 |
+| 18:50 | Edited pcs-frontend/src/mocks/fixtures.ts | expanded (+15 lines) | ~192 |
+| 18:50 | Edited pcs-frontend/tests/pages/psv/PsvComputePage.test.tsx | expanded (+26 lines) | ~358 |
+| 18:50 | Edited pcs-frontend/tests/pages/psv/PsvComputePage.test.tsx | modified pickStream() | ~843 |
+| 18:50 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | expanded (+17 lines) | ~226 |
+| 18:50 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | expanded (+16 lines) | ~91 |
+| 18:50 | Edited pcs-frontend/src/pages/psv/PsvComputePage.tsx | expanded (+16 lines) | ~243 |
+| 18:53 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | 11→16 lines | ~229 |
+| 18:53 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | 2→4 lines | ~60 |
+| 18:53 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | 3→6 lines | ~54 |
+| 18:53 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | expanded (+9 lines) | ~124 |
+| 18:54 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | 8→13 lines | ~128 |
+| 18:54 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | modified PsvSelectionRecommendation() | ~710 |
+| 18:54 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | inline fix | ~11 |
+| 18:54 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | expanded (+8 lines) | ~120 |
+| 18:54 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | 3→7 lines | ~56 |
+| 18:54 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | inline fix | ~11 |
+| 18:54 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | 2→2 lines | ~86 |
+| 18:54 | Edited spec/SUP-P5-PSV-002 PSV 安全阀选型.md | 2→3 lines | ~70 |
+| 18:55 | Edited spec/SUP-P5-PSV-001 PSV 多标准.md | 3→3 lines | ~53 |
+| 18:55 | Edited spec/SUP-P5-PSV-001 PSV 多标准.md | 8→10 lines | ~395 |
+| 18:55 | Edited spec/PCS-DICT-009.md | 2→2 lines | ~13 |
+| 18:55 | Edited spec/PCS-DICT-009.md | expanded (+18 lines) | ~217 |
+| 18:55 | Edited spec/PCS-DICT-009.md | 2→3 lines | ~59 |
+| 18:55 | Edited docs/PCS-PLAN-P5-DEVICE-EQUIPMENT.md | inline fix | ~146 |
+| 18:56 | Edited pcs-backend/app/services/psv/valve_selection_rules.py | 1→5 lines | ~49 |
+| 18:56 | Edited pcs-backend/app/services/psv/valve_selection_rules.py | 7→9 lines | ~98 |
+| 18:56 | Edited pcs-backend/app/services/psv/valve_selection_rules.py | 1→6 lines | ~35 |
+| 18:56 | Edited pcs-backend/app/services/psv/hg20570_cases_service.py | 1→2 lines | ~32 |
+| 18:56 | Edited pcs-backend/app/services/psv/psv_persist.py | reduced (-18 lines) | ~96 |
+| 18:56 | Edited pcs-backend/app/services/psv/psv_persist.py | expanded (+18 lines) | ~278 |

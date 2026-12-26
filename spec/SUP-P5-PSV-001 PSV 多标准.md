@@ -1,8 +1,8 @@
 增补 SPEC：PSV 多标准（API / GB）项目级配置与计算引擎
 Spec 编号：SUP-P5-PSV-001
-版本：V1.5.3
-日期：2026-09-16
-状态：**已批准**（V1.5.1 项目评审通过；V1.5.2 关闭 P5-OPEN-00R D-08 — 工艺室 2026-09-16 核查结论回填 §4.4 / §2.1 / §5.5；V1.5.3 新增 §10.1 P5+ 评估参考公式库 + P5-OPEN-00S）
+版本：V1.6
+日期：2026-12-26
+状态：**已批准**（V1.5.1 项目评审通过；V1.5.2 关闭 P5-OPEN-00R D-08 — 工艺室 2026-09-16 核查结论回填 §4.4 / §2.1 / §5.5；V1.5.3 新增 §10.1 P5+ 评估参考公式库 + P5-OPEN-00S；V1.6 对齐 11 工况实现、火灾超压 21% 与选型规则 3.1–3.8）
 父 Spec：spec/工艺专用综合计算软件需求规格说明书 Web版 P5.md V1.3 §3.2.3
 关联计划：P5 设备计算模块（第二批）实施计划 V1.0 Task 13/14/16/17/18
 关联 ADR：ADR-0028（PSV 多标准引擎，accepted 2026-09-15）、ADR-0030（ChEDL 版本锁定，accepted 2026-09-15）
@@ -11,6 +11,17 @@ TODOS 关联：TODO-PSV-STD-001
 
 修订说明
 ---
+V1.6 相对 V1.5.3（2026-12-26 实现对齐修订）：
+
+- 运行时 `relief_scenario` 支持 11 工况：`FIRE` / `THERMAL_EXPANSION` / `CLOSED_VALVE` / `COOLING_FAILURE` / `POWER_FAILURE` / `NON_CONDENSABLE` / `CV_FAILURE` / `EXCESSIVE_HEAT_INPUT` / `VOLATILE_INGRESS` / `TUBE_RUPTURE` / `REACTION_RUNAWAY`；不再接受手填泄放量 W / 通用工况兜底。
+- FIRE 按所选标准分派：API 521 7th §4.4.13.2.4.2 Eq.7/8（SI `C=43,200` / `70,900`；7.6 m 润湿高度上限；Table 5 环境因子 F）；GB/T 150.1-2011 附录B.7.4 与 2024 附录B（非保温/保温公式、几何受热面积）；HG/T 20570.2-95 §7.0.10 与 GB 公式一致。
+- THERMAL_EXPANSION 按 API 521 7th §4.4.12 Eq.2 / HG/T 20570.2-95 §7.0.1 计算。
+- 其余工况按 HG/T 20570.2-95 §7.0.1–§7.0.9：`CLOSED_VALVE` §7.0.1（出口关闭取正常最大流量；双阀紧急关闭按热膨胀）；`COOLING_FAILURE` §7.0.2 / `NON_CONDENSABLE` §7.0.4.1（最大蒸汽量）；`POWER_FAILURE` §7.0.3；`CV_FAILURE` §7.0.5；`EXCESSIVE_HEAT_INPUT` §7.0.6；`TUBE_RUPTURE` §7.0.8（气相按 API 520 §5.6.3 可压缩孔口）；`REACTION_RUNAWAY` §7.0.9（仅经验证动力学 + 建设方同意时按 §7.0.9.2 计算）。`VOLATILE_INGRESS` 与未满足例外条件的 `REACTION_RUNAWAY` 返回 422 `PSV_RUPTURE_DISC_REQUIRED`；未定义工况返回 422 `PSV_PROFILE_INSUFFICIENT`。
+- 泄放压力取绝对压力：`P_atm + P_set(gauge) × (1 + overpressure)`（容器 10% / 管道 25%）；火灾工况超压统一按 21%（API 520 §5.3.1，前端 FIRE 自动带入 0.21）。
+- 泄放面积与喉径：API 520 7th（`P1` 修正为泄放压力绝压）；GB/HG 按 HG/T 20570.2-95 §8.0.3 气体/蒸汽/液体公式（含 C0/X/Kb/Ksh/KN/Kp/Kw/Kv、亚临界气体与两相流显式拒绝），全启式喉径由 `√(4a/π)` 得到。
+- 前端计算页新增 `standard_code`（API / GB / HG）选择与标准输入表单，移除手工 W 字段。
+- 选型规则 3.1–3.8（全启/微启、扳手、散热片、阀盖型式、波纹管、高背压阀型、双阀/串联爆破片）按 SUP-P5-PSV-002 V1.15 落为请求字段 + `selection_recommendations` 建议字段；不新增数据库列，结果随 `out_result` JSON 保存。
+
 V1.5.3 相对 V1.5.2 新增 §10.1「P5+ 评估参考公式库」+ P5-OPEN-00S：
 
 - 用户 2026-09-16 提供 HG/T 20570.2-1995 未提供完整公式的两个工况（控制阀故障 + 换热器管破裂）的公开文献补充方案（曹虎等《化工技术与开发》2014(08) + HG20570 海川化工论坛讨论 + 《管壳式换热器中管子断裂泄放量的计算》等）

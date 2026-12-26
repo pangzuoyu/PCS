@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-25T20:00:51.523Z",
-    "fileCount": 2352,
+    "lastScanned": "2026-12-26T10:56:44.526Z",
+    "fileCount": 2371,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b22e897ea05ef91bfad7077177ff08e576e87aee15c2cf2a2999cb16440faee7",
-    "storeUpdatedAt": "2026-12-25T20:00:51.544Z",
-    "rootHash": "2a4bbfd12fd2dc7b"
+    "renderedHash": "89641cd227950159404c80947d8f32b821aac4149320f855128ba445b8fe415b",
+    "storeUpdatedAt": "2026-12-26T10:56:44.542Z",
+    "rootHash": "aaf434befbb2c2aa"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1701,13 +1701,12 @@
     },
     "docs/PCS-PLAN-P5-DEVICE-EQUIPMENT.md": {
       "description": "P5 设备计算模块（第二批）实施计划 V1.10",
-      "tokens": 20491,
-      "hash": "7673d5e3c9559085",
-      "size": 112575,
-      "mtimeMs": 1790772086588.5645,
-      "updatedAt": "2026-10-02T12:43:34.560Z",
-      "source": "scan",
-      "importance": 0.1842
+      "tokens": 20627,
+      "hash": "73d7146e906ab290",
+      "size": 113343,
+      "mtimeMs": 1798282544673.084,
+      "updatedAt": "2026-12-26T10:55:44.734Z",
+      "source": "hook"
     },
     "docs/PCS-PLAN-SUP-002-SPRINT SUP-002 Sprint Writing-Plan.md": {
       "description": "p2_sup_sprint_pc1_pipe_class_upgrade.py",
@@ -71531,68 +71530,68 @@
     },
     "pcs-frontend/src/pages/cv/CvComputePage.tsx": {
       "description": "CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。",
-      "tokens": 4185,
-      "hash": "33f0b0ee754714c3",
-      "size": 16281,
-      "mtimeMs": 1797150569956.847,
-      "updatedAt": "2026-12-13T08:29:30.009Z",
+      "tokens": 6616,
+      "hash": "bde0bd6d914b4d5e",
+      "size": 25047,
+      "mtimeMs": 1798252998192.0022,
+      "updatedAt": "2026-12-26T02:43:18.257Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 42,
-          "endLine": 45,
+          "startLine": 52,
+          "endLine": 55,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 54,
+          "startLine": 56,
+          "endLine": 64,
           "tokens": 96
         },
         {
           "name": "coerceNum",
           "kind": "fn",
-          "startLine": 55,
-          "endLine": 59,
+          "startLine": 65,
+          "endLine": 69,
           "tokens": 49
-        },
-        {
-          "name": "StreamLite",
-          "kind": "section",
-          "startLine": 60,
-          "endLine": 70,
-          "tokens": 69
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 71,
-          "endLine": 83,
-          "tokens": 111
+          "startLine": 70,
+          "endLine": 87,
+          "tokens": 153
+        },
+        {
+          "name": "positive",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 91,
+          "tokens": 37
         },
         {
           "name": "NumberField",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 112,
-          "tokens": 146
+          "startLine": 92,
+          "endLine": 125,
+          "tokens": 183
         },
         {
           "name": "BoolTag",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 116,
+          "startLine": 126,
+          "endLine": 129,
           "tokens": 46
         },
         {
           "name": "CvComputePage",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 423,
-          "tokens": 3301
+          "startLine": 130,
+          "endLine": 693,
+          "tokens": 5587
         }
       ]
     },
@@ -73888,11 +73887,11 @@
     },
     "pcs-frontend/tests/pages/cv/CvComputePage.test.tsx": {
       "description": "CvComputePage 测试（P6-5 前端补课 / 3 计算页之三）。",
-      "tokens": 2454,
-      "hash": "7df349518e8fde10",
-      "size": 9417,
-      "mtimeMs": 1798117993352.6628,
-      "updatedAt": "2026-12-24T13:13:13.412Z",
+      "tokens": 3324,
+      "hash": "d8ae17cd801b2d8a",
+      "size": 12612,
+      "mtimeMs": 1798252136300.5867,
+      "updatedAt": "2026-12-26T02:28:56.360Z",
       "source": "hook",
       "symbols": [
         {
@@ -73907,14 +73906,14 @@
           "kind": "fn",
           "startLine": 79,
           "endLine": 88,
-          "tokens": 118
+          "tokens": 121
         },
         {
           "name": "selectPhase",
           "kind": "fn",
           "startLine": 89,
-          "endLine": 245,
-          "tokens": 1678
+          "endLine": 327,
+          "tokens": 2542
         }
       ]
     },
@@ -74952,11 +74951,11 @@
     },
     "pcs-frontend/tests/api/stream_api_contract.test.ts": {
       "description": "`streamApi` 的**手写轻量子集**收口（TODO-109）。",
-      "tokens": 1575,
-      "hash": "42972af80499de63",
-      "size": 6891,
-      "mtimeMs": 1797150689868.3467,
-      "updatedAt": "2026-12-13T08:31:29.918Z",
+      "tokens": 1691,
+      "hash": "f251ba206bf0323a",
+      "size": 7397,
+      "mtimeMs": 1798252373465.134,
+      "updatedAt": "2026-12-26T02:32:53.525Z",
       "source": "hook",
       "symbols": [
         {
@@ -74991,8 +74990,8 @@
           "name": "handwrittenApiResponseTypes",
           "kind": "fn",
           "startLine": 107,
-          "endLine": 169,
-          "tokens": 656
+          "endLine": 177,
+          "tokens": 772
         }
       ]
     },
@@ -75365,11 +75364,11 @@
     },
     "pcs-frontend/src/mocks/fixtures.ts": {
       "description": "MSW mock 的**共享 fixture / helper**（TODO-098 拆分产物）。",
-      "tokens": 7049,
-      "hash": "d62da6818269362e",
-      "size": 28074,
-      "mtimeMs": 1797675745582.468,
-      "updatedAt": "2026-12-19T10:22:25.648Z",
+      "tokens": 7661,
+      "hash": "77fb5ad7c305309d",
+      "size": 30318,
+      "mtimeMs": 1798282201631.496,
+      "updatedAt": "2026-12-26T10:50:01.687Z",
       "source": "hook",
       "symbols": [
         {
@@ -75404,35 +75403,35 @@
           "name": "buildCoolTowerResult",
           "kind": "fn",
           "startLine": 311,
-          "endLine": 468,
-          "tokens": 1914
+          "endLine": 546,
+          "tokens": 2526
         },
         {
           "name": "buildNotificationList",
           "kind": "fn",
-          "startLine": 469,
-          "endLine": 476,
+          "startLine": 547,
+          "endLine": 554,
           "tokens": 64
         },
         {
           "name": "buildTodoList",
           "kind": "fn",
-          "startLine": 477,
-          "endLine": 486,
+          "startLine": 555,
+          "endLine": 564,
           "tokens": 77
         },
         {
           "name": "buildBatchSubmitResponse",
           "kind": "fn",
-          "startLine": 487,
-          "endLine": 519,
+          "startLine": 565,
+          "endLine": 597,
           "tokens": 258
         },
         {
           "name": "buildBatchSubmitNotFoundResponse",
           "kind": "fn",
-          "startLine": 520,
-          "endLine": 622,
+          "startLine": 598,
+          "endLine": 700,
           "tokens": 1693
         }
       ]
@@ -86104,11 +86103,11 @@
     },
     "pcs-backend/app/schemas/calc_results.py": {
       "description": "A6 计算链结果载荷 schema（`TODO-039` / `TODO-355`）。",
-      "tokens": 2000,
-      "hash": "1722010b5ab3e4c8",
-      "size": 7914,
-      "mtimeMs": 1797935025265.4653,
-      "updatedAt": "2026-12-22T10:23:45.321Z",
+      "tokens": 2788,
+      "hash": "48a7e815b3e5924c",
+      "size": 10704,
+      "mtimeMs": 1798282058861.7786,
+      "updatedAt": "2026-12-26T10:47:38.921Z",
       "source": "hook",
       "symbols": [
         {
@@ -86150,105 +86149,133 @@
           "name": "FlashCalculateResultPayload",
           "kind": "class",
           "startLine": 92,
-          "endLine": 107,
-          "tokens": 232
+          "endLine": 109,
+          "tokens": 276
         },
         {
           "name": "PsvFormulaRefPayload",
           "kind": "class",
-          "startLine": 108,
-          "endLine": 113,
+          "startLine": 110,
+          "endLine": 115,
           "tokens": 27
         },
         {
           "name": "PsvReliefCasePayload",
           "kind": "class",
-          "startLine": 114,
-          "endLine": 120,
+          "startLine": 116,
+          "endLine": 122,
           "tokens": 47
         },
         {
           "name": "PsvAggregatePayload",
           "kind": "class",
-          "startLine": 121,
-          "endLine": 127,
+          "startLine": 123,
+          "endLine": 129,
           "tokens": 47
         },
         {
           "name": "PsvReliefAreaPayload",
           "kind": "class",
-          "startLine": 128,
-          "endLine": 135,
+          "startLine": 130,
+          "endLine": 137,
           "tokens": 53
         },
         {
           "name": "PsvOrificePayload",
           "kind": "class",
-          "startLine": 136,
-          "endLine": 144,
+          "startLine": 138,
+          "endLine": 146,
           "tokens": 61
         },
         {
           "name": "PsvFormulaRefsPayload",
           "kind": "class",
-          "startLine": 145,
-          "endLine": 151,
+          "startLine": 147,
+          "endLine": 153,
           "tokens": 54
+        },
+        {
+          "name": "PsvLineSectionPayload",
+          "kind": "class",
+          "startLine": 154,
+          "endLine": 178,
+          "tokens": 206
+        },
+        {
+          "name": "PsvLinePressureDropParamsPayload",
+          "kind": "class",
+          "startLine": 179,
+          "endLine": 186,
+          "tokens": 54
+        },
+        {
+          "name": "PsvLinePressureDropPayload",
+          "kind": "class",
+          "startLine": 187,
+          "endLine": 197,
+          "tokens": 75
+        },
+        {
+          "name": "PsvSelectionRecommendationPayload",
+          "kind": "class",
+          "startLine": 198,
+          "endLine": 217,
+          "tokens": 245
         },
         {
           "name": "PsvCalculateResultPayload",
           "kind": "class",
-          "startLine": 152,
-          "endLine": 186,
-          "tokens": 278
+          "startLine": 218,
+          "endLine": 263,
+          "tokens": 444
         },
         {
           "name": "CycloneResultPayload",
           "kind": "class",
-          "startLine": 187,
-          "endLine": 195,
+          "startLine": 264,
+          "endLine": 272,
           "tokens": 56
         },
         {
           "name": "MistEliminatorResultPayload",
           "kind": "class",
-          "startLine": 196,
-          "endLine": 203,
+          "startLine": 273,
+          "endLine": 280,
           "tokens": 52
         },
         {
           "name": "GravitySeparatorResultPayload",
           "kind": "class",
-          "startLine": 204,
-          "endLine": 220,
+          "startLine": 281,
+          "endLine": 297,
           "tokens": 118
         },
         {
           "name": "VesselSizingPayload",
           "kind": "class",
-          "startLine": 221,
-          "endLine": 231,
+          "startLine": 298,
+          "endLine": 308,
           "tokens": 64
         },
         {
           "name": "VesselHydraulicsPayload",
           "kind": "class",
-          "startLine": 232,
-          "endLine": 239,
+          "startLine": 309,
+          "endLine": 316,
           "tokens": 54
         },
         {
           "name": "TwoPhaseSeparatorSizingPayload",
           "kind": "class",
-          "startLine": 240,
-          "endLine": 256,
+          "startLine": 317,
+          "endLine": 333,
           "tokens": 136
         },
         {
           "name": "VesselCalculateResultPayload",
           "kind": "class",
-          "startLine": 257,
-          "endLine": 261,
+          "startLine": 334,
+          "endLine": 338,
           "tokens": 51
         }
       ]
@@ -86392,67 +86419,74 @@
     },
     "pcs-backend/app/api/v1/psv.py": {
       "description": "P5-3-6 PSV API：POST /calculate 端点契约。",
-      "tokens": 3700,
-      "hash": "46b1e4237f9c08fb",
-      "size": 14174,
-      "mtimeMs": 1798119570370.2554,
-      "updatedAt": "2026-12-24T13:39:30.427Z",
+      "tokens": 4499,
+      "hash": "1864a892b3479622",
+      "size": 17646,
+      "mtimeMs": 1798282048943.938,
+      "updatedAt": "2026-12-26T10:47:28.997Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "LinePressureDropParamsRequest",
+          "kind": "class",
+          "startLine": 87,
+          "endLine": 100,
+          "tokens": 170
+        },
+        {
           "name": "CalculateRequest",
           "kind": "class",
-          "startLine": 73,
-          "endLine": 204,
-          "tokens": 1285
+          "startLine": 101,
+          "endLine": 278,
+          "tokens": 1686
         },
         {
           "name": "CalculateResultResponse",
           "kind": "class",
-          "startLine": 205,
-          "endLine": 213,
+          "startLine": 279,
+          "endLine": 287,
           "tokens": 74
         },
         {
           "name": "CalculateResponse",
           "kind": "class",
-          "startLine": 214,
-          "endLine": 238,
+          "startLine": 288,
+          "endLine": 312,
           "tokens": 270
         },
         {
           "name": "_lineage_ids",
           "kind": "fn",
-          "startLine": 239,
-          "endLine": 262,
+          "startLine": 313,
+          "endLine": 336,
           "tokens": 190
         },
         {
           "name": "_psv_kwargs",
           "kind": "fn",
-          "startLine": 263,
-          "endLine": 296,
-          "tokens": 418
+          "startLine": 337,
+          "endLine": 379,
+          "tokens": 552
         },
         {
           "name": "_guard_psv_access",
           "kind": "fn",
-          "startLine": 297,
-          "endLine": 319,
+          "startLine": 380,
+          "endLine": 402,
           "tokens": 200
         },
         {
           "name": "calculate_psv",
           "kind": "fn",
-          "startLine": 320,
-          "endLine": 343,
+          "startLine": 403,
+          "endLine": 426,
           "tokens": 181
         },
         {
           "name": "create_psv_result",
           "kind": "fn",
-          "startLine": 344,
-          "endLine": 376,
+          "startLine": 427,
+          "endLine": 459,
           "tokens": 282
         }
       ]
@@ -88246,32 +88280,32 @@
     },
     "pcs-frontend/src/hooks/useComputeStreams.ts": {
       "description": "契约字段（管段物流号）；旧测试 fixture 可能只带 tag_number。",
-      "tokens": 636,
-      "hash": "0b773c4b624cb927",
-      "size": 2432,
-      "mtimeMs": 1797935079055.9983,
-      "updatedAt": "2026-12-22T10:24:39.113Z",
+      "tokens": 1212,
+      "hash": "b555262e13b691e8",
+      "size": 4493,
+      "mtimeMs": 1798251967203.4314,
+      "updatedAt": "2026-12-26T02:26:07.260Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ComputeStreamLite",
           "kind": "section",
           "startLine": 6,
-          "endLine": 27,
-          "tokens": 169
+          "endLine": 50,
+          "tokens": 410
         },
         {
           "name": "useComputeStreams",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 71,
-          "tokens": 378
+          "startLine": 51,
+          "endLine": 117,
+          "tokens": 712
         },
         {
           "name": "computeStreamLabel",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 75,
+          "startLine": 118,
+          "endLine": 121,
           "tokens": 36
         }
       ]
@@ -89043,209 +89077,167 @@
       ]
     },
     "pcs-backend/tests/services/psv/test_relief_area.py": {
-      "description": "P5-3-4 PSV 泄放面积（API 520 + GB/T 12241 + ω 法两相流）测试。",
-      "tokens": 5412,
-      "hash": "a02f35f5551b4d3d",
-      "size": 20438,
-      "mtimeMs": 1797944777015.6555,
-      "updatedAt": "2026-12-22T13:06:17.126Z",
+      "description": "PSV 泄放面积测试（API 520 / HG/T 20570.2-95 / 两相流）。",
+      "tokens": 3813,
+      "hash": "9e3a484f51370291",
+      "size": 13478,
+      "mtimeMs": 1798255327932.9612,
+      "updatedAt": "2026-12-26T03:22:08.043Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "test_api520_gas_basic",
+          "name": "test_relieving_pressure_from_set_and_overpressure",
           "kind": "fn",
-          "startLine": 54,
-          "endLine": 81,
-          "tokens": 345
+          "startLine": 43,
+          "endLine": 52,
+          "tokens": 117
         },
         {
-          "name": "test_api520_gas_W_proportional",
+          "name": "test_relieving_pressure_validation",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 95,
-          "tokens": 145
+          "startLine": 53,
+          "endLine": 63,
+          "tokens": 126
         },
         {
-          "name": "test_api520_gas_P_back_inverse",
+          "name": "test_api520_gas_basic_uses_relieving_pressure_absolute",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 109,
-          "tokens": 146
+          "startLine": 64,
+          "endLine": 84,
+          "tokens": 205
+        },
+        {
+          "name": "test_api520_gas_W_proportional_and_pressure_inverse",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 106,
+          "tokens": 262
+        },
+        {
+          "name": "test_api520_gas_P_back_only_requires_less_than_relief_pressure",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 129,
+          "tokens": 216
+        },
+        {
+          "name": "test_api520_gas_invalid_inputs_raise",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 140,
+          "tokens": 108
         },
         {
           "name": "test_api520_gas_wrong_phase_raises",
           "kind": "fn",
-          "startLine": 110,
-          "endLine": 115,
-          "tokens": 60
+          "startLine": 141,
+          "endLine": 145,
+          "tokens": 43
         },
         {
-          "name": "test_api520_gas_T_zero_raises",
+          "name": "test_api520_gas_M_and_T_dependence",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 126,
-          "tokens": 92
+          "startLine": 146,
+          "endLine": 162,
+          "tokens": 210
         },
         {
-          "name": "test_api520_gas_k_le_one_raises",
+          "name": "test_api520_liquid_basic_uses_relieving_pressure",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 142,
-          "tokens": 150
+          "startLine": 163,
+          "endLine": 171,
+          "tokens": 107
         },
         {
-          "name": "test_api520_liquid_basic",
+          "name": "test_api520_liquid_invalid_backpressure_and_density",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 161,
-          "tokens": 178
+          "startLine": 172,
+          "endLine": 184,
+          "tokens": 156
         },
         {
-          "name": "test_api520_liquid_P_set_le_P_back_raises",
+          "name": "test_api520_liquid_overpressure_changes_area",
           "kind": "fn",
-          "startLine": 162,
-          "endLine": 172,
-          "tokens": 106
+          "startLine": 185,
+          "endLine": 196,
+          "tokens": 126
         },
         {
-          "name": "test_api520_liquid_rho_zero_raises",
+          "name": "_tp_input",
           "kind": "fn",
-          "startLine": 173,
-          "endLine": 188,
-          "tokens": 149
+          "startLine": 197,
+          "endLine": 207,
+          "tokens": 96
         },
         {
-          "name": "test_api520_two_phase_omega_zero",
+          "name": "test_api520_two_phase_omega_scaling",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 210,
-          "tokens": 218
+          "startLine": 208,
+          "endLine": 221,
+          "tokens": 197
         },
         {
-          "name": "test_api520_two_phase_omega_one",
+          "name": "test_api520_two_phase_rho_g_fallback_and_validation",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 230,
-          "tokens": 220
+          "startLine": 222,
+          "endLine": 238,
+          "tokens": 213
         },
         {
-          "name": "test_api520_two_phase_omega_half",
+          "name": "test_hg20570_gas_area_formula",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 251,
-          "tokens": 235
+          "startLine": 239,
+          "endLine": 257,
+          "tokens": 190
         },
         {
-          "name": "test_api520_two_phase_omega_out_of_range_raises",
+          "name": "test_hg20570_gas_subcritical_rejected",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 262,
-          "tokens": 112
+          "startLine": 258,
+          "endLine": 267,
+          "tokens": 108
         },
         {
-          "name": "test_api520_two_phase_leung_ideal_gas_fallback_rho_g",
+          "name": "test_hg20570_steam_area_formula",
           "kind": "fn",
-          "startLine": 263,
-          "endLine": 286,
-          "tokens": 307
+          "startLine": 268,
+          "endLine": 280,
+          "tokens": 140
         },
         {
-          "name": "test_api520_two_phase_leung_water_steam_conservative",
+          "name": "test_hg20570_liquid_area_formula_vessel_vs_piping",
           "kind": "fn",
-          "startLine": 287,
-          "endLine": 314,
-          "tokens": 321
+          "startLine": 281,
+          "endLine": 298,
+          "tokens": 257
         },
         {
-          "name": "test_gb12241_fallback_marker",
+          "name": "test_hg20570_rejects_two_phase_and_bad_inputs",
           "kind": "fn",
-          "startLine": 315,
-          "endLine": 328,
-          "tokens": 134
+          "startLine": 299,
+          "endLine": 316,
+          "tokens": 179
         },
         {
-          "name": "test_gb12241_more_conservative_than_api",
+          "name": "test_dispatch_routes_api_and_hg",
           "kind": "fn",
-          "startLine": 329,
-          "endLine": 341,
-          "tokens": 118
+          "startLine": 317,
+          "endLine": 333,
+          "tokens": 187
         },
         {
-          "name": "test_gb12241_P_back_zero_raises",
+          "name": "test_dispatch_invalid_W_and_standard",
           "kind": "fn",
-          "startLine": 342,
-          "endLine": 356,
-          "tokens": 141
-        },
-        {
-          "name": "test_dispatch_api_gas",
-          "kind": "fn",
-          "startLine": 357,
-          "endLine": 363,
-          "tokens": 70
-        },
-        {
-          "name": "test_dispatch_api_liquid",
-          "kind": "fn",
-          "startLine": 364,
-          "endLine": 369,
-          "tokens": 59
-        },
-        {
-          "name": "test_dispatch_api_two_phase",
-          "kind": "fn",
-          "startLine": 370,
-          "endLine": 380,
+          "startLine": 334,
+          "endLine": 343,
           "tokens": 116
         },
         {
-          "name": "test_dispatch_gb_unified",
+          "name": "test_formula_refs_structured",
           "kind": "fn",
-          "startLine": 381,
-          "endLine": 387,
-          "tokens": 75
-        },
-        {
-          "name": "test_dispatch_W_zero_raises",
-          "kind": "fn",
-          "startLine": 388,
-          "endLine": 402,
-          "tokens": 147
-        },
-        {
-          "name": "test_gb12241_bug089_regression",
-          "kind": "fn",
-          "startLine": 403,
-          "endLine": 430,
-          "tokens": 274
-        },
-        {
-          "name": "test_api_gb_calculation_independence",
-          "kind": "fn",
-          "startLine": 431,
-          "endLine": 454,
-          "tokens": 267
-        },
-        {
-          "name": "test_api_formula_ref_structured",
-          "kind": "fn",
-          "startLine": 455,
-          "endLine": 484,
-          "tokens": 320
-        },
-        {
-          "name": "test_api520_gas_strict_M_dependence",
-          "kind": "fn",
-          "startLine": 485,
-          "endLine": 510,
-          "tokens": 284
-        },
-        {
-          "name": "test_api520_gas_strict_T_dependence",
-          "kind": "fn",
-          "startLine": 511,
-          "endLine": 533,
-          "tokens": 242
+          "startLine": 344,
+          "endLine": 355,
+          "tokens": 178
         }
       ]
     },
@@ -90586,177 +90578,184 @@
     },
     "pcs-frontend/tests/pages/psv/PsvComputePage.test.tsx": {
       "description": "PsvComputePage 测试（P5-3-6 + 多工况 P5-3-7，对齐 V1.2 SPEC §7.11.5）。",
-      "tokens": 4424,
-      "hash": "1f153799e0546d4e",
-      "size": 16987,
-      "mtimeMs": 1798118004359.4778,
-      "updatedAt": "2026-12-24T13:13:24.416Z",
+      "tokens": 9061,
+      "hash": "374cedf2a437fa2c",
+      "size": 33879,
+      "mtimeMs": 1798282215527.2751,
+      "updatedAt": "2026-12-26T10:50:15.588Z",
       "source": "hook",
       "symbols": [
         {
           "name": "makeResponse",
           "kind": "fn",
-          "startLine": 57,
-          "endLine": 382,
-          "tokens": 3926
+          "startLine": 67,
+          "endLine": 544,
+          "tokens": 5337
+        },
+        {
+          "name": "getOpenSelectDropdown",
+          "kind": "fn",
+          "startLine": 545,
+          "endLine": 815,
+          "tokens": 3176
         }
       ]
     },
     "pcs-frontend/src/pages/psv/PsvComputePage.tsx": {
       "description": "PsvComputePage — PSV 安全阀计算界面（V1.2 SPEC §7.11.5）。",
-      "tokens": 24089,
-      "hash": "94fbbe185f251a69",
-      "size": 89782,
-      "mtimeMs": 1798228851462.0518,
-      "updatedAt": "2026-12-25T20:00:51.523Z",
+      "tokens": 35144,
+      "hash": "09961116d75733ea",
+      "size": 131116,
+      "mtimeMs": 1798282240824.8733,
+      "updatedAt": "2026-12-26T10:50:40.885Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 77,
-          "endLine": 242,
-          "tokens": 1725
+          "startLine": 84,
+          "endLine": 270,
+          "tokens": 1850
         },
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 243,
-          "endLine": 249,
+          "startLine": 271,
+          "endLine": 277,
           "tokens": 32
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 250,
-          "endLine": 258,
-          "tokens": 95
+          "startLine": 278,
+          "endLine": 289,
+          "tokens": 136
         },
         {
           "name": "extractScenarioValues",
           "kind": "fn",
-          "startLine": 259,
-          "endLine": 272,
-          "tokens": 113
+          "startLine": 290,
+          "endLine": 303,
+          "tokens": 109
         },
         {
           "name": "PsvComputePage",
           "kind": "fn",
-          "startLine": 273,
-          "endLine": 767,
-          "tokens": 5602
+          "startLine": 304,
+          "endLine": 851,
+          "tokens": 6298
         },
         {
           "name": "InputPanelProps",
           "kind": "section",
-          "startLine": 768,
-          "endLine": 818,
-          "tokens": 514
+          "startLine": 852,
+          "endLine": 921,
+          "tokens": 746
         },
         {
           "name": "InputPanel",
           "kind": "fn",
-          "startLine": 819,
-          "endLine": 1453,
-          "tokens": 7566
+          "startLine": 922,
+          "endLine": 1691,
+          "tokens": 9241
         },
         {
           "name": "ScenarioFormsProps",
           "kind": "section",
-          "startLine": 1454,
-          "endLine": 1458,
+          "startLine": 1692,
+          "endLine": 1696,
           "tokens": 33
         },
         {
           "name": "ScenarioParamsForms",
           "kind": "fn",
-          "startLine": 1459,
-          "endLine": 1497,
+          "startLine": 1697,
+          "endLine": 1735,
           "tokens": 318
         },
         {
           "name": "ScenarioFormProps",
           "kind": "section",
-          "startLine": 1498,
-          "endLine": 1502,
+          "startLine": 1736,
+          "endLine": 1740,
           "tokens": 30
         },
         {
           "name": "ScenarioParamsForm",
           "kind": "fn",
-          "startLine": 1503,
-          "endLine": 1602,
-          "tokens": 1161
+          "startLine": 1741,
+          "endLine": 2307,
+          "tokens": 6615
         },
         {
           "name": "SizingFormProps",
           "kind": "section",
-          "startLine": 1603,
-          "endLine": 1607,
+          "startLine": 2308,
+          "endLine": 2312,
           "tokens": 29
         },
         {
           "name": "SizingParamsForm",
           "kind": "fn",
-          "startLine": 1608,
-          "endLine": 1692,
-          "tokens": 889
+          "startLine": 2313,
+          "endLine": 2425,
+          "tokens": 1062
         },
         {
           "name": "SavedResultInfo",
           "kind": "section",
-          "startLine": 1693,
-          "endLine": 1701,
+          "startLine": 2426,
+          "endLine": 2434,
           "tokens": 56
         },
         {
           "name": "ResultPanelProps",
           "kind": "section",
-          "startLine": 1702,
-          "endLine": 1709,
+          "startLine": 2435,
+          "endLine": 2442,
           "tokens": 64
         },
         {
           "name": "checkResultColor",
           "kind": "fn",
-          "startLine": 1710,
-          "endLine": 1716,
+          "startLine": 2443,
+          "endLine": 2449,
           "tokens": 58
         },
         {
           "name": "sizeSourceLabel",
           "kind": "fn",
-          "startLine": 1717,
-          "endLine": 1722,
+          "startLine": 2450,
+          "endLine": 2455,
           "tokens": 48
         },
         {
           "name": "LineSectionView",
           "kind": "fn",
-          "startLine": 1723,
-          "endLine": 1781,
+          "startLine": 2456,
+          "endLine": 2514,
           "tokens": 782
         },
         {
           "name": "ScenarioDetailCard",
           "kind": "fn",
-          "startLine": 1782,
-          "endLine": 1996,
-          "tokens": 2368
+          "startLine": 2515,
+          "endLine": 2793,
+          "tokens": 3084
         },
         {
           "name": "ResultPanel",
           "kind": "fn",
-          "startLine": 1997,
-          "endLine": 2161,
-          "tokens": 1627
+          "startLine": 2794,
+          "endLine": 2958,
+          "tokens": 1624
         },
         {
           "name": "buildScenarioParams",
           "kind": "fn",
-          "startLine": 2162,
-          "endLine": 2214,
-          "tokens": 406
+          "startLine": 2959,
+          "endLine": 3137,
+          "tokens": 2302
         }
       ]
     },
@@ -90794,11 +90793,11 @@
     },
     "pcs-backend/tests/api/v1/test_psv_api.py": {
       "description": "P5-3-6 PSV API + 落库 + outlet_stream + 标准 profile 集成测试。",
-      "tokens": 8462,
-      "hash": "ce6923ffa2e5e1f0",
-      "size": 30588,
-      "mtimeMs": 1798121918154.4932,
-      "updatedAt": "2026-12-24T14:18:38.212Z",
+      "tokens": 10206,
+      "hash": "417cfed53dd8658b",
+      "size": 36977,
+      "mtimeMs": 1798259659792.5205,
+      "updatedAt": "2026-12-26T04:34:19.850Z",
       "source": "hook",
       "symbols": [
         {
@@ -90840,176 +90839,176 @@
           "name": "_fire_body",
           "kind": "fn",
           "startLine": 139,
-          "endLine": 167,
-          "tokens": 258
-        },
-        {
-          "name": "_closed_valve_body",
-          "kind": "fn",
-          "startLine": 168,
-          "endLine": 186,
-          "tokens": 151
-        },
-        {
-          "name": "_reaction_runaway_body",
-          "kind": "fn",
-          "startLine": 187,
-          "endLine": 207,
-          "tokens": 168
+          "endLine": 166,
+          "tokens": 224
         },
         {
           "name": "_thermal_expansion_body",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 234,
-          "tokens": 237
+          "startLine": 167,
+          "endLine": 192,
+          "tokens": 241
         },
         {
           "name": "test_calculate_psv_fire_happy_path",
           "kind": "fn",
-          "startLine": 235,
-          "endLine": 274,
-          "tokens": 437
+          "startLine": 193,
+          "endLine": 234,
+          "tokens": 475
         },
         {
           "name": "test_calculate_psv_fire_db_record",
           "kind": "fn",
-          "startLine": 275,
-          "endLine": 320,
-          "tokens": 491
+          "startLine": 235,
+          "endLine": 293,
+          "tokens": 683
         },
         {
-          "name": "test_calculate_psv_4_scenarios",
+          "name": "test_calculate_psv_supported_scenarios",
           "kind": "fn",
-          "startLine": 321,
-          "endLine": 343,
-          "tokens": 229
+          "startLine": 294,
+          "endLine": 310,
+          "tokens": 175
+        },
+        {
+          "name": "_hg_scenario_body",
+          "kind": "fn",
+          "startLine": 311,
+          "endLine": 402,
+          "tokens": 677
+        },
+        {
+          "name": "test_calculate_psv_hg20570_scenarios",
+          "kind": "fn",
+          "startLine": 403,
+          "endLine": 426,
+          "tokens": 243
+        },
+        {
+          "name": "test_calculate_psv_rupture_disc_required_422",
+          "kind": "fn",
+          "startLine": 427,
+          "endLine": 439,
+          "tokens": 140
+        },
+        {
+          "name": "test_calculate_psv_tube_rupture_two_thirds_422",
+          "kind": "fn",
+          "startLine": 440,
+          "endLine": 471,
+          "tokens": 272
+        },
+        {
+          "name": "test_calculate_psv_unsupported_scenario_422",
+          "kind": "fn",
+          "startLine": 472,
+          "endLine": 486,
+          "tokens": 144
+        },
+        {
+          "name": "test_calculate_psv_ignores_manual_relief_mass_flow",
+          "kind": "fn",
+          "startLine": 487,
+          "endLine": 502,
+          "tokens": 171
+        },
+        {
+          "name": "test_calculate_psv_gb_fire_and_hg_area",
+          "kind": "fn",
+          "startLine": 503,
+          "endLine": 526,
+          "tokens": 272
         },
         {
           "name": "test_calculate_psv_in_approval_stream_403",
           "kind": "fn",
-          "startLine": 344,
-          "endLine": 357,
+          "startLine": 527,
+          "endLine": 540,
           "tokens": 122
         },
         {
           "name": "test_calculate_psv_stream_not_found_404",
           "kind": "fn",
-          "startLine": 358,
-          "endLine": 372,
+          "startLine": 541,
+          "endLine": 555,
           "tokens": 123
         },
         {
           "name": "test_calculate_psv_invalid_scenario_422",
           "kind": "fn",
-          "startLine": 373,
-          "endLine": 393,
+          "startLine": 556,
+          "endLine": 576,
           "tokens": 196
         },
         {
           "name": "test_calculate_psv_lineage_recorded",
           "kind": "fn",
-          "startLine": 394,
-          "endLine": 423,
+          "startLine": 577,
+          "endLine": 606,
           "tokens": 270
         },
         {
           "name": "test_calculate_psv_outlet_psv_calculated",
           "kind": "fn",
-          "startLine": 424,
-          "endLine": 449,
+          "startLine": 607,
+          "endLine": 632,
           "tokens": 287
         },
         {
           "name": "test_get_psv_standard_profile_empty",
           "kind": "fn",
-          "startLine": 450,
-          "endLine": 477,
+          "startLine": 633,
+          "endLine": 660,
           "tokens": 205
         },
         {
           "name": "test_post_psv_standard_profile_api",
           "kind": "fn",
-          "startLine": 478,
-          "endLine": 529,
+          "startLine": 661,
+          "endLine": 712,
           "tokens": 423
         },
         {
           "name": "test_post_psv_standard_profile_custom_422",
           "kind": "fn",
-          "startLine": 530,
-          "endLine": 558,
+          "startLine": 713,
+          "endLine": 741,
           "tokens": 196
         },
         {
           "name": "test_post_psv_standard_profile_designer_forbidden",
           "kind": "fn",
-          "startLine": 559,
-          "endLine": 581,
+          "startLine": 742,
+          "endLine": 764,
           "tokens": 208
         },
         {
           "name": "test_get_psv_standard_profile_after_post",
           "kind": "fn",
-          "startLine": 582,
-          "endLine": 647,
+          "startLine": 765,
+          "endLine": 830,
           "tokens": 502
         },
         {
           "name": "test_v114_default_request_writes_18_columns",
           "kind": "fn",
-          "startLine": 648,
-          "endLine": 691,
+          "startLine": 831,
+          "endLine": 874,
           "tokens": 474
         },
         {
           "name": "test_v114_g10_spring_builtup_bp_exceeded",
           "kind": "fn",
-          "startLine": 692,
-          "endLine": 708,
+          "startLine": 875,
+          "endLine": 891,
           "tokens": 172
         },
         {
           "name": "test_v114_g7_pilot_operated_rejected",
           "kind": "fn",
-          "startLine": 709,
-          "endLine": 722,
-          "tokens": 142
-        },
-        {
-          "name": "test_v114_g8_rupture_disc_rejected",
-          "kind": "fn",
-          "startLine": 723,
-          "endLine": 736,
-          "tokens": 139
-        },
-        {
-          "name": "test_v114_g17_balanced_bellows_missing_material",
-          "kind": "fn",
-          "startLine": 737,
-          "endLine": 751,
-          "tokens": 160
-        },
-        {
-          "name": "test_v114_g21_hastelloy_in_strong_oxidizer_rejected",
-          "kind": "fn",
-          "startLine": 752,
-          "endLine": 767,
-          "tokens": 175
-        },
-        {
-          "name": "test_v114_leser_brand_kb_lookup",
-          "kind": "fn",
-          "startLine": 768,
-          "endLine": 789,
-          "tokens": 235
-        },
-        {
-          "name": "test_v114_g12_orifice_override_not_in_candidates",
-          "kind": "fn",
-          "startLine": 790,
-          "endLine": 898,
-          "tokens": 1210
+          "startLine": 892,
+          "endLine": 1081,
+          "tokens": 2060
         }
       ]
     },
@@ -91987,49 +91986,1699 @@
     },
     "pcs-backend/app/services/psv/relief_aggregator_service.py": {
       "description": "P5-3-3 PSV 多工况叠加聚合。",
-      "tokens": 1286,
-      "hash": "a97873a22175e9ff",
-      "size": 5334,
-      "mtimeMs": 1798227570597.8018,
-      "updatedAt": "2026-12-25T19:39:30.657Z",
+      "tokens": 1240,
+      "hash": "d2dc6f551945c60f",
+      "size": 5219,
+      "mtimeMs": 1798259397122.8315,
+      "updatedAt": "2026-12-26T04:29:57.180Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ReliefCase",
           "kind": "class",
-          "startLine": 80,
-          "endLine": 96,
-          "tokens": 138
+          "startLine": 60,
+          "endLine": 78,
+          "tokens": 160
         },
         {
           "name": "ReliefAggregateInput",
           "kind": "class",
-          "startLine": 97,
-          "endLine": 103,
+          "startLine": 79,
+          "endLine": 85,
           "tokens": 31
         },
         {
           "name": "ReliefAggregateResult",
           "kind": "class",
-          "startLine": 104,
-          "endLine": 124,
+          "startLine": 86,
+          "endLine": 106,
           "tokens": 139
         },
         {
           "name": "PsvAggregateInputError",
           "kind": "class",
-          "startLine": 125,
-          "endLine": 134,
+          "startLine": 107,
+          "endLine": 116,
           "tokens": 43
         },
         {
           "name": "calc_relief_aggregate",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 182,
-          "tokens": 426
+          "startLine": 117,
+          "endLine": 169,
+          "tokens": 490
         }
       ]
+    },
+    "pcs-backend/app/services/psv/fire_case_service.py": {
+      "description": "PSV 外部火灾工况泄放量计算。",
+      "tokens": 3380,
+      "hash": "2752e9e525624673",
+      "size": 12779,
+      "mtimeMs": 1798254877104.2788,
+      "updatedAt": "2026-12-26T03:14:37.232Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "FireCaseFormulaRef",
+          "kind": "class",
+          "startLine": 27,
+          "endLine": 35,
+          "tokens": 36
+        },
+        {
+          "name": "FireCaseInput",
+          "kind": "class",
+          "startLine": 36,
+          "endLine": 69,
+          "tokens": 328
+        },
+        {
+          "name": "FireCaseResult",
+          "kind": "class",
+          "startLine": 70,
+          "endLine": 91,
+          "tokens": 182
+        },
+        {
+          "name": "PsvFireCaseInputError",
+          "kind": "class",
+          "startLine": 92,
+          "endLine": 98,
+          "tokens": 34
+        },
+        {
+          "name": "_resolve_vessel_type",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 108,
+          "tokens": 100
+        },
+        {
+          "name": "_resolve_head_type",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 118,
+          "tokens": 98
+        },
+        {
+          "name": "_head_area_per_end",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 128,
+          "tokens": 83
+        },
+        {
+          "name": "_wetted_area_api521",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 159,
+          "tokens": 372
+        },
+        {
+          "name": "_wetted_area_gb",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 184,
+          "tokens": 230
+        },
+        {
+          "name": "_volume_flow",
+          "kind": "fn",
+          "startLine": 185,
+          "endLine": 190,
+          "tokens": 57
+        },
+        {
+          "name": "calc_fire_case_api521",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 218,
+          "tokens": 276
+        },
+        {
+          "name": "_gb_fire_case",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 275,
+          "tokens": 549
+        },
+        {
+          "name": "calc_fire_case_gb150_v2011",
+          "kind": "fn",
+          "startLine": 276,
+          "endLine": 285,
+          "tokens": 71
+        },
+        {
+          "name": "calc_fire_case_gb150_v2024",
+          "kind": "fn",
+          "startLine": 286,
+          "endLine": 295,
+          "tokens": 74
+        },
+        {
+          "name": "calc_fire_case_hg20570",
+          "kind": "fn",
+          "startLine": 296,
+          "endLine": 305,
+          "tokens": 68
+        },
+        {
+          "name": "calc_fire_case",
+          "kind": "fn",
+          "startLine": 306,
+          "endLine": 326,
+          "tokens": 180
+        },
+        {
+          "name": "_validate",
+          "kind": "fn",
+          "startLine": 327,
+          "endLine": 371,
+          "tokens": 427
+        }
+      ]
+    },
+    "pcs-backend/app/services/psv/other_cases_service.py": {
+      "description": "PSV 其他有标准闭式解的泄放工况。",
+      "tokens": 1428,
+      "hash": "05735fbacd773410",
+      "size": 5541,
+      "mtimeMs": 1798254906469.9314,
+      "updatedAt": "2026-12-26T03:15:06.589Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "OtherCaseFormulaRef",
+          "kind": "class",
+          "startLine": 26,
+          "endLine": 32,
+          "tokens": 30
+        },
+        {
+          "name": "ThermalExpansionInput",
+          "kind": "class",
+          "startLine": 33,
+          "endLine": 50,
+          "tokens": 140
+        },
+        {
+          "name": "ThermalExpansionResult",
+          "kind": "class",
+          "startLine": 51,
+          "endLine": 57,
+          "tokens": 45
+        },
+        {
+          "name": "PsvOtherCaseInputError",
+          "kind": "class",
+          "startLine": 58,
+          "endLine": 64,
+          "tokens": 34
+        },
+        {
+          "name": "_resolve_properties",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 89,
+          "tokens": 269
+        },
+        {
+          "name": "_validate",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 104,
+          "tokens": 140
+        },
+        {
+          "name": "calc_thermal_expansion_case_api521",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 127,
+          "tokens": 190
+        },
+        {
+          "name": "calc_thermal_expansion_case_hg20570",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 153,
+          "tokens": 224
+        },
+        {
+          "name": "calc_thermal_expansion_case",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 178,
+          "tokens": 192
+        }
+      ]
+    },
+    "pcs-backend/app/services/psv/relief_area_service.py": {
+      "description": "P5-3-4 PSV 泄放面积（API 520 + GB/T 12241 双路径 + ω 法两相流）。",
+      "tokens": 6322,
+      "hash": "a1d1160b6066c8e2",
+      "size": 25374,
+      "mtimeMs": 1798255053577.3542,
+      "updatedAt": "2026-12-26T03:17:33.711Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ReliefAreaFormulaRef",
+          "kind": "class",
+          "startLine": 61,
+          "endLine": 72,
+          "tokens": 47
+        },
+        {
+          "name": "ReliefAreaInput",
+          "kind": "class",
+          "startLine": 73,
+          "endLine": 118,
+          "tokens": 391
+        },
+        {
+          "name": "ReliefAreaResult",
+          "kind": "class",
+          "startLine": 119,
+          "endLine": 159,
+          "tokens": 333
+        },
+        {
+          "name": "PsvReliefAreaInputError",
+          "kind": "class",
+          "startLine": 160,
+          "endLine": 166,
+          "tokens": 34
+        },
+        {
+          "name": "calc_relieving_pressure_pa",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 192,
+          "tokens": 233
+        },
+        {
+          "name": "_relief_pressure",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 203,
+          "tokens": 75
+        },
+        {
+          "name": "_gas_area_api520",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 275,
+          "tokens": 703
+        },
+        {
+          "name": "calc_relief_area_api520_gas",
+          "kind": "fn",
+          "startLine": 276,
+          "endLine": 298,
+          "tokens": 172
+        },
+        {
+          "name": "calc_relief_area_api520_liquid",
+          "kind": "fn",
+          "startLine": 299,
+          "endLine": 340,
+          "tokens": 413
+        },
+        {
+          "name": "calc_relief_area_api520_two_phase",
+          "kind": "fn",
+          "startLine": 341,
+          "endLine": 436,
+          "tokens": 1033
+        },
+        {
+          "name": "calc_relief_area_gb12241",
+          "kind": "fn",
+          "startLine": 437,
+          "endLine": 488,
+          "tokens": 533
+        },
+        {
+          "name": "_hg_gas_area_mm2",
+          "kind": "fn",
+          "startLine": 489,
+          "endLine": 532,
+          "tokens": 457
+        },
+        {
+          "name": "_hg_steam_area_mm2",
+          "kind": "fn",
+          "startLine": 533,
+          "endLine": 546,
+          "tokens": 120
+        },
+        {
+          "name": "_hg_liquid_area_mm2",
+          "kind": "fn",
+          "startLine": 547,
+          "endLine": 571,
+          "tokens": 246
+        },
+        {
+          "name": "_hg_area_m2",
+          "kind": "fn",
+          "startLine": 572,
+          "endLine": 596,
+          "tokens": 274
+        },
+        {
+          "name": "calc_relief_area_hg20570",
+          "kind": "fn",
+          "startLine": 597,
+          "endLine": 609,
+          "tokens": 124
+        },
+        {
+          "name": "calc_relief_area",
+          "kind": "fn",
+          "startLine": 610,
+          "endLine": 640,
+          "tokens": 261
+        },
+        {
+          "name": "_build_area_result",
+          "kind": "fn",
+          "startLine": 641,
+          "endLine": 678,
+          "tokens": 292
+        }
+      ]
+    },
+    "pcs-backend/app/services/psv/__init__.py": {
+      "description": "P5-3 PSV 安全阀模块。",
+      "tokens": 1302,
+      "hash": "2cc6de13435ba935",
+      "size": 4685,
+      "mtimeMs": 1798259474664.8713,
+      "updatedAt": "2026-12-26T04:31:14.721Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/psv/psv_persist.py": {
+      "description": "P5-3-6 PSV 计算落库 + outlet 流（service 层）。",
+      "tokens": 9105,
+      "hash": "b962719ec576b007",
+      "size": 33238,
+      "mtimeMs": 1798282604471.148,
+      "updatedAt": "2026-12-26T10:56:44.526Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_get_default_blowdown",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 120,
+          "tokens": 92
+        },
+        {
+          "name": "_generate_tag_number",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 128,
+          "tokens": 61
+        },
+        {
+          "name": "_dataclass_to_dict",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 133,
+          "tokens": 38
+        },
+        {
+          "name": "_formula_ref_to_dict",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 142,
+          "tokens": 79
+        },
+        {
+          "name": "_default_standard_refs",
+          "kind": "fn",
+          "startLine": 143,
+          "endLine": 166,
+          "tokens": 168
+        },
+        {
+          "name": "_resolve_standard_profile",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 205,
+          "tokens": 397
+        },
+        {
+          "name": "_infer_default_version",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 218,
+          "tokens": 112
+        },
+        {
+          "name": "_unsupported_scenario",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 227,
+          "tokens": 94
+        },
+        {
+          "name": "_scenario_input",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 237,
+          "tokens": 124
+        },
+        {
+          "name": "_stream_scenario_defaults",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 267,
+          "tokens": 350
+        },
+        {
+          "name": "_other_case_standard",
+          "kind": "fn",
+          "startLine": 268,
+          "endLine": 277,
+          "tokens": 71
+        },
+        {
+          "name": "_make_case",
+          "kind": "fn",
+          "startLine": 278,
+          "endLine": 287,
+          "tokens": 103
+        },
+        {
+          "name": "_dispatch_scenario_calc",
+          "kind": "fn",
+          "startLine": 288,
+          "endLine": 371,
+          "tokens": 980
+        },
+        {
+          "name": "compute_psv_calculate",
+          "kind": "fn",
+          "startLine": 372,
+          "endLine": 671,
+          "tokens": 3325
+        },
+        {
+          "name": "persist_psv_calculate",
+          "kind": "fn",
+          "startLine": 672,
+          "endLine": 864,
+          "tokens": 2166
+        }
+      ]
+    },
+    "pcs-backend/tests/services/psv/test_fire_case.py": {
+      "description": "PSV 外部火灾工况测试（API 521 / GB/T 150.1 / HG/T 20570.2）。",
+      "tokens": 3098,
+      "hash": "bd231ac0e068d742",
+      "size": 11067,
+      "mtimeMs": 1798255277452.3596,
+      "updatedAt": "2026-12-26T03:21:17.583Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_api521_vertical_uses_actual_liquid_height",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 48,
+          "tokens": 198
+        },
+        {
+          "name": "test_api521_inadequate_drainage_uses_conservative_constant",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 65,
+          "tokens": 152
+        },
+        {
+          "name": "test_api521_wetted_height_capped_at_7_6m",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 85,
+          "tokens": 215
+        },
+        {
+          "name": "test_api521_F_factor_scales_heat_input",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 97,
+          "tokens": 135
+        },
+        {
+          "name": "test_api521_h_fg_inverse_proportional",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 112,
+          "tokens": 189
+        },
+        {
+          "name": "test_api521_horizontal_full_fill_equals_cylinder_plus_heads",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 124,
+          "tokens": 137
+        },
+        {
+          "name": "test_api521_horizontal_differs_from_vertical",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 133,
+          "tokens": 129
+        },
+        {
+          "name": "test_api521_sphere_has_minimum_area_floor",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 144,
+          "tokens": 116
+        },
+        {
+          "name": "test_gb2011_uninsulated_uses_gb_formula",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 158,
+          "tokens": 180
+        },
+        {
+          "name": "test_gb2024_uninsulated_formula_and_ref",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 168,
+          "tokens": 112
+        },
+        {
+          "name": "test_gb_insulated_formula",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 189,
+          "tokens": 218
+        },
+        {
+          "name": "test_gb_insulated_requires_parameters",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 205,
+          "tokens": 158
+        },
+        {
+          "name": "test_gb_geometry_horizontal_elliptical_and_hemispherical",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 215,
+          "tokens": 166
+        },
+        {
+          "name": "test_gb_vertical_uses_liquid_height",
+          "kind": "fn",
+          "startLine": 216,
+          "endLine": 224,
+          "tokens": 87
+        },
+        {
+          "name": "test_gb_sphere_floor_and_hg_identity",
+          "kind": "fn",
+          "startLine": 225,
+          "endLine": 239,
+          "tokens": 184
+        },
+        {
+          "name": "test_dispatch_routes_standards",
+          "kind": "fn",
+          "startLine": 240,
+          "endLine": 247,
+          "tokens": 145
+        },
+        {
+          "name": "test_dispatch_unsupported_combination_raises",
+          "kind": "fn",
+          "startLine": 248,
+          "endLine": 256,
+          "tokens": 99
+        },
+        {
+          "name": "test_api_and_gb_are_independent",
+          "kind": "fn",
+          "startLine": 257,
+          "endLine": 263,
+          "tokens": 74
+        },
+        {
+          "name": "test_input_validation_boundaries",
+          "kind": "fn",
+          "startLine": 264,
+          "endLine": 283,
+          "tokens": 205
+        }
+      ]
+    },
+    "pcs-backend/tests/services/psv/test_other_cases.py": {
+      "description": "PSV 其他工况测试：仅保留有标准闭式解的液体热膨胀工况。",
+      "tokens": 1008,
+      "hash": "a96ddbd7c0a34d2d",
+      "size": 3646,
+      "mtimeMs": 1798255282853.3162,
+      "updatedAt": "2026-12-26T03:21:22.975Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_thermal_expansion_api521_formula",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 39,
+          "tokens": 182
+        },
+        {
+          "name": "test_thermal_expansion_hg20570_formula_and_equivalence",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 59,
+          "tokens": 244
+        },
+        {
+          "name": "test_thermal_expansion_derives_density_from_either_field",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 73,
+          "tokens": 145
+        },
+        {
+          "name": "test_thermal_expansion_dispatch",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 81,
+          "tokens": 100
+        },
+        {
+          "name": "test_thermal_expansion_validation",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 95,
+          "tokens": 203
+        }
+      ]
+    },
+    "pcs-backend/tests/services/psv/test_relief_aggregator.py": {
+      "description": "PSV 多工况叠加聚合测试（仅支持有标准公式的工况）。",
+      "tokens": 1167,
+      "hash": "04c7662174fea28f",
+      "size": 4130,
+      "mtimeMs": 1798259551264.7065,
+      "updatedAt": "2026-12-26T04:32:31.329Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_single_case_dominant_is_self",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 31,
+          "tokens": 134
+        },
+        {
+          "name": "test_multi_case_takes_max_not_sum",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 50,
+          "tokens": 182
+        },
+        {
+          "name": "test_dominant_scenario_thermal_expansion",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 65,
+          "tokens": 139
+        },
+        {
+          "name": "test_tie_takes_first",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 80,
+          "tokens": 129
+        },
+        {
+          "name": "test_empty_cases_raises",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 87,
+          "tokens": 71
+        },
+        {
+          "name": "test_negative_mass_flow_raises",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 96,
+          "tokens": 82
+        },
+        {
+          "name": "test_unsupported_scenario_raises",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 106,
+          "tokens": 98
+        },
+        {
+          "name": "test_all_zero_dominant_is_first",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 121,
+          "tokens": 145
+        }
+      ]
+    },
+    "pcs-backend/tests/services/psv/test_psv_persist.py": {
+      "description": "P5-3-6 PSV 落库 service dispatcher + helpers 单元测试。",
+      "tokens": 3305,
+      "hash": "cc28cfcf41aafe6b",
+      "size": 12341,
+      "mtimeMs": 1798259552123.7375,
+      "updatedAt": "2026-12-26T04:32:32.181Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_default_standard_refs_api_path",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 51,
+          "tokens": 190
+        },
+        {
+          "name": "test_dispatch_fire_case",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 75,
+          "tokens": 245
+        },
+        {
+          "name": "test_dispatch_unsupported_scenario_raises_profile_insufficient",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 90,
+          "tokens": 148
+        },
+        {
+          "name": "test_dispatch_thermal_expansion",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 111,
+          "tokens": 234
+        },
+        {
+          "name": "test_dispatch_thermal_expansion_gb_routes_hg",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 126,
+          "tokens": 131
+        },
+        {
+          "name": "test_dispatch_gb_v2024",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 150,
+          "tokens": 238
+        },
+        {
+          "name": "test_dispatcher_to_aggregate_to_area_to_orifice",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 212,
+          "tokens": 589
+        },
+        {
+          "name": "test_get_default_blowdown_gas_5pct",
+          "kind": "fn",
+          "startLine": 213,
+          "endLine": 219,
+          "tokens": 64
+        },
+        {
+          "name": "test_get_default_blowdown_liquid_10pct",
+          "kind": "fn",
+          "startLine": 220,
+          "endLine": 226,
+          "tokens": 62
+        },
+        {
+          "name": "test_get_default_blowdown_two_phase_10pct",
+          "kind": "fn",
+          "startLine": 227,
+          "endLine": 233,
+          "tokens": 65
+        },
+        {
+          "name": "test_get_default_blowdown_unknown_medium_fallback",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 240,
+          "tokens": 71
+        },
+        {
+          "name": "test_formula_ref_to_dict_basic",
+          "kind": "fn",
+          "startLine": 241,
+          "endLine": 262,
+          "tokens": 208
+        },
+        {
+          "name": "test_formula_ref_to_dict_handles_dict_input",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 270,
+          "tokens": 86
+        },
+        {
+          "name": "test_default_inlet_size_4_inch",
+          "kind": "fn",
+          "startLine": 271,
+          "endLine": 277,
+          "tokens": 63
+        },
+        {
+          "name": "test_default_outlet_size_6_inch",
+          "kind": "fn",
+          "startLine": 278,
+          "endLine": 284,
+          "tokens": 61
+        },
+        {
+          "name": "test_blowdown_default_by_medium_persists_module",
+          "kind": "fn",
+          "startLine": 285,
+          "endLine": 294,
+          "tokens": 126
+        },
+        {
+          "name": "test_formula_version_constant",
+          "kind": "fn",
+          "startLine": 295,
+          "endLine": 300,
+          "tokens": 53
+        },
+        {
+          "name": "test_generate_tag_number_basic",
+          "kind": "fn",
+          "startLine": 301,
+          "endLine": 314,
+          "tokens": 136
+        },
+        {
+          "name": "test_generate_tag_number_format_8hex_uppercase",
+          "kind": "fn",
+          "startLine": 315,
+          "endLine": 325,
+          "tokens": 134
+        },
+        {
+          "name": "test_dispatch_no_generic_manual_w_path",
+          "kind": "fn",
+          "startLine": 326,
+          "endLine": 340,
+          "tokens": 157
+        }
+      ]
+    },
+    "pcs-backend/app/services/psv/hg20570_cases_service.py": {
+      "description": "HG/T 20570.2-95 §7 事故工况泄放量计算（除外部火灾外）。",
+      "tokens": 6397,
+      "hash": "bbb4c4cfa960ca1c",
+      "size": 24448,
+      "mtimeMs": 1798282596123.2786,
+      "updatedAt": "2026-12-26T10:56:36.183Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_hg_ref",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 46
+        },
+        {
+          "name": "ScenarioReliefResult",
+          "kind": "class",
+          "startLine": 42,
+          "endLine": 49,
+          "tokens": 59
+        },
+        {
+          "name": "PsvRuptureDiscRequiredError",
+          "kind": "class",
+          "startLine": 50,
+          "endLine": 55,
+          "tokens": 40
+        },
+        {
+          "name": "PsvScenarioApplicabilityError",
+          "kind": "class",
+          "startLine": 56,
+          "endLine": 61,
+          "tokens": 38
+        },
+        {
+          "name": "_validate_positive",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 69,
+          "tokens": 68
+        },
+        {
+          "name": "_validate_non_negative",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 77,
+          "tokens": 69
+        },
+        {
+          "name": "_resolve_liquid_density",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 98,
+          "tokens": 214
+        },
+        {
+          "name": "_volume_from_mass",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 111,
+          "tokens": 75
+        },
+        {
+          "name": "_check_two_thirds_criterion",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 138,
+          "tokens": 280
+        },
+        {
+          "name": "ClosedValveInput",
+          "kind": "class",
+          "startLine": 139,
+          "endLine": 149,
+          "tokens": 110
+        },
+        {
+          "name": "calc_closed_valve_case",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 197,
+          "tokens": 524
+        },
+        {
+          "name": "MaxVaporFlowInput",
+          "kind": "class",
+          "startLine": 198,
+          "endLine": 202,
+          "tokens": 30
+        },
+        {
+          "name": "_calc_max_vapor_flow",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 214,
+          "tokens": 102
+        },
+        {
+          "name": "calc_cooling_failure_case",
+          "kind": "fn",
+          "startLine": 215,
+          "endLine": 219,
+          "tokens": 50
+        },
+        {
+          "name": "calc_non_condensable_case",
+          "kind": "fn",
+          "startLine": 220,
+          "endLine": 230,
+          "tokens": 105
+        },
+        {
+          "name": "PowerFailureInput",
+          "kind": "class",
+          "startLine": 231,
+          "endLine": 237,
+          "tokens": 64
+        },
+        {
+          "name": "calc_power_failure_case",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 262,
+          "tokens": 252
+        },
+        {
+          "name": "CvFailureInput",
+          "kind": "class",
+          "startLine": 263,
+          "endLine": 282,
+          "tokens": 195
+        },
+        {
+          "name": "calc_cv_failure_case",
+          "kind": "fn",
+          "startLine": 283,
+          "endLine": 366,
+          "tokens": 1001
+        },
+        {
+          "name": "ExcessiveHeatInput",
+          "kind": "class",
+          "startLine": 367,
+          "endLine": 377,
+          "tokens": 113
+        },
+        {
+          "name": "calc_excessive_heat_input_case",
+          "kind": "fn",
+          "startLine": 378,
+          "endLine": 428,
+          "tokens": 556
+        },
+        {
+          "name": "TubeRuptureInput",
+          "kind": "class",
+          "startLine": 429,
+          "endLine": 447,
+          "tokens": 204
+        },
+        {
+          "name": "_cap_by_high_side_flow",
+          "kind": "fn",
+          "startLine": 448,
+          "endLine": 459,
+          "tokens": 116
+        },
+        {
+          "name": "_calc_tube_rupture_liquid",
+          "kind": "fn",
+          "startLine": 460,
+          "endLine": 500,
+          "tokens": 454
+        },
+        {
+          "name": "_calc_tube_rupture_gas",
+          "kind": "fn",
+          "startLine": 501,
+          "endLine": 565,
+          "tokens": 700
+        },
+        {
+          "name": "calc_tube_rupture_case",
+          "kind": "fn",
+          "startLine": 566,
+          "endLine": 583,
+          "tokens": 193
+        },
+        {
+          "name": "calc_volatile_ingress_case",
+          "kind": "fn",
+          "startLine": 584,
+          "endLine": 591,
+          "tokens": 62
+        },
+        {
+          "name": "ReactionRunawayInput",
+          "kind": "class",
+          "startLine": 592,
+          "endLine": 598,
+          "tokens": 60
+        },
+        {
+          "name": "calc_reaction_runaway_case",
+          "kind": "fn",
+          "startLine": 599,
+          "endLine": 639,
+          "tokens": 365
+        }
+      ]
+    },
+    "pcs-backend/tests/services/psv/test_hg20570_cases.py": {
+      "description": "HG/T 20570.2-95 §7 事故工况泄放量公式单元测试。",
+      "tokens": 3242,
+      "hash": "7ea26addd056cb2f",
+      "size": 11417,
+      "mtimeMs": 1798259571552.4353,
+      "updatedAt": "2026-12-26T04:32:51.608Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_closed_valve_outlet_closed_takes_max_normal_flow",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 43,
+          "tokens": 111
+        },
+        {
+          "name": "test_closed_valve_both_emergency_closed_uses_thermal_expansion",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 62,
+          "tokens": 200
+        },
+        {
+          "name": "test_cooling_failure_and_non_condensable_take_max_vapor_flow",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 73,
+          "tokens": 128
+        },
+        {
+          "name": "test_power_failure_pump_stop_and_air_cooler_factor",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 91,
+          "tokens": 171
+        },
+        {
+          "name": "test_cv_failure_outlet_closed_takes_max_normal_flow",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 99,
+          "tokens": 82
+        },
+        {
+          "name": "test_cv_failure_gas_formula_eq_7_0_5",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 119,
+          "tokens": 211
+        },
+        {
+          "name": "test_cv_failure_gas_rejects_when_two_thirds_criterion_fails",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 136,
+          "tokens": 168
+        },
+        {
+          "name": "test_cv_failure_liquid_full_open_plus_margin_minus_normal_flow",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 153,
+          "tokens": 186
+        },
+        {
+          "name": "test_cv_failure_liquid_flashing_warning",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 168,
+          "tokens": 111
+        },
+        {
+          "name": "test_excessive_heat_input_vaporization_and_liquid_expansion",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 194,
+          "tokens": 253
+        },
+        {
+          "name": "test_tube_rupture_liquid_formula_and_cap",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 226,
+          "tokens": 300
+        },
+        {
+          "name": "test_tube_rupture_liquid_flashing_warning",
+          "kind": "fn",
+          "startLine": 227,
+          "endLine": 247,
+          "tokens": 176
+        },
+        {
+          "name": "test_tube_rupture_gas_critical_and_subcritical",
+          "kind": "fn",
+          "startLine": 248,
+          "endLine": 286,
+          "tokens": 399
+        },
+        {
+          "name": "test_tube_rupture_rejects_when_two_thirds_criterion_fails",
+          "kind": "fn",
+          "startLine": 287,
+          "endLine": 301,
+          "tokens": 141
+        },
+        {
+          "name": "test_volatile_ingress_requires_rupture_disc",
+          "kind": "fn",
+          "startLine": 302,
+          "endLine": 308,
+          "tokens": 69
+        },
+        {
+          "name": "test_reaction_runaway_requires_rupture_disc_unless_approved_kinetics",
+          "kind": "fn",
+          "startLine": 309,
+          "endLine": 341,
+          "tokens": 329
+        }
+      ]
+    },
+    "pcs-backend/app/services/psv/valve_selection_rules.py": {
+      "description": "安全阀选型规则校验 / 选型建议（HG/T 20570.2 资料 3.1–3.8）。",
+      "tokens": 3146,
+      "hash": "c70f014d3672a9b3",
+      "size": 13001,
+      "mtimeMs": 1798282595262.292,
+      "updatedAt": "2026-12-26T10:56:35.320Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_attr",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 48,
+          "tokens": 61
+        },
+        {
+          "name": "_has_keyword",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 55,
+          "tokens": 53
+        },
+        {
+          "name": "_rec",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 97,
+          "tokens": 403
+        },
+        {
+          "name": "evaluate_selection_rules",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 339,
+          "tokens": 2377
+        }
+      ]
+    },
+    "pcs-backend/app/services/psv/valve_selection_types.py": {
+      "description": "SUP-P5-PSV-002 V1.14 §3.2 类型定义 + ValidatedParams 容器。",
+      "tokens": 2462,
+      "hash": "4ae1883cf97d05a3",
+      "size": 9957,
+      "mtimeMs": 1798282033580.1853,
+      "updatedAt": "2026-12-26T10:47:13.641Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ValidatedParams",
+          "kind": "class",
+          "startLine": 196,
+          "endLine": 261,
+          "tokens": 599
+        }
+      ]
+    },
+    "pcs-backend/app/services/psv/valve_validation.py": {
+      "description": "SUP-P5-PSV-002 V1.14 §4.2 validate_valve_params（G7-G25 全拦截/警告）。",
+      "tokens": 3739,
+      "hash": "52e7a898b210b2ec",
+      "size": 14364,
+      "mtimeMs": 1798282035608.1526,
+      "updatedAt": "2026-12-26T10:47:15.667Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_attr",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 81,
+          "tokens": 126
+        },
+        {
+          "name": "validate_valve_params",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 329,
+          "tokens": 2915
+        }
+      ]
+    },
+    "pcs-backend/tests/services/psv/test_valve_selection_rules.py": {
+      "description": "HG/T 20570.2 资料 3.1–3.8 选型规则建议 / 校验测试。",
+      "tokens": 1996,
+      "hash": "c512105f78049842",
+      "size": 7058,
+      "mtimeMs": 1798282122557.7573,
+      "updatedAt": "2026-12-26T10:48:42.610Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_base_req",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 34,
+          "tokens": 231
+        },
+        {
+          "name": "_rec_by_id",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 38,
+          "tokens": 34
+        },
+        {
+          "name": "test_31_gas_micro_lift_warns",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 50,
+          "tokens": 110
+        },
+        {
+          "name": "test_31_gas_without_lift_type_suggests_full_lift",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 58,
+          "tokens": 85
+        },
+        {
+          "name": "test_32_liquid_accepts_micro_or_full_lift",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 67,
+          "tokens": 74
+        },
+        {
+          "name": "test_33_vapor_or_air_suggests_lever_without_warning",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 84,
+          "tokens": 166
+        },
+        {
+          "name": "test_34_high_pressure_high_temp_gas_requires_radiator",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 101,
+          "tokens": 150
+        },
+        {
+          "name": "test_34_not_applicable_at_threshold_or_liquid",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 114,
+          "tokens": 110
+        },
+        {
+          "name": "test_35_bonnet_mismatch_warns",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 125,
+          "tokens": 104
+        },
+        {
+          "name": "test_35_bonnet_match_satisfied",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 135,
+          "tokens": 96
+        },
+        {
+          "name": "test_36_hazardous_media_requires_bellows",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 147,
+          "tokens": 119
+        },
+        {
+          "name": "test_36_hazard_service_note_trigger_and_satisfied",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 160,
+          "tokens": 106
+        },
+        {
+          "name": "test_37_high_back_pressure_requires_balanced_or_pilot",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 172,
+          "tokens": 124
+        },
+        {
+          "name": "test_38_important_service_suggests_backup_and_warns_when_missing",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 187,
+          "tokens": 134
+        },
+        {
+          "name": "test_38_hazardous_suggests_upstream_rupture_disc",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 196,
+          "tokens": 88
+        },
+        {
+          "name": "test_validate_valve_params_surfaces_selection_recommendations_and_warnings",
+          "kind": "fn",
+          "startLine": 197,
+          "endLine": 220,
+          "tokens": 203
+        }
+      ]
+    },
+    "pcs-frontend/src/types/psv.ts": {
+      "description": "PSV 模块类型（P5-3 frontend / Task 1）。",
+      "tokens": 5152,
+      "hash": "3a150ec4d1a81cfc",
+      "size": 20533,
+      "mtimeMs": 1798282174641.9258,
+      "updatedAt": "2026-12-26T10:49:34.697Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PsvSelectionRecommendation",
+          "kind": "section",
+          "startLine": 92,
+          "endLine": 141,
+          "tokens": 503
+        },
+        {
+          "name": "FormulaRef",
+          "kind": "section",
+          "startLine": 142,
+          "endLine": 151,
+          "tokens": 80
+        },
+        {
+          "name": "ScenarioParamsBase",
+          "kind": "section",
+          "startLine": 152,
+          "endLine": 156,
+          "tokens": 40
+        },
+        {
+          "name": "FireScenarioParams",
+          "kind": "section",
+          "startLine": 157,
+          "endLine": 176,
+          "tokens": 190
+        },
+        {
+          "name": "ThermalExpansionScenarioParams",
+          "kind": "section",
+          "startLine": 177,
+          "endLine": 186,
+          "tokens": 85
+        },
+        {
+          "name": "ClosedValveScenarioParams",
+          "kind": "section",
+          "startLine": 187,
+          "endLine": 198,
+          "tokens": 102
+        },
+        {
+          "name": "CoolingFailureScenarioParams",
+          "kind": "section",
+          "startLine": 199,
+          "endLine": 204,
+          "tokens": 48
+        },
+        {
+          "name": "PowerFailureScenarioParams",
+          "kind": "section",
+          "startLine": 205,
+          "endLine": 212,
+          "tokens": 72
+        },
+        {
+          "name": "NonCondensableScenarioParams",
+          "kind": "section",
+          "startLine": 213,
+          "endLine": 218,
+          "tokens": 48
+        },
+        {
+          "name": "CvFailureScenarioParams",
+          "kind": "section",
+          "startLine": 219,
+          "endLine": 237,
+          "tokens": 158
+        },
+        {
+          "name": "ExcessiveHeatInputScenarioParams",
+          "kind": "section",
+          "startLine": 238,
+          "endLine": 250,
+          "tokens": 122
+        },
+        {
+          "name": "VolatileIngressScenarioParams",
+          "kind": "section",
+          "startLine": 251,
+          "endLine": 255,
+          "tokens": 41
+        },
+        {
+          "name": "TubeRuptureScenarioParams",
+          "kind": "section",
+          "startLine": 256,
+          "endLine": 276,
+          "tokens": 176
+        },
+        {
+          "name": "ReactionRunawayScenarioParams",
+          "kind": "section",
+          "startLine": 277,
+          "endLine": 302,
+          "tokens": 260
+        },
+        {
+          "name": "SizingParams",
+          "kind": "section",
+          "startLine": 303,
+          "endLine": 325,
+          "tokens": 214
+        },
+        {
+          "name": "PsvCalculateRequest",
+          "kind": "section",
+          "startLine": 326,
+          "endLine": 377,
+          "tokens": 567
+        },
+        {
+          "name": "PsvAggregateResult",
+          "kind": "section",
+          "startLine": 378,
+          "endLine": 386,
+          "tokens": 81
+        },
+        {
+          "name": "PsvReliefAreaResult",
+          "kind": "section",
+          "startLine": 387,
+          "endLine": 398,
+          "tokens": 90
+        },
+        {
+          "name": "PsvOrificeResult",
+          "kind": "section",
+          "startLine": 399,
+          "endLine": 410,
+          "tokens": 80
+        },
+        {
+          "name": "PsvLineSection",
+          "kind": "section",
+          "startLine": 411,
+          "endLine": 436,
+          "tokens": 212
+        },
+        {
+          "name": "PsvLinePressureDropParams",
+          "kind": "section",
+          "startLine": 437,
+          "endLine": 445,
+          "tokens": 62
+        },
+        {
+          "name": "PsvLinePressureDrop",
+          "kind": "section",
+          "startLine": 446,
+          "endLine": 457,
+          "tokens": 85
+        },
+        {
+          "name": "PsvReliefCaseResult",
+          "kind": "section",
+          "startLine": 458,
+          "endLine": 465,
+          "tokens": 61
+        },
+        {
+          "name": "PsvResultBody",
+          "kind": "section",
+          "startLine": 466,
+          "endLine": 511,
+          "tokens": 440
+        },
+        {
+          "name": "PsvCalculateResultResponse",
+          "kind": "section",
+          "startLine": 512,
+          "endLine": 516,
+          "tokens": 49
+        },
+        {
+          "name": "PsvCalculateResponse",
+          "kind": "section",
+          "startLine": 517,
+          "endLine": 532,
+          "tokens": 176
+        },
+        {
+          "name": "PsvStandardProfile",
+          "kind": "section",
+          "startLine": 533,
+          "endLine": 549,
+          "tokens": 141
+        },
+        {
+          "name": "UpsertPsvStandardProfileRequest",
+          "kind": "section",
+          "startLine": 550,
+          "endLine": 555,
+          "tokens": 60
+        }
+      ]
+    },
+    "spec/SUP-P5-PSV-002 PSV 安全阀选型.md": {
+      "description": "V1.15：资料 3.1–3.8 选型属性",
+      "tokens": 10153,
+      "hash": "56b7b5200ab93972",
+      "size": 56516,
+      "mtimeMs": 1798282456184.4727,
+      "updatedAt": "2026-12-26T10:54:16.240Z",
+      "source": "hook"
+    },
+    "spec/SUP-P5-PSV-001 PSV 多标准.md": {
+      "description": "",
+      "tokens": 14093,
+      "hash": "3ddfa2a363ce33c7",
+      "size": 81642,
+      "mtimeMs": 1798282531477.2908,
+      "updatedAt": "2026-12-26T10:55:31.536Z",
+      "source": "hook"
+    },
+    "spec/PCS-DICT-009.md": {
+      "description": "Declares enum",
+      "tokens": 3798,
+      "hash": "04d1b0a37477f416",
+      "size": 19257,
+      "mtimeMs": 1798282540106.1555,
+      "updatedAt": "2026-12-26T10:55:40.166Z",
+      "source": "hook"
     }
   }
 }

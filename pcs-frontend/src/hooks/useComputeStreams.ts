@@ -14,6 +14,8 @@ export interface ComputeStreamLite {
   press?: number | null;
   mass_flow?: number | null;
   actual_vol_flow?: number | null;
+  std_gas_flow?: number | null;
+  volumetric_flow?: number | null;
   molecular_weight?: number | null;
   vapor_mw?: number | null;
   vapor_z?: number | null;
@@ -25,6 +27,10 @@ export interface ComputeStreamLite {
   liquid_mass_rate?: number | null;
   liquid_actual_m3hr?: number | null;
   vapor_pressure?: number | null;
+  tvp?: number | null;
+  specific_gravity?: number | null;
+  critical_press?: number | null;
+  vapor_normal_m3hr?: number | null;
   vapor_fraction?: number | null;
   liquid_fraction?: number | null;
   is_mixed_phase?: boolean | null;
@@ -66,6 +72,8 @@ export function useComputeStreams(
               press: s.press,
               mass_flow: s.mass_flow,
               actual_vol_flow: s.actual_vol_flow,
+              std_gas_flow: s.std_gas_flow,
+              volumetric_flow: s.volumetric_flow,
               molecular_weight: s.molecular_weight,
               vapor_mw: s.vapor_mw,
               vapor_z: s.vapor_z,
@@ -77,6 +85,10 @@ export function useComputeStreams(
               liquid_mass_rate: s.liquid_mass_rate,
               liquid_actual_m3hr: s.liquid_actual_m3hr,
               vapor_pressure: s.tvp ?? null,
+              tvp: s.tvp ?? null,
+              specific_gravity: s.specific_gravity,
+              critical_press: s.critical_press,
+              vapor_normal_m3hr: s.vapor_normal_m3hr,
               vapor_fraction: s.vapor_fraction,
               liquid_fraction: s.liquid_fraction,
               is_mixed_phase: s.is_mixed_phase,

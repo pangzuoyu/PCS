@@ -10941,6 +10941,45 @@
       "fix_commit": "8cc05aac",
       "occurrences": 1,
       "last_seen": "2026-12-26"
+    },
+    {
+      "id": "bug-2419",
+      "timestamp": "2026-12-26T10:43:02+08:00",
+      "error_message": "控制阀计算输入重复：已选物流仍要求手输相态/温度/压力/压差/流量/SG/蒸汽压/Pc/M/Z",
+      "file": "pcs-frontend/src/pages/cv/CvComputePage.tsx + pcs-frontend/src/hooks/useComputeStreams.ts",
+      "root_cause": "Cv 页自行 streamApi.list 且只取 3 字段，未使用统一 useComputeStreams 的物流物性；压差同时要求手输 P1/P2 与 dP",
+      "fix": "接入 useComputeStreams 并按 resolveStreamPhase 自动派生相态、T1、P1(MPaG→绝压Pa)、流量、SG、Pv(psi→Pa)、Pc、M、Z 并禁用；dP 由 P1−P2 自动计算只读；增加 P2<P1 校验；更新契约测试允许统一 hook 路径",
+      "tags": [
+        "cv",
+        "input-ux",
+        "stream-prefill",
+        "frontend"
+      ],
+      "related_bugs": [
+        "bug-2418"
+      ],
+      "fix_commit": "uncommitted",
+      "occurrences": 1,
+      "last_seen": "2026-12-26"
+    },
+    {
+      "id": "bug-2420",
+      "timestamp": "2026-12-26T10:43:02+08:00",
+      "error_message": "PSV 页面：内置工况仍必填所需泄放量 W；h_fg/ρ_L/β 未说明是否物流自动带出及是否必填；体膨胀系数缺字",
+      "file": "pcs-frontend/src/pages/psv/PsvComputePage.tsx",
+      "root_cause": "W 字段始终渲染且 required，虽仅通用工况使用；h_fg/β 不在 Stream 响应字段中需手输但无说明；β 标签漏“积”字；液相密度标签未注明仅液相",
+      "fix": "W 仅在选中通用工况时渲染并必填，内置工况显示自动计算提示；h_fg/体积膨胀系数/液体密度补充 required 与来源说明（液相密度可自动取自物流并禁用），修正“体积膨胀系数”标签",
+      "tags": [
+        "psv",
+        "input-ux",
+        "frontend"
+      ],
+      "related_bugs": [
+        "bug-2418"
+      ],
+      "fix_commit": "uncommitted",
+      "occurrences": 1,
+      "last_seen": "2026-12-26"
     }
   ]
 }

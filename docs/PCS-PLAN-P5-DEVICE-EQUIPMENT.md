@@ -268,6 +268,8 @@
 
 #### Task 13: P5-3-1 PSV 火灾工况（API 521）
 
+> ⚠️ 2026-12-26 实现对齐：本 Task 13/14 文档中的旧公式常数（如 `63,600 × A^0.82`、`§5.15.2.2.1`）已被现行实现取代。现行实现：`relief_scenario` 支持 11 工况，FIRE 按 API 521 7th §4.4.13.2.4.2 Eq.7/8 或 GB/T 150.1 / HG/T 20570.2-95 §7.0.10；THERMAL_EXPANSION 按 API 521 §4.4.12 Eq.2 / HG §7.0.1；其余工况按 HG/T 20570.2-95 §7.0.1–§7.0.9（`VOLATILE_INGRESS` 与未满足例外条件的 `REACTION_RUNAWAY` 返回 422 `PSV_RUPTURE_DISC_REQUIRED`，未定义工况 422 `PSV_PROFILE_INSUFFICIENT`）。火灾超压统一 21%；面积与喉径按 API 520 7th 或 HG/T 20570.2-95 §8.0.3；选型规则 3.1–3.8 按 SUP-P5-PSV-002 V1.15 落为请求字段与 `selection_recommendations`（不新增 DB 列）。
+
 **Files**:
 - Create: `app/services/psv/fire_case_service.py`
 - Create: `tests/services/psv/test_fire_case.py`

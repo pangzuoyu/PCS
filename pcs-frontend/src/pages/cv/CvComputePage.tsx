@@ -12,7 +12,7 @@
  * 页面模式与 VesselComputePage 同源：PageHeader + 输入 Card + 结果 Card +
  * streamApi 自取物流列表 + extractPcsError envelope 解析。
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,
@@ -32,10 +32,14 @@ import {
 import { PageHeader } from '../../components/common/PageHeader';
 import { cvApi } from '../../api/cv';
 import { recordActionsApi } from '../../api/recordActions';
-import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
-import { isCalcSelectableStreamStatus } from '../../types/stream';
+import {
+  computeStreamLabel,
+  useComputeStreams,
+  type ComputeStreamLite,
+} from '../../hooks/useComputeStreams';
+import { isCalcSelectableStreamStatus, resolveStreamPhase } from '../../types/stream';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type {
   CvCalculateRequest,
@@ -63,23 +67,11 @@ function coerceNum(v: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-interface StreamLite {
-  stream_id: string;
-  /**
-   * 物流号（契约里叫「**管段物流号**」= `stream_name`）。
-   *
-   * ⚠️ 此前这里是 `tag_number` —— **契约里根本没有那个字段**
-   * ⇒ ⇒ ⇒ 标签**恒为 `undefined`** ⇒ ⇒ ⇒ TODO-109 改成 `stream_name`。
-   */
-  stream_name: string;
-  sign_status?: string | null;
-}
-
 interface Props {
   /**可选：测试注入；未注入则走 cvApi。*/
   onCalculate?: (req: CvCalculateRequest) => CvCalculateResultResponse | undefined;
   /**可选：测试注入物流列表；未注入则走 streamApi。*/
-  streams?: StreamLite[];
+  streams?: ComputeStreamLite[];
 }
 
 const PHASE_OPTIONS: { value: CvFluidPhase; label: string }[] = [
@@ -88,28 +80,42 @@ const PHASE_OPTIONS: { value: CvFluidPhase; label: string }[] = [
   { value: 'TWO_PHASE', label: '两相流 TWO_PHASE' },
 ];
 
+/** 外部物流压力为 MPaG，Cv 引擎要绝压 Pa。 */
+const ATM_MPA = 0.101325;
+/** Stream.tvp 契约单位为 psi，Cv 引擎要 Pa。 */
+const PSI_TO_PA = 6894.757293168;
+
+function positive(v: number | null | undefined): number | null {
+  return v != null && Number.isFinite(v) && v > 0 ? v : null;
+}
+
 function NumberField({
   label,
   testId,
   value,
   step = 1,
   min,
-  onChange,
+  disabled = false,
+  extra,
+  onChange = () => undefined,
 }: {
   label: string;
   testId: string;
   value: number;
   step?: number;
   min?: number;
-  onChange: (v: number) => void;
+  disabled?: boolean;
+  extra?: string;
+  onChange?: (v: number) => void;
 }): JSX.Element {
   return (
-    <Form.Item label={label} style={{ marginBottom: 8 }}>
+    <Form.Item label={label} extra={extra} style={{ marginBottom: 8 }}>
       <InputNumber
         data-testid={testId}
         value={value}
         step={step}
         min={min}
+        disabled={disabled}
         style={{ width: '100%' }}
         onChange={(v) => onChange(v ?? 0)}
       />
@@ -123,8 +129,7 @@ function BoolTag({ value, label }: { value: boolean; label: string }): JSX.Eleme
 
 export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsProp }: Props): JSX.Element {
   const [streamId, setStreamId] = useState<string | undefined>();
-  const [fetchedStreams, setFetchedStreams] = useState<StreamLite[] | null>(null);
-  const [phase, setPhase] = useState<CvFluidPhase>('LIQUID');
+  const [manualPhase, setManualPhase] = useState<CvFluidPhase>('LIQUID');
 
   const [qM3h, setQM3h] = useState(10);
   // ⚠️ **标况体积流量**（TODO-274 · 清理计划 §1.4）—— **GAS / TWO_PHASE 路径必填**
@@ -137,7 +142,6 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
 
   // LIQUID 分支
   const [sg, setSg] = useState(0.8);
-  const [dpBar, setDpBar] = useState(2);
   const [pvPa, setPvPa] = useState(2500);
   const [pcPa, setPcPa] = useState(22048320);
   const [fl, setFl] = useState(0.9);
@@ -146,7 +150,6 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
   const [m, setM] = useState(16.04);
   const [z, setZ] = useState(0.95);
   const [gamma, setGamma] = useState(1.3);
-  const [dpPa, setDpPa] = useState(200000);
   const [xT, setXT] = useState(0.7);
 
   const [result, setResult] = useState<CvCalculateResultResponse | null>(null);
@@ -165,42 +168,76 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
   // ⚠️ **项目 / 工作区作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ 真值，不是占位 id
   const { projectId, workspaceId, error: scopeError } = useProjectScope();
 
-  useEffect(() => {
-    if (streamsProp !== undefined) return;
-    // ⚠️ **拿不到作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
-    if (!projectId) return;
-    let cancelled = false;
-    const load = () =>
-      streamApi
-        .list(projectId)
-        .then((list) => {
-          if (cancelled) return;
-          setFetchedStreams(
-            list.map((s) => ({
-              stream_id: s.stream_id,
-              stream_name: s.stream_name,
-              sign_status: s.sign_status,
-            })),
-          );
-        })
-        .catch(() => {
-          if (!cancelled) setFetchedStreams([]);
-        });
-    void load();
-    // 轮询以感知 DRAFT → CHECKED，联动自动重算
-    const timer = window.setInterval(() => void load(), 5000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-  }, [streamsProp, projectId]);
-
-  const streams = streamsProp ?? fetchedStreams ?? [];
+  const streams = useComputeStreams(streamsProp);
   const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
+  const selectedStream = streams.find((s) => s.stream_id === streamId);
+
+  // 相态、温度、压力与物性优先取自所选物流，避免重复输入。
+  const resolvedStreamPhase = selectedStream ? resolveStreamPhase(selectedStream) : null;
+  const streamPhase: CvFluidPhase | null =
+    resolvedStreamPhase === 'LIQUID'
+      ? 'LIQUID'
+      : resolvedStreamPhase === 'VAPOR'
+        ? 'GAS'
+        : resolvedStreamPhase === 'MIXED'
+          ? 'TWO_PHASE'
+          : null;
+  const phase = streamPhase ?? manualPhase;
+
+  const streamTempK =
+    selectedStream?.temp != null ? selectedStream.temp + 273.15 : null;
+  const streamP1Pa =
+    selectedStream?.press != null
+      ? (selectedStream.press + ATM_MPA) * 1.0e6
+      : null;
+  const streamPvRaw = selectedStream?.tvp ?? selectedStream?.vapor_pressure;
+  const streamPvPa = streamPvRaw != null ? streamPvRaw * PSI_TO_PA : null;
+  const streamPcPa = positive(selectedStream?.critical_press);
+  const streamSg =
+    positive(selectedStream?.liquid_density) != null
+      ? positive(selectedStream?.liquid_density)! / 1000
+      : positive(selectedStream?.specific_gravity);
+  const streamLiquidQ =
+    positive(selectedStream?.liquid_actual_m3hr) ??
+    positive(selectedStream?.actual_vol_flow) ??
+    (positive(selectedStream?.liquid_mass_rate) != null &&
+    positive(selectedStream?.liquid_density) != null
+      ? positive(selectedStream?.liquid_mass_rate)! /
+        positive(selectedStream?.liquid_density)!
+      : null) ??
+    (positive(selectedStream?.mass_flow) != null &&
+    positive(selectedStream?.liquid_density) != null
+      ? positive(selectedStream?.mass_flow)! /
+        positive(selectedStream?.liquid_density)!
+      : null);
+  const streamGasQ =
+    positive(selectedStream?.vapor_normal_m3hr) ??
+    positive(selectedStream?.std_gas_flow) ??
+    positive(selectedStream?.volumetric_flow);
+  const streamM =
+    positive(selectedStream?.molecular_weight) ??
+    positive(selectedStream?.vapor_mw);
+  const streamZ = positive(selectedStream?.vapor_z);
+
+  const effectiveQ =
+    phase === 'LIQUID' ? (streamLiquidQ ?? qM3h) : (streamGasQ ?? qNm3h);
+  const effectiveP1 = streamP1Pa ?? p1Pa;
+  const effectiveT1 = streamTempK ?? t1K;
+  const effectiveSg = streamSg ?? sg;
+  const effectivePv = streamPvPa ?? pvPa;
+  const effectivePc = streamPcPa ?? pcPa;
+  const effectiveM = streamM ?? m;
+  const effectiveZ = streamZ ?? z;
+  const dpPa = effectiveP1 - p2Pa;
+  const dpBar = dpPa / 1.0e5;
 
   const handleCalculate = async () => {
     if (!streamId) {
       setError('请选择源物流');
+      return;
+    }
+    if (dpPa <= 0) {
+      setError('阀后绝压 P2 必须小于阀前绝压 P1');
       return;
     }
     // ⚠️ **没有工作区作用域 ⇒ 不发请求**（后端 schema 只校验 UUID 不验存在 ⇒
@@ -220,16 +257,24 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
       fluid_phase: phase,
       // ⚠️ **两个流量各走各的相态**（TODO-274）⇒ ⇒ ⇒ 不该的那个**显式置 null**
       // ⇒ ⇒ ⇒（缺省与显式 null 同形 ⇒ 后端都当「没给」）。
-      Q_m3h: phase === 'LIQUID' ? qM3h : null,
-      Q_Nm3h: phase === 'LIQUID' ? null : qNm3h,
-      P1_pa: p1Pa,
+      Q_m3h: phase === 'LIQUID' ? effectiveQ : null,
+      Q_Nm3h: phase === 'LIQUID' ? null : effectiveQ,
+      P1_pa: effectiveP1,
       P2_pa: p2Pa,
-      T1_k: t1K,
+      T1_k: effectiveT1,
       source_stream_id: streamId,
       // ⚠️ **TWO_PHASE 与 GAS 同分支**（后端 `cv_engine` 的分流：非 LIQUID ⇒ 气相）
       // ⇒ ⇒ ⇒ 前端**必须**给气相字段 ⇒ ⇒ ⇒ 否则后端 422「缺少必填参数」。
       ...(phase === 'LIQUID'
-        ? { SG: sg, dP_bar: dpBar, Pv: pvPa, Pc: pcPa, FL: fl, FF: 0.96, xT: null }
+        ? {
+            SG: effectiveSg,
+            dP_bar: dpBar,
+            Pv: effectivePv,
+            Pc: effectivePc,
+            FL: fl,
+            FF: 0.96,
+            xT: null,
+          }
         : {
             SG: null,
             dP_bar: null,
@@ -237,8 +282,8 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
             Pc: null,
             FL: null,
             FF: null,
-            M: m,
-            Z: z,
+            M: effectiveM,
+            Z: effectiveZ,
             gamma,
             dP_pa: dpPa,
             xT,
@@ -388,36 +433,111 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   onChange={setStreamId}
                   options={calcStreams.map((s) => ({
                     value: s.stream_id,
-                    label: s.stream_name,
+                    label: computeStreamLabel(s),
                   }))}
                 />
               </Form.Item>
-              <Form.Item label="流体相态" required>
+              <Form.Item
+                label="流体相态"
+                required
+                extra={streamPhase ? '自动取自所选物流相态' : undefined}
+              >
                 <Select
                   data-testid="cv-phase-select"
                   value={phase}
-                  onChange={(v) => setPhase(v)}
+                  disabled={streamPhase != null}
+                  onChange={(v) => setManualPhase(v)}
                   options={PHASE_OPTIONS}
                 />
               </Form.Item>
               {phase === 'LIQUID' ? (
-                <NumberField label="体积流量 Q（m³/h）" testId="cv-q" value={qM3h} step={1} min={0} onChange={setQM3h} />
+                <NumberField
+                  label="体积流量 Q（m³/h）"
+                  testId="cv-q"
+                  value={effectiveQ}
+                  step={1}
+                  min={0}
+                  disabled={streamLiquidQ != null}
+                  extra={streamLiquidQ != null ? '自动取自所选物流' : undefined}
+                  onChange={setQM3h}
+                />
               ) : (
-                <NumberField label="标况体积流量 Q（N·m³/h）" testId="cv-q-nm3h" value={qNm3h} step={10} min={0} onChange={setQNm3h} />
+                <NumberField
+                  label="标况体积流量 Q（N·m³/h）"
+                  testId="cv-q-nm3h"
+                  value={effectiveQ}
+                  step={10}
+                  min={0}
+                  disabled={streamGasQ != null}
+                  extra={streamGasQ != null ? '自动取自所选物流' : undefined}
+                  onChange={setQNm3h}
+                />
               )}
-              <NumberField label="阀前绝压 P1（Pa）" testId="cv-p1" value={p1Pa} step={10000} min={0} onChange={setP1Pa} />
+              <NumberField
+                label="阀前绝压 P1（Pa）"
+                testId="cv-p1"
+                value={effectiveP1}
+                step={10000}
+                min={0}
+                disabled={streamP1Pa != null}
+                extra={streamP1Pa != null ? '自动取自所选物流（MPaG → 绝压 Pa）' : undefined}
+                onChange={setP1Pa}
+              />
               <NumberField label="阀后绝压 P2（Pa）" testId="cv-p2" value={p2Pa} step={10000} min={0} onChange={setP2Pa} />
-              <NumberField label="入口温度 T1（K）" testId="cv-t1" value={t1K} step={1} min={0} onChange={setT1K} />
+              <NumberField
+                label="入口温度 T1（K）"
+                testId="cv-t1"
+                value={effectiveT1}
+                step={1}
+                min={0}
+                disabled={streamTempK != null}
+                extra={streamTempK != null ? '自动取自所选物流' : undefined}
+                onChange={setT1K}
+              />
 
               {phase === 'LIQUID' && (
                 <div data-testid="cv-liquid-fields">
                   <Typography.Title level={5} style={{ marginTop: 8 }}>
                     液相分支（LIQUID）
                   </Typography.Title>
-                  <NumberField label="相对密度 SG（ρ/1000）" testId="cv-sg" value={sg} step={0.05} min={0} onChange={setSg} />
-                  <NumberField label="压差 dP（bar）" testId="cv-dp-bar" value={dpBar} step={0.1} min={0} onChange={setDpBar} />
-                  <NumberField label="蒸汽压 Pv（Pa，阻塞判定）" testId="cv-pv" value={pvPa} step={100} min={0} onChange={setPvPa} />
-                  <NumberField label="临界压力 Pc（Pa，阻塞判定）" testId="cv-pc" value={pcPa} step={100000} min={0} onChange={setPcPa} />
+                  <NumberField
+                    label="相对密度 SG（ρ/1000）"
+                    testId="cv-sg"
+                    value={effectiveSg}
+                    step={0.05}
+                    min={0}
+                    disabled={streamSg != null}
+                    extra={streamSg != null ? '自动取自所选物流' : undefined}
+                    onChange={setSg}
+                  />
+                  <NumberField
+                    label="压差 dP（bar）"
+                    testId="cv-dp-bar"
+                    value={dpBar}
+                    step={0.1}
+                    disabled
+                    extra="自动由 P1 − P2 计算"
+                  />
+                  <NumberField
+                    label="蒸汽压 Pv（Pa，阻塞判定）"
+                    testId="cv-pv"
+                    value={effectivePv}
+                    step={100}
+                    min={0}
+                    disabled={streamPvPa != null}
+                    extra={streamPvPa != null ? '自动取自所选物流' : undefined}
+                    onChange={setPvPa}
+                  />
+                  <NumberField
+                    label="临界压力 Pc（Pa，阻塞判定）"
+                    testId="cv-pc"
+                    value={effectivePc}
+                    step={100000}
+                    min={0}
+                    disabled={streamPcPa != null}
+                    extra={streamPcPa != null ? '自动取自所选物流' : undefined}
+                    onChange={setPcPa}
+                  />
                   <NumberField label="FL 压力恢复系数（默认 0.9）" testId="cv-fl" value={fl} step={0.05} min={0} onChange={setFl} />
                 </div>
               )}
@@ -427,10 +547,35 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   <Typography.Title level={5} style={{ marginTop: 8 }}>
                     气相分支（GAS{phase === 'TWO_PHASE' ? ' · TWO_PHASE 按气相近似' : ''}）
                   </Typography.Title>
-                  <NumberField label="分子量 M（kg/kmol）" testId="cv-m" value={m} step={0.5} min={0} onChange={setM} />
-                  <NumberField label="压缩因子 Z" testId="cv-z" value={z} step={0.01} min={0} onChange={setZ} />
+                  <NumberField
+                    label="分子量 M（kg/kmol）"
+                    testId="cv-m"
+                    value={effectiveM}
+                    step={0.5}
+                    min={0}
+                    disabled={streamM != null}
+                    extra={streamM != null ? '自动取自所选物流' : undefined}
+                    onChange={setM}
+                  />
+                  <NumberField
+                    label="压缩因子 Z"
+                    testId="cv-z"
+                    value={effectiveZ}
+                    step={0.01}
+                    min={0}
+                    disabled={streamZ != null}
+                    extra={streamZ != null ? '自动取自所选物流' : undefined}
+                    onChange={setZ}
+                  />
                   <NumberField label="绝热指数 γ（Cp/Cv）" testId="cv-gamma" value={gamma} step={0.05} min={0} onChange={setGamma} />
-                  <NumberField label="压差 dP（Pa）" testId="cv-dp-pa" value={dpPa} step={10000} min={0} onChange={setDpPa} />
+                  <NumberField
+                    label="压差 dP（Pa）"
+                    testId="cv-dp-pa"
+                    value={dpPa}
+                    step={10000}
+                    disabled
+                    extra="自动由 P1 − P2 计算"
+                  />
                   <NumberField label="临界压差比 xT（典型 0.4~0.8）" testId="cv-xt" value={xT} step={0.05} min={0} onChange={setXT} />
                 </div>
               )}

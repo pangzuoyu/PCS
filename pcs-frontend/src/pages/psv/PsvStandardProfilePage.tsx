@@ -333,7 +333,7 @@ function EditDrawer({ open, current, onClose, onSubmit }: EditDrawerProps): JSX.
           profile_code: current?.profile_code ?? 'API',
           fire_case_standard: 'API_521',
           fire_case_version: '7th',
-          fire_case_clause: '§5.15.2.2.1',
+          fire_case_clause: '§4.4.13.2.4.2 Eq.7/8',
           relief_area_standard: 'API_520',
           relief_area_version: '7th',
           relief_area_clause: '§5.6.3',

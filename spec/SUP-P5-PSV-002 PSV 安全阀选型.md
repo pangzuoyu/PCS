@@ -1,14 +1,19 @@
 增补 SPEC：PSV 安全阀选型
 Spec 编号：SUP-P5-PSV-002
-版本：V1.14（V1.13 经第十二次评审后关闭 P2 问题）
-日期：2026-09-17
-状态：accepted（P5 架构评审委员会第十二次评审通过）
+版本：V1.15（V1.14 + 2026-12-26 选型规则与超压对齐修订）
+日期：2026-12-26
+状态：accepted（V1.14 经第十二次评审通过；V1.15 为实现对齐补丁）
 父 Spec：spec/工艺专用综合计算软件需求规格说明书 Web版 P5.md V1.3 §3.2.3
-上游 Spec：SUP-P5-PSV-001 V1.0（PSV 多标准引擎，已批准）
+上游 Spec：SUP-P5-PSV-001 V1.6（PSV 多标准引擎，已批准）
 关联 ADR：ADR-0028（PSV 多标准引擎）决策 8 / 决策 9
 关联计划：P5 计划 Task 17（API 526 选型）/ Task 18（PSV API + persist）
 TODOS 关联：TODO-PSV-SELECT-001
 评审归档：docs/adr/signatures/0028-psv-select-acceptance.md
+
+V1.15 相对 V1.14（2026-12-26）：
+- 超压选项统一为 10% / 21%；火灾工况（FIRE）前端自动按 21% 提交（API 520 §5.3.1 / API 521 火灾超压），移除 16% 选项（Kb 曲线的 16% 插值点仍保留，不删除历史数据）。
+- 落地 HG/T 20570.2-95 资料「安全阀选型」3.1–3.8：新增 8 个请求字段（开启型式、扳手、散热片、阀帽型式、允许泄漏至大气、危险介质、重要场合、备用阀），由 `evaluate_selection_rules()` 输出结构化 `selection_recommendations` 与不匹配 warning；不满足必选规则记 warning，不抛 422。
+- 新增字段不加数据库列：计算响应与 `out_result` JSON 透传 `lift_type` / `has_lever` / `has_radiator` / `bonnet_type` / `selection_recommendations`。
 
 §-1 前置声明：G 孔口争议的终结
 本 SPEC 的 G 孔口配置经 API STD 526 第五版 Table 5 原文核验确认：
@@ -141,6 +146,8 @@ ALTER TABLE psv_results ADD COLUMN pilot_temp_class VARCHAR(16);
 ALTER TABLE psv_results ADD COLUMN rupture_disc_kc FLOAT;
 ALTER TABLE psv_results ADD COLUMN rupture_disc_position VARCHAR(16);
 ALTER TABLE psv_results ADD COLUMN fire_protection BOOLEAN DEFAULT FALSE;
+
+注（V1.15）：3.1–3.8 选型属性与 `selection_recommendations` 为请求/响应计算字段，**不新增数据库列**；最终随结果写入 `PsvResult.out_result` JSON。老请求字段缺省时保持兼容（`None` / `False`）。
 3.2 新增枚举
 python
 PsvValveType = Literal["SPRING_LOADED", "BALANCED_BELLOWS", "PILOT_OPERATED", "RUPTURE_DISC"]
@@ -155,6 +162,9 @@ PsvMedium = Literal["GAS", "VAPOR", "LIQUID", "TWO_PHASE"]
 PsvPilotTempClass = Literal["GENERAL", "HIGH_TEMP", "CRYOGENIC"]
 PsvRuptureDiscPosition = Literal["UPSTREAM", "DOWNSTREAM", "NONE"]
 PsvFlangeClass = Literal["150#", "300#", "600#", "900#", "1500#", "2500#"]
+# V1.15：资料 3.1–3.8 选型属性
+PsvLiftType = Literal["FULL_LIFT", "MICRO_LIFT"]
+PsvBonnetType = Literal["OPEN", "CLOSED"]
 
 # Kb 来源标识（"none" = 标准定义 1.0；"mixed:{mfr1}+{mfr2}" = 多厂商混用）
 PsvKbSource = Literal[
@@ -451,6 +461,15 @@ class PsvCalculateRequest(BaseModel):
     rupture_disc_position: PsvRuptureDiscPosition = "NONE"
     fire_protection: bool = False
     service_note: str | None = None
+    # V1.15：HG/T 20570.2-95 资料 3.1–3.8 选型属性（全部可选，老请求兼容）
+    lift_type: PsvLiftType | None = None
+    has_lever: bool | None = None
+    has_radiator: bool | None = None
+    bonnet_type: PsvBonnetType | None = None
+    leak_to_atmosphere_allowed: bool | None = None
+    media_hazardous: bool = False
+    important_service: bool = False
+    backup_valve_installed: bool | None = None
 4.2 阀型-参数一致性校验
 python
 def validate_valve_params(req: PsvCalculateRequest) -> ValidatedParams:
@@ -545,10 +564,15 @@ def validate_valve_params(req: PsvCalculateRequest) -> ValidatedParams:
     # 爆破膜组合修正（ASME UG-127：Kc = 0.90）
     kc = {"UPSTREAM": 0.90, "DOWNSTREAM": 1.00}.get(req.rupture_disc_position)
 
+    # V1.15：HG/T 20570.2-95 资料 3.1–3.8 选型规则建议/校验
+    selection_recommendations, selection_warnings = evaluate_selection_rules(req)
+    warnings.extend(selection_warnings)
+
     return ValidatedParams(
         kb_source=kb_source,
         candidates=candidates,
         valve_brand=req.valve_brand,
+        selection_recommendations=selection_recommendations,
     )
 4.3 Kb 查表（V1.14：覆盖优先 + 保守优先 + 品牌优先 + "none" 语义）
 python
@@ -731,6 +755,46 @@ class PsvCalculateResponse(BaseModel):
     rupture_disc_kc: float | None
     orifice_result: OrificeResult
     warnings: list[str]
+    # V1.15：选型属性回显 + 资料 3.1–3.8 结构化建议
+    lift_type: PsvLiftType | None
+    has_lever: bool | None
+    has_radiator: bool | None
+    bonnet_type: PsvBonnetType | None
+    selection_recommendations: list[PsvSelectionRecommendation]
+
+class PsvSelectionRecommendation(BaseModel):
+    rule_id: str                    # "3.1" ~ "3.8"
+    title: str
+    applicable: bool
+    required: bool
+    satisfied: bool | None          # True 已满足 / False 冲突 / None 未填写或不适用
+    message: str
+    suggested_lift_type: PsvLiftType | None
+    suggested_has_lever: bool | None
+    suggested_has_radiator: bool | None
+    suggested_bonnet_type: PsvBonnetType | None
+    suggested_valve_type: PsvValveType | None
+    suggested_backup_valve: bool | None
+    suggested_rupture_disc_position: PsvRuptureDiscPosition | None
+
+4.7 HG/T 20570.2-95 资料「安全阀选型」3.1–3.8（V1.15）
+> 编号说明：本节 rule_id "3.1"–"3.8" 引用资料原文条目，不是本 SPEC §3.1–§3.9 的数据模型编号。
+
+实现：`app/services/psv/valve_selection_rules.py::evaluate_selection_rules(req)` 不抛 422；始终返回 8 条 recommendation（适用/不适用均返回），必选规则冲突时追加 warning。
+
+| rule_id | 资料原文条件 | 适用判定 | required | 建议字段 | 冲突行为 |
+|---|---|---|---|---|---|
+| 3.1 | 排放气体或蒸汽时选用全启式 | medium ∈ GAS/VAPOR | 是 | suggested_lift_type=FULL_LIFT | lift_type ≠ FULL_LIFT → warning |
+| 3.2 | 排放液体时选用全启式或微启式 | medium = LIQUID | 否 | suggested_lift_type=FULL_LIFT | 记录 satisfied，不告警 |
+| 3.3 | 排放水蒸气或空气时可选用带扳手 | medium = VAPOR 或 service_note 含空气/air | 否 | suggested_has_lever=true | 仅建议 |
+| 3.4 | 设定压力 > 3MPa 且温度 > 235°C 的气体选用带散热片 | GAS/VAPOR 且 set_pressure_pa > 3_000_000 且 fluid_temperature_c > 235 | 是 | suggested_has_radiator=true | has_radiator=false → warning |
+| 3.5 | 允许泄漏至大气选开式阀帽，不允许选闭式阀帽 | 恒适用 | 是 | leak_to_atmosphere_allowed=true → OPEN；false → CLOSED | bonnet_type 相同为 satisfied；不一致 → warning |
+| 3.6 | 剧毒、强腐蚀、极度危险介质选波纹管安全阀 | media_hazardous=true 或 service_note 含剧毒/强腐蚀/极度危险/有毒/高毒/toxic/corrosive | 是 | suggested_valve_type=BALANCED_BELLOWS | valve_type ≠ BALANCED_BELLOWS → warning |
+| 3.7 | 高背压场合选背压平衡式或导阀控制式 | back_pressure_pct > 10% | 是 | suggested_valve_type=BALANCED_BELLOWS | valve_type ∉ {BALANCED_BELLOWS, PILOT_OPERATED} → warning |
+| 3.8 | 重要场合安装互为备用的两个安全阀；特殊场合安全阀与爆破片串联 | important_service=true 或 hazardous | 否 | 重要 → suggested_backup_valve=true；危险 → suggested_rupture_disc_position=UPSTREAM | important_service 且 backup_valve_installed=false → warning |
+
+`warnings` 标题：前端「V1.14 §6 警告（G18/G19/G22/G23/G24/G25 / 选型规则 3.1–3.8）」。响应中 `lift_type` / `has_lever` / `has_radiator` / `bonnet_type` 回显请求值（未填则省略），`selection_recommendations` 序列化为 payload；落库随 `PsvResult.out_result` JSON 保存。
+
 §5 前端交互
 5.1 PsvComputePage 新增"安全阀选型"Collapse 分组
 字段	弹簧式	平衡波纹管式	先导式
@@ -745,12 +809,20 @@ class PsvCalculateResponse(BaseModel):
 blowdown	InputNumber（按介质动态）	同	禁用
 背压类型	Radio（built-up / superimposed）	同	禁用
 背压 %	InputNumber（动态范围）	InputNumber（0~50%）	禁用
-超压 %	Select（10/16/21）	Select	禁用
+超压 %	Select（10/21；FIRE 自动 21%）	Select	禁用
 Kb 显示	"1.0"	查表值 + 来源标注	"不适用"
 CDTP 提示	superimposed 时显示	同	—
 孔口手动选择	Select（可空）	Select（可空）	禁用
 爆破膜位置	Select（NONE/UPSTREAM/DOWNSTREAM）	同	禁用
 防火保护	Checkbox	Checkbox	Checkbox（FIRE 时必勾 + 专项评估提示）
+开启型式（V1.15 / 资料 3.1–3.2）	Select（全启 FULL_LIFT / 微启 MICRO_LIFT）	同	禁用
+带扳手（V1.15 / 资料 3.3）	Select（是/否/未指定）	同	禁用
+带散热片（V1.15 / 资料 3.4）	Select（是/否/未指定）	同	禁用
+允许泄漏至大气（V1.15 / 资料 3.5）	Select（是/否/未指定）	同	禁用
+阀帽型式（V1.15 / 资料 3.5）	Select（OPEN / CLOSED / 未指定）	同	禁用
+危险介质（V1.15 / 资料 3.6）	Checkbox	Checkbox	Checkbox
+重要场合（V1.15 / 资料 3.8）	Checkbox	Checkbox	Checkbox
+已设备用安全阀（V1.15 / 资料 3.8）	Select（是/否/未指定）	同	禁用
 5.2 联动规则
 阀型 = 先导式/爆破膜式 → 提交禁用
 
@@ -779,6 +851,10 @@ Scenario + 阀型不推荐组合 → 黄色提示
 FIRE + PILOT_OPERATED → 红色警告 + "需 API 521 专项评估"
 
 平衡波纹管式 + 禁用介质 → 提示条警告
+
+FIRE 工况：前端超压自动 21%（用户选定 10% 默认值时提交 0.21）；仅保留 10% / 21% 两档（V1.15 移除 16% 选项）
+
+计算结果展示「选型建议（资料 3.1–3.8）」卡片：逐条显示 rule_id、标题、状态标签（不适用/不满足/已满足/建议）与 message；必选规则冲突同时出现在 warnings 列表
 
 5.3 安装注意事项提示
 平衡波纹管式：bonnet 排空口必须保持通畅；建议配置 bonnet 排空监测
@@ -888,8 +964,8 @@ record_hash 含新字段
 §8 验收标准
 维度	标准
 后端	21 新字段；G7-G17+G20-G21 拦截 + G18/G19/G22/G23/G24/G25 警告；Kb 四阶段策略；CDTP；Kc；波纹管材料校验；法兰等级-孔口校验
-前端	阀型联动；阀体品牌控件；孔口-法兰双向联动；scenario 警告；压力示警器；T 孔口 150# 压力提示
-测试	后端 +90 例（含 G7-G25 + 介质分支 + 背压类型分支 + 孔口映射 + 变体 + 法兰等级 + 波纹管材料 + Kb 四阶段策略 + "none" 语义 + 品牌优先 + 混用场景 + H/G 双候选）；前端 +40 例；E2E +12 例
+前端	阀型联动；阀体品牌控件；孔口-法兰双向联动；scenario 警告；压力示警器；T 孔口 150# 压力提示；V1.15：超压 10/21 + FIRE 自动 21%、资料 3.1–3.8 选型输入与建议卡片
+测试	后端 +90 例（含 G7-G25 + 介质分支 + 背压类型分支 + 孔口映射 + 变体 + 法兰等级 + 波纹管材料 + Kb 四阶段策略 + "none" 语义 + 品牌优先 + 混用场景 + H/G 双候选）；V1.15 新增 `test_valve_selection_rules.py` 15 例覆盖资料 3.1–3.8；前端 +40 例（含 3 例 21% + 选型字段 + 建议卡片）；E2E +12 例
 精度	选型字段不影响泄放量
 兼容	老请求可用；record_hash 含新字段
 数据前置 gate（P5-3 启动前必须完成）
@@ -988,6 +1064,7 @@ V1.11	2026-09-17	1.5"×3"	✅ 基于 API 526 Table 5 原文修正
 V1.12	2026-09-17	1.5"×3"	✅ 逐项标注 Table 号；H/G 双候选；Kb 厂商子键
 V1.13	2026-09-17	1.5"×3"	✅ Kb 来源语义（"none"）；保守优先；T 孔口 65 psig
 V1.14	2026-09-17	1.5"×3"（标准）/ 2"×3"（高压）	✅ 覆盖优先 + 保守优先 + 品牌优先；valve_brand UI；P2 问题全关闭
+V1.15	2026-12-26	1.5"×3"（标准）/ 2"×3"（高压）	✅ 超压统一 10/21%（FIRE 自动 21%）；HG/T 20570.2 资料 3.1–3.8 选型规则落地为请求字段 + `selection_recommendations` + warning；无新 DB 列
 V1.13 → V1.14（第十二次评审后修订）
 #	V1.13 问题	级别	V1.14 修订
 1	valve_brand 值域未定义	P2	§4.1 保持自由字符串；§4.3 增加"品牌不存在"Warning（G24）

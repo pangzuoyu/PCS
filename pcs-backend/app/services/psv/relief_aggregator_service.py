@@ -23,58 +23,36 @@ from app.services.exceptions import PcsError
 
 # ---------- 类型别名 ----------
 
-# 内置公式工况（P5 4 种，按专属输入自动计算泄放量）
+# 标准中有公式/规则溯源的泄放工况（API 521 / GB/T 150.1 / HG/T 20570.2-95）
 BUILTIN_SCENARIOS: Final[tuple[str, ...]] = (
     "FIRE",
-    "CLOSED_VALVE",
-    "REACTION_RUNAWAY",
     "THERMAL_EXPANSION",
+    "CLOSED_VALVE",
+    "COOLING_FAILURE",
+    "POWER_FAILURE",
+    "NON_CONDENSABLE",
+    "CV_FAILURE",
+    "EXCESSIVE_HEAT_INPUT",
+    "VOLATILE_INGRESS",
+    "TUBE_RUPTURE",
+    "REACTION_RUNAWAY",
 )
 
-# PCS-DICT-009 其余泄放工况（16 种；含 EXTERNAL_FIRE）—— 泄放量由工艺工况分析给出，
-# 通过 sizing_params.relief_mass_flow_kgs 输入后走统一的泄放面积/孔口选型。
-GENERIC_SCENARIOS: Final[frozenset[str]] = frozenset(
-    {
-        "BLOCKED_OUTLET",
-        "EXTERNAL_FIRE",
-        "OPEN_INLET",
-        "COOLING_FAILURE",
-        "REFLUX_FAILURE",
-        "TUBE_RUPTURE",
-        "POWER_FAILURE",
-        "STEAM_FAILURE",
-        "INSTRUMENT_AIR_FAILURE",
-        "VAPOR_BLOWBY",
-        "CV_FAILURE",
-        "EXCESSIVE_HEAT_INPUT",
-        "CHECK_VALVE_FAILURE",
-        "REVERSE_FLOW",
-        "BACK_OVERFILL",
-        "SPILL_OVERFILL",
-    }
-)
+# 不保留“用户手填 W”的伪标准工况：每个工况必须有标准公式与公式溯源。
+GENERIC_SCENARIOS: Final[frozenset[str]] = frozenset()
 
 Scenario = Literal[
     "FIRE",
-    "CLOSED_VALVE",
-    "REACTION_RUNAWAY",
     "THERMAL_EXPANSION",
-    "BLOCKED_OUTLET",
-    "OPEN_INLET",
-    "EXTERNAL_FIRE",
+    "CLOSED_VALVE",
     "COOLING_FAILURE",
-    "REFLUX_FAILURE",
-    "TUBE_RUPTURE",
     "POWER_FAILURE",
-    "STEAM_FAILURE",
-    "INSTRUMENT_AIR_FAILURE",
-    "VAPOR_BLOWBY",
+    "NON_CONDENSABLE",
     "CV_FAILURE",
     "EXCESSIVE_HEAT_INPUT",
-    "CHECK_VALVE_FAILURE",
-    "REVERSE_FLOW",
-    "BACK_OVERFILL",
-    "SPILL_OVERFILL",
+    "VOLATILE_INGRESS",
+    "TUBE_RUPTURE",
+    "REACTION_RUNAWAY",
 ]
 
 
@@ -83,16 +61,18 @@ class ReliefCase:
     """单个泄放工况（P5-3-3 聚合单元）。
 
     字段：
-      - scenario: 工况类别（内置 4 种公式工况 + 通用给定泄放量工况）
+      - scenario: 工况类别（内置标准公式/规则工况）
       - relief_mass_flow_kgs: 泄放质量流量 kg/s（来自 P5-3-1 / P5-3-2 子计算）
       - relief_volume_flow_m3s: 泄放体积流量 m³/s
       - formula_ref: 子工况公式溯源（P5-3-1 FireCaseFormulaRef 或 P5-3-2 OtherCaseFormulaRef）
+      - warnings: 子工况计算告警（如闪蒸/两相流校核提示）
     """
 
     scenario: Scenario
     relief_mass_flow_kgs: float
     relief_volume_flow_m3s: float
     formula_ref: object  # FireCaseFormulaRef | OtherCaseFormulaRef（接受两者）
+    warnings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -145,6 +125,11 @@ def calc_relief_aggregate(inp: ReliefAggregateInput) -> ReliefAggregateResult:
 
     # 边界检查：每个 case 的 W_mass 必须 >= 0（0 表示该工况无贡献）
     for idx, case in enumerate(inp.cases):
+        if case.scenario not in BUILTIN_SCENARIOS:
+            raise PsvAggregateInputError(
+                f"cases[{idx}].scenario={case.scenario} 不受支持"
+                f"（仅支持 {', '.join(BUILTIN_SCENARIOS)}）"
+            )
         if case.relief_mass_flow_kgs < 0:
             raise PsvAggregateInputError(
                 f"cases[{idx}].relief_mass_flow_kgs={case.relief_mass_flow_kgs} 不能为负"

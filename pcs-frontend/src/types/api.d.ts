@@ -19159,6 +19159,16 @@ export interface components {
             fire_protection: boolean;
             /** Candidates */
             candidates: string[];
+            /** Lift Type */
+            lift_type?: string | null;
+            /** Has Lever */
+            has_lever?: boolean | null;
+            /** Has Radiator */
+            has_radiator?: boolean | null;
+            /** Bonnet Type */
+            bonnet_type?: string | null;
+            /** Selection Recommendations */
+            selection_recommendations?: components["schemas"]["PsvSelectionRecommendationPayload"][];
             /** Warnings */
             warnings: string[];
         } & {
@@ -19306,6 +19316,40 @@ export interface components {
             /** Relief Volume Flow M3S */
             relief_volume_flow_m3s: number;
             formula_ref: components["schemas"]["PsvFormulaRefPayload"];
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * PsvSelectionRecommendationPayload
+         * @description HG/T 20570.2 资料 3.1–3.8 安全阀选型建议 / 校验条目。
+         */
+        PsvSelectionRecommendationPayload: {
+            /** Rule Id */
+            rule_id: string;
+            /** Title */
+            title: string;
+            /** Applicable */
+            applicable: boolean;
+            /** Required */
+            required: boolean;
+            /** Satisfied */
+            satisfied: boolean | null;
+            /** Message */
+            message: string;
+            /** Suggested Lift Type */
+            suggested_lift_type?: string | null;
+            /** Suggested Has Lever */
+            suggested_has_lever?: boolean | null;
+            /** Suggested Has Radiator */
+            suggested_has_radiator?: boolean | null;
+            /** Suggested Bonnet Type */
+            suggested_bonnet_type?: string | null;
+            /** Suggested Valve Type */
+            suggested_valve_type?: string | null;
+            /** Suggested Backup Valve */
+            suggested_backup_valve?: boolean | null;
+            /** Suggested Rupture Disc Position */
+            suggested_rupture_disc_position?: string | null;
         } & {
             [key: string]: unknown;
         };
@@ -27918,13 +27962,13 @@ export interface components {
             source_stream_id: string;
             /**
              * Relief Scenario
-             * @description 泄放场景：内置 FIRE / CLOSED_VALVE / REACTION_RUNAWAY / THERMAL_EXPANSION + PCS-DICT-009 其余 16 种通用工况
+             * @description 泄放场景：FIRE / THERMAL_EXPANSION / CLOSED_VALVE / COOLING_FAILURE / POWER_FAILURE / NON_CONDENSABLE / CV_FAILURE / EXCESSIVE_HEAT_INPUT / VOLATILE_INGRESS / TUBE_RUPTURE / REACTION_RUNAWAY
              * @enum {string}
              */
-            relief_scenario: "FIRE" | "CLOSED_VALVE" | "REACTION_RUNAWAY" | "THERMAL_EXPANSION" | "BLOCKED_OUTLET" | "OPEN_INLET" | "EXTERNAL_FIRE" | "COOLING_FAILURE" | "REFLUX_FAILURE" | "TUBE_RUPTURE" | "POWER_FAILURE" | "STEAM_FAILURE" | "INSTRUMENT_AIR_FAILURE" | "VAPOR_BLOWBY" | "CV_FAILURE" | "EXCESSIVE_HEAT_INPUT" | "CHECK_VALVE_FAILURE" | "REVERSE_FLOW" | "BACK_OVERFILL" | "SPILL_OVERFILL";
+            relief_scenario: "FIRE" | "THERMAL_EXPANSION" | "CLOSED_VALVE" | "COOLING_FAILURE" | "POWER_FAILURE" | "NON_CONDENSABLE" | "CV_FAILURE" | "EXCESSIVE_HEAT_INPUT" | "VOLATILE_INGRESS" | "TUBE_RUPTURE" | "REACTION_RUNAWAY";
             /**
              * Scenario Params
-             * @description 工况参数：按 relief_scenario 路由 FireCaseInput / ClosedValveInput / ReactionRunawayInput / ThermalExpansionInput 对应字段
+             * @description 工况参数：按 relief_scenario 路由对应 HG/T 20570.2 §7 或 API 521/520 输入 dataclass 字段
              */
             scenario_params: {
                 [key: string]: components["schemas"]["JsonValue"];
@@ -27938,9 +27982,9 @@ export interface components {
             };
             /**
              * Standard Code
-             * @description API / GB / CUSTOM；缺省走项目默认 PSV profile
+             * @description API / GB / HG / CUSTOM；缺省走项目默认 PSV profile
              */
-            standard_code?: ("API" | "GB" | "CUSTOM") | null;
+            standard_code?: ("API" | "GB" | "HG" | "CUSTOM") | null;
             /**
              * Standard Version
              * @description 7th / 2011 / 2024 / CUSTOM；缺省由项目 profile 推断
@@ -28016,7 +28060,7 @@ export interface components {
             set_pressure_pa: number;
             /**
              * Overpressure Pct
-             * @description 超压百分比 10/16/21（API 520 §5.3.1）
+             * @description 超压百分比 0.10/0.21（火灾工况统一 21%；API 520 §5.3.1）
              * @default 0.1
              */
             overpressure_pct: number;
@@ -28080,6 +28124,48 @@ export interface components {
              * @description 计算泄放面积 m²（G9 orifice_override < 计算面积 校验用；§4.2 G9）
              */
             calculated_area_m2?: number | null;
+            /**
+             * Lift Type
+             * @description 阀瓣开启型式：FULL_LIFT 全启式 / MICRO_LIFT 微启式
+             */
+            lift_type?: ("FULL_LIFT" | "MICRO_LIFT") | null;
+            /**
+             * Has Lever
+             * @description 是否带扳手（水蒸气/空气可选）
+             */
+            has_lever?: boolean | null;
+            /**
+             * Has Radiator
+             * @description 是否带散热片（设定压力 >3MPa 且温度 >235°C 气体应选）
+             */
+            has_radiator?: boolean | null;
+            /**
+             * Bonnet Type
+             * @description 阀帽型式：OPEN 开式 / CLOSED 闭式
+             */
+            bonnet_type?: ("OPEN" | "CLOSED") | null;
+            /**
+             * Leak To Atmosphere Allowed
+             * @description 介质是否允许泄漏至大气（决定开式/闭式阀帽）
+             */
+            leak_to_atmosphere_allowed?: boolean | null;
+            /**
+             * Media Hazardous
+             * @description 介质是否有剧毒/强腐蚀/极度危险（应选波纹管安全阀）
+             * @default false
+             */
+            media_hazardous: boolean;
+            /**
+             * Important Service
+             * @description 是否重要场合（建议设置互为备用的两个安全阀）
+             * @default false
+             */
+            important_service: boolean;
+            /**
+             * Backup Valve Installed
+             * @description 是否已设置备用安全阀
+             */
+            backup_valve_installed?: boolean | null;
         };
         /**
          * CalculateResponse

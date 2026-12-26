@@ -195,6 +195,26 @@ class PsvLinePressureDropPayload(PayloadBase):
     check_result: str
 
 
+class PsvSelectionRecommendationPayload(PayloadBase):
+    """HG/T 20570.2 资料 3.1–3.8 安全阀选型建议 / 校验条目。"""
+
+    rule_id: str
+    title: str
+    applicable: bool
+    required: bool
+    satisfied: bool | None
+    message: str
+    suggested_lift_type: str | None = Field(default=None, exclude_if=none_is_absent)
+    suggested_has_lever: bool | None = Field(default=None, exclude_if=none_is_absent)
+    suggested_has_radiator: bool | None = Field(default=None, exclude_if=none_is_absent)
+    suggested_bonnet_type: str | None = Field(default=None, exclude_if=none_is_absent)
+    suggested_valve_type: str | None = Field(default=None, exclude_if=none_is_absent)
+    suggested_backup_valve: bool | None = Field(default=None, exclude_if=none_is_absent)
+    suggested_rupture_disc_position: str | None = Field(
+        default=None, exclude_if=none_is_absent
+    )
+
+
 class PsvCalculateResultPayload(PayloadBase):
     relief_scenario: str
     relief_case: PsvReliefCasePayload
@@ -228,6 +248,13 @@ class PsvCalculateResultPayload(PayloadBase):
     rupture_disc_kc: float | None
     fire_protection: bool
     candidates: list[str]
+    lift_type: str | None = Field(default=None, exclude_if=none_is_absent)
+    has_lever: bool | None = Field(default=None, exclude_if=none_is_absent)
+    has_radiator: bool | None = Field(default=None, exclude_if=none_is_absent)
+    bonnet_type: str | None = Field(default=None, exclude_if=none_is_absent)
+    selection_recommendations: list[PsvSelectionRecommendationPayload] = Field(
+        default_factory=list
+    )
     warnings: list[str]
 
 

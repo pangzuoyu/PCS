@@ -1,7 +1,7 @@
 PCS-DICT-009：PSV/安全阀数据表字典（完整版）
 文件标识	PCS-DICT-009
-当前版本	V2.0（完整整合版）
-发布日期	2026-08-29
+当前版本	V2.1（完整整合版 · 2026-12-26 修订）
+发布日期	2026-12-26
 关联文档	PCS-DICT-ALL-003 V3.0（表19 psv_results）、SPEC-P5 §3.2.3、ADR-0003
 数据来源	MEC PSV Sizing标准、PVRV计算表（1169-20-B-35A）、安全阀数据表（PR-01/D1002）、安全阀计算书（PR-01/D1004/HL13181）、Mod.2510/E泄放汇总表
 第一部分：概述
@@ -301,8 +301,26 @@ json
   "inlet_dn": 150,
   "outlet_dn": 250,
   "back_pressure_ratio": 0.10,
-  "valve_type": "CONVENTIONAL"
+  "valve_type": "CONVENTIONAL",
+  "lift_type": "FULL_LIFT",
+  "has_lever": false,
+  "has_radiator": false,
+  "bonnet_type": "CLOSED",
+  "selection_recommendations": [
+    {
+      "rule_id": "3.5",
+      "title": "阀帽型式",
+      "applicable": true,
+      "required": true,
+      "satisfied": true,
+      "message": "介质不允许泄漏至大气，选用闭式阀帽安全阀",
+      "suggested_bonnet_type": "CLOSED"
+    }
+  ]
 }
+注（V2.1）：
+- `lift_type` / `has_lever` / `has_radiator` / `bonnet_type` 及请求中的 `leak_to_atmosphere_allowed` / `media_hazardous` / `important_service` / `backup_valve_installed` 为 SUP-P5-PSV-002 V1.15 选型规则 3.1–3.8 字段，不新增 `psv_results` 数据库列；响应字段与 `selection_recommendations` 随 `out_result` JSON 保存。
+- 火灾工况超压统一按 21%（`overpressure_pct=0.21`，API 520 §5.3.1）；非火灾容器默认 10% / 管道 25%。
 4.4 verification（核算）
 json
 {
@@ -388,25 +406,21 @@ P2/Ps(表压)	Kb(过压10%)	Kb(过压20%)
 饱和水蒸气<10MPa	查表
 饱和水蒸气>10MPa<22MPa	查表
 工艺介质	GB150附录B
-第六部分：relief_scenario枚举（最终完整版）
+第六部分：relief_scenario枚举（运行时支持 · 2026-12-26 修订）
 枚举值	说明	标准来源
-BLOCKED_OUTLET	出口堵塞	API 521 / GB150
-OPEN_INLET	入口全开	API 521
-EXTERNAL_FIRE	外部火灾	API 521 / GB150附录B
-COOLING_FAILURE	冷却失效	API 521
-REFLUX_FAILURE	回流失效	API 521
-TUBE_RUPTURE	换热管破裂	API 521 / 行业实践
-POWER_FAILURE	动力故障	API 521 / GB150
-STEAM_FAILURE	蒸汽失效	API 521
-INSTRUMENT_AIR_FAILURE	仪表风失效	API 521
-THERMAL_EXPANSION	液体热膨胀	API 521 / 行业实践
-VAPOR_BLOWBY	汽相窜入	API 521
-CV_FAILURE	调节阀失效	API 521
-EXCESSIVE_HEAT_INPUT	过量热输入	API 521
-CHECK_VALVE_FAILURE	止回阀失效	API 521
-REVERSE_FLOW	反向流	—
-BACK_OVERFILL	回流超装	—
-SPILL_OVERFILL	溢出超装	—
+FIRE	火灾工况	API 521 7th §4.4.13.2.4.2 Eq.7/8；GB/T 150.1-2011 附录B.7.4 / 2024 附录B；HG/T 20570.2-95 §7.0.10
+THERMAL_EXPANSION	液体热膨胀	API 521 7th §4.4.12 Eq.2；HG/T 20570.2-95 §7.0.1
+CLOSED_VALVE	阀门误关闭	HG/T 20570.2-95 §7.0.1.1 / §7.0.1.2
+COOLING_FAILURE	冷却水故障	HG/T 20570.2-95 §7.0.2（最大蒸汽量）
+POWER_FAILURE	电力故障	HG/T 20570.2-95 §7.0.3.1（泵停机）/ §7.0.3.2（空冷器无百叶窗取 75%）
+NON_CONDENSABLE	不凝气积累	HG/T 20570.2-95 §7.0.4.1（与 §7.0.2 相同）
+CV_FAILURE	控制阀故障	HG/T 20570.2-95 §7.0.5.1（出口关闭）/ §7.0.5.2(1) 式(7.0.5) 气体 / §7.0.5.2(2) 液体（IEC 60534-2-1 全开 + 10% 裕量）
+EXCESSIVE_HEAT_INPUT	过度热量输入	HG/T 20570.2-95 §7.0.6（Q/h_fg 或 §7.0.1 膨胀式）
+VOLATILE_INGRESS	易挥发物料进入高温系统	HG/T 20570.2-95 §7.0.7（安全阀不适用，应设爆破片，返回 `PSV_RUPTURE_DISC_REQUIRED`）
+TUBE_RUPTURE	换热器管破裂	HG/T 20570.2-95 §7.0.8.1（2/3 判据）/ §7.0.8.2（取小值）/ §7.0.8.3 式(7.0.8)；气相按 API 520 §5.6.3 可压缩孔口
+REACTION_RUNAWAY	反应失控	HG/T 20570.2-95 §7.0.9（应设爆破片；仅经验证动力学 + 建设方同意时按 §7.0.9.2 计算）
+
+注：`VOLATILE_INGRESS` 与未满足例外条件的 `REACTION_RUNAWAY` 返回 422 `PSV_RUPTURE_DISC_REQUIRED`；其余未定义工况返回 422 `PSV_PROFILE_INSUFFICIENT`（不再接受手工泄放量 W 兜底）。
 第七部分：安全阀型式枚举（最终完整版）
 枚举值	中文名
 SPRING_FULL_LIFT	弹簧全启式安全阀
@@ -485,7 +499,8 @@ GET /api/v1/psv/{psv_id}/summary	泄放汇总查询
 V1.0	2026-08-29	初始版本（MEC标准+PVRV+泄放汇总）
 V1.1	2026-08-29	增补安全阀数据表结构（SUP-001，加氢反应器实例）
 V2.0	2026-08-29	整合安全阀计算书（GB150附录B），新增calc_sheet_json/内置查询表/完整枚举/计算API
-PCS-DICT-009 V2.0完。 本文档覆盖PSV计算全链路的完整数据字典：
+V2.1	2026-12-26	运行时 relief_scenario 枚举对齐 11 工况；火灾超压 21%；补选型规则 3.1–3.8 字段与 selection_recommendations（不新增 DB 列）
+PCS-DICT-009 V2.1完。 本文档覆盖PSV计算全链路的完整数据字典：
 
 覆盖内容	标准体系
 泄放量计算	API 520/521 + GB150附录B

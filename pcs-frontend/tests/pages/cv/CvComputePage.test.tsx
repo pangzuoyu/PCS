@@ -76,11 +76,11 @@ function activeDropdown(): HTMLElement {
 }
 
 /**选物流 + 触发计算的小工具（antd Select mouseDown 模式，仿 Vessel 测试）。*/
-function selectStreamAndCalculate() {
+function selectStreamAndCalculate(label = 'FEED-101') {
   const selector = document.querySelector('.ant-select-selector') as HTMLElement;
   fireEvent.mouseDown(selector);
   const dropdown = activeDropdown();
-  const option = within(dropdown).getByText('FEED-101').closest('.ant-select-item') as HTMLElement;
+  const option = within(dropdown).getByText(label).closest('.ant-select-item') as HTMLElement;
   fireEvent.click(option);
   fireEvent.click(screen.getByTestId('cv-calculate'));
 }
@@ -176,6 +176,88 @@ describe('CvComputePage — 气体相态载荷（TODO-274）', () => {
     await selectPhase('两相流 TWO_PHASE');
     selectStreamAndCalculate();
     expect(screen.getByTestId('cv-approximation-note').textContent).toContain('近似值');
+  });
+});
+
+describe('CvComputePage — 物流自动带出（去除重复输入）', () => {
+  const liquidStream = {
+    stream_id: 'sl-1',
+    stream_name: 'L-101',
+    sign_status: 'CHECKED',
+    phase: 'LIQUID' as const,
+    temp: 20,
+    press: 0.5,
+    liquid_density: 800,
+    actual_vol_flow: 12.5,
+    tvp: 2.5,
+    critical_press: 2.2e7,
+  };
+  const vaporStream = {
+    stream_id: 'sv-1',
+    stream_name: 'V-201',
+    sign_status: 'CHECKED',
+    phase: 'VAPOR' as const,
+    temp: 100,
+    press: 1.0,
+    vapor_normal_m3hr: 2500,
+    molecular_weight: 18.02,
+    vapor_z: 0.92,
+  };
+
+  it('LIQUID 物流 → 相态/温度/压力/流量/物性自动带出并禁用输入', () => {
+    const spy = vi.fn((_req: CvCalculateRequest) => liquidResult);
+    render(<CvComputePage streams={[liquidStream]} onCalculate={spy} />);
+    selectStreamAndCalculate('L-101');
+
+    const p1 = screen.getByTestId('cv-p1') as HTMLInputElement;
+    const t1 = screen.getByTestId('cv-t1') as HTMLInputElement;
+    const q = screen.getByTestId('cv-q') as HTMLInputElement;
+    const sg = screen.getByTestId('cv-sg') as HTMLInputElement;
+    expect(p1.disabled).toBe(true);
+    expect(t1.disabled).toBe(true);
+    expect(q.disabled).toBe(true);
+    expect(sg.disabled).toBe(true);
+    expect((screen.getByTestId('cv-dp-bar') as HTMLInputElement).disabled).toBe(true);
+
+    const req = spy.mock.calls[0][0];
+    expect(req.fluid_phase).toBe('LIQUID');
+    expect(req.Q_m3h).toBeCloseTo(12.5);
+    expect(req.T1_k).toBeCloseTo(293.15);
+    expect(req.P1_pa).toBeCloseTo(601325);
+    expect(req.SG).toBeCloseTo(0.8);
+    expect(req.Pv).toBeCloseTo(2.5 * 6894.757293168, 2);
+    expect(req.Pc).toBeCloseTo(2.2e7);
+    expect(req.dP_bar).toBeCloseTo((601325 - 400000) / 1e5, 5);
+  });
+
+  it('VAPOR 物流 → 自动切 GAS 相态并带出标况流量/M/Z，压差由 P1−P2 计算', () => {
+    const spy = vi.fn((_req: CvCalculateRequest) => liquidResult);
+    render(<CvComputePage streams={[vaporStream]} onCalculate={spy} />);
+    selectStreamAndCalculate('V-201');
+
+    expect(screen.getByTestId('cv-gas-fields')).toBeTruthy();
+    expect((screen.getByTestId('cv-m') as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByTestId('cv-z') as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByTestId('cv-dp-pa') as HTMLInputElement).disabled).toBe(true);
+
+    const req = spy.mock.calls[0][0];
+    expect(req.fluid_phase).toBe('GAS');
+    expect(req.Q_Nm3h).toBeCloseTo(2500);
+    expect(req.Q_m3h).toBeNull();
+    expect(req.M).toBeCloseTo(18.02);
+    expect(req.Z).toBeCloseTo(0.92);
+    expect(req.T1_k).toBeCloseTo(373.15);
+    expect(req.P1_pa).toBeCloseTo(1101325);
+    expect(req.dP_pa).toBeCloseTo(1101325 - 400000, 2);
+  });
+
+  it('P2 ≥ P1 → 显示压差校验错误、不发计算请求', () => {
+    const spy = vi.fn((_req: CvCalculateRequest) => liquidResult);
+    const lowPressStream = { ...liquidStream, press: 0 };
+    render(<CvComputePage streams={[lowPressStream]} onCalculate={spy} />);
+    selectStreamAndCalculate('L-101');
+    expect(spy).not.toHaveBeenCalled();
+    expect(screen.getByTestId('cv-error').textContent).toContain('P2');
   });
 });
 

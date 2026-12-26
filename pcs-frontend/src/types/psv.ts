@@ -4,7 +4,7 @@
  * SPEC §7.11.5（V1.2 commit 7db5ea5）+ 后端 OpenAPI（commit 93627a7）：
  * - POST /api/v1/psv/calculate：单次 relief_scenario + scenario_params + sizing_params
  * - GET/POST /api/v1/projects/{pid}/psv/standard-profile
- * - 4 种 relief_scenario 路由：FIRE / CLOSED_VALVE / REACTION_RUNAWAY / THERMAL_EXPANSION
+ * - 11 种 relief_scenario 路由（API 520/521 + HG/T 20570.2-95 §7 标准公式/规则）
  * - design_stage BASIC ≤25 列 / DETAIL 完整
  * - 标准字段三件套：standard_profile_code / standard_refs_json / formula_ref_json
  * - 出口流 source_type = PSV_CALCULATED
@@ -14,37 +14,25 @@
 // 枚举 / 字面量
 // ---------------------------------------------------------------------------
 
-/** PSV 项目标准集代号：API（520/521 美标）/ GB（12241 国标）/ CUSTOM（用户自定义）。 */
+/** PSV 项目标准集代号：API（520/521 美标）/ GB（150.1 国标）/ CUSTOM（用户自定义）。 */
 export type PsvStandardProfileCode = 'API' | 'GB' | 'CUSTOM';
 
-/** 内置公式工况 4 类：火灾 / 出口阀关断 / 反应失控 / 热膨胀（API 521 9th §3.4~3.7）。 */
-export type BuiltinReliefScenario =
-  | 'FIRE'
-  | 'CLOSED_VALVE'
-  | 'REACTION_RUNAWAY'
-  | 'THERMAL_EXPANSION';
+/** 单次计算可选标准代号：API / GB / HG(T 20570.2-95) / CUSTOM。 */
+export type PsvCalculateStandardCode = 'API' | 'GB' | 'HG' | 'CUSTOM';
 
-/** PCS-DICT-009 通用泄放工况 16 类：泄放量由工艺分析给定，走统一面积/孔口链。 */
-export type GenericReliefScenario =
-  | 'BLOCKED_OUTLET'
-  | 'EXTERNAL_FIRE'
-  | 'OPEN_INLET'
+/** 有标准公式/规则定义的泄放工况（API 520/521 + HG/T 20570.2-95 §7）。 */
+export type ReliefScenario =
+  | 'FIRE'
+  | 'THERMAL_EXPANSION'
+  | 'CLOSED_VALVE'
   | 'COOLING_FAILURE'
-  | 'REFLUX_FAILURE'
-  | 'TUBE_RUPTURE'
   | 'POWER_FAILURE'
-  | 'STEAM_FAILURE'
-  | 'INSTRUMENT_AIR_FAILURE'
-  | 'VAPOR_BLOWBY'
+  | 'NON_CONDENSABLE'
   | 'CV_FAILURE'
   | 'EXCESSIVE_HEAT_INPUT'
-  | 'CHECK_VALVE_FAILURE'
-  | 'REVERSE_FLOW'
-  | 'BACK_OVERFILL'
-  | 'SPILL_OVERFILL';
-
-/** 泄放场景 20 类：内置 4 类 + 通用 16 类（PCS-DICT-009）。 */
-export type ReliefScenario = BuiltinReliefScenario | GenericReliefScenario;
+  | 'VOLATILE_INGRESS'
+  | 'TUBE_RUPTURE'
+  | 'REACTION_RUNAWAY';
 
 /** 设计阶段：基础设计 BASIC ≤25 列 / 详细设计 DETAIL 完整（驱动一览表列切换）。 */
 export type DesignStage = 'BASIC' | 'DETAIL';
@@ -94,6 +82,29 @@ export type PsvPilotTempClass = 'GENERAL' | 'HIGH_TEMP' | 'CRYOGENIC';
 /** 爆破膜相对阀体位置：上游 / 下游 / 无（NONE = 不装爆破膜）。 */
 export type PsvRuptureDiscPosition = 'UPSTREAM' | 'DOWNSTREAM' | 'NONE';
 
+/** 阀瓣开启型式（HG/T 20570.2 资料 3.1/3.2）：全启式 / 微启式。 */
+export type PsvLiftType = 'FULL_LIFT' | 'MICRO_LIFT';
+
+/** 阀帽型式（HG/T 20570.2 资料 3.5）：开式 / 闭式。 */
+export type PsvBonnetType = 'OPEN' | 'CLOSED';
+
+/** HG/T 20570.2 资料 3.1–3.8 选型建议 / 校验条目。 */
+export interface PsvSelectionRecommendation {
+  rule_id: string;
+  title: string;
+  applicable: boolean;
+  required: boolean;
+  satisfied: boolean | null;
+  message: string;
+  suggested_lift_type?: PsvLiftType | null;
+  suggested_has_lever?: boolean | null;
+  suggested_has_radiator?: boolean | null;
+  suggested_bonnet_type?: PsvBonnetType | null;
+  suggested_valve_type?: PsvValveType | null;
+  suggested_backup_valve?: boolean | null;
+  suggested_rupture_disc_position?: PsvRuptureDiscPosition | null;
+}
+
 /** PSV 法兰等级（ASME B16.5 6 档）：150# / 300# / 600# / 900# / 1500# / 2500#。 */
 export type PsvFlangeClass =
   | '150#'
@@ -142,7 +153,7 @@ interface ScenarioParamsBase {
   kind: ReliefScenario;
 }
 
-/** 火灾场景参数：容器直径 D + 受热高度 H + 液位分率 + 环境因子 F + 汽化潜热 h_fg（API 521 9th §3.4 火灾 Wetted-Method）。 */
+/** 火灾场景参数（API 521 7th §4.4.13.2.4.2 / GB/T 150.1 附录B / HG/T 20570.2 §7.0.10）。 */
 export interface FireScenarioParams extends ScenarioParamsBase {
   kind: 'FIRE';
   D_m: number;
@@ -150,53 +161,146 @@ export interface FireScenarioParams extends ScenarioParamsBase {
   liquid_level_fraction: number;
   environment_factor_F: number;
   h_fg_j_per_kg: number;
+  vessel_type?: 'VERTICAL' | 'HORIZONTAL' | 'SPHERE';
+  head_type?: 'HEMISPHERICAL' | 'ELLIPTICAL' | 'FLAT';
+  adequate_drainage_and_firefighting?: boolean;
+  bottom_elevation_m?: number;
+  is_insulated?: boolean;
+  insulation_thickness_m?: number | null;
+  insulation_conductivity_kj_per_m_h_c?: number | null;
+  relieving_temperature_c?: number | null;
+  phase?: ReliefPhase;
+  rho_L_kg_m3?: number;
 }
 
-/** 出口阀关断场景参数：管段容积 V_pipe + 液相密度 + 隔离时间。 */
-export interface ClosedValveScenarioParams extends ScenarioParamsBase {
-  kind: 'CLOSED_VALVE';
-  V_pipe_m3: number;
-  rho_L_kg_m3: number;
-  t_isolation_s: number;
-}
-
-/** 反应失控场景参数：反应放热功率 Q_rxn + 阀门分率 fraction_to_valve。 */
-export interface ReactionRunawayScenarioParams extends ScenarioParamsBase {
-  kind: 'REACTION_RUNAWAY';
-  Q_rxn_w: number;
-  fraction_to_valve: number;
-}
-
-/** 热膨胀场景参数：液相容积 + 密度 + 体膨胀系数 beta + 温升 delta_T + 加热时间。 */
+/** 热膨胀场景参数（API 521 §4.4.12 Eq.2 / HG/T 20570.2 §7.0.1）。 */
 export interface ThermalExpansionScenarioParams extends ScenarioParamsBase {
   kind: 'THERMAL_EXPANSION';
-  V_L_m3: number;
-  rho_L_kg_m3: number;
-  beta_per_k: number;
-  delta_T_k: number;
-  t_heat_s: number;
+  alpha_v_per_c: number;
+  heat_input_w: number;
+  specific_heat_j_per_kg_k?: number;
+  relative_density?: number | null;
+  rho_L_kg_m3?: number | null;
 }
 
-/** 通用工况参数：泄放量取 sizing_params.relief_mass_flow_kgs，scenario_params 只传 kind。 */
-export interface GenericScenarioParams extends ScenarioParamsBase {
-  kind: GenericReliefScenario;
+/** HG/T 20570.2 §7.0.1 阀门误关闭。 */
+export interface ClosedValveScenarioParams extends ScenarioParamsBase {
+  kind: 'CLOSED_VALVE';
+  mode: 'OUTLET_CLOSED' | 'BOTH_EMERGENCY_CLOSED';
+  max_normal_flow_kgs?: number;
+  alpha_v_per_c?: number;
+  heat_input_w?: number;
+  specific_heat_j_per_kg_k?: number;
+  relative_density?: number;
+  rho_L_kg_m3?: number;
 }
 
-/** 20 场景参数并集（按 kind 字段区分）；后端 PSV calculate 按此 dispatch。 */
+/** HG/T 20570.2 §7.0.2 冷却水故障。 */
+export interface CoolingFailureScenarioParams extends ScenarioParamsBase {
+  kind: 'COOLING_FAILURE';
+  max_vapor_flow_kgs: number;
+}
+
+/** HG/T 20570.2 §7.0.3 电力故障。 */
+export interface PowerFailureScenarioParams extends ScenarioParamsBase {
+  kind: 'POWER_FAILURE';
+  mode: 'PUMP_STOP' | 'AIR_COOLER_NO_LOUVERS';
+  vapor_inflow_kgs?: number;
+  normal_max_vapor_flow_kgs?: number;
+}
+
+/** HG/T 20570.2 §7.0.4.1 不凝气积累。 */
+export interface NonCondensableScenarioParams extends ScenarioParamsBase {
+  kind: 'NON_CONDENSABLE';
+  max_vapor_flow_kgs: number;
+}
+
+/** HG/T 20570.2 §7.0.5 控制阀故障。 */
+export interface CvFailureScenarioParams extends ScenarioParamsBase {
+  kind: 'CV_FAILURE';
+  mode: 'OUTLET_CLOSED' | 'INLET_FAIL_OPEN_GAS' | 'INLET_FAIL_OPEN_LIQUID';
+  normal_flow_kgs?: number;
+  cv_full_open?: number;
+  cv_min_flow?: number;
+  p_high_mpa?: number;
+  gas_density_kg_m3?: number;
+  relieving_temp_k?: number;
+  delta_p_mpa?: number;
+  relative_density?: number;
+  rho_L_kg_m3?: number;
+  high_pressure_design_mpa?: number;
+  low_pressure_design_mpa?: number;
+  p1_mpa?: number;
+  pv_mpa?: number;
+}
+
+/** HG/T 20570.2 §7.0.6 过度热量输入。 */
+export interface ExcessiveHeatInputScenarioParams extends ScenarioParamsBase {
+  kind: 'EXCESSIVE_HEAT_INPUT';
+  mode: 'VAPORIZATION' | 'LIQUID_EXPANSION';
+  excess_heat_input_w: number;
+  latent_heat_j_per_kg?: number;
+  gas_density_kg_m3?: number;
+  alpha_v_per_c?: number;
+  specific_heat_j_per_kg_k?: number;
+  relative_density?: number;
+  rho_L_kg_m3?: number;
+}
+
+/** HG/T 20570.2 §7.0.7 易挥发物料进入高温系统（需爆破片，无安全阀泄放量公式）。 */
+export interface VolatileIngressScenarioParams extends ScenarioParamsBase {
+  kind: 'VOLATILE_INGRESS';
+}
+
+/** HG/T 20570.2 §7.0.8 换热器管破裂。 */
+export interface TubeRuptureScenarioParams extends ScenarioParamsBase {
+  kind: 'TUBE_RUPTURE';
+  mode: 'LIQUID' | 'GAS';
+  tube_inner_diameter_mm: number;
+  high_side_normal_flow_kgs: number;
+  high_pressure_design_mpa: number;
+  low_pressure_design_mpa: number;
+  high_pressure_mpa?: number;
+  low_pressure_mpa?: number;
+  delta_p_mpa?: number;
+  relative_density?: number;
+  rho_L_kg_m3?: number;
+  molecular_weight_kg_per_mol?: number;
+  relieving_temp_k?: number;
+  k_cp_ratio?: number;
+  z_factor?: number;
+  discharge_coefficient?: number;
+  vapor_pressure_mpa?: number;
+}
+
+/** HG/T 20570.2 §7.0.9 化学反应失控。 */
+export interface ReactionRunawayScenarioParams extends ScenarioParamsBase {
+  kind: 'REACTION_RUNAWAY';
+  has_validated_kinetics: boolean;
+  owner_and_constructor_approved: boolean;
+  kinetics_relief_mass_flow_kgs?: number;
+}
+
+/** 场景参数并集（按 kind 字段区分）；后端 PSV calculate 按此 dispatch。 */
 export type ScenarioParams =
   | FireScenarioParams
-  | ClosedValveScenarioParams
-  | ReactionRunawayScenarioParams
   | ThermalExpansionScenarioParams
-  | GenericScenarioParams;
+  | ClosedValveScenarioParams
+  | CoolingFailureScenarioParams
+  | PowerFailureScenarioParams
+  | NonCondensableScenarioParams
+  | CvFailureScenarioParams
+  | ExcessiveHeatInputScenarioParams
+  | VolatileIngressScenarioParams
+  | TubeRuptureScenarioParams
+  | ReactionRunawayScenarioParams;
 
 // ---------------------------------------------------------------------------
 // sizing_params（GAS / LIQUID / TWO_PHASE 三相态）
 // ---------------------------------------------------------------------------
 
-/** PSV 选型入参：泄放质量流量 + 相态 + 背压 + 定压 + GAS/TWO_PHASE 路径（温度/分子量/Z/k）+ LIQUID 路径（液相密度）。 */
+/** PSV 面积计算入参：泄放量由工况公式计算，无需/不接受手工填写。 */
 export interface SizingParams {
-  relief_mass_flow_kgs: number;
   phase: ReliefPhase;
   P_back_pa: number;
   P_set_pa: number;
@@ -207,6 +311,11 @@ export interface SizingParams {
   k_cp_ratio?: number;
   // LIQUID 路径
   rho_L_kg_m3?: number;
+  // HG/T 20570.2 可选修正
+  installation_type?: 'VESSEL' | 'PIPING';
+  discharge_coefficient?: number;
+  Kb?: number;
+  is_steam?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -219,6 +328,8 @@ export interface PsvCalculateRequest {
   relief_scenario: ReliefScenario;
   scenario_params: ScenarioParams;
   sizing_params: SizingParams;
+  standard_code?: PsvCalculateStandardCode | null;
+  standard_version?: string | null;
   design_stage?: DesignStage;
   // SUP-P5-PSV-002 V1.14 §4.1 阀体选型 18 字段
   // 已有 3 字段（blowdown_fraction / inlet_size / outlet_size）+ 新增 15 字段
@@ -248,6 +359,15 @@ export interface PsvCalculateRequest {
   superimposed_pressure_pa?: number | null;
   fluid_temperature_c?: number | null;
   molecular_weight?: number | null;
+  // HG/T 20570.2 资料 3.1–3.8 选型属性（可选，未填仅给建议）
+  lift_type?: PsvLiftType | null;
+  has_lever?: boolean | null;
+  has_radiator?: boolean | null;
+  bonnet_type?: PsvBonnetType | null;
+  leak_to_atmosphere_allowed?: boolean | null;
+  media_hazardous?: boolean;
+  important_service?: boolean;
+  backup_valve_installed?: boolean | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -256,9 +376,11 @@ export interface PsvCalculateRequest {
 
 /** PSV 多场景聚合结果：主导场景（流量最大）+ 场景数 + 各场景明细 JSON（前端聚合表渲染）。 */
 export interface PsvAggregateResult {
+  max_relief_mass_flow_kgs?: number;
+  max_relief_volume_flow_m3s?: number;
   dominant_scenario: ReliefScenario;
   case_count: number;
-  per_scenario_json: Record<string, unknown>;
+  per_scenario_json?: Record<string, unknown>;
 }
 
 /** PSV 泄放面积结果：所需面积 m² + 相态 + 公式引用 + 可选 ω 方法 + 可选孔口表兜底标记。 */
@@ -348,6 +470,7 @@ export interface PsvResultBody {
   relief_area: PsvReliefAreaResult;
   orifice: PsvOrificeResult;
   set_pressure_pa: number;
+  relief_pressure_pa?: number;
   blowdown_fraction: number;
   inlet_size?: string;
   outlet_size?: string;
@@ -377,6 +500,11 @@ export interface PsvResultBody {
   valve_brand?: PsvValveBrand | null;
   cdtp_applied?: boolean;
   rupture_disc_kc?: number | null;
+  lift_type?: PsvLiftType | null;
+  has_lever?: boolean | null;
+  has_radiator?: boolean | null;
+  bonnet_type?: PsvBonnetType | null;
+  selection_recommendations?: PsvSelectionRecommendation[];
   warnings?: string[];
 }
 

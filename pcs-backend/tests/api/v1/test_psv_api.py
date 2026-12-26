@@ -137,26 +137,25 @@ def pc_headers() -> dict[str, str]:
 
 
 def _fire_body(stream_id: uuid.UUID) -> dict[str, Any]:
-    """POST /psv/calculate FIRE scenario 默认 body。
+    """POST /psv/calculate FIRE 默认 body。
 
-    C6 fix：V2 严格公式（含 M/Z/T/k 等熵项）下，原 V1 简化参数 area 远超 T_max（5.1e-5 m²）。
-    改为工业级高压气体参数：2 MPa / 700 K / 蒸汽 M=0.018 / k=1.3，使 area 落在 Q~T 范围内。
+    火灾泄放量由 API 521 公式计算（不再手填 W）；通过小容器与高气化潜热使
+    所得面积落在 API 526 孔口范围内。P_set=200 kPa(g) → P_relief=321325 Pa(a)。
     """
     return {
         "source_stream_id": str(stream_id),
         "relief_scenario": "FIRE",
         "scenario_params": {
-            "D_m": 1.0,
-            "H_m": 5.0,
+            "D_m": 0.3,
+            "H_m": 1.0,
             "liquid_level_fraction": 0.5,
             "environment_factor_F": 1.0,
-            "h_fg_j_per_kg": 350_000.0,
+            "h_fg_j_per_kg": 5_000_000.0,
         },
         "sizing_params": {
-            "relief_mass_flow_kgs": 0.005,
             "phase": "GAS",
-            "P_back_pa": 2_000_000.0,
-            "P_set_pa": 200_000.0,  # 保留 200_000 以便 set_pressure_pa 断言通过
+            "P_back_pa": 100_000.0,
+            "P_set_pa": 200_000.0,
             "T_k": 700.0,
             "M_kg_per_mol": 0.018,
             "Z": 1.0,
@@ -165,59 +164,18 @@ def _fire_body(stream_id: uuid.UUID) -> dict[str, Any]:
     }
 
 
-def _closed_valve_body(stream_id: uuid.UUID) -> dict[str, Any]:
-    return {
-        "source_stream_id": str(stream_id),
-        "relief_scenario": "CLOSED_VALVE",
-        "scenario_params": {
-            "V_pipe_m3": 0.1,
-            "rho_L_kg_m3": 850.0,
-            "t_isolation_s": 600.0,
-        },
-        "sizing_params": {
-            "relief_mass_flow_kgs": 0.1,
-            "phase": "LIQUID",
-            "P_back_pa": 100_000.0,
-            "P_set_pa": 300_000.0,
-            "rho_L_kg_m3": 850.0,
-        },
-    }
-
-
-def _reaction_runaway_body(stream_id: uuid.UUID) -> dict[str, Any]:
-    return {
-        "source_stream_id": str(stream_id),
-        "relief_scenario": "REACTION_RUNAWAY",
-        "scenario_params": {
-            "Q_rxn_w": 50_000.0,
-            "fraction_to_valve": 0.3,
-        },
-        "sizing_params": {
-            "relief_mass_flow_kgs": 0.04,
-            "phase": "GAS",
-            "P_back_pa": 10_000_000.0,
-            "P_set_pa": 200_000.0,
-            "T_k": 500.0,
-            "M_kg_per_mol": 0.020,
-            "Z": 1.0,
-            "k_cp_ratio": 1.3,
-        },
-    }
-
-
 def _thermal_expansion_body(stream_id: uuid.UUID) -> dict[str, Any]:
+    """THERMAL_EXPANSION：API 521 §4.4.12 Eq.2 计算泄放量。"""
     return {
         "source_stream_id": str(stream_id),
         "relief_scenario": "THERMAL_EXPANSION",
         "scenario_params": {
-            "V_L_m3": 1.0,
+            "alpha_v_per_c": 0.0001,
+            "heat_input_w": 100_000.0,
+            "specific_heat_j_per_kg_k": 4186.8,
             "rho_L_kg_m3": 1000.0,
-            "beta_per_k": 0.0001,
-            "delta_T_k": 30.0,
-            "t_heat_s": 3600.0,
         },
         "sizing_params": {
-            "relief_mass_flow_kgs": 0.01,
             "phase": "LIQUID",
             "P_back_pa": 100_000.0,
             "P_set_pa": 200_000.0,
@@ -264,6 +222,8 @@ async def test_calculate_psv_fire_happy_path(
         "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "P", "Q", "R", "T",
     )
     assert result["set_pressure_pa"] == 200_000.0
+    assert result["relief_pressure_pa"] == pytest.approx(321_325.0)
+    assert result["aggregate"]["max_relief_mass_flow_kgs"] > 0
     assert result["blowdown_fraction"] == 0.05
     # formula_ref_json 三段
     assert "fire_case_or_other" in result["formula_ref_json"]
@@ -329,14 +289,12 @@ async def test_calculate_psv_fire_db_record(
 # ============================================================================
 
 
-@pytest.mark.parametrize("body_fn", [
-    _fire_body, _closed_valve_body, _reaction_runaway_body, _thermal_expansion_body,
-])
+@pytest.mark.parametrize("body_fn", [_fire_body, _thermal_expansion_body])
 @pytest.mark.asyncio
-async def test_calculate_psv_4_scenarios(
+async def test_calculate_psv_supported_scenarios(
     strict_client, checked_stream, designer_headers, body_fn
 ):
-    """4 种 relief_scenario 全部走通（V1 dispatcher 隔离）。"""
+    """标准闭式工况 FIRE / THERMAL_EXPANSION 可计算。"""
     r = await strict_client.post(
         "/api/v1/psv/results",
         json=body_fn(checked_stream.stream_id),
@@ -350,50 +308,214 @@ async def test_calculate_psv_4_scenarios(
     assert body["result"]["aggregate"]["dominant_scenario"] == scenario
 
 
-_GENERIC_SCENARIOS = [
-    "BLOCKED_OUTLET", "OPEN_INLET", "EXTERNAL_FIRE", "COOLING_FAILURE",
-    "REFLUX_FAILURE", "TUBE_RUPTURE", "POWER_FAILURE", "STEAM_FAILURE",
-    "INSTRUMENT_AIR_FAILURE", "VAPOR_BLOWBY", "CV_FAILURE",
-    "EXCESSIVE_HEAT_INPUT", "CHECK_VALVE_FAILURE", "REVERSE_FLOW",
-    "BACK_OVERFILL", "SPILL_OVERFILL",
+def _hg_scenario_body(
+    stream_id: uuid.UUID,
+    scenario: str,
+    scenario_params: dict[str, Any],
+    phase: str = "GAS",
+) -> dict[str, Any]:
+    """HG/T 20570.2 §7 新工况请求体。"""
+    body = _fire_body(stream_id) if phase == "GAS" else _thermal_expansion_body(
+        stream_id
+    )
+    if phase == "GAS":
+        body["set_pressure_pa"] = 3_000_000.0
+    body["relief_scenario"] = scenario
+    body["scenario_params"] = scenario_params
+    body["standard_code"] = "HG"
+    body["standard_version"] = "1995"
+    return body
+
+
+_HG_HAPPY_CASES = [
+    (
+        "CLOSED_VALVE",
+        {"mode": "OUTLET_CLOSED", "max_normal_flow_kgs": 0.1, "rho_kg_m3": 2.0},
+        "GAS",
+    ),
+    (
+        "COOLING_FAILURE",
+        {"max_vapor_flow_kgs": 0.1, "rho_kg_m3": 2.0},
+        "GAS",
+    ),
+    (
+        "POWER_FAILURE",
+        {"mode": "AIR_COOLER_NO_LOUVERS", "normal_max_vapor_flow_kgs": 0.2},
+        "GAS",
+    ),
+    (
+        "NON_CONDENSABLE",
+        {"max_vapor_flow_kgs": 0.1, "rho_kg_m3": 2.0},
+        "GAS",
+    ),
+    (
+        "CV_FAILURE",
+        {
+            "mode": "INLET_FAIL_OPEN_GAS",
+            "cv_full_open": 11.0,
+            "cv_min_flow": 10.0,
+            "p_high_mpa": 2.0,
+            "gas_density_kg_m3": 2.0,
+            "relieving_temp_k": 300.0,
+            "high_pressure_design_mpa": 3.0,
+            "low_pressure_design_mpa": 1.0,
+        },
+        "GAS",
+    ),
+    (
+        "EXCESSIVE_HEAT_INPUT",
+        {
+            "mode": "VAPORIZATION",
+            "excess_heat_input_w": 100_000.0,
+            "latent_heat_j_per_kg": 1_000_000.0,
+            "gas_density_kg_m3": 2.0,
+        },
+        "GAS",
+    ),
+    (
+        "TUBE_RUPTURE",
+        {
+            "mode": "LIQUID",
+            "tube_inner_diameter_mm": 5.0,
+            "high_side_normal_flow_kgs": 10.0,
+            "high_pressure_design_mpa": 3.0,
+            "low_pressure_design_mpa": 1.0,
+            "delta_p_mpa": 0.1,
+            "rho_l_kg_m3": 1000.0,
+        },
+        "LIQUID",
+    ),
+    (
+        "REACTION_RUNAWAY",
+        {
+            "has_validated_kinetics": True,
+            "owner_and_constructor_approved": True,
+            "kinetics_relief_mass_flow_kgs": 0.1,
+            "rho_kg_m3": 2.0,
+        },
+        "GAS",
+    ),
 ]
 
 
-@pytest.mark.parametrize("scenario", _GENERIC_SCENARIOS)
+@pytest.mark.parametrize(("scenario", "params", "phase"), _HG_HAPPY_CASES)
 @pytest.mark.asyncio
-async def test_calculate_psv_generic_scenarios(
-    strict_client, checked_stream, designer_headers, scenario
+async def test_calculate_psv_hg20570_scenarios(
+    strict_client, checked_stream, designer_headers, scenario, params, phase
 ):
-    """PCS-DICT-009 通用工况：给定 relief_mass_flow_kgs → 面积/孔口选型。"""
-    body = _fire_body(checked_stream.stream_id)
-    body["relief_scenario"] = scenario
-    body["scenario_params"] = {}
+    """HG/T 20570.2 §7 事故工况经统一计算端点可算出泄放量。"""
+    body = _hg_scenario_body(checked_stream.stream_id, scenario, params, phase)
     r = await strict_client.post(
         "/api/v1/psv/calculate", json=body, headers=designer_headers,
     )
     assert r.status_code == 200, r.text
     result = r.json()["result"]
     assert result["relief_scenario"] == scenario
-    assert result["relief_case"]["scenario"] == scenario
-    assert result["relief_case"]["relief_mass_flow_kgs"] == pytest.approx(0.005)
+    assert result["relief_case"]["relief_mass_flow_kgs"] > 0
     assert result["relief_area"]["area_required_m2"] > 0
-    assert result["relief_case"]["formula_ref"]["clause"].startswith("§5.15")
+    assert result["relief_case"]["formula_ref"]["standard"].startswith("HG_T_20570.2")
 
 
+@pytest.mark.parametrize(
+    ("scenario", "params"),
+    [
+        ("VOLATILE_INGRESS", {}),
+        ("REACTION_RUNAWAY", {}),
+    ],
+)
 @pytest.mark.asyncio
-async def test_calculate_psv_generic_missing_flow_422(
-    strict_client, checked_stream, designer_headers
+async def test_calculate_psv_rupture_disc_required_422(
+    strict_client, checked_stream, designer_headers, scenario, params
 ):
-    """通用工况未提供 >0 relief_mass_flow_kgs → 422 PSV_INPUT_ERROR。"""
-    body = _fire_body(checked_stream.stream_id)
-    body["relief_scenario"] = "CV_FAILURE"
-    body["scenario_params"] = {}
-    body["sizing_params"]["relief_mass_flow_kgs"] = 0
+    """标准明确要求爆破片的工况 → 422 PSV_RUPTURE_DISC_REQUIRED。"""
+    body = _hg_scenario_body(checked_stream.stream_id, scenario, params)
     r = await strict_client.post(
         "/api/v1/psv/calculate", json=body, headers=designer_headers,
     )
     assert r.status_code == 422, r.text
-    assert r.json()["code"] == "PSV_INPUT_ERROR"
+    assert r.json()["code"] == "PSV_RUPTURE_DISC_REQUIRED"
+
+
+@pytest.mark.asyncio
+async def test_calculate_psv_tube_rupture_two_thirds_422(
+    strict_client, checked_stream, designer_headers
+):
+    """管破裂不满足低压侧设计压力 < 2/3 高压侧 → 422。"""
+    body = _hg_scenario_body(
+        checked_stream.stream_id,
+        "TUBE_RUPTURE",
+        {
+            "mode": "LIQUID",
+            "tube_inner_diameter_mm": 5.0,
+            "high_side_normal_flow_kgs": 10.0,
+            "high_pressure_design_mpa": 3.0,
+            "low_pressure_design_mpa": 2.1,
+            "delta_p_mpa": 0.1,
+            "rho_l_kg_m3": 1000.0,
+        },
+        "LIQUID",
+    )
+    r = await strict_client.post(
+        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["code"] == "PSV_SCENARIO_NOT_APPLICABLE"
+
+
+_UNSUPPORTED_SCENARIOS = [
+    "BLOCKED_OUTLET", "OPEN_INLET", "EXTERNAL_FIRE", "UNKNOWN",
+]
+
+
+@pytest.mark.parametrize("scenario", _UNSUPPORTED_SCENARIOS)
+@pytest.mark.asyncio
+async def test_calculate_psv_unsupported_scenario_422(
+    strict_client, checked_stream, designer_headers, scenario
+):
+    """无标准闭式公式的工况 → 422，不提供手填 W 旁路。"""
+    body = _fire_body(checked_stream.stream_id)
+    body["relief_scenario"] = scenario
+    body["scenario_params"] = {}
+    r = await strict_client.post(
+        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.asyncio
+async def test_calculate_psv_ignores_manual_relief_mass_flow(
+    strict_client, checked_stream, designer_headers
+):
+    """sizing_params 手填 W 被忽略，面积始终由工况公式结果驱动。"""
+    body = _fire_body(checked_stream.stream_id)
+    body["sizing_params"]["relief_mass_flow_kgs"] = 999.0
+    r = await strict_client.post(
+        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+    )
+    assert r.status_code == 200, r.text
+    result = r.json()["result"]
+    assert result["relief_case"]["relief_mass_flow_kgs"] < 1.0
+    assert result["relief_area"]["area_required_m2"] < 1.0
+
+
+@pytest.mark.asyncio
+async def test_calculate_psv_gb_fire_and_hg_area(
+    strict_client, checked_stream, designer_headers
+):
+    """GB 2024 profile：火灾用 GB/T 150.1 公式，面积用 HG/T 20570.2 公式。"""
+    body = _fire_body(checked_stream.stream_id)
+    body["standard_code"] = "GB"
+    body["standard_version"] = "2024"
+    r = await strict_client.post(
+        "/api/v1/psv/calculate", json=body, headers=designer_headers,
+    )
+    assert r.status_code == 200, r.text
+    result = r.json()["result"]
+    assert result["relief_case"]["formula_ref"]["standard"] == "GB_T_150.1-2024"
+    assert result["relief_area"]["formula_ref"]["standard"] == "HG_T_20570.2"
+    assert result["relief_area"]["formula_ref"]["clause"] == "§8.0.3-2"
+    assert result["relief_area"]["area_required_m2"] > 0
 
 
 # ============================================================================

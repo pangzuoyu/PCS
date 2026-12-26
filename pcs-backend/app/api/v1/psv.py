@@ -6,11 +6,11 @@
 - POST /api/v1/psv/calculate
     body: {
         source_stream_id,
-        relief_scenario: 内置 4 种公式工况 + PCS-DICT-009 通用工况（共 20 种）,
-        scenario_params: 对应 Input dataclass 字段（FireCaseInput / ClosedValveInput /
-                         ReactionRunawayInput / ThermalExpansionInput），
-        sizing_params: ReliefAreaInput 字段（phase + P_back + P_set + ...）；
-                        通用工况还需 relief_mass_flow_kgs > 0，
+        relief_scenario: 标准公式工况（FIRE / THERMAL_EXPANSION 以及
+                         HG/T 20570.2 §7 事故工况），
+        scenario_params: 对应 Input dataclass 字段，
+        sizing_params: ReliefAreaInput 字段（phase + P_back + P_set + ...），
+                        泄放量由工况公式计算，不接受手填 relief_mass_flow_kgs，
         standard_code?: API / GB / CUSTOM（默认项目默认），
         standard_version?: 7th / 2011 / 2024（默认推断），
         blowdown_fraction?: 0.05 默认，
@@ -52,14 +52,19 @@ router = APIRouter(prefix="/psv", tags=["psv"])
 
 
 ReliefScenarioLit = Literal[
-    "FIRE", "CLOSED_VALVE", "REACTION_RUNAWAY", "THERMAL_EXPANSION",
-    "BLOCKED_OUTLET", "OPEN_INLET", "EXTERNAL_FIRE", "COOLING_FAILURE",
-    "REFLUX_FAILURE", "TUBE_RUPTURE", "POWER_FAILURE", "STEAM_FAILURE",
-    "INSTRUMENT_AIR_FAILURE", "VAPOR_BLOWBY", "CV_FAILURE",
-    "EXCESSIVE_HEAT_INPUT", "CHECK_VALVE_FAILURE", "REVERSE_FLOW",
-    "BACK_OVERFILL", "SPILL_OVERFILL",
+    "FIRE",
+    "THERMAL_EXPANSION",
+    "CLOSED_VALVE",
+    "COOLING_FAILURE",
+    "POWER_FAILURE",
+    "NON_CONDENSABLE",
+    "CV_FAILURE",
+    "EXCESSIVE_HEAT_INPUT",
+    "VOLATILE_INGRESS",
+    "TUBE_RUPTURE",
+    "REACTION_RUNAWAY",
 ]
-StandardCodeLit = Literal["API", "GB", "CUSTOM"]
+StandardCodeLit = Literal["API", "GB", "HG", "CUSTOM"]
 
 # P5-OPEN-10 SUP-P5-PSV-002 V1.14 §4.1 Pydantic Literal 枚举
 PsvValveTypeLit = Literal["SPRING_LOADED", "BALANCED_BELLOWS", "PILOT_OPERATED", "RUPTURE_DISC"]
@@ -75,6 +80,8 @@ PsvOrificeSizeLit = Literal[
 ]
 PsvRuptureDiscPositionLit = Literal["UPSTREAM", "DOWNSTREAM", "NONE"]
 PsvPilotTempClassLit = Literal["GENERAL", "HIGH_TEMP", "CRYOGENIC"]
+PsvLiftTypeLit = Literal["FULL_LIFT", "MICRO_LIFT"]
+PsvBonnetTypeLit = Literal["OPEN", "CLOSED"]
 
 
 class LinePressureDropParamsRequest(BaseModel):
@@ -85,7 +92,9 @@ class LinePressureDropParamsRequest(BaseModel):
     inlet_length_m: float = Field(default=5.0, gt=0, le=1000, description="入口管线长度 m")
     outlet_length_m: float = Field(default=10.0, gt=0, le=1000, description="出口管线长度 m")
     inlet_fittings_k: float = Field(default=0.5, ge=0, le=100, description="入口管件总局部阻力系数")
-    outlet_fittings_k: float = Field(default=1.5, ge=0, le=100, description="出口管件总局部阻力系数")
+    outlet_fittings_k: float = Field(
+        default=1.5, ge=0, le=100, description="出口管件总局部阻力系数"
+    )
     roughness_m: float = Field(default=4.6e-5, gt=0, le=1e-2, description="管道绝对粗糙度 m")
 
 
@@ -101,14 +110,17 @@ class CalculateRequest(BaseModel):
     source_stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 DRAFT/CHECKED）")
     relief_scenario: ReliefScenarioLit = Field(
         ...,
-        description="泄放场景：内置 FIRE / CLOSED_VALVE / REACTION_RUNAWAY / "
-        "THERMAL_EXPANSION + PCS-DICT-009 其余 16 种通用工况",
+        description=(
+            "泄放场景：FIRE / THERMAL_EXPANSION / CLOSED_VALVE / COOLING_FAILURE / "
+            "POWER_FAILURE / NON_CONDENSABLE / CV_FAILURE / EXCESSIVE_HEAT_INPUT / "
+            "VOLATILE_INGRESS / TUBE_RUPTURE / REACTION_RUNAWAY"
+        ),
     )
     scenario_params: dict[str, JsonValue] = Field(
         ...,
         description=(
-            "工况参数：按 relief_scenario 路由 FireCaseInput / ClosedValveInput / "
-            "ReactionRunawayInput / ThermalExpansionInput 对应字段"
+            "工况参数：按 relief_scenario 路由对应 HG/T 20570.2 §7 或 "
+            "API 521/520 输入 dataclass 字段"
         ),
     )
     sizing_params: dict[str, JsonValue] = Field(
@@ -117,7 +129,7 @@ class CalculateRequest(BaseModel):
     )
     standard_code: StandardCodeLit | None = Field(
         default=None,
-        description="API / GB / CUSTOM；缺省走项目默认 PSV profile",
+        description="API / GB / HG / CUSTOM；缺省走项目默认 PSV profile",
     )
     standard_version: str | None = Field(
         default=None,
@@ -183,7 +195,7 @@ class CalculateRequest(BaseModel):
     )
     overpressure_pct: float = Field(
         default=0.10,
-        description="超压百分比 10/16/21（API 520 §5.3.1）",
+        description="超压百分比 0.10/0.21（火灾工况统一 21%；API 520 §5.3.1）",
     )
     orifice_override: PsvOrificeSizeLit | None = Field(
         default=None,
@@ -228,6 +240,39 @@ class CalculateRequest(BaseModel):
     calculated_area_m2: float | None = Field(
         default=None,
         description="计算泄放面积 m²（G9 orifice_override < 计算面积 校验用；§4.2 G9）",
+    )
+    # ===== HG/T 20570.2 资料 3.1–3.8 选型属性（可选，未填仅给建议） =====
+    lift_type: PsvLiftTypeLit | None = Field(
+        default=None,
+        description="阀瓣开启型式：FULL_LIFT 全启式 / MICRO_LIFT 微启式",
+    )
+    has_lever: bool | None = Field(
+        default=None,
+        description="是否带扳手（水蒸气/空气可选）",
+    )
+    has_radiator: bool | None = Field(
+        default=None,
+        description="是否带散热片（设定压力 >3MPa 且温度 >235°C 气体应选）",
+    )
+    bonnet_type: PsvBonnetTypeLit | None = Field(
+        default=None,
+        description="阀帽型式：OPEN 开式 / CLOSED 闭式",
+    )
+    leak_to_atmosphere_allowed: bool | None = Field(
+        default=None,
+        description="介质是否允许泄漏至大气（决定开式/闭式阀帽）",
+    )
+    media_hazardous: bool = Field(
+        default=False,
+        description="介质是否有剧毒/强腐蚀/极度危险（应选波纹管安全阀）",
+    )
+    important_service: bool = Field(
+        default=False,
+        description="是否重要场合（建议设置互为备用的两个安全阀）",
+    )
+    backup_valve_installed: bool | None = Field(
+        default=None,
+        description="是否已设置备用安全阀",
     )
 
 
@@ -321,6 +366,14 @@ def _psv_kwargs(req: CalculateRequest) -> dict:
         "fluid_temperature_c": req.fluid_temperature_c,
         "molecular_weight": req.molecular_weight,
         "calculated_area_m2": req.calculated_area_m2,
+        "lift_type": req.lift_type,
+        "has_lever": req.has_lever,
+        "has_radiator": req.has_radiator,
+        "bonnet_type": req.bonnet_type,
+        "leak_to_atmosphere_allowed": req.leak_to_atmosphere_allowed,
+        "media_hazardous": req.media_hazardous,
+        "important_service": req.important_service,
+        "backup_valve_installed": req.backup_valve_installed,
     }
 
 

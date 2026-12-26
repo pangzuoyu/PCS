@@ -132,19 +132,26 @@ describe('streamApi · 契约派生收口（TODO-109）', () => {
     expect(names.has('listByProject')).toBe(false);
   });
 
-  it('四个计算页统一走 `list`，且不再引用 `listByProject`', () => {
+  it('四个计算页统一走 `list`（或经统一 hook 走 `list`），且不再引用 `listByProject`', () => {
     for (const rel of CONSUMER_PAGES) {
       const file = join(ROOT, rel);
       const names = identifierNames(file);
+      const src = readFileSync(file, 'utf8');
       expect(names.has('listByProject'), rel).toBe(false);
-      // ⚠️ 匹配 `streamApi.list(...)`（允许换行 / 缩进）
-      expect(readFileSync(file, 'utf8'), rel).toMatch(/streamApi\s*\.\s*list\s*\(/);
+      // ⚠️ 匹配 `streamApi.list(...)`（允许换行 / 缩进）；Cv 页改走统一 hook。
+      expect(src, rel).toMatch(/streamApi\s*\.\s*list\s*\(|useComputeStreams\s*\(/);
     }
   });
 
   it('四个计算页的「stream 轻量形状」用 `stream_name`（不再有契约里没有的 `tag_number`）', () => {
     for (const rel of CONSUMER_PAGES) {
-      const props = streamLiteProps(join(ROOT, rel));
+      const file = join(ROOT, rel);
+      const props = streamLiteProps(file);
+      if (props.length === 0) {
+        // 本地轻量形状已收口到统一 hook ⇒ 标签必须走 computeStreamLabel。
+        expect(readFileSync(file, 'utf8'), rel).toMatch(/computeStreamLabel\s*\(/);
+        continue;
+      }
       expect(props, rel).toContain('stream_name');
       expect(props, rel).not.toContain('tag_number');
     }

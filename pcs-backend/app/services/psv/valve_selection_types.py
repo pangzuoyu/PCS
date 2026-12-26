@@ -82,6 +82,10 @@ PsvRuptureDiscPosition = Literal[
     "NONE",               # 无爆破膜（默认）
 ]
 
+# HG/T 20570.2 资料 3.1–3.8 选型属性
+PsvLiftType = Literal["FULL_LIFT", "MICRO_LIFT"]
+PsvBonnetType = Literal["OPEN", "CLOSED"]
+
 PsvFlangeClass = Literal[
     "150#",
     "300#",
@@ -202,7 +206,8 @@ class ValidatedParams:
       - rupture_disc_kc：爆破膜组合 Kc（ASME UG-127；UPSTREAM=0.90 / DOWNSTREAM=1.00 / NONE=None）
       - candidates：候选孔口列表（按 inlet/outlet/flange_class 过滤）
       - orifice_override_validated：orifice_override 校验通过（Pydantic 给出 None 时 = None）
-      - warnings：Warning 列表（G18/G19/G22/G23/G24/G25；不 raise 仅记录）
+      - selection_recommendations：3.1–3.8 结构化选型建议
+      - warnings：Warning 列表（G18/G19/G22/G23/G24/G25 + 3.1–3.8 不匹配；不 raise 仅记录）
     """
 
     valve_type: PsvValveType
@@ -217,6 +222,7 @@ class ValidatedParams:
     rupture_disc_kc: float | None
     candidates: list[PsvOrificeSize]
     orifice_override_validated: PsvOrificeSize | None
+    selection_recommendations: list[dict] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -229,6 +235,8 @@ __all__ = [
     "PsvMedium",
     "PsvPilotTempClass",
     "PsvRuptureDiscPosition",
+    "PsvLiftType",
+    "PsvBonnetType",
     "PsvFlangeClass",
     "PsvKbSource",
     "PsvKbSourceLiteral",

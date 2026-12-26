@@ -53,7 +53,8 @@ Phase = Literal["GAS", "LIQUID", "TWO_PHASE"]
 
 TwoPhaseMethod = Literal["two_point", "single_point", "direct_integration"]
 
-StandardCode = Literal["API", "GB"]
+StandardCode = Literal["API", "GB", "HG"]
+InstallationType = Literal["VESSEL", "PIPING"]
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,19 @@ class ReliefAreaInput:
     two_phase_method: TwoPhaseMethod = "two_point"
     omega: float = 0.0
     rho_g_kg_m3: float = 0.0  # 0 = 由 P_back/T_k + 理想气体推导
+    # 泄放压力（绝对）与 HG/T 20570.2-95 修正系数
+    P_relief_pa: float | None = None
+    overpressure_pct: float = 0.10
+    installation_type: InstallationType = "VESSEL"
+    discharge_coefficient: float | None = None
+    gas_characteristic_X: float | None = None
+    Kb: float = 1.0
+    is_steam: bool = False
+    Ksh: float = 1.0
+    KN: float = 1.0
+    Kp: float = 1.0
+    Kw: float = 1.0
+    Kv: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -131,6 +145,13 @@ _API520_GAS_K_B_DEFAULT: Final[float] = 1.0  # 背压修正（≤临界压比时
 _API520_LIQUID_K_V_DEFAULT: Final[float] = 0.975  # 液体排放系数
 _GB12241_GAS_C_D_DEFAULT: Final[float] = 0.95  # GB 略保守
 _GB12241_GAS_K_B_DEFAULT: Final[float] = 1.0
+_ATMOSPHERIC_PA: Final[float] = 101_325.0
+_HG_GAS_C0_DEFAULT: Final[float] = 0.975
+_HG_LIQUID_C0_VESSEL: Final[float] = 0.65
+_HG_LIQUID_C0_PIPING: Final[float] = 0.62
+_HG_GAS_COEFFICIENT: Final[float] = 13.16
+_HG_STEAM_COEFFICIENT: Final[float] = 0.19
+_HG_LIQUID_COEFFICIENT: Final[float] = 0.196
 
 
 # ---------- 异常 ----------
@@ -143,11 +164,46 @@ class PsvReliefAreaInputError(PcsError):
     status = 422
 
 
+def calc_relieving_pressure_pa(
+    *,
+    set_pressure_pa: float,
+    overpressure_pct: float = 0.10,
+    P_relief_pa: float | None = None,
+) -> float:
+    """泄放压力（绝对）= 大气压 + 整定表压 × (1 + 超压百分数)。
+
+    HG/T 20570.2-95：容器 10% 超压（P_d = 1.1·P_s + 0.1 MPa(A)），
+    管道等其他装置 25% 超压；调用方通过 overpressure_pct 传入。
+    """
+    if P_relief_pa is not None:
+        if P_relief_pa <= 0:
+            raise PsvReliefAreaInputError(f"P_relief_pa={P_relief_pa} 必须 > 0")
+        return P_relief_pa
+    if set_pressure_pa <= 0:
+        raise PsvReliefAreaInputError(
+            f"P_set_pa={set_pressure_pa} 必须 > 0"
+        )
+    if overpressure_pct < 0:
+        raise PsvReliefAreaInputError(
+            f"overpressure_pct={overpressure_pct} 必须 >= 0"
+        )
+    return _ATMOSPHERIC_PA + set_pressure_pa * (1.0 + overpressure_pct)
+
+
+def _relief_pressure(inp: ReliefAreaInput) -> float:
+    return calc_relieving_pressure_pa(
+        set_pressure_pa=inp.P_set_pa,
+        overpressure_pct=inp.overpressure_pct,
+        P_relief_pa=inp.P_relief_pa,
+    )
+
+
 # ---------- API 520 气体路径 ----------
 
 
 def _gas_area_api520(
     W: float,
+    P_relief: float,
     P_back: float,
     T_k: float,
     M: float,
@@ -182,8 +238,14 @@ def _gas_area_api520(
     - bug-089 同时修正 R 单位（8314 J/(kmol·K) 配 kg/mol → 偏差 √1000）。
     - 独立复算 3 案例 k=1.1/1.4/1.67 误差 < 0.01%（API 520 9th Ed. §5.6.3）。
     """
+    if P_relief <= 0:
+        raise PsvReliefAreaInputError(f"P_relief={P_relief} Pa 必须 > 0")
     if P_back <= 0:
         raise PsvReliefAreaInputError(f"P_back={P_back} Pa 必须 > 0")
+    if P_back >= P_relief:
+        raise PsvReliefAreaInputError(
+            f"P_back={P_back} Pa 必须 < 泄放压力 P_relief={P_relief} Pa"
+        )
     if T_k <= 0:
         raise PsvReliefAreaInputError(f"T_k={T_k} 必须 > 0")
     if M <= 0:
@@ -193,7 +255,7 @@ def _gas_area_api520(
     if k <= 1.0:
         raise PsvReliefAreaInputError(f"k_cp_ratio={k} 必须 > 1.0（理想气体比热比下限）")
 
-    # fluids.safety_valve.API520_A_g 主路径（MW 单位 g/mol；P2≈0 对应临界流）
+    # fluids.safety_valve.API520_A_g 主路径（MW 单位 g/mol）
     try:
         return chedl_wrapper.api520_area_gas_fluids(
             m=W,
@@ -201,8 +263,8 @@ def _gas_area_api520(
             Z=Z,
             MW=M * 1000.0,
             k=k,
-            P1=P_back,
-            P2=1.0,
+            P1=P_relief,
+            P2=P_back,
             Kd=_API520_GAS_C_D_DEFAULT,
             Kb=_API520_GAS_K_B_DEFAULT,
             Kc=1.0,
@@ -220,6 +282,7 @@ def calc_relief_area_api520_gas(inp: ReliefAreaInput) -> ReliefAreaResult:
 
     area = _gas_area_api520(
         W=inp.relief_mass_flow_kgs,
+        P_relief=_relief_pressure(inp),
         P_back=inp.P_back_pa,
         T_k=inp.T_k,
         M=inp.M_kg_per_mol,
@@ -245,9 +308,10 @@ def calc_relief_area_api520_liquid(inp: ReliefAreaInput) -> ReliefAreaResult:
         raise PsvReliefAreaInputError(
             f"calc_relief_area_api520_liquid 仅接受 phase=LIQUID，传入 {inp.phase}"
         )
-    if inp.P_set_pa <= inp.P_back_pa:
+    p_relief = _relief_pressure(inp)
+    if p_relief <= inp.P_back_pa:
         raise PsvReliefAreaInputError(
-            f"P_set={inp.P_set_pa} 必须 > P_back={inp.P_back_pa}"
+            f"泄放压力 P_relief={p_relief} Pa 必须 > P_back={inp.P_back_pa} Pa"
         )
     if inp.rho_L_kg_m3 <= 0:
         raise PsvReliefAreaInputError(f"rho_L_kg_m3={inp.rho_L_kg_m3} 必须 > 0")
@@ -257,9 +321,9 @@ def calc_relief_area_api520_liquid(inp: ReliefAreaInput) -> ReliefAreaResult:
         area = chedl_wrapper.api520_area_liquid_fluids(
             m=inp.relief_mass_flow_kgs,
             rho=inp.rho_L_kg_m3,
-            P1=inp.P_set_pa,
+            P1=p_relief,
             P2=inp.P_back_pa,
-            overpressure=0.1,
+            overpressure=inp.overpressure_pct,
             Kd=_API520_LIQUID_K_V_DEFAULT,
             Kc=1.0,
             Kw=1.0,
@@ -331,9 +395,12 @@ def calc_relief_area_api520_two_phase(inp: ReliefAreaInput) -> ReliefAreaResult:
         M_kg_per_mol=inp.M_kg_per_mol,
         Z=inp.Z,
         k_cp_ratio=inp.k_cp_ratio,
+        P_relief_pa=_relief_pressure(inp),
+        overpressure_pct=inp.overpressure_pct,
     )
     base_area = _gas_area_api520(
         W=base_inp.relief_mass_flow_kgs,
+        P_relief=_relief_pressure(inp),
         P_back=base_inp.P_back_pa,
         T_k=base_inp.T_k,
         M=base_inp.M_kg_per_mol,
@@ -416,6 +483,127 @@ def calc_relief_area_gb12241(inp: ReliefAreaInput) -> ReliefAreaResult:
     )
 
 
+# ---------- HG/T 20570.2-95 泄放面积与喉径 ----------
+
+
+def _hg_gas_area_mm2(inp: ReliefAreaInput, c0: float) -> float:
+    if inp.T_k <= 0:
+        raise PsvReliefAreaInputError(f"T_k={inp.T_k} 必须 > 0")
+    if inp.M_kg_per_mol <= 0:
+        raise PsvReliefAreaInputError(
+            f"M_kg_per_mol={inp.M_kg_per_mol} 必须 > 0"
+        )
+    if inp.Z <= 0:
+        raise PsvReliefAreaInputError(f"Z={inp.Z} 必须 > 0")
+    if inp.k_cp_ratio <= 1.0:
+        raise PsvReliefAreaInputError(
+            f"k_cp_ratio={inp.k_cp_ratio} 必须 > 1.0"
+        )
+    p_relief_mpa = _relief_pressure(inp) / 1e6
+    p_back_mpa = inp.P_back_pa / 1e6
+    if p_back_mpa >= p_relief_mpa:
+        raise PsvReliefAreaInputError(
+            f"P_back={inp.P_back_pa} Pa 必须 < 泄放压力 {p_relief_mpa * 1e6} Pa"
+        )
+    k = inp.k_cp_ratio
+    critical_ratio = (2.0 / (k + 1.0)) ** (k / (k - 1.0))
+    if p_back_mpa > p_relief_mpa * critical_ratio:
+        raise PsvReliefAreaInputError(
+            "HG/T 20570.2 气体临界流条件不满足："
+            f"Pb={p_back_mpa:.4f} MPa > P·[2/(k+1)]^(k/(k-1))="
+            f"{p_relief_mpa * critical_ratio:.4f} MPa"
+        )
+    x_factor = inp.gas_characteristic_X
+    if x_factor is None:
+        x_factor = 520.0 * math.sqrt(
+            k * ((2.0 / (k + 1.0)) ** ((k + 1.0) / (k - 1.0)))
+        )
+    if inp.Kb <= 0:
+        raise PsvReliefAreaInputError(f"Kb={inp.Kb} 必须 > 0")
+    m_kg_per_kmol = inp.M_kg_per_mol * 1000.0
+    w_kg_per_h = inp.relief_mass_flow_kgs * 3600.0
+    return (
+        _HG_GAS_COEFFICIENT
+        * w_kg_per_h
+        * math.sqrt(inp.Z * inp.T_k / m_kg_per_kmol)
+        / (c0 * x_factor * p_relief_mpa * inp.Kb)
+    )
+
+
+def _hg_steam_area_mm2(inp: ReliefAreaInput, c0: float) -> float:
+    p_relief_mpa = _relief_pressure(inp) / 1e6
+    if inp.Ksh <= 0 or inp.KN <= 0:
+        raise PsvReliefAreaInputError(
+            f"Ksh={inp.Ksh} / KN={inp.KN} 必须 > 0"
+        )
+    w_kg_per_h = inp.relief_mass_flow_kgs * 3600.0
+    return (
+        _HG_STEAM_COEFFICIENT
+        * w_kg_per_h
+        / (c0 * p_relief_mpa * inp.Ksh * inp.KN)
+    )
+
+
+def _hg_liquid_area_mm2(inp: ReliefAreaInput, c0: float) -> float:
+    if inp.rho_L_kg_m3 <= 0:
+        raise PsvReliefAreaInputError(
+            f"rho_L_kg_m3={inp.rho_L_kg_m3} 必须 > 0"
+        )
+    p_relief_mpa = _relief_pressure(inp) / 1e6
+    p_back_mpa = inp.P_back_pa / 1e6
+    delta_p_mpa = p_relief_mpa - p_back_mpa
+    if delta_p_mpa <= 0:
+        raise PsvReliefAreaInputError(
+            f"P_back={inp.P_back_pa} Pa 必须 < 泄放压力 {p_relief_mpa * 1e6} Pa"
+        )
+    if min(inp.Kp, inp.Kw, inp.Kv) <= 0:
+        raise PsvReliefAreaInputError(
+            f"Kp={inp.Kp} / Kw={inp.Kw} / Kv={inp.Kv} 必须 > 0"
+        )
+    v_m3_per_h = inp.relief_mass_flow_kgs / inp.rho_L_kg_m3 * 3600.0
+    return (
+        _HG_LIQUID_COEFFICIENT
+        * v_m3_per_h
+        / (c0 * inp.Kp * inp.Kw * inp.Kv)
+        * math.sqrt(inp.rho_L_kg_m3 / delta_p_mpa)
+    )
+
+
+def _hg_area_m2(inp: ReliefAreaInput) -> tuple[float, str]:
+    if inp.phase == "TWO_PHASE":
+        raise PsvReliefAreaInputError(
+            "HG/T 20570.2-95 两相流泄放面积不由本实现提供，"
+            "请使用 API 520 Annex C 两相流路径"
+        )
+    if inp.phase == "GAS":
+        c0 = inp.discharge_coefficient or _HG_GAS_C0_DEFAULT
+        if c0 <= 0:
+            raise PsvReliefAreaInputError(f"C0={c0} 必须 > 0")
+        if inp.is_steam:
+            return _hg_steam_area_mm2(inp, c0) * 1e-6, "§8.0.3-5"
+        return _hg_gas_area_mm2(inp, c0) * 1e-6, "§8.0.3-2"
+    if inp.phase == "LIQUID":
+        c0 = inp.discharge_coefficient or (
+            _HG_LIQUID_C0_VESSEL
+            if inp.installation_type == "VESSEL"
+            else _HG_LIQUID_C0_PIPING
+        )
+        if c0 <= 0:
+            raise PsvReliefAreaInputError(f"C0={c0} 必须 > 0")
+        return _hg_liquid_area_mm2(inp, c0) * 1e-6, "§8.0.3-6"
+    raise PsvReliefAreaInputError(f"phase={inp.phase} 不支持")
+
+
+def calc_relief_area_hg20570(inp: ReliefAreaInput) -> ReliefAreaResult:
+    """HG/T 20570.2-95 §8.0.3 最小泄放面积（全启式喉径由 A=πd²/4 反算）。"""
+    if inp.relief_mass_flow_kgs <= 0:
+        raise PsvReliefAreaInputError(
+            f"relief_mass_flow_kgs={inp.relief_mass_flow_kgs} 必须 > 0"
+        )
+    area, clause = _hg_area_m2(inp)
+    return _build_area_result(area, inp, "HG_T_20570.2", "1995", clause)
+
+
 # ---------- 公用入口分发 ----------
 
 
@@ -442,8 +630,8 @@ def calc_relief_area(
         if inp.phase == "TWO_PHASE":
             return calc_relief_area_api520_two_phase(inp)
         raise PsvReliefAreaInputError(f"phase={inp.phase} 不支持")
-    if standard == "GB":
-        return calc_relief_area_gb12241(inp)
+    if standard in ("GB", "HG"):
+        return calc_relief_area_hg20570(inp)
     raise PsvReliefAreaInputError(f"standard={standard} 不支持")
 
 
@@ -484,5 +672,7 @@ __all__ = [
     "calc_relief_area_api520_liquid",
     "calc_relief_area_api520_two_phase",
     "calc_relief_area_gb12241",
+    "calc_relief_area_hg20570",
+    "calc_relieving_pressure_pa",
     "PsvReliefAreaInputError",
 ]

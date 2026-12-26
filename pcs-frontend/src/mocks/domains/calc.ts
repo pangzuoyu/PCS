@@ -85,10 +85,41 @@ export const calcHandlers = [
       line_params?: Record<string, number>;
     };
     const scenario = body.relief_scenario ?? "FIRE";
+    const scenarioParams = (body as { scenario_params?: Record<string, unknown> }).scenario_params ?? {};
+    if (scenario === "VOLATILE_INGRESS") {
+      return HttpResponse.json(
+        { code: "PSV_RUPTURE_DISC_REQUIRED", message: "HG/T 20570.2 §7.0.7 应设置爆破片" },
+        { status: 422 },
+      );
+    }
+    if (scenario === "REACTION_RUNAWAY" && !(scenarioParams.has_validated_kinetics && scenarioParams.owner_and_constructor_approved)) {
+      return HttpResponse.json(
+        { code: "PSV_RUPTURE_DISC_REQUIRED", message: "HG/T 20570.2 §7.0.9 应设置爆破片" },
+        { status: 422 },
+      );
+    }
     const base = mockPsvCalculateResult.result as unknown as PsvResultBody;
     const baseLine = base.line_pressure_drop!;
-    const phase = body.relief_scenario === "CLOSED_VALVE" ? "LIQUID" : base.relief_area.phase;
-    const factor = scenario === "FIRE" ? 1 : 0.6 + (scenario.length % 5) * 0.25;
+    const liquidScenarios = new Set([
+      "THERMAL_EXPANSION",
+      "CLOSED_VALVE",
+      "CV_FAILURE",
+      "EXCESSIVE_HEAT_INPUT",
+      "TUBE_RUPTURE",
+    ]);
+    const phase = liquidScenarios.has(scenario) ? "LIQUID" : base.relief_area.phase;
+    const factor = scenario === "FIRE" ? 1 : 2.5;
+    const hgClauseByScenario: Record<string, string> = {
+      CLOSED_VALVE: "HG/T 20570.2 §7.0.1",
+      COOLING_FAILURE: "HG/T 20570.2 §7.0.2",
+      POWER_FAILURE: "HG/T 20570.2 §7.0.3",
+      NON_CONDENSABLE: "HG/T 20570.2 §7.0.4.1",
+      CV_FAILURE: "HG/T 20570.2 §7.0.5",
+      EXCESSIVE_HEAT_INPUT: "HG/T 20570.2 §7.0.6",
+      TUBE_RUPTURE: "HG/T 20570.2 §7.0.8",
+      REACTION_RUNAWAY: "HG/T 20570.2 §7.0.9.2",
+    };
+    const isHgScenario = scenario in hgClauseByScenario;
     const area = base.relief_area.area_required_m2 * factor;
     const actualArea = base.orifice.actual_area_m2 * factor;
     const lineParams = { ...baseLine.params, ...(body.line_params ?? {}) };
@@ -121,7 +152,20 @@ export const calcHandlers = [
         outlet,
         params: lineParams,
       },
-      formula_ref_json: { ...base.formula_ref_json, dominant_scenario: scenario },
+      relief_pressure_pa: base.relief_pressure_pa ?? base.set_pressure_pa * 1.1,
+      formula_ref_json: {
+        ...base.formula_ref_json,
+        dominant_scenario: scenario,
+        fire_case_or_other: {
+          standard: isHgScenario ? "HG_T_20570.2" : "API_521",
+          version: isHgScenario ? "1995" : "7th",
+          clause: isHgScenario
+            ? hgClauseByScenario[scenario]
+            : scenario === "FIRE"
+              ? "§4.4.13.2.4.2 Eq.7/8"
+              : "§4.4.12 Eq.2",
+        },
+      },
     };
     return HttpResponse.json({ result }, { status: 200 });
   }),
@@ -140,7 +184,16 @@ export const calcHandlers = [
           relief_scenario: scenario,
           relief_case: base.relief_case ? { ...base.relief_case, scenario } : undefined,
           aggregate: { ...base.aggregate, dominant_scenario: scenario },
-          formula_ref_json: { ...base.formula_ref_json, dominant_scenario: scenario },
+          relief_pressure_pa: base.relief_pressure_pa ?? base.set_pressure_pa * 1.1,
+      formula_ref_json: {
+        ...base.formula_ref_json,
+        dominant_scenario: scenario,
+        fire_case_or_other: {
+          standard: scenario === "FIRE" ? "API_521" : "API_521",
+          version: "7th",
+          clause: scenario === "FIRE" ? "§4.4.13.2.4.2 Eq.7/8" : "§4.4.12 Eq.2",
+        },
+      },
         },
       },
       { status: 201 },

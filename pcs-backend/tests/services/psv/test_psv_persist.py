@@ -72,83 +72,56 @@ def test_dispatch_fire_case():
     assert relief_case.formula_ref["version"] == "7th"
 
 
-def test_dispatch_closed_valve():
-    """CLOSED_VALVE scenario → ClosedValveInput → ReliefCase。"""
-    relief_case = _dispatch_scenario_calc(
-        scenario="CLOSED_VALVE",
-        scenario_params={
-            "V_pipe_m3": 0.1,
-            "rho_L_kg_m3": 850.0,
-            "t_isolation_s": 60.0,
-        },
-        standard="API",
-        version="7th",
-    )
-    assert relief_case.scenario == "CLOSED_VALVE"
-    assert relief_case.relief_mass_flow_kgs == pytest.approx(0.1 * 850.0 / 60.0)
-    assert relief_case.formula_ref["clause"] == "§5.15.2.3"
+@pytest.mark.parametrize("scenario", ["UNKNOWN", "BLOCKED_OUTLET", "OPEN_INLET"])
+def test_dispatch_unsupported_scenario_raises_profile_insufficient(scenario):
+    """未定义的工况 → 422 PSV_PROFILE_INSUFFICIENT，不伪造公式。"""
+    from app.services.exceptions import PcsError
 
-
-def test_dispatch_reaction_runaway():
-    """REACTION_RUNAWAY scenario → ReactionRunawayInput → ReliefCase。
-
-    HIGH P5-123-3 — V2 完整：reaction_runaway 现在显式返回体积流量（默认
-    rho_L=800 kg/m³ → 0.143 / 800 ≈ 1.79e-4 m³/s）。
-    """
-    relief_case = _dispatch_scenario_calc(
-        scenario="REACTION_RUNAWAY",
-        scenario_params={
-            "Q_rxn_w": 100_000.0,
-            "fraction_to_valve": 0.5,
-            "rho_L_kg_m3": 800.0,
-        },
-        standard="API",
-        version="7th",
-    )
-    assert relief_case.scenario == "REACTION_RUNAWAY"
-    # 默认 h_fg=350_000 J/kg：W = 100000 × 0.5 / 350000 ≈ 0.143
-    assert relief_case.relief_mass_flow_kgs == pytest.approx(100_000.0 * 0.5 / 350_000.0)
-    # V2 完整：体积流量 = mass_flow / rho_L ≈ 0.143 / 800 ≈ 1.79e-4 m³/s
-    assert relief_case.relief_volume_flow_m3s == pytest.approx(
-        100_000.0 * 0.5 / 350_000.0 / 800.0, rel=1e-6
-    )
-    assert relief_case.formula_ref["clause"] == "§5.15.2.4"
+    with pytest.raises(PcsError) as exc_info:
+        _dispatch_scenario_calc(
+            scenario=scenario,  # type: ignore[arg-type]
+            scenario_params={},
+            standard="API",
+            version="7th",
+        )
+    assert exc_info.value.code == "PSV_PROFILE_INSUFFICIENT"
+    assert exc_info.value.status == 422
 
 
 def test_dispatch_thermal_expansion():
-    """THERMAL_EXPANSION scenario → ThermalExpansionInput → ReliefCase。"""
+    """THERMAL_EXPANSION → API 521 §4.4.12 Eq.2。"""
     relief_case = _dispatch_scenario_calc(
         scenario="THERMAL_EXPANSION",
         scenario_params={
-            "V_L_m3": 10.0,
+            "alpha_v_per_c": 0.0001,
+            "heat_input_w": 100_000.0,
+            "specific_heat_j_per_kg_k": 4186.8,
             "rho_L_kg_m3": 1000.0,
-            "beta_per_k": 0.0001,
-            "delta_T_k": 100.0,
-            "t_heat_s": 600.0,
         },
         standard="API",
         version="7th",
     )
     assert relief_case.scenario == "THERMAL_EXPANSION"
-    # W = ρ_L × V_L × β × ΔT / t = 1000 × 10 × 1e-4 × 100 / 600 ≈ 0.167
-    expected_w = 1000.0 * 10.0 * 0.0001 * 100.0 / 600.0
-    assert relief_case.relief_mass_flow_kgs == pytest.approx(expected_w)
-    assert relief_case.formula_ref["clause"] == "§5.15.2.5"
+    expected_q = 0.0001 * 100_000.0 / (1000.0 * 1.0 * 4186.8)
+    assert relief_case.relief_volume_flow_m3s == pytest.approx(expected_q)
+    assert relief_case.relief_mass_flow_kgs == pytest.approx(expected_q * 1000.0)
+    assert relief_case.formula_ref["standard"] == "API_521"
+    assert relief_case.formula_ref["clause"] == "§4.4.12 Eq.2"
 
 
-def test_dispatch_invalid_scenario_raises():
-    """未知 scenario → PcsError(422, PSV_INPUT_ERROR)。"""
-    from app.services.exceptions import PcsError
-
-    with pytest.raises(PcsError) as exc_info:
-        _dispatch_scenario_calc(
-            scenario="UNKNOWN",  # type: ignore[arg-type]
-            scenario_params={},
-            standard="API",
-            version="7th",
-        )
-    assert exc_info.value.code == "PSV_INPUT_ERROR"
-    assert exc_info.value.status == 422
+def test_dispatch_thermal_expansion_gb_routes_hg():
+    relief_case = _dispatch_scenario_calc(
+        scenario="THERMAL_EXPANSION",
+        scenario_params={
+            "alpha_v_per_c": 0.0001,
+            "heat_input_w": 100_000.0,
+            "rho_L_kg_m3": 1000.0,
+        },
+        standard="GB",
+        version="2024",
+    )
+    assert relief_case.formula_ref["standard"] == "HG_T_20570.2"
+    assert relief_case.formula_ref["clause"] == "§7.0.1"
 
 
 def test_dispatch_gb_v2024():
@@ -346,61 +319,21 @@ def test_generate_tag_number_format_8hex_uppercase():
     assert match is not None, f"tag {tag} 不匹配 PSV-XXXXXXXX 格式"
 
 # ============================================================================
-# 4. 通用工况（PCS-DICT-009 16 种）dispatcher
+# 4. 无手填 W 通用旁路：任何未支持工况统一拒绝
 # ============================================================================
 
 
-def test_dispatch_generic_external_fire():
-    """通用工况使用 sizing_params.relief_mass_flow_kgs。"""
-    relief_case = _dispatch_scenario_calc(
-        scenario="EXTERNAL_FIRE",
-        scenario_params={},
-        standard="API",
-        version="7th",
-        sizing_params={
-            "relief_mass_flow_kgs": 0.25,
-            "phase": "GAS",
-            "T_k": 400.0,
-            "M_kg_per_mol": 0.03,
-            "Z": 1.0,
-            "P_back_pa": 200_000.0,
-            "P_set_pa": 400_000.0,
-        },
-    )
-    assert relief_case.scenario == "EXTERNAL_FIRE"
-    assert relief_case.relief_mass_flow_kgs == pytest.approx(0.25)
-    assert relief_case.relief_volume_flow_m3s > 0
-    assert relief_case.formula_ref["standard"] == "API_521"
-    assert relief_case.formula_ref["clause"].startswith("§5.15")
-
-
-def test_dispatch_generic_liquid_uses_density():
-    relief_case = _dispatch_scenario_calc(
-        scenario="CV_FAILURE",
-        scenario_params={},
-        standard="GB",
-        version="2024",
-        sizing_params={
-            "relief_mass_flow_kgs": 0.85,
-            "phase": "LIQUID",
-            "rho_L_kg_m3": 850.0,
-        },
-    )
-    assert relief_case.scenario == "CV_FAILURE"
-    assert relief_case.relief_volume_flow_m3s == pytest.approx(0.001)
-    assert relief_case.formula_ref["standard"] == "GB150"
-
-
-def test_dispatch_generic_requires_positive_mass_flow():
+def test_dispatch_no_generic_manual_w_path():
+    """sizing_params 手填 W 不再被 dispatcher 接受为工况公式。"""
     from app.services.exceptions import PcsError
 
     with pytest.raises(PcsError) as exc_info:
         _dispatch_scenario_calc(
-            scenario="CV_FAILURE",
+            scenario="EXTERNAL_FIRE",  # type: ignore[arg-type]
             scenario_params={},
             standard="API",
             version="7th",
-            sizing_params={"relief_mass_flow_kgs": 0},
+            sizing_params={"relief_mass_flow_kgs": 0.25},
         )
-    assert exc_info.value.code == "PSV_INPUT_ERROR"
+    assert exc_info.value.code == "PSV_PROFILE_INSUFFICIENT"
     assert exc_info.value.status == 422
