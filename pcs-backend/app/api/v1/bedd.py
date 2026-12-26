@@ -11,7 +11,7 @@
 
 生效数据仍存 `projects.bedd_json`，只在 `BeddRevision` 最后一步审批通过时发布。
 审批走通用记录工作流 `/records/BeddRevision/{revision_id}/...`。
-ACL：读 = DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN；
+ACL：读 = DESIGNER / PROCESS_CONTROLLER / CHECKER / REVIEWER / APPROVER / SYSTEM_ADMIN；
 写 = DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
 """
 from __future__ import annotations
@@ -57,7 +57,7 @@ from app.services.exceptions import PcsError
 
 router = APIRouter(prefix="/projects", tags=["bedd"])
 
-_READ_ROLES = ("DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+_READ_ROLES = ("DESIGNER", "PROCESS_CONTROLLER", "CHECKER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN")
 # ⚠️ **审核角色不写数据源**（REVIEWER / APPROVER 不在列）⇒ ⇒
 #   但**工艺角色要能写**（公用工程 / 排放限值那几组是工艺填的）。
 _WRITE_ROLES = ("DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")

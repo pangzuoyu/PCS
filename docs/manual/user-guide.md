@@ -285,7 +285,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 |---|---|---|
 | **闪蒸** | <a id="route-/flash"></a>`/flash` | 基于 `CHECKED` 物流做单点闪蒸/汽液平衡：热力学方法可选 PR（Peng-Robinson）、SRK（Soave-Redlich-Kwong）、NRTL、IAPWS-IF97（水/蒸汽）；计算类型含 PT 闪蒸、PH 闪蒸、PS 闪蒸、泡点、露点；输入温度/压力及相关变量，输出相态、气相/液相分率与平衡结果。 |
 | **湿空气** | <a id="route-/psychro/saturation-water-content"></a>`/psychro/saturation-water-content` | 按 ASHRAE RP-1845（CoolProp）计算饱和水含量：输入干球温度（°C）、大气压力（kPa）、CO₂/H₂S 摩尔分率（>40 mol% 自动触发 ISO 18453 酸性气校正）、单位制；可选择使用项目 BEDD 基准气压（⚠️ **基准大气压** ⇒ 见 §3.10.1）。输出饱和含湿量、饱和温度等，结果卡显示生效基准大气压和来源。 |
-| **冷却塔** | <a id="route-/cool-tower/merkel"></a>`/cool-tower/merkel` | Merkel 冷却数 KaV/L 计算（Chebyshev 4 点法）：输入进水温度 t1、出水温度 t2（须 < t1）、空气焓 ia、水气比 L/G；基准大气压由项目 BEDD 解析（⚠️ **基准大气压**由项目决定 ⇒ 见 §3.10.2），输出 KaV/L 与生效基准大气压及来源标签。 |
+| **冷却塔** | <a id="route-/cool-tower/merkel"></a>`/cool-tower/merkel` | Merkel 冷却数 KaV/L 计算（Chebyshev 4 点法）：输入进水温度 t1、出水温度 t2（须 < t1）、水气比 L/G；空气焓 ia 由服务端按项目 BEDD 气象组的温度、湿度与基准气压计算（⚠️ **基准大气压**由项目决定 ⇒ 见 §3.10.2），输出 KaV/L、空气焓及来源、生效基准大气压及来源标签。 |
 | **火炬系统** | <a id="route-/flare"></a>`/flare` | 火炬系统计算页：分「总管尺寸」「KOD + 水封」「火炬高度 / 热辐射（BEDD）」「火炬头（Tip）」四个页签，输入火炬气量、组分、气象与 BEDD 数据后做尺寸、热辐射与高度校核；计算不落库，支持保存结果与提交校审。 |
 | **过滤计算** | <a id="route-/filtration"></a>`/filtration` | 过滤计算页：分「Ruth 恒压」「Ruth 恒速」「Ergun 深层过滤」三个页签，输入滤饼/滤液物性、压差、过滤面积与床层参数后输出过滤结果；计算不落库，支持保存结果与提交校审。 |
 | **明渠计算** | <a id="route-/open-channel"></a>`/open-channel` | 明渠水力计算页：分「Manning」「断面水力要素」「临界水深 / Froude」「水跃」四个页签，支持矩形 / 梯形 / 圆形断面及自由 / 淹没水跃；计算不落库，支持保存结果与提交校审。 |

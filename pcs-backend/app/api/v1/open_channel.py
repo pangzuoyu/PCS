@@ -27,8 +27,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
-from app.api.v1._guard import check_project_access_or_404, check_record_access_or_404
+from app.api.v1._guard import (
+    RECORD_READ_ROLES,
+    check_project_access_or_404,
+    check_record_access_or_404,
+    is_reviewer_only,
+)
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import RecordSignStatus9
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.schemas.edit_conflict import BASELINE_FIELDS, ConflictEnvelope
@@ -312,10 +318,10 @@ async def list_open_channel_results(
 ) -> OpenChannelListResponse:
     """按 project_id 列出 OpenChannelResult（GET list，分页）。
 
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    ACL：记录只读角色；仅校对/审核角色只返回待审核（IN_APPROVAL）。
     BLOCKER-3 守卫：user 必须是 project_id 的有效 UserProject 成员。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *RECORD_READ_ROLES)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=project_id, actor_roles=user.roles,
     )
@@ -323,6 +329,9 @@ async def list_open_channel_results(
         db,
         project_id=project_id,
         include_obsolete=include_obsolete,
+        sign_status_filter=(
+            (RecordSignStatus9.IN_APPROVAL,) if is_reviewer_only(user) else None
+        ),
         skip=skip,
         limit=limit,
     )
@@ -345,10 +354,10 @@ async def get_open_channel_result(
 ) -> OpenChannelResultResponse:
     """按 open_channel_id 取 OpenChannelResult（GET detail）。
 
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
     BLOCKER-3 守卫: record.project_id 必须属于 user。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *RECORD_READ_ROLES)
     try:
         record = await get_open_channel_result_service(
             db, result_id=result_id
@@ -367,6 +376,8 @@ async def get_open_channel_result(
         db, user_id=user.user_id, record=record, actor_roles=user.roles,
         not_found_message="OpenChannelResult not found",
     )
+    if is_reviewer_only(user) and record.sign_status != RecordSignStatus9.IN_APPROVAL:
+        raise HTTPException(status_code=404, detail="OpenChannelResult not found")
 
     return OpenChannelResultResponse.model_validate(record, from_attributes=True)
 

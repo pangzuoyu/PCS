@@ -33,7 +33,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
-from app.api.v1._guard import check_project_access_or_404, check_record_access_or_404
+from app.api.v1._guard import (
+    RECORD_READ_ROLES,
+    check_project_access_or_404,
+    check_record_access_or_404,
+    is_reviewer_only,
+)
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.enums import RecordSignStatus9
 from app.core.errors import PcsError as CorePcsError
@@ -53,7 +58,7 @@ from app.schemas.cool_tower import (
     WaterBalanceResponse,
 )
 from app.schemas.edit_conflict import BASELINE_FIELDS, ConflictEnvelope
-from app.services.atmosphere import resolve_atmosphere_basis  # 批 N · TODO-267 · 批 R
+from app.services.atmosphere import resolve_project_air_state  # BEDD 空气状态
 from app.services.cool_tower.cool_tower_persist_service import (  # P6-2 Task 25
     CoolTowerMerkelMismatchError,  # 批 S2j · TODO-271
     CoolTowerPersistInputError,
@@ -82,6 +87,7 @@ from app.services.cool_tower.heat_aggregator import (  # P6-2 Task 25
 )
 from app.services.cool_tower.merkel import (  # 批 N · TODO-267 接线
     MerkelInput,
+    air_enthalpy_kj_kg,
     calc_merkel_kav_l,
 )
 from app.services.cool_tower.water_balance import (  # P6-2 Task 24
@@ -254,16 +260,42 @@ async def calculate_merkel(
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=req.project_id, actor_roles=user.roles,
     )
-    # 基准大气压（项目 BEDD ⇒ 回落标准大气压）
-    # ⚠️ **批 R**：一次查询同时取**值**和**来源** ⇒ ⇒ ⇒ 响应回显 `atmosphere_source`
-    # ⇒ ⇒ ⇒ 「这次算的是哪个基准」**用户看得见**（与批 O 的 psychro 口径一致）。
-    atmosphere_pa, atmosphere_source = await resolve_atmosphere_basis(db, req.project_id)
+    # 空气状态与基准气压（项目 BEDD 气象组 ⇒ 气压缺失回落标准）
+    air_state = await resolve_project_air_state(db, req.project_id)
+    atmosphere_pa = air_state.pressure_pa
+    atmosphere_source = air_state.pressure_source
     try:
+        if (
+            air_state.temperature_c is not None
+            and air_state.humidity_pct is not None
+        ):
+            ia_kj_kg = air_enthalpy_kj_kg(
+                air_state.temperature_c,
+                air_state.humidity_pct,
+                atmosphere_pa,
+            )
+            air_source = "PROJECT_BEDD"
+            air_temperature_c = air_state.temperature_c
+            air_humidity_pct = air_state.humidity_pct
+        elif req.ia_kj_kg is not None:
+            ia_kj_kg = req.ia_kj_kg
+            air_source = "REQUEST"
+            air_temperature_c = None
+            air_humidity_pct = None
+        else:
+            raise CorePcsError(
+                code="PROJECT_BEDD_AIR_DATA_MISSING",
+                message=(
+                    "项目 BEDD 气象缺少温度或湿度，无法计算空气焓 ia；"
+                    "请先在 BEDD 气象组填写温度与湿度"
+                ),
+                status=422,
+            )
         result = calc_merkel_kav_l(
             MerkelInput(
                 t1_c=req.t1_c,
                 t2_c=req.t2_c,
-                ia_kj_kg=req.ia_kj_kg,
+                ia_kj_kg=ia_kj_kg,
                 l_g_ratio=req.l_g_ratio,
                 p_atm_pa=atmosphere_pa,
             )
@@ -274,6 +306,10 @@ async def calculate_merkel(
     # 不写 DB（merkel 是独立计算，落库由 cool_tower_persist 统一处理）
     return MerkelResponse(
         kav_l=result.kav_l,
+        ia_kj_kg=ia_kj_kg,
+        air_temperature_c=air_temperature_c,
+        air_humidity_pct=air_humidity_pct,
+        air_source=air_source,
         atmosphere_pa=atmosphere_pa,
         atmosphere_source=atmosphere_source,
         formula_ref=result.formula_ref,
@@ -372,10 +408,10 @@ async def list_cool_tower_results(
 
     默认 sign_status filter = (DRAFT, CHECKED) — 排除 OBSOLETE 等门禁态。
 
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    ACL：记录只读角色；仅校对/审核角色只返回待审核（IN_APPROVAL）。
     BLOCKER-3 守卫：user 必须是 project_id 的有效 UserProject 成员。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *RECORD_READ_ROLES)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=project_id, actor_roles=user.roles,
     )
@@ -383,6 +419,11 @@ async def list_cool_tower_results(
         db,
         project_id=project_id,
         standard_profile_code=standard_profile_code,
+        sign_status_filter=(
+            (RecordSignStatus9.IN_APPROVAL,) if is_reviewer_only(user) else (
+                RecordSignStatus9.DRAFT, RecordSignStatus9.CHECKED
+            )
+        ),
         limit=limit,
         offset=offset,
     )
@@ -403,10 +444,10 @@ async def get_cool_tower_result(
 ) -> CoolTowerResultResponse:
     """按 id 取 CoolingTowerResult（GET detail）。
 
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
     BLOCKER-3 守卫：record.project_id 必须属于 user。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *RECORD_READ_ROLES)
     record = await get_cool_tower_result_service(db, record_id=record_id)
     if record is None:
         raise HTTPException(
@@ -417,6 +458,10 @@ async def get_cool_tower_result(
         db, user_id=user.user_id, record=record, actor_roles=user.roles,
         not_found_message="CoolingTowerResult not found",
     )
+    if is_reviewer_only(user) and record.sign_status != RecordSignStatus9.IN_APPROVAL:
+        raise HTTPException(
+            status_code=404, detail="CoolingTowerResult not found"
+        )
     return CoolTowerResultResponse.model_validate(record, from_attributes=True)
 
 

@@ -384,6 +384,7 @@ async def list_open_channel_results_service(
     *,
     project_id: uuid.UUID,
     include_obsolete: bool = False,
+    sign_status_filter: tuple[RecordSignStatus9, ...] | None = None,
     skip: int = 0,
     limit: int = 50,
 ) -> Sequence[OpenChannelResult]:
@@ -405,7 +406,9 @@ async def list_open_channel_results_service(
     stmt = select(OpenChannelResult).where(
         OpenChannelResult.project_id == project_id,
     )
-    if not include_obsolete:
+    if sign_status_filter is not None:
+        stmt = stmt.where(OpenChannelResult.sign_status.in_(sign_status_filter))
+    elif not include_obsolete:
         stmt = stmt.where(
             OpenChannelResult.sign_status != RecordSignStatus9.OBSOLETE
         )

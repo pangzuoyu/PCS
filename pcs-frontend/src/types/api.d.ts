@@ -816,6 +816,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/records/pending-approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 列出当前用户可审批的在途记录
+         * @description 跨全部支持 9 态工作流的记录表，列出本项目 IN_APPROVAL 记录。
+         *
+         *     仅校对/审核/系统管理员可见；非管理员只看到 approval_role 匹配自己角色
+         *     （或历史行未写入 approval_role）的记录。用于计算模块（闪蒸、管道、泵等）
+         *     没有独立列表页时也能找到待审内容。
+         */
+        get: operations["list_pending_approvals_api_v1_records_pending_approvals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/records/{module}/{record_id}/obsolete": {
         parameters: {
             query?: never;
@@ -3828,8 +3852,9 @@ export interface paths {
          * List Flare Results
          * @description 按 project_id 列出 FlareSystemResult（GET list，分页）。
          *
-         *     默认 sign_status filter = (DRAFT, CHECKED) — 排除 OBSOLETE 等门禁态。
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     默认 sign_status filter = (DRAFT, CHECKED) — 排除 OBSOLETE 等门禁态；
+         *     仅校对/审核角色只返回待审核（IN_APPROVAL）。
+         *     ACL：记录只读角色
          */
         get: operations["list_flare_results_api_v1_flare_results_get"];
         put?: never;
@@ -3860,7 +3885,7 @@ export interface paths {
          * Get Flare Result
          * @description 按 id 取 FlareSystemResult（GET detail）。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
          */
         get: operations["get_flare_result_api_v1_flare_results__record_id__get"];
         put?: never;
@@ -4000,7 +4025,7 @@ export interface paths {
          *
          *     默认 sign_status filter = (DRAFT, CHECKED) — 排除 OBSOLETE 等门禁态。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色；仅校对/审核角色只返回待审核（IN_APPROVAL）。
          *     BLOCKER-3 守卫：user 必须是 project_id 的有效 UserProject 成员。
          */
         get: operations["list_cool_tower_results_api_v1_cool_tower_results_get"];
@@ -4033,7 +4058,7 @@ export interface paths {
          * Get Cool Tower Result
          * @description 按 id 取 CoolingTowerResult（GET detail）。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
          *     BLOCKER-3 守卫：record.project_id 必须属于 user。
          */
         get: operations["get_cool_tower_result_api_v1_cool_tower_results__record_id__get"];
@@ -4287,9 +4312,10 @@ export interface paths {
          * List Psychro Results
          * @description 按 project_id 列出 PsychroResult（GET list，分页）。
          *
-         *     默认 sign_status filter = (DRAFT, CHECKED) — 排除 OBSOLETE 等门禁态。
+         *     默认 sign_status filter = (DRAFT, CHECKED) — 排除 OBSOLETE 等门禁态；
+         *     仅校对/审核角色只返回待审核（IN_APPROVAL）。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色
          */
         get: operations["list_psychro_results_api_v1_psychro_results_get"];
         put?: never;
@@ -4321,7 +4347,7 @@ export interface paths {
          * Get Psychro Result
          * @description 按 id 取 PsychroResult（GET detail）。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
          */
         get: operations["get_psychro_result_api_v1_psychro_results__record_id__get"];
         put?: never;
@@ -6266,7 +6292,7 @@ export interface paths {
          * List Open Channel Results
          * @description 按 project_id 列出 OpenChannelResult（GET list，分页）。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色；仅校对/审核角色只返回待审核（IN_APPROVAL）。
          *     BLOCKER-3 守卫：user 必须是 project_id 的有效 UserProject 成员。
          */
         get: operations["list_open_channel_results_api_v1_open_channel_results_get"];
@@ -6296,7 +6322,7 @@ export interface paths {
          * Get Open Channel Result
          * @description 按 open_channel_id 取 OpenChannelResult（GET detail）。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
          *     BLOCKER-3 守卫: record.project_id 必须属于 user。
          */
         get: operations["get_open_channel_result_api_v1_open_channel_results__result_id__get"];
@@ -6403,7 +6429,7 @@ export interface paths {
          * List Filtration Results
          * @description 按 project_id 列出 FiltrationResult（GET list，分页）。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色；仅校对/审核角色只返回待审核（IN_APPROVAL）。
          */
         get: operations["list_filtration_results_api_v1_filtration_results_get"];
         put?: never;
@@ -6431,7 +6457,7 @@ export interface paths {
          * Get Filtration Result
          * @description 按 filter_id 取 FiltrationResult（GET detail）。
          *
-         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
          */
         get: operations["get_filtration_result_api_v1_filtration_results__result_id__get"];
         put?: never;
@@ -16807,17 +16833,18 @@ export interface components {
          *     现场气压 ≠ 标准时含湿量分母才正确。
          *
          *     字段（按 SPEC §3.2.4.1 P6-CT-001 Chebyshev 4 点法所需输入）：
-         *     - project_id: 项目 ID（**取 BEDD 基准大气压** + 项目访问守卫）
+         *     - project_id: 项目 ID（**取 BEDD 气象·温度/湿度/气压** + 项目访问守卫）
          *     - t1_c: 进水温度 °C（塔顶/热水端）
          *     - t2_c: 出水温度 °C（塔底/冷水端；须 < t1_c，否则 422）
-         *     - ia_kj_kg: 空气焓 kJ/kg dry air（沿塔近似恒定）
+         *     - ia_kj_kg: 空气焓 kJ/kg dry air —— **可选回退值**；项目 BEDD 气象
+         *       同时有温度与湿度时以 BEDD 计算出的空气焓为准
          *     - l_g_ratio: 水气比 L/G（默认 1.0）
          */
         MerkelRequest: {
             /**
              * Project Id
              * Format: uuid
-             * @description 项目 ID（取 BEDD 基准大气压 + 项目访问守卫）
+             * @description 项目 ID（取 BEDD 气象数据 + 项目访问守卫）
              */
             project_id: string;
             /**
@@ -16832,9 +16859,9 @@ export interface components {
             t2_c: number;
             /**
              * Ia Kj Kg
-             * @description 空气焓 kJ/kg dry air（沿塔近似恒定）
+             * @description 空气焓 kJ/kg dry air（可选回退值；项目 BEDD 同时有温度与湿度时由 BEDD 计算空气焓）
              */
-            ia_kj_kg: number;
+            ia_kj_kg?: number | null;
             /**
              * L G Ratio
              * @description 水气比 L/G（无量纲；默认 1.0）
@@ -16848,6 +16875,10 @@ export interface components {
          *
          *     字段：
          *     - kav_l: 冷却数 KaV/L（无量纲）
+         *     - ia_kj_kg: 本次计算实际用的空气焓 kJ/kg dry air
+         *     - air_temperature_c: 本次计算实际用的干球温度 °C（BEDD 来源时）
+         *     - air_humidity_pct: 本次计算实际用的相对湿度 %（BEDD 来源时）
+         *     - air_source: 空气状态来源（"PROJECT_BEDD" / "REQUEST"）
          *     - atmosphere_pa: 本次计算**实际用**的基准大气压 Pa（项目 BEDD ⇒
          *       回落到标准大气压 101325）⇒ ⇒ ⇒ **可审计**（算的是哪个基准一目了然）
          *     - atmosphere_source: 基准**来源**（"PROJECT_BEDD" / "STANDARD"）⇒ ⇒ ⇒
@@ -16860,6 +16891,26 @@ export interface components {
              * @description 冷却数 KaV/L（无量纲）
              */
             kav_l: number;
+            /**
+             * Ia Kj Kg
+             * @description 本次计算实际用的空气焓 kJ/kg dry air
+             */
+            ia_kj_kg: number;
+            /**
+             * Air Temperature C
+             * @description 本次计算实际用的干球温度 °C（BEDD 来源时）
+             */
+            air_temperature_c?: number | null;
+            /**
+             * Air Humidity Pct
+             * @description 本次计算实际用的相对湿度 %（BEDD 来源时）
+             */
+            air_humidity_pct?: number | null;
+            /**
+             * Air Source
+             * @description 空气状态来源：`PROJECT_BEDD`（项目 BEDD 气象·温度/湿度）/ `REQUEST`（以请求 ia_kj_kg 回退）
+             */
+            air_source: string;
             /**
              * Atmosphere Pa
              * @description 本次计算用的基准大气压 Pa（项目 BEDD ⇒ 标准 101325）
@@ -17481,6 +17532,53 @@ export interface components {
             conjugate_depth?: number | null;
             /** Energy Loss */
             energy_loss?: number | null;
+        };
+        /**
+         * PendingApprovalItem
+         * @description 待当前用户审批（或系统管理员可见）的一条记录摘要。
+         */
+        PendingApprovalItem: {
+            /** Record Type */
+            record_type: string;
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Identifier */
+            identifier?: string | null;
+            /** Sign Status */
+            sign_status: string;
+            /** Approval Role */
+            approval_role?: string | null;
+            /**
+             * Approval Step
+             * @default 1
+             */
+            approval_step: number;
+            /**
+             * Approval Depth
+             * @default 1
+             */
+            approval_depth: number;
+            /** Created By */
+            created_by?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** PendingApprovalListResponse */
+        PendingApprovalListResponse: {
+            /** Items */
+            items: components["schemas"]["PendingApprovalItem"][];
+            /** Total */
+            total: number;
         };
         /**
          * PermissionItem
@@ -29589,6 +29687,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     }[];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_pending_approvals_api_v1_records_pending_approvals_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingApprovalListResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

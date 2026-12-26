@@ -323,9 +323,9 @@ describe('MainLayout —— 顶栏 AI 占位（P10-A · UI-SPEC §顶栏）', ()
 /**
  * 非设计角色（如 CHECKER）的菜单隐藏（SPEC §3.3 / §5.1「菜单项隐藏」）。
  *
- * ⚠️ 物流读端点放行 CHECKER ⇒ CHECKER 可见「物流一览」（只读），但导入/计算/
- * 配置/项目文档仍限 DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
- * 但 CHECKER 是签署流程角色，必须能看到交付物相关入口。
+ * ⚠️ 物流/记录读端点放行 CHECKER ⇒ CHECKER 可见「物流一览」「BEDD 文档」
+ * 「结果记录」「计算待审核」（只读），但导入向导/计算/配置/PMS 仍限
+ * DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
  */
 describe('MainLayout —— 非设计角色菜单隐藏', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }));
@@ -334,7 +334,7 @@ describe('MainLayout —— 非设计角色菜单隐藏', () => {
     useDegradation.setState({ message: null });
   });
 
-  it('CHECKER ⇒ 可读物流一览，隐藏导入/计算/配置/项目文档入口，保留交付物入口', async () => {
+  it('CHECKER ⇒ 可读物流/BEDD/结果/计算待审核，隐藏导入/计算/配置/PMS入口', async () => {
     useAuth.setState({ role: 'CHECKER', accessToken: 'test-token' });
     render(
       <MemoryRouter>
@@ -343,19 +343,23 @@ describe('MainLayout —— 非设计角色菜单隐藏', () => {
     );
 
     await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
-    // 可读入口保留（物流只读 + 交付物）
+    // 可读入口保留（物流只读 + 交付物 + 记录只读 + 待审核队列）
     expect(screen.getByText('物流一览')).toBeTruthy();
     expect(screen.getByText('签署进度')).toBeTruthy();
     expect(screen.getByText('签署矩阵')).toBeTruthy();
     expect(screen.getByText('报表定义')).toBeTruthy();
+    expect(screen.getByText('BEDD 文档')).toBeTruthy();
+    expect(screen.getByText('冷却塔结果')).toBeTruthy();
+    expect(screen.getByText('计算待审核')).toBeTruthy();
     // 无权模块入口隐藏
     expect(screen.queryByText('导入向导')).toBeNull();
     expect(screen.queryByText('设备台账')).toBeNull();
     expect(screen.queryByText('闪蒸')).toBeNull();
     expect(screen.queryByText('设备一览')).toBeNull();
     expect(screen.queryByText('PMS 规格')).toBeNull();
-    expect(screen.queryByText('BEDD 文档')).toBeNull();
-    // 非审核角色不显示「待我审核」
+    // 成本估算不支持审批流 ⇒ 仍只给设计角色
+    expect(screen.queryByText('成本估算结果')).toBeNull();
+    // CHECKER 不在报表审核角色中 ⇒ 不显示「待我审核」
     expect(screen.queryByText('待我审核')).toBeNull();
   });
 
@@ -371,7 +375,11 @@ describe('MainLayout —— 非设计角色菜单隐藏', () => {
 
       await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
       expect(screen.getByText('物流一览')).toBeTruthy();
+      expect(screen.getByText('BEDD 文档')).toBeTruthy();
+      expect(screen.getByText('冷却塔结果')).toBeTruthy();
+      expect(screen.getByText('计算待审核')).toBeTruthy();
       expect(screen.queryByText('导入向导')).toBeNull();
+      expect(screen.queryByText('成本估算结果')).toBeNull();
     },
   );
 
@@ -409,6 +417,7 @@ describe('MainLayout —— 「待我审核」按审核角色显示', () => {
 
       await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
       expect(screen.getByText('待我审核')).toBeTruthy();
+      expect(screen.getByText('计算待审核')).toBeTruthy();
     },
   );
 
@@ -424,6 +433,11 @@ describe('MainLayout —— 「待我审核」按审核角色显示', () => {
 
       await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
       expect(screen.queryByText('待我审核')).toBeNull();
+      if (role === 'CHECKER') {
+        expect(screen.getByText('计算待审核')).toBeTruthy();
+      } else {
+        expect(screen.queryByText('计算待审核')).toBeNull();
+      }
     },
   );
 });

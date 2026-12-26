@@ -35,7 +35,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
-from app.api.v1._guard import check_project_access_or_404
+from app.api.v1._guard import (
+    RECORD_READ_ROLES,
+    check_project_access_or_404,
+    is_reviewer_only,
+)
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.enums import RecordSignStatus9
 from app.core.errors import PcsError as CorePcsError
@@ -423,10 +427,11 @@ async def list_flare_results(
 ) -> FlareResultListResponse:
     """按 project_id 列出 FlareSystemResult（GET list，分页）。
 
-    默认 sign_status filter = (DRAFT, CHECKED) — 排除 OBSOLETE 等门禁态。
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    默认 sign_status filter = (DRAFT, CHECKED) — 排除 OBSOLETE 等门禁态；
+    仅校对/审核角色只返回待审核（IN_APPROVAL）。
+    ACL：记录只读角色
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *RECORD_READ_ROLES)
     # BLOCKER-3 P7-7+: project_id 守卫 (SYSTEM_ADMIN bypass)
     actor_roles_list = list(user.roles)
     await check_project_access_or_404(
@@ -437,6 +442,11 @@ async def list_flare_results(
         db,
         project_id=project_id,
         standard_profile_code=standard_profile_code,
+        sign_status_filter=(
+            (RecordSignStatus9.IN_APPROVAL,) if is_reviewer_only(user) else (
+                RecordSignStatus9.DRAFT, RecordSignStatus9.CHECKED
+            )
+        ),
         limit=limit,
         offset=offset,
     )
@@ -456,9 +466,9 @@ async def get_flare_result(
 ) -> FlareResultResponse:
     """按 id 取 FlareSystemResult（GET detail）。
 
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *RECORD_READ_ROLES)
     actor_roles_list = list(user.roles)
     record = await get_flare_result_service(db, record_id=record_id)
     if record is None:
@@ -469,6 +479,8 @@ async def get_flare_result(
         actor_roles=actor_roles_list,
         not_found_message="FlareSystemResult not found",
     )
+    if is_reviewer_only(user) and record.sign_status != RecordSignStatus9.IN_APPROVAL:
+        raise HTTPException(status_code=404, detail="FlareSystemResult not found")
     return FlareResultResponse.model_validate(record, from_attributes=True)
 
 

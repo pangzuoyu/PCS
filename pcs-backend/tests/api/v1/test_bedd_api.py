@@ -481,3 +481,64 @@ async def test_import_validation_errors(strict_client, db_session, grant_project
     )
     assert no_fields.status_code == 422, no_fields.text
     assert no_fields.json()["code"] == "BEDD_IMPORT_PARSE_FAILED"
+
+
+async def test_reviewer_roles_can_read_pending_bedd_but_cannot_write(
+    strict_client, db_session, grant_project
+):
+    me = uuid.uuid4()
+    pid = await _mk_project(db_session, me)
+    await grant_project(me, pid)
+    reviewers = [
+        ("CHECKER", uuid.uuid4()),
+        ("REVIEWER", uuid.uuid4()),
+        ("APPROVER", uuid.uuid4()),
+    ]
+    for _role, uid in reviewers:
+        await grant_project(uid, pid)
+    await _bind_matrix(db_session, pid)
+
+    created = await strict_client.put(
+        f"/api/v1/projects/{pid}/bedd",
+        json={"meteorology": {"temperature": 20}},
+        headers=_tok(me),
+    )
+    assert created.status_code == 202, created.text
+    revision_id = created.json()["revision_id"]
+
+    for role, uid in reviewers:
+        headers = _tok(uid, role=role)
+        r = await strict_client.get(f"/api/v1/projects/{pid}/bedd", headers=headers)
+        assert r.status_code == 200, (role, r.text)
+        assert r.json()["pending_revision"]["revision_id"] == revision_id
+
+        listed = await strict_client.get(
+            f"/api/v1/projects/{pid}/bedd/revisions", headers=headers
+        )
+        assert listed.status_code == 200, (role, listed.text)
+        assert listed.json()["total"] == 1
+
+        detail = await strict_client.get(
+            f"/api/v1/projects/{pid}/bedd/revisions/{revision_id}", headers=headers
+        )
+        assert detail.status_code == 200, (role, detail.text)
+
+    # 写权限仍只属于作者角色（避免连续 403 触发 RBAC 限流，只验证一次 PUT）
+    checker_uid = reviewers[0][1]
+    w = await strict_client.put(
+        f"/api/v1/projects/{pid}/bedd",
+        json={"meteorology": {"temperature": 21}},
+        headers=_tok(checker_uid, role="CHECKER"),
+    )
+    assert w.status_code == 403, w.text
+
+    pending = await strict_client.get(
+        f"/api/v1/records/pending-approvals?project_id={pid}",
+        headers=_tok(checker_uid, role="CHECKER"),
+    )
+    assert pending.status_code == 200, pending.text
+    body = pending.json()
+    assert body["total"] == 1
+    assert body["items"][0]["record_type"] == "BeddRevision"
+    assert body["items"][0]["record_id"] == revision_id
+    assert body["items"][0]["approval_role"] == "CHECKER"

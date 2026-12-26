@@ -29,11 +29,13 @@ import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import WORKFLOW_ERRORS
 from app.api.v1._guard import (
+    check_project_access_or_404,
     check_record_access_or_404,
     require_formal_project_workspace,
 )
@@ -62,6 +64,8 @@ from app.schemas.records_actions import (
     CommentListResponse,
     CommentResponse,
     ObsoleteRequest,
+    PendingApprovalItem,
+    PendingApprovalListResponse,
     RecordActionResponse,
     RequestReversalRequest,
     ReversalDecisionRequest,
@@ -277,6 +281,80 @@ def _response(module: str, record_id: uuid.UUID, result: dict[str, Any]) -> Reco
         from_status=str(result.get("from", "")),
         to_status=str(result.get("to", "")),
     )
+
+
+def _record_identifier(record: Any) -> str | None:
+    for attr in ("tag_number", "line_no", "version_no", "name", "code"):
+        value = getattr(record, attr, None)
+        if value not in (None, ""):
+            return str(value)
+    return None
+
+
+@router.get(
+    "/records/pending-approvals",
+    response_model=PendingApprovalListResponse,
+    summary="列出当前用户可审批的在途记录",
+)
+async def list_pending_approvals(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    actor: Annotated[_Actor, Depends(current_actor)],
+    project_id: uuid.UUID = Query(...),
+    limit: int = Query(100, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+) -> PendingApprovalListResponse:
+    """跨全部支持 9 态工作流的记录表，列出本项目 IN_APPROVAL 记录。
+
+    仅校对/审核/系统管理员可见；非管理员只看到 approval_role 匹配自己角色
+    （或历史行未写入 approval_role）的记录。用于计算模块（闪蒸、管道、泵等）
+    没有独立列表页时也能找到待审内容。
+    """
+    require_roles(actor, "CHECKER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db,
+        user_id=actor.user_id,
+        project_id=project_id,
+        actor_roles=list(actor.roles),
+    )
+    items: list[PendingApprovalItem] = []
+    is_admin = actor.role == "SYSTEM_ADMIN"
+    for record_type, model in RECORD_TYPE_REGISTRY.items():
+        if not supports_state_workflow(model):
+            continue
+        pk_name = sa_inspect(model).primary_key[0].name
+        stmt = select(model).where(
+            model.project_id == project_id,
+            model.sign_status == RecordSignStatus9.IN_APPROVAL,
+        )
+        if not is_admin:
+            stmt = stmt.where(
+                or_(model.approval_role == actor.role, model.approval_role.is_(None))
+            )
+        records = (await db.execute(stmt)).scalars().all()
+        for record in records:
+            items.append(
+                PendingApprovalItem(
+                    record_type=record_type,
+                    record_id=getattr(record, pk_name),
+                    project_id=record.project_id,
+                    identifier=_record_identifier(record),
+                    sign_status=to_value(record.sign_status),
+                    approval_role=record.approval_role,
+                    approval_step=record.approval_step or 1,
+                    approval_depth=record.approval_depth or 1,
+                    created_by=record.created_by,
+                    created_at=record.created_at,
+                    updated_at=record.updated_at,
+                )
+            )
+    items.sort(
+        key=lambda item: (item.updated_at or item.created_at).timestamp()
+        if (item.updated_at or item.created_at)
+        else 0.0,
+        reverse=True,
+    )
+    total = len(items)
+    return PendingApprovalListResponse(items=items[offset : offset + limit], total=total)
 
 
 @router.post(

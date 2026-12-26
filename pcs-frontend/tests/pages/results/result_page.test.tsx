@@ -656,3 +656,39 @@ describe('ResultListPage —— 详情入口', () => {
     expect(screen.getByTestId('record-timeline')).toBeTruthy();
   }, SLOW_TIMEOUT);
 });
+
+describe('ResultListPage —— 校对/审核只读视角', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    ROWS = [ROW_DRAFT];
+    useAuth.setState({ accessToken: 'test-token', role: 'CHECKER' });
+    server.use(
+      http.get('/api/v1/meta/state-machine', () =>
+        HttpResponse.json({ transitions: [], allowed: {} }),
+      ),
+      http.get('/api/v1/projects/:projectId/signature-matrices', () =>
+        HttpResponse.json([]),
+      ),
+      http.get('/api/v1/records/:module/:recordId/comments', () =>
+        HttpResponse.json({ items: [], total: 0 }),
+      ),
+      http.get('/api/v1/records/:module/:recordId/edits', () =>
+        HttpResponse.json({
+          record_type: 'CoolingTowerResult',
+          record_id: ROW_DRAFT.id,
+          items: [],
+          total: 0,
+        }),
+      ),
+    );
+  });
+
+  it('隐藏编辑与变更动作，但保留详情入口', async () => {
+    render(<ResultListPage module={MODULE} />);
+    await waitFor(() => expect(screen.getAllByTestId('result-detail-button').length).toBe(1));
+    expect(screen.queryByTestId('result-edit-button')).toBeNull();
+    fireEvent.click(screen.getAllByTestId('result-detail-button')[0]);
+    await waitFor(() => expect(screen.getByTestId('record-detail-drawer')).toBeTruthy());
+  }, SLOW_TIMEOUT);
+});

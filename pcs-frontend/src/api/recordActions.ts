@@ -19,6 +19,9 @@ export type SubmitApprovalResponse = components['schemas']['SubmitApprovalRespon
 export type ApprovalStepResponse = components['schemas']['ApprovalStepResponse'];
 export type CommentResponse = components['schemas']['CommentResponse'];
 export type CommentListResponse = components['schemas']['CommentListResponse'];
+export type PendingApprovalItem = components['schemas']['PendingApprovalItem'];
+export type PendingApprovalListResponse =
+  components['schemas']['PendingApprovalListResponse'];
 
 /**
  * 待批角色词表（7 值，后端 `ApprovalRole`）。
@@ -37,6 +40,17 @@ export type ApprovalRole =
   | 'DATA_ADMIN';
 
 export const recordActionsApi = {
+  /** 跨全部支持 9 态工作流的记录表列出本项目待审批记录。 */
+  pendingApprovals: (
+    projectId: string,
+    params: { limit?: number; offset?: number } = {},
+  ) =>
+    api
+      .get<PendingApprovalListResponse>('/records/pending-approvals', {
+        params: { project_id: projectId, ...params },
+      })
+      .then((r) => r.data),
+
   obsolete: (module: RecordActionModule, recordId: string, reason: string) =>
     api
       .post<RecordActionResponse>(`/records/${module}/${recordId}/obsolete`, { reason })

@@ -1499,6 +1499,12 @@ export type {
   ToxicityClass,
 };
 
+// === 计算类记录待审核队列 ===
+import { PendingApprovalsPage } from './records/PendingApprovalsPage';
+export function PendingApprovalsRoute(): JSX.Element {
+  return <PendingApprovalsPage />;
+}
+
 // === P9B-1 结果记录（SPEC §6.21 · 通用页 + 6 个模块描述符） ===
 import { ResultListPage } from './results/ResultListPage';
 import { moduleByRecordType } from './results/resultModules';

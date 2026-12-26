@@ -28,6 +28,10 @@ vi.mock('../../../src/api/recordActions', () => ({
 
 const okResponse: MerkelResponse = {
   kav_l: 0.9811,
+  ia_kj_kg: 80,
+  air_temperature_c: 30,
+  air_humidity_pct: 60,
+  air_source: 'PROJECT_BEDD',
   atmosphere_pa: 101325,
   atmosphere_source: 'STANDARD',
   formula_ref: 'API_CTI_ATC-105_§3.2.4.1',
@@ -39,7 +43,7 @@ describe('MerkelPage — 渲染（批 R · TODO-270）', () => {
     expect(screen.getByTestId('merkel-page')).toBeTruthy();
     expect(screen.getByTestId('merkel-t1')).toBeTruthy();
     expect(screen.getByTestId('merkel-t2')).toBeTruthy();
-    expect(screen.getByTestId('merkel-ia')).toBeTruthy();
+    expect(screen.getByTestId('merkel-air-bed')).toBeTruthy();
     expect(screen.getByTestId('merkel-lg')).toBeTruthy();
     expect(screen.getByTestId('merkel-calculate')).toBeTruthy();
   });
@@ -59,6 +63,12 @@ describe('MerkelPage — 计算路径', () => {
     expect(screen.getByTestId('merkel-formula-ref').textContent).toContain(
       'API_CTI_ATC-105_§3.2.4.1',
     );
+    expect(screen.getByTestId('merkel-ia-value').textContent).toContain('80.000');
+    expect(screen.getByTestId('merkel-air-temp').textContent).toContain('30.00');
+    expect(screen.getByTestId('merkel-air-humidity').textContent).toContain('60.0');
+    expect(screen.getByTestId('merkel-air-source').textContent).toContain(
+      '项目 BEDD 气象·温度/湿度',
+    );
   });
 
   it('atmosphere_source=PROJECT_BEDD ⇒ 标签显示「项目 BEDD 气象·气压」', () => {
@@ -76,7 +86,7 @@ describe('MerkelPage — 计算路径', () => {
     expect(screen.getByTestId('merkel-basis').textContent).toContain('95.000');
   });
 
-  it('请求体 = 项目 + t1/t2/ia/L-G（且**不带**气压）', () => {
+  it('请求体 = 项目 + t1/t2/L-G（空气状态与气压由服务端从 BEDD 取）', () => {
     let captured: MerkelRequest | null = null;
     render(
       <MerkelPage
@@ -92,9 +102,9 @@ describe('MerkelPage — 计算路径', () => {
     expect(captured!.project_id).toBe('proj-1');
     expect(captured!.t1_c).toBe(40);
     expect(captured!.t2_c).toBe(30);
-    expect(captured!.ia_kj_kg).toBe(80);
     expect(captured!.l_g_ratio).toBe(1.0);
-    // ⚠️ 基准大气压由**服务端**解析 ⇒ 客户端**不传**气压
+    // ⚠️ 空气状态与基准大气压由**服务端**从 BEDD 解析 ⇒ 客户端不传
+    expect(Object.keys(captured!)).not.toContain('ia_kj_kg');
     expect(Object.keys(captured!)).not.toContain('atmosphere_pa');
   });
 

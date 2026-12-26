@@ -38,6 +38,24 @@ const STREAM_READ_ROLES: readonly string[] = [
   'SYSTEM_ADMIN',
 ];
 
+/** 可读记录/结果的角色（与后端 `_guard.RECORD_READ_ROLES` 同口径）。 */
+const RECORD_READ_ROLES: readonly string[] = [
+  'DESIGNER',
+  'PROCESS_CONTROLLER',
+  'CHECKER',
+  'REVIEWER',
+  'APPROVER',
+  'SYSTEM_ADMIN',
+];
+
+/** 可查看计算待审核队列的角色（与 `GET /records/pending-approvals` 同口径）。 */
+const APPROVAL_QUEUE_ROLES: readonly string[] = [
+  'CHECKER',
+  'REVIEWER',
+  'APPROVER',
+  'SYSTEM_ADMIN',
+];
+
 /** 可查看报表待审队列的角色（与后端 `REVIEW_ROLES` 同口径）。 */
 const REVIEW_ROLES: readonly string[] = ['REVIEWER', 'APPROVER', 'SYSTEM_ADMIN'];
 
@@ -65,6 +83,8 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
   const isSystemAdmin = role === 'SYSTEM_ADMIN';
   const canDesign = role !== null && DESIGN_ROLES.includes(role);
   const canReadStreams = role !== null && STREAM_READ_ROLES.includes(role);
+  const canReadRecords = role !== null && RECORD_READ_ROLES.includes(role);
+  const canApproveQueue = role !== null && APPROVAL_QUEUE_ROLES.includes(role);
   const canReview = role !== null && REVIEW_ROLES.includes(role);
   const canReadDeliverables = role !== null && DELIVERABLE_READ_ROLES.includes(role);
   return [
@@ -92,6 +112,9 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           ...(canDesign ? [{ key: '/sim/import', label: '导入向导' }] : []),
         ]),
       ]
+    : []),
+  ...(canApproveQueue
+    ? [group('审批', 'approval', [{ key: '/records/pending', label: '计算待审核' }])]
     : []),
   // ⚠️ **「设备台账」与「设备一览」是两件事**（P10-C · T3 · TODO-157）：
   //    「设备一览」= 配置资产（ConfigAsset：公式/模板/系数表）
@@ -159,7 +182,7 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
     ...(canReview ? [{ key: '/report/review', label: '待我审核' }] : []),
     { key: '/report/styles', label: '报表样式' },
   ]),
-  ...(canDesign
+  ...(canReadRecords
     ? [
         group('结果记录', 'results', [
           { key: '/results/cool-tower', label: '冷却塔结果' },
@@ -167,7 +190,7 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           { key: '/results/flare', label: '火炬系统结果' },
           { key: '/results/open-channel', label: '明渠结果' },
           { key: '/results/psychro', label: '湿空气结果' },
-          { key: '/results/cost-est', label: '成本估算结果' },
+          ...(canDesign ? [{ key: '/results/cost-est', label: '成本估算结果' }] : []),
         ]),
       ]
     : []),
@@ -201,10 +224,10 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
       : []),
     { key: '/audit/logs', label: '审计日志' },
   ]),
-  ...(canDesign
+  ...(canReadRecords
     ? [
         group('项目文档', 'docs', [
-          { key: '/pms', label: 'PMS 规格' },
+          ...(canDesign ? [{ key: '/pms', label: 'PMS 规格' }] : []),
           { key: '/bedd', label: 'BEDD 文档' },
           // ⚠️ 「项目向导」**已挪进 admin 组**（2026-11-25 人裁）⇒ ⇒ ⇒
           //   向导第 1/2/3 步全是 SYSTEM_ADMIN 闸 ⇒ ⇒ ⇒ ⇒ 非管理员看不到入口。

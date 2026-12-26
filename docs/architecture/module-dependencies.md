@@ -204,7 +204,7 @@ graph LR
 | `services.cool_tower.cool_tower_persist_service` | `app.core.enums` · `app.models.calc` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.cool_tower` |
 | `services.cool_tower.fan_power` | `app.services.exceptions` |
 | `services.cool_tower.heat_aggregator` | `app.core.enums` · `app.models.calc` · `app.services.exceptions` |
-| `services.cool_tower.merkel` | `app.services.exceptions` · `app.services.pressure_unit` |
+| `services.cool_tower.merkel` | `app.services.chedl_wrapper` · `app.services.exceptions` · `app.services.pressure_unit` |
 | `services.cool_tower.tower_curve` | `app.services.exceptions` |
 | `services.cool_tower.water_balance` | `app.services.exceptions` |
 | `services.cost_est` | `app.services.cost_est` |

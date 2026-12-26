@@ -200,20 +200,26 @@ class MerkelRequest(BaseModel):
     现场气压 ≠ 标准时含湿量分母才正确。
 
     字段（按 SPEC §3.2.4.1 P6-CT-001 Chebyshev 4 点法所需输入）：
-    - project_id: 项目 ID（**取 BEDD 基准大气压** + 项目访问守卫）
+    - project_id: 项目 ID（**取 BEDD 气象·温度/湿度/气压** + 项目访问守卫）
     - t1_c: 进水温度 °C（塔顶/热水端）
     - t2_c: 出水温度 °C（塔底/冷水端；须 < t1_c，否则 422）
-    - ia_kj_kg: 空气焓 kJ/kg dry air（沿塔近似恒定）
+    - ia_kj_kg: 空气焓 kJ/kg dry air —— **可选回退值**；项目 BEDD 气象
+      同时有温度与湿度时以 BEDD 计算出的空气焓为准
     - l_g_ratio: 水气比 L/G（默认 1.0）
     """
 
     project_id: uuid.UUID = Field(
-        ..., description="项目 ID（取 BEDD 基准大气压 + 项目访问守卫）"
+        ..., description="项目 ID（取 BEDD 气象数据 + 项目访问守卫）"
     )
     t1_c: float = Field(..., description="进水温度 °C（塔顶/热水端）")
     t2_c: float = Field(..., description="出水温度 °C（塔底/冷水端）")
-    ia_kj_kg: float = Field(
-        ..., ge=0, description="空气焓 kJ/kg dry air（沿塔近似恒定）"
+    ia_kj_kg: float | None = Field(
+        None,
+        ge=0,
+        description=(
+            "空气焓 kJ/kg dry air（可选回退值；项目 BEDD 同时有温度与湿度时"
+            "由 BEDD 计算空气焓）"
+        ),
     )
     l_g_ratio: float = Field(
         1.0, gt=0, description="水气比 L/G（无量纲；默认 1.0）"
@@ -225,6 +231,10 @@ class MerkelResponse(BaseModel):
 
     字段：
     - kav_l: 冷却数 KaV/L（无量纲）
+    - ia_kj_kg: 本次计算实际用的空气焓 kJ/kg dry air
+    - air_temperature_c: 本次计算实际用的干球温度 °C（BEDD 来源时）
+    - air_humidity_pct: 本次计算实际用的相对湿度 %（BEDD 来源时）
+    - air_source: 空气状态来源（"PROJECT_BEDD" / "REQUEST"）
     - atmosphere_pa: 本次计算**实际用**的基准大气压 Pa（项目 BEDD ⇒
       回落到标准大气压 101325）⇒ ⇒ ⇒ **可审计**（算的是哪个基准一目了然）
     - atmosphere_source: 基准**来源**（"PROJECT_BEDD" / "STANDARD"）⇒ ⇒ ⇒
@@ -233,6 +243,22 @@ class MerkelResponse(BaseModel):
     """
 
     kav_l: float = Field(..., description="冷却数 KaV/L（无量纲）")
+    ia_kj_kg: float = Field(
+        ..., description="本次计算实际用的空气焓 kJ/kg dry air"
+    )
+    air_temperature_c: float | None = Field(
+        None, description="本次计算实际用的干球温度 °C（BEDD 来源时）"
+    )
+    air_humidity_pct: float | None = Field(
+        None, description="本次计算实际用的相对湿度 %（BEDD 来源时）"
+    )
+    air_source: str = Field(
+        ...,
+        description=(
+            "空气状态来源：`PROJECT_BEDD`（项目 BEDD 气象·温度/湿度）"
+            "/ `REQUEST`（以请求 ia_kj_kg 回退）"
+        ),
+    )
     atmosphere_pa: float = Field(
         ..., description="本次计算用的基准大气压 Pa（项目 BEDD ⇒ 标准 101325）"
     )

@@ -76,13 +76,23 @@ def actor_headers(actor_user_id: uuid.UUID) -> dict[str, str]:
 async def make_project(db: AsyncSession):
     """造工作区 + 项目（**ORM 直造** —— 守卫用例的种子数据不经 `client`）。"""
 
-    async def _make(*, pressure_kpa: float | None) -> Project:
+    async def _make(
+        *,
+        pressure_kpa: float | None,
+        temperature_c: float | None = None,
+        humidity_pct: float | None = None,
+    ) -> Project:
         ws = Workspace(workspace_type="FORMAL", name=f"ws-{uuid.uuid4().hex[:8]}")
         db.add(ws)
         await db.flush()
-        bedd = (
-            {"meteorology": {"pressure": pressure_kpa}} if pressure_kpa is not None else None
-        )
+        meteorology: dict[str, float] = {}
+        if pressure_kpa is not None:
+            meteorology["pressure"] = pressure_kpa
+        if temperature_c is not None:
+            meteorology["temperature"] = temperature_c
+        if humidity_pct is not None:
+            meteorology["humidity"] = humidity_pct
+        bedd = {"meteorology": meteorology} if meteorology else None
         proj = Project(
             project_no=f"P-{uuid.uuid4().hex[:8]}",
             project_name="Merkel 接线测试",
@@ -145,6 +155,43 @@ async def test_merkel_non_standard_atmosphere_changes_result(
     assert r_low.json()["kav_l"] < r_std.json()["kav_l"]
     # ⇒ 缺省（项目无 BEDD）⇒ 标准大气压 ⇒ 与 merkel.py 的手算校核一致
     assert r_std.json()["kav_l"] == pytest.approx(0.9811, abs=1e-3)
+
+
+async def test_merkel_air_enthalpy_comes_from_project_bedd(
+    strict_client, db: AsyncSession, make_project, grant_project,
+    actor_user_id, actor_headers
+) -> None:
+    """⚠️ BEDD 有温度/湿度 ⇒ 由 BEDD 算 ia（请求里的 ia 不再生效）。"""
+    project = await make_project(
+        pressure_kpa=101.3, temperature_c=25.5, humidity_pct=60.0
+    )
+    await grant_project(actor_user_id, project.project_id, username="merkel-designer")
+    body = {**_BASE_BODY, "project_id": str(project.project_id), "ia_kj_kg": 80.0}
+
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["air_source"] == "PROJECT_BEDD"
+    assert data["air_temperature_c"] == pytest.approx(25.5)
+    assert data["air_humidity_pct"] == pytest.approx(60.0)
+    # CoolProp HAPropsSI(25.5°C, RH=60%, 101.3 kPa) ≈ 57033.7 J/kg
+    assert data["ia_kj_kg"] == pytest.approx(57.0337109, abs=1e-4)
+    assert data["kav_l"] > 0.5
+
+
+async def test_merkel_missing_bedd_air_data_without_ia_is_422(
+    strict_client, db: AsyncSession, make_project, grant_project,
+    actor_user_id, actor_headers
+) -> None:
+    """⚠️ BEDD 无温度/湿度且请求未给 ia ⇒ 422，不静默造空气焓。"""
+    project = await make_project(pressure_kpa=101.325)
+    await grant_project(actor_user_id, project.project_id, username="merkel-designer")
+    body = {k: v for k, v in _BASE_BODY.items() if k != "ia_kj_kg"}
+    body["project_id"] = str(project.project_id)
+
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
+    assert r.status_code == 422, r.text
+    assert r.json()["code"] == "PROJECT_BEDD_AIR_DATA_MISSING"
 
 
 async def test_merkel_422_on_invalid_temperature_order(

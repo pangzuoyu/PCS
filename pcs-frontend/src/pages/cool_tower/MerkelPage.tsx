@@ -3,8 +3,8 @@
  *
  * SPEC §7.12 设备计算统一页面模式 + OpenAPI：
  * - POST /api/v1/cool-tower/merkel（§3.2.4.1 P6-CT-001 Chebyshev 4 点法）
- * - 输入：项目 ID + t1/t2（进水/出水温度）+ 空气焓 ia + 水气比 L/G
- * - 输出：KaV/L + **生效基准大气压**（Pa ⇒ 显示换算成 kPa）+ 基准来源 + 公式溯源
+ * - 输入：项目 ID + t1/t2（进水/出水温度）+ 水气比 L/G；空气焓由服务端按项目 BEDD 气象（温度/湿度/气压）计算
+ * - 输出：KaV/L + 空气焓/空气状态来源 + **生效基准大气压**（Pa ⇒ 显示换算成 kPa）+ 基准来源 + 公式溯源
  *
  * ⚠️ **项目 ID 是必填**（不是可选）：它既做**项目访问守卫**，又是
  * **基准大气压的来源**（项目 BEDD 气象·气压）⇒ ⇒ ⇒ **没选项目就不发请求**
@@ -57,6 +57,12 @@ const BASIS_SOURCE_LABEL: Record<string, string> = {
   STANDARD: '标准大气压（101.325 kPa）',
 };
 
+/**空气状态来源 → 中文标签（与后端 `air_source` 对应）。*/
+const AIR_SOURCE_LABEL: Record<string, string> = {
+  PROJECT_BEDD: '项目 BEDD 气象·温度/湿度',
+  REQUEST: '请求回退值',
+};
+
 /**
  * 塔型下拉的选项（**用户裁决 D4 = B** —— 塔型随结果一起落库）。
  * ⚠️ 取值**必须**与契约 `CoolTowerResultCreateRequest.tower_type` 的枚举一致
@@ -101,7 +107,6 @@ export function MerkelPage({
 }: Props): JSX.Element {
   const [t1C, setT1C] = useState(40);
   const [t2C, setT2C] = useState(30);
-  const [iaKjKg, setIaKjKg] = useState(80);
   const [lGRatio, setLGRatio] = useState(1.0);
   const [result, setResult] = useState<MerkelResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -170,7 +175,6 @@ export function MerkelPage({
       project_id: effectiveProjectId,
       t1_c: t1C,
       t2_c: t2C,
-      ia_kj_kg: iaKjKg,
       l_g_ratio: lGRatio,
     };
     try {
@@ -238,7 +242,7 @@ export function MerkelPage({
       merkel_integral: coerceNum(result.kav_l),
       merkel_t1_c: t1C,
       merkel_t2_c: t2C,
-      merkel_ia_kj_kg: iaKjKg,
+      merkel_ia_kj_kg: coerceNum(result.ia_kj_kg),
       merkel_l_g_ratio: lGRatio,
     };
     try {
@@ -314,15 +318,11 @@ export function MerkelPage({
                   onChange={(v) => setT2C(v ?? 0)}
                 />
               </Form.Item>
-              <Form.Item label="空气焓 ia（kJ/kg 干空气；沿塔近似恒定）" required>
-                <InputNumber
-                  data-testid="merkel-ia"
-                  value={iaKjKg}
-                  min={0}
-                  step={1}
-                  style={{ width: '100%' }}
-                  onChange={(v) => setIaKjKg(v ?? 0)}
-                />
+              <Form.Item label="空气状态（取自项目 BEDD 气象·温度/湿度）" required>
+                <Typography.Text type="secondary" data-testid="merkel-air-bed">
+                  空气焓 ia 由服务端按项目 BEDD 的温度、湿度与基准气压计算，
+                  页面不手工输入。
+                </Typography.Text>
               </Form.Item>
               <Form.Item label="水气比 L/G（无量纲；默认 1.0）" required>
                 <InputNumber
@@ -334,14 +334,17 @@ export function MerkelPage({
                   onChange={(v) => setLGRatio(v ?? 0)}
                 />
               </Form.Item>
-              <Form.Item label="项目作用域（基准大气压取自项目 BEDD 气象·气压）" required>
+              <Form.Item
+                label="项目作用域（空气状态与基准大气压取自项目 BEDD 气象组）"
+                required
+              >
                 <Typography.Text type="secondary" data-testid="merkel-project">
                   当前项目：{effectiveProjectId ?? '未选择'}
                 </Typography.Text>
               </Form.Item>
               <Typography.Text type="secondary">
-                基准大气压由服务端按项目解析（项目 BEDD ⇒ 回落标准 101325）⇒
-                页面不传气压。
+                空气温度、湿度与基准大气压由服务端按项目 BEDD 解析，
+                页面不传空气状态与气压。
               </Typography.Text>
             </Form>
           </Card>
@@ -379,6 +382,42 @@ export function MerkelPage({
                         基准来源：
                         {BASIS_SOURCE_LABEL[result.atmosphere_source] ??
                           result.atmosphere_source}
+                      </Tag>
+                    </div>
+                  </Col>
+                </Row>
+                <Row gutter={16} style={{ marginTop: 16 }}>
+                  <Col span={8}>
+                    <Statistic
+                      title="空气焓 ia（kJ/kg 干空气）"
+                      value={coerceNum(result.ia_kj_kg)}
+                      precision={3}
+                      data-testid="merkel-ia-value"
+                    />
+                  </Col>
+                  <Col span={8}>
+                    {result.air_temperature_c != null && (
+                      <Statistic
+                        title="干球温度（°C）"
+                        value={result.air_temperature_c}
+                        precision={2}
+                        data-testid="merkel-air-temp"
+                      />
+                    )}
+                    {result.air_humidity_pct != null && (
+                      <Statistic
+                        title="相对湿度（%）"
+                        value={result.air_humidity_pct}
+                        precision={1}
+                        data-testid="merkel-air-humidity"
+                      />
+                    )}
+                  </Col>
+                  <Col span={8}>
+                    <div style={{ paddingTop: 12 }}>
+                      <Tag color="cyan" data-testid="merkel-air-source">
+                        空气状态来源：
+                        {AIR_SOURCE_LABEL[result.air_source] ?? result.air_source}
                       </Tag>
                     </div>
                   </Col>

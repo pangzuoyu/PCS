@@ -26,8 +26,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
-from app.api.v1._guard import check_project_access_or_404
+from app.api.v1._guard import (
+    RECORD_READ_ROLES,
+    check_project_access_or_404,
+    is_reviewer_only,
+)
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import RecordSignStatus9
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.schemas.edit_conflict import BASELINE_FIELDS, ConflictEnvelope
@@ -276,9 +281,9 @@ async def list_filtration_results(
 ) -> FiltrationListResponse:
     """按 project_id 列出 FiltrationResult（GET list，分页）。
 
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    ACL：记录只读角色；仅校对/审核角色只返回待审核（IN_APPROVAL）。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *RECORD_READ_ROLES)
     # BLOCKER-3 P7-7+: project_id 守卫 (SYSTEM_ADMIN bypass)
     actor_roles_list = list(user.roles)
     await check_project_access_or_404(
@@ -289,6 +294,9 @@ async def list_filtration_results(
         db,
         project_id=project_id,
         include_obsolete=include_obsolete,
+        sign_status_filter=(
+            (RecordSignStatus9.IN_APPROVAL,) if is_reviewer_only(user) else None
+        ),
         skip=skip,
         limit=limit,
     )
@@ -311,9 +319,9 @@ async def get_filtration_result(
 ) -> FiltrationResultResponse:
     """按 filter_id 取 FiltrationResult（GET detail）。
 
-    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    ACL：记录只读角色；仅校对/审核角色只能看待审核（IN_APPROVAL）。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *RECORD_READ_ROLES)
     actor_roles_list = list(user.roles)
     try:
         record = await get_filtration_result_service(
@@ -333,6 +341,8 @@ async def get_filtration_result(
         actor_roles=actor_roles_list,
         not_found_message="FiltrationResult not found",
     )
+    if is_reviewer_only(user) and record.sign_status != RecordSignStatus9.IN_APPROVAL:
+        raise HTTPException(status_code=404, detail="FiltrationResult not found")
 
     return FiltrationResultResponse.model_validate(record, from_attributes=True)
 

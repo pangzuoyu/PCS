@@ -23,6 +23,7 @@ vi.mock('../../../src/hooks/useProjectScope', () => ({
 import { BeddPage } from '../../../src/pages/bedd/BeddPage';
 import { seedBeddUiSchema } from '../../../src/mocks/seed/pms';
 import { useProjectScope } from '../../../src/hooks/useProjectScope';
+import { useAuth } from '../../../src/store/auth';
 import { api } from '../../../src/api/client';
 
 const get = vi.mocked(api.get);
@@ -41,6 +42,7 @@ const DOCUMENT = {
 };
 
 beforeEach(() => {
+  useAuth.setState({ role: null, accessToken: 'test-token' });
   get.mockReset();
   put.mockReset();
   post.mockReset();
@@ -312,4 +314,45 @@ describe('BeddPage — 待审批版本', () => {
     expect((screen.getByTestId('bedd-save') as HTMLButtonElement).disabled).toBe(false);
     expect((screen.getByTestId('bedd-import') as HTMLButtonElement).disabled).toBe(false);
   });
+});
+
+describe('BeddPage — 校对/审核只读视角', () => {
+  it.each(['CHECKER', 'REVIEWER', 'APPROVER'])(
+    '%s 可看待审批版本，但保存/导入/表单均只读',
+    async (role) => {
+      useAuth.setState({ role, accessToken: 'test-token' });
+      get.mockImplementation((url: string) => {
+        if (url === '/meta/ui-schema/bedd') return Promise.resolve({ data: UI_SCHEMA } as never);
+        if (url === '/projects/p1/bedd') {
+          return Promise.resolve({
+            data: {
+              ...DOCUMENT,
+              active_version_no: 1,
+              pending_revision: {
+                revision_id: '11111111-1111-1111-1111-111111111111',
+                project_id: 'p1',
+                version_no: 2,
+                sign_status: 'IN_APPROVAL',
+                source_type: 'IMPORT',
+                source_filename: 'sample.xlsx',
+                change_count: 3,
+                approval_step: 1,
+                approval_depth: 2,
+              },
+            },
+          } as never);
+        }
+        return Promise.reject({ response: { status: 404 } } as never);
+      });
+
+      render(<BeddPage />);
+      await waitFor(() => expect(screen.getByTestId('bedd-pending')).toBeTruthy());
+      expect(screen.getByText(/待审批版本 v2/)).toBeTruthy();
+      expect((screen.getByTestId('bedd-save') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('bedd-import') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('control-temperature') as HTMLInputElement).disabled).toBe(
+        true,
+      );
+    },
+  );
 });

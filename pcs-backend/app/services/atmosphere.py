@@ -57,8 +57,10 @@
 from __future__ import annotations
 
 import logging
+import math
 import uuid
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -158,6 +160,74 @@ def bedd_pressure_kpa(bedd_json: Mapping[str, Any] | None) -> float | None:
     if kpa <= 0.0:
         return None
     return kpa
+
+
+def bedd_meteorology_number(
+    bedd_json: Mapping[str, Any] | None, field: str
+) -> float | None:
+    """BEDD 气象组取数值字段（嵌套形状）⇒ 取不到返回 ``None``。"""
+    if not bedd_json:
+        return None
+    group = bedd_json.get(BEDD_PRESSURE_GROUP)
+    if not isinstance(group, Mapping):
+        return None
+    raw = group.get(field)
+    if raw is None or isinstance(raw, bool):
+        return None
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(value):
+        return None
+    return value
+
+
+def bedd_temperature_c(bedd_json: Mapping[str, Any] | None) -> float | None:
+    """项目 BEDD 气象·温度（°C）；缺失或非物理 ⇒ ``None``。"""
+    value = bedd_meteorology_number(bedd_json, "temperature")
+    if value is None or value <= -273.15:
+        return None
+    return value
+
+
+def bedd_humidity_pct(bedd_json: Mapping[str, Any] | None) -> float | None:
+    """项目 BEDD 气象·相对湿度（%）；缺失或越界 ⇒ ``None``。"""
+    value = bedd_meteorology_number(bedd_json, "humidity")
+    if value is None or not (0.0 <= value <= 100.0):
+        return None
+    return value
+
+
+@dataclass(frozen=True)
+class ProjectAirState:
+    """项目 BEDD 的空气状态（气压 + 干球温度 + 相对湿度）。"""
+
+    pressure_pa: float
+    pressure_source: str
+    temperature_c: float | None
+    humidity_pct: float | None
+
+
+async def resolve_project_air_state(
+    db: AsyncSession, project_id: uuid.UUID
+) -> ProjectAirState:
+    """一次查询取项目的基准气压、温度与相对湿度（均来自 BEDD 气象组）。"""
+    from app.models.project import Project
+
+    project = await db.get(Project, project_id)
+    bedd = project.bedd_json if project else None
+    kpa = bedd_pressure_kpa(bedd)
+    if kpa is None:
+        pressure_pa, pressure_source = STANDARD_ATMOSPHERE_PA, "STANDARD"
+    else:
+        pressure_pa, pressure_source = kpa * PA_PER_KPA, "PROJECT_BEDD"
+    return ProjectAirState(
+        pressure_pa=pressure_pa,
+        pressure_source=pressure_source,
+        temperature_c=bedd_temperature_c(bedd),
+        humidity_pct=bedd_humidity_pct(bedd),
+    )
 
 
 def atmosphere_pa_from_bedd(bedd_json: Mapping[str, Any] | None) -> float:
@@ -473,8 +543,13 @@ __all__ = [
     "backfill_atmosphere_pa",
     "backfill_calc_results_atmosphere_pa",
     "backfill_calc_results_atmosphere_source",
+    "ProjectAirState",
+    "bedd_humidity_pct",
+    "bedd_meteorology_number",
     "bedd_pressure_kpa",
+    "bedd_temperature_c",
     "resolve_atmosphere_basis",
     "resolve_atmosphere_pa",
+    "resolve_project_air_state",
     "row_atmosphere_pa",
 ]

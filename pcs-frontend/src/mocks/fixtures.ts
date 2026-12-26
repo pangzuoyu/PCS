@@ -294,6 +294,10 @@ export const mockMerkelResponse: MerkelResponse = {
   // `rel_tol=1e-9` 比对**能过** ⇒ ⇒ ⇒ 「计算 → 存为结果」整条链在 mock 通道
   // 上也成立（此前 0.9811 是四舍五入值 ⇒ 真库会 409）。
   kav_l: 0.9811336675149764,
+  ia_kj_kg: 80,
+  air_temperature_c: 30,
+  air_humidity_pct: 60,
+  air_source: "PROJECT_BEDD",
   atmosphere_pa: 101325,
   atmosphere_source: "STANDARD",
   formula_ref: "API_CTI_ATC-105_§3.2.4.1",

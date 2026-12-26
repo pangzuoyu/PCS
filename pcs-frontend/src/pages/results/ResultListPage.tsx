@@ -25,6 +25,7 @@ import { NumericCell } from '../../components/common/NumericCell';
 import { recordsApi } from '../../api/records';
 import { useEditBaseline, isRowEditable } from '../../hooks/useEditBaseline';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useAuth } from '../../store/auth';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
 import { ResultEditDrawer } from './ResultEditDrawer';
 import { RecordDetailDrawer } from './RecordDetailDrawer';
@@ -105,6 +106,9 @@ export function ResultListPage({ module }: Props): JSX.Element {
 
   // ⚠️ **项目作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ 真 project id（不是占位）
   const { projectId, error: scopeError } = useProjectScope();
+  const role = useAuth((s) => s.role);
+  const reviewerOnly =
+    role === 'CHECKER' || role === 'REVIEWER' || role === 'APPROVER';
 
   useEffect(() => {
     let cancelled = false;
@@ -230,14 +234,16 @@ export function ResultListPage({ module }: Props): JSX.Element {
         >
           详情
         </Button>
-        <ResultEditButton row={row} onEdit={setEditing} />
+        {!reviewerOnly && <ResultEditButton row={row} onEdit={setEditing} />}
         {/* ⚠️ 变更动作**按状态只给一个**（见 ChangeNoticeAction 的说明） */}
-        <ChangeNoticeAction
-          module={module}
-          row={row}
-          allowedRoles={initiateChangeRoles}
-          onStatusChange={onStatusChanged}
-        />
+        {!reviewerOnly && (
+          <ChangeNoticeAction
+            module={module}
+            row={row}
+            allowedRoles={initiateChangeRoles}
+            onStatusChange={onStatusChanged}
+          />
+        )}
       </Space>
     ),
   });

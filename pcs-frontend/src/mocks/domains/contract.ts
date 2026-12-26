@@ -234,6 +234,25 @@ function createBeddRevision(
   return { revision };
 }
 
+/** 待审核队列 mock：返回内存中 IN_APPROVAL 的 BEDD 版本。 */
+export function beddPendingApprovalItems() {
+  return beddStore.revisions
+    .filter((rev) => rev.sign_status === "IN_APPROVAL")
+    .map((rev) => ({
+      record_type: "BeddRevision",
+      record_id: rev.revision_id,
+      project_id: rev.project_id,
+      identifier: `BEDD v${rev.version_no}`,
+      sign_status: rev.sign_status,
+      approval_role: rev.approval_role ?? "CHECKER",
+      approval_step: rev.approval_step ?? 1,
+      approval_depth: rev.approval_depth ?? 1,
+      created_by: null,
+      created_at: rev.created_at ?? null,
+      updated_at: rev.created_at ?? null,
+    }));
+}
+
 /** 供通用 `/records/:module/...` mock 处理 `BeddRevision` 的送审（未命中 ⇒ null）。 */
 export function beddSubmitApproval(recordId: string) {
   const rev = beddStore.revisions.find((r) => r.revision_id === recordId);

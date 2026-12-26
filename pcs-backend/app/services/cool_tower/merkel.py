@@ -32,6 +32,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from app.services.chedl_wrapper import humid_air_enthalpy
 from app.services.exceptions import PcsError
 from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA
 
@@ -108,6 +109,25 @@ def _iw_sat_kj_kg(
     return 1.005 * t_c + ws * (2501.0 + 1.88 * t_c)
 
 
+def air_enthalpy_kj_kg(
+    temperature_c: float, humidity_pct: float, p_atm_pa: float
+) -> float:
+    """由干球温度、相对湿度与基准气压求湿空气焓（kJ/kg dry air）。"""
+    if p_atm_pa <= 0:
+        raise MerkelInputError(f"p_atm_pa ({p_atm_pa}) 必须 > 0")
+    if not (0.0 <= humidity_pct <= 100.0):
+        raise MerkelInputError(
+            f"humidity_pct ({humidity_pct}) 必须在 [0, 100]"
+        )
+    try:
+        enthalpy_j_kg = humid_air_enthalpy(
+            temperature_c + 273.15, humidity_pct / 100.0, p_atm_pa
+        )
+    except ValueError as e:
+        raise MerkelInputError(f"湿空气状态无效：{e}") from e
+    return enthalpy_j_kg / 1000.0
+
+
 def calc_merkel_kav_l(inp: MerkelInput) -> MerkelResult:
     """Chebyshev 4 点法求冷却数 KaV/L（CTI ATC-105）。
 
@@ -169,5 +189,6 @@ __all__ = [
     "MerkelInput",
     "MerkelResult",
     "MerkelInputError",
+    "air_enthalpy_kj_kg",
     "calc_merkel_kav_l",
 ]

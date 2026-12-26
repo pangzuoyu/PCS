@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-26T10:56:44.526Z",
-    "fileCount": 2371,
+    "lastScanned": "2026-12-26T11:40:18.320Z",
+    "fileCount": 2374,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "89641cd227950159404c80947d8f32b821aac4149320f855128ba445b8fe415b",
-    "storeUpdatedAt": "2026-12-26T10:56:44.542Z",
-    "rootHash": "aaf434befbb2c2aa"
+    "renderedHash": "cbfad89f56f2a5603160a967eaaebccc3d460aa013931efa1faa4b917d1413cb",
+    "storeUpdatedAt": "2026-12-26T11:40:18.343Z",
+    "rootHash": "61ad0f90cb6c6e36"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -15003,257 +15003,243 @@
     },
     "pcs-backend/app/api/v1/filtration.py": {
       "description": "P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。",
-      "tokens": 5529,
-      "hash": "879791e4e2244a6f",
-      "size": 20016,
-      "mtimeMs": 1790987625715.6147,
-      "updatedAt": "2026-10-03T00:33:45.759Z",
+      "tokens": 4976,
+      "hash": "dd81a8b7fd8662a0",
+      "size": 18516,
+      "mtimeMs": 1798284343964.115,
+      "updatedAt": "2026-12-26T11:25:44.026Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "_to_http",
-          "kind": "fn",
-          "startLine": 71,
-          "endLine": 91,
-          "tokens": 201
-        },
-        {
           "name": "calculate_ruth_constant_pressure",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 179,
-          "tokens": 957
+          "startLine": 84,
+          "endLine": 134,
+          "tokens": 522
         },
         {
           "name": "calculate_ruth_constant_rate",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 259,
-          "tokens": 857
+          "startLine": 135,
+          "endLine": 184,
+          "tokens": 510
         },
         {
           "name": "calculate_ergun",
           "kind": "fn",
-          "startLine": 260,
-          "endLine": 340,
-          "tokens": 823
+          "startLine": 185,
+          "endLine": 235,
+          "tokens": 489
         },
         {
           "name": "create_filtration_result",
           "kind": "fn",
-          "startLine": 341,
-          "endLine": 380,
-          "tokens": 413
+          "startLine": 236,
+          "endLine": 273,
+          "tokens": 394
         },
         {
           "name": "list_filtration_results",
           "kind": "fn",
-          "startLine": 381,
-          "endLine": 420,
-          "tokens": 382
+          "startLine": 274,
+          "endLine": 314,
+          "tokens": 386
         },
         {
           "name": "get_filtration_result",
           "kind": "fn",
-          "startLine": 421,
-          "endLine": 457,
-          "tokens": 369
+          "startLine": 315,
+          "endLine": 362,
+          "tokens": 476
         },
         {
           "name": "update_filtration_result",
           "kind": "fn",
-          "startLine": 458,
-          "endLine": 498,
-          "tokens": 409
+          "startLine": 363,
+          "endLine": 440,
+          "tokens": 825
         },
         {
           "name": "soft_delete_filtration_result",
           "kind": "fn",
-          "startLine": 499,
-          "endLine": 540,
-          "tokens": 409
+          "startLine": 441,
+          "endLine": 490,
+          "tokens": 533
         }
       ]
     },
     "pcs-backend/app/api/v1/flare.py": {
       "description": "P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing +",
-      "tokens": 5836,
-      "hash": "443d99bd37bb6a36",
-      "size": 21965,
-      "mtimeMs": 1790987688821.0059,
-      "updatedAt": "2026-10-03T00:34:48.866Z",
+      "tokens": 6307,
+      "hash": "2ff903567645871d",
+      "size": 24113,
+      "mtimeMs": 1798284333025.5635,
+      "updatedAt": "2026-12-26T11:25:33.080Z",
       "source": "hook",
       "symbols": [
-        {
-          "name": "_to_http",
-          "kind": "fn",
-          "startLine": 100,
-          "endLine": 107,
-          "tokens": 77
-        },
         {
           "name": "calculate_header_sizing",
           "kind": "fn",
           "startLine": 108,
-          "endLine": 157,
-          "tokens": 524
+          "endLine": 155,
+          "tokens": 504
         },
         {
           "name": "calculate_kod_sizing",
           "kind": "fn",
-          "startLine": 158,
-          "endLine": 224,
-          "tokens": 730
+          "startLine": 156,
+          "endLine": 220,
+          "tokens": 711
         },
         {
           "name": "calculate_stack_design",
           "kind": "fn",
-          "startLine": 225,
-          "endLine": 305,
-          "tokens": 909
+          "startLine": 221,
+          "endLine": 299,
+          "tokens": 890
         },
         {
           "name": "calculate_flare_tip",
           "kind": "fn",
-          "startLine": 306,
-          "endLine": 362,
-          "tokens": 569
+          "startLine": 300,
+          "endLine": 354,
+          "tokens": 550
         },
         {
           "name": "create_flare_result",
           "kind": "fn",
-          "startLine": 363,
-          "endLine": 429,
-          "tokens": 679
+          "startLine": 355,
+          "endLine": 419,
+          "tokens": 660
         },
         {
           "name": "list_flare_results",
           "kind": "fn",
-          "startLine": 430,
-          "endLine": 467,
-          "tokens": 400
+          "startLine": 420,
+          "endLine": 461,
+          "tokens": 428
         },
         {
           "name": "get_flare_result",
           "kind": "fn",
-          "startLine": 468,
-          "endLine": 492,
-          "tokens": 280
+          "startLine": 462,
+          "endLine": 499,
+          "tokens": 390
         },
         {
           "name": "update_flare_result",
           "kind": "fn",
-          "startLine": 493,
-          "endLine": 533,
-          "tokens": 420
+          "startLine": 500,
+          "endLine": 577,
+          "tokens": 839
         },
         {
           "name": "delete_flare_result",
           "kind": "fn",
-          "startLine": 534,
-          "endLine": 565,
-          "tokens": 331
+          "startLine": 578,
+          "endLine": 608,
+          "tokens": 327
         }
       ]
     },
     "pcs-backend/app/api/v1/psychro.py": {
       "description": "P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。",
-      "tokens": 8037,
-      "hash": "e852f5af0c8cd5bd",
-      "size": 30113,
-      "mtimeMs": 1796709652830.4705,
-      "updatedAt": "2026-12-08T06:00:52.887Z",
+      "tokens": 8134,
+      "hash": "3ef17c05b2200dcd",
+      "size": 30544,
+      "mtimeMs": 1798284339495.8906,
+      "updatedAt": "2026-12-26T11:25:39.554Z",
       "source": "hook",
       "symbols": [
         {
           "name": "calc_humidity_ratio",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 164,
+          "startLine": 132,
+          "endLine": 168,
           "tokens": 320
         },
         {
           "name": "calc_dew_point",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 197,
+          "startLine": 169,
+          "endLine": 201,
           "tokens": 266
         },
         {
           "name": "calc_wet_bulb",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 230,
+          "startLine": 202,
+          "endLine": 234,
           "tokens": 264
         },
         {
           "name": "calc_enthalpy",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 263,
+          "startLine": 235,
+          "endLine": 267,
           "tokens": 275
         },
         {
           "name": "calc_specific_volume",
           "kind": "fn",
-          "startLine": 264,
-          "endLine": 296,
+          "startLine": 268,
+          "endLine": 300,
           "tokens": 278
         },
         {
           "name": "calc_cooling_coil",
           "kind": "fn",
-          "startLine": 297,
-          "endLine": 365,
+          "startLine": 301,
+          "endLine": 369,
           "tokens": 630
         },
         {
           "name": "calc_saturation_water_content_endpoint",
           "kind": "fn",
-          "startLine": 366,
-          "endLine": 440,
+          "startLine": 370,
+          "endLine": 444,
           "tokens": 877
         },
         {
           "name": "calc_glycol_dehydration_endpoint",
           "kind": "fn",
-          "startLine": 441,
-          "endLine": 532,
+          "startLine": 445,
+          "endLine": 536,
           "tokens": 1216
         },
         {
           "name": "create_psychro_result",
           "kind": "fn",
-          "startLine": 533,
-          "endLine": 597,
+          "startLine": 537,
+          "endLine": 601,
           "tokens": 649
         },
         {
           "name": "list_psychro_results",
           "kind": "fn",
-          "startLine": 598,
-          "endLine": 635,
-          "tokens": 386
+          "startLine": 602,
+          "endLine": 645,
+          "tokens": 433
         },
         {
           "name": "get_psychro_result",
           "kind": "fn",
-          "startLine": 636,
-          "endLine": 673,
-          "tokens": 358
+          "startLine": 646,
+          "endLine": 685,
+          "tokens": 394
         },
         {
           "name": "update_psychro_result",
           "kind": "fn",
-          "startLine": 674,
-          "endLine": 753,
-          "tokens": 846
+          "startLine": 686,
+          "endLine": 765,
+          "tokens": 845
         },
         {
           "name": "delete_psychro_result",
           "kind": "fn",
-          "startLine": 754,
-          "endLine": 789,
+          "startLine": 766,
+          "endLine": 801,
           "tokens": 337
         }
       ]
@@ -16333,46 +16319,53 @@
     },
     "pcs-backend/app/api/v1/_guard.py": {
       "description": "API endpoint 守卫 helper（BLOCKER-3 修复共享函数）。",
-      "tokens": 2706,
-      "hash": "6eaacf2ef151a6fb",
-      "size": 12802,
-      "mtimeMs": 1797084743052.407,
-      "updatedAt": "2026-12-12T14:12:23.113Z",
+      "tokens": 2873,
+      "hash": "83bfaca121491f99",
+      "size": 13568,
+      "mtimeMs": 1798284296644.674,
+      "updatedAt": "2026-12-26T11:24:56.701Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "is_reviewer_only",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 45,
+          "tokens": 75
+        },
+        {
           "name": "check_project_access_or_404",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 119,
+          "startLine": 46,
+          "endLine": 141,
           "tokens": 1009
         },
         {
           "name": "authorized_project_ids",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 140,
+          "startLine": 142,
+          "endLine": 162,
           "tokens": 201
         },
         {
           "name": "check_record_access_or_404",
           "kind": "fn",
-          "startLine": 141,
-          "endLine": 167,
+          "startLine": 163,
+          "endLine": 189,
           "tokens": 251
         },
         {
           "name": "require_formal_project_workspace",
           "kind": "fn",
-          "startLine": 168,
-          "endLine": 221,
+          "startLine": 190,
+          "endLine": 243,
           "tokens": 525
         },
         {
           "name": "require_project_role",
           "kind": "fn",
-          "startLine": 222,
-          "endLine": 279,
+          "startLine": 244,
+          "endLine": 301,
           "tokens": 536
         }
       ]
@@ -30644,11 +30637,11 @@
     },
     "pcs-backend/app/schemas/records_actions.py": {
       "description": "records 写端点的请求/响应 schema（P9A B4）。",
-      "tokens": 2014,
-      "hash": "967b2b5b69994730",
-      "size": 9257,
-      "mtimeMs": 1793074911918.8066,
-      "updatedAt": "2026-10-27T04:21:51.967Z",
+      "tokens": 2161,
+      "hash": "cb63754df68bf447",
+      "size": 9822,
+      "mtimeMs": 1798284396344.654,
+      "updatedAt": "2026-12-26T11:26:36.402Z",
       "source": "hook",
       "symbols": [
         {
@@ -30719,7 +30712,7 @@
           "kind": "class",
           "startLine": 143,
           "endLine": 163,
-          "tokens": 154
+          "tokens": 155
         },
         {
           "name": "CommentResponse",
@@ -30767,172 +30760,200 @@
           "name": "ChangeNoticeResponse",
           "kind": "class",
           "startLine": 262,
-          "endLine": 278,
+          "endLine": 279,
           "tokens": 142
+        },
+        {
+          "name": "PendingApprovalItem",
+          "kind": "class",
+          "startLine": 280,
+          "endLine": 295,
+          "tokens": 118
+        },
+        {
+          "name": "PendingApprovalListResponse",
+          "kind": "class",
+          "startLine": 296,
+          "endLine": 299,
+          "tokens": 28
         }
       ]
     },
     "pcs-backend/app/api/v1/records_actions.py": {
       "description": "records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。",
-      "tokens": 10934,
-      "hash": "5284317a0a8e6a2a",
-      "size": 49006,
-      "mtimeMs": 1798041275565.9524,
-      "updatedAt": "2026-12-23T15:54:35.626Z",
+      "tokens": 11768,
+      "hash": "3621b3ae89e1bb1a",
+      "size": 52141,
+      "mtimeMs": 1798284412767.4177,
+      "updatedAt": "2026-12-26T11:26:52.827Z",
       "source": "hook",
       "symbols": [
         {
           "name": "resolve_record_model",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 145,
+          "startLine": 102,
+          "endLine": 148,
           "tokens": 469
         },
         {
           "name": "_locked_select",
           "kind": "fn",
-          "startLine": 146,
-          "endLine": 169,
+          "startLine": 149,
+          "endLine": 172,
           "tokens": 232
         },
         {
           "name": "load_record",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 215,
+          "startLine": 173,
+          "endLine": 218,
           "tokens": 432
         },
         {
           "name": "_roles_for",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 223,
+          "startLine": 219,
+          "endLine": 226,
           "tokens": 74
         },
         {
           "name": "_transition",
           "kind": "fn",
-          "startLine": 224,
-          "endLine": 272,
+          "startLine": 227,
+          "endLine": 275,
           "tokens": 414
         },
         {
           "name": "_response",
           "kind": "fn",
-          "startLine": 273,
-          "endLine": 287,
-          "tokens": 130
+          "startLine": 276,
+          "endLine": 284,
+          "tokens": 83
+        },
+        {
+          "name": "_record_identifier",
+          "kind": "fn",
+          "startLine": 285,
+          "endLine": 297,
+          "tokens": 108
+        },
+        {
+          "name": "list_pending_approvals",
+          "kind": "fn",
+          "startLine": 298,
+          "endLine": 364,
+          "tokens": 722
         },
         {
           "name": "obsolete_record",
           "kind": "fn",
-          "startLine": 288,
-          "endLine": 321,
+          "startLine": 365,
+          "endLine": 398,
           "tokens": 308
         },
         {
           "name": "request_reversal",
           "kind": "fn",
-          "startLine": 322,
-          "endLine": 352,
+          "startLine": 399,
+          "endLine": 429,
           "tokens": 273
         },
         {
           "name": "reversal_decision",
           "kind": "fn",
-          "startLine": 353,
-          "endLine": 386,
+          "startLine": 430,
+          "endLine": 463,
           "tokens": 311
         },
         {
           "name": "_next_approval_role",
           "kind": "fn",
-          "startLine": 387,
-          "endLine": 429,
+          "startLine": 464,
+          "endLine": 506,
           "tokens": 415
         },
         {
           "name": "_submitter_from_audit",
           "kind": "fn",
-          "startLine": 430,
-          "endLine": 479,
+          "startLine": 507,
+          "endLine": 556,
           "tokens": 533
         },
         {
           "name": "_legacy_chain_snapshot",
           "kind": "fn",
-          "startLine": 480,
-          "endLine": 539,
+          "startLine": 557,
+          "endLine": 616,
           "tokens": 606
         },
         {
           "name": "submit_approval",
           "kind": "fn",
-          "startLine": 540,
-          "endLine": 615,
+          "startLine": 617,
+          "endLine": 692,
           "tokens": 701
         },
         {
           "name": "approval_step",
           "kind": "fn",
-          "startLine": 616,
-          "endLine": 784,
-          "tokens": 1740
+          "startLine": 693,
+          "endLine": 863,
+          "tokens": 1757
         },
         {
           "name": "abandon_change",
           "kind": "fn",
-          "startLine": 785,
-          "endLine": 826,
+          "startLine": 864,
+          "endLine": 905,
           "tokens": 422
         },
         {
           "name": "create_comment",
           "kind": "fn",
-          "startLine": 827,
-          "endLine": 865,
+          "startLine": 906,
+          "endLine": 944,
           "tokens": 335
         },
         {
           "name": "list_comments",
           "kind": "fn",
-          "startLine": 866,
-          "endLine": 930,
+          "startLine": 945,
+          "endLine": 1009,
           "tokens": 625
         },
         {
           "name": "initiate_change",
           "kind": "fn",
-          "startLine": 931,
-          "endLine": 967,
+          "startLine": 1010,
+          "endLine": 1046,
           "tokens": 325
         },
         {
           "name": "apply_change",
           "kind": "fn",
-          "startLine": 968,
-          "endLine": 1013,
+          "startLine": 1047,
+          "endLine": 1092,
           "tokens": 418
         },
         {
           "name": "read_open_change_notice",
           "kind": "fn",
-          "startLine": 1014,
-          "endLine": 1046,
+          "startLine": 1093,
+          "endLine": 1125,
           "tokens": 297
         },
         {
           "name": "cancel_change_notice",
           "kind": "fn",
-          "startLine": 1047,
-          "endLine": 1087,
+          "startLine": 1126,
+          "endLine": 1166,
           "tokens": 382
         },
         {
           "name": "create_change_notice",
           "kind": "fn",
-          "startLine": 1088,
-          "endLine": 1148,
+          "startLine": 1167,
+          "endLine": 1227,
           "tokens": 618
         }
       ]
@@ -33455,11 +33476,11 @@
     },
     "pcs-backend/app/services/filtration/filtration_persist_service.py": {
       "description": "FILTRATION 计算结果持久化服务（SPEC §3.2.7）。",
-      "tokens": 4147,
-      "hash": "22bd01abb41b0530",
-      "size": 16068,
-      "mtimeMs": 1797652119692.7263,
-      "updatedAt": "2026-12-19T03:48:39.746Z",
+      "tokens": 4202,
+      "hash": "1369acc39e0618f1",
+      "size": 16258,
+      "mtimeMs": 1798284321847.9924,
+      "updatedAt": "2026-12-26T11:25:21.906Z",
       "source": "hook",
       "symbols": [
         {
@@ -33494,46 +33515,46 @@
           "name": "list_filtration_results_service",
           "kind": "fn",
           "startLine": 287,
-          "endLine": 325,
-          "tokens": 304
+          "endLine": 328,
+          "tokens": 359
         },
         {
           "name": "get_filtration_result_service",
           "kind": "fn",
-          "startLine": 326,
-          "endLine": 347,
+          "startLine": 329,
+          "endLine": 350,
           "tokens": 158
         },
         {
           "name": "update_filtration_result_service",
           "kind": "fn",
-          "startLine": 348,
-          "endLine": 394,
+          "startLine": 351,
+          "endLine": 397,
           "tokens": 404
         },
         {
           "name": "soft_delete_filtration_result_service",
           "kind": "fn",
-          "startLine": 395,
-          "endLine": 425,
+          "startLine": 398,
+          "endLine": 428,
           "tokens": 260
         },
         {
           "name": "create_filtration_result_direct",
           "kind": "fn",
-          "startLine": 426,
-          "endLine": 490,
+          "startLine": 429,
+          "endLine": 493,
           "tokens": 507
         }
       ]
     },
     "pcs-backend/app/services/open_channel/open_channel_persist_service.py": {
       "description": "OPEN_CHANNEL 计算结果持久化服务（SPEC §3.2.6 P6-OPEN-001）。",
-      "tokens": 4949,
-      "hash": "e5ba7125e61dba02",
-      "size": 18980,
-      "mtimeMs": 1797689317419.4636,
-      "updatedAt": "2026-12-19T14:08:37.481Z",
+      "tokens": 5003,
+      "hash": "bfeb0b8b00744f28",
+      "size": 19171,
+      "mtimeMs": 1798284323200.0618,
+      "updatedAt": "2026-12-26T11:25:23.259Z",
       "source": "hook",
       "symbols": [
         {
@@ -33575,35 +33596,35 @@
           "name": "list_open_channel_results_service",
           "kind": "fn",
           "startLine": 382,
-          "endLine": 420,
-          "tokens": 307
+          "endLine": 423,
+          "tokens": 362
         },
         {
           "name": "get_open_channel_result_service",
           "kind": "fn",
-          "startLine": 421,
-          "endLine": 442,
+          "startLine": 424,
+          "endLine": 445,
           "tokens": 164
         },
         {
           "name": "update_open_channel_result_service",
           "kind": "fn",
-          "startLine": 443,
-          "endLine": 490,
+          "startLine": 446,
+          "endLine": 493,
           "tokens": 418
         },
         {
           "name": "soft_delete_open_channel_result_service",
           "kind": "fn",
-          "startLine": 491,
-          "endLine": 521,
+          "startLine": 494,
+          "endLine": 524,
           "tokens": 263
         },
         {
           "name": "create_open_channel_result_direct",
           "kind": "fn",
-          "startLine": 522,
-          "endLine": 587,
+          "startLine": 525,
+          "endLine": 590,
           "tokens": 514
         }
       ]
@@ -36379,11 +36400,11 @@
     },
     "pcs-frontend/tests/layouts/MainLayout.test.tsx": {
       "description": "MainLayout 的通知接线测试（TODO-065 · P9A Z 收口实测发现）。",
-      "tokens": 3674,
-      "hash": "ecb256078bf89271",
-      "size": 16318,
-      "mtimeMs": 1797915931068.2434,
-      "updatedAt": "2026-12-22T05:05:31.132Z",
+      "tokens": 3988,
+      "hash": "df8ecd6351a38e40",
+      "size": 17604,
+      "mtimeMs": 1798284980147.2703,
+      "updatedAt": "2026-12-26T11:36:20.205Z",
       "source": "hook"
     },
     "pcs-frontend/src/api/notifications.ts": {
@@ -36575,25 +36596,25 @@
     },
     "pcs-frontend/src/api/records.ts": {
       "description": "记录域 API 客户端（P9B-1 · SPEC §6.21 · ADR-0048）。",
-      "tokens": 1225,
-      "hash": "30eb89b2730bb056",
-      "size": 5807,
-      "mtimeMs": 1798092488744.3606,
-      "updatedAt": "2026-12-24T06:08:08.817Z",
+      "tokens": 1320,
+      "hash": "9f973096070820ca",
+      "size": 6137,
+      "mtimeMs": 1798285217163.3127,
+      "updatedAt": "2026-12-26T11:40:17.229Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PatchBaseline",
           "kind": "section",
-          "startLine": 67,
-          "endLine": 108,
+          "startLine": 82,
+          "endLine": 123,
           "tokens": 389
         },
         {
           "name": "RecordListParams",
           "kind": "section",
-          "startLine": 109,
-          "endLine": 148,
+          "startLine": 124,
+          "endLine": 163,
           "tokens": 296
         }
       ]
@@ -52964,11 +52985,11 @@
     },
     "pcs-backend/app/api/v1/bedd.py": {
       "description": "BEDD 文档 API（导入 / 版本 / 审批 · SPEC §7.5）。",
-      "tokens": 2946,
-      "hash": "da4a2aa62c455324",
-      "size": 11088,
-      "mtimeMs": 1798043180641.4924,
-      "updatedAt": "2026-12-23T16:26:20.694Z",
+      "tokens": 2965,
+      "hash": "4433e32c4af6a573",
+      "size": 11155,
+      "mtimeMs": 1798284301269.9192,
+      "updatedAt": "2026-12-26T11:25:01.329Z",
       "source": "hook",
       "symbols": [
         {
@@ -66935,74 +66956,74 @@
     },
     "pcs-backend/app/api/v1/cool_tower.py": {
       "description": "P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power +",
-      "tokens": 5600,
-      "hash": "2017faf55164c059",
-      "size": 21936,
-      "mtimeMs": 1796876026147.548,
-      "updatedAt": "2026-12-10T04:13:46.195Z",
+      "tokens": 5996,
+      "hash": "eebd0bca91dacee3",
+      "size": 23394,
+      "mtimeMs": 1798284329002.359,
+      "updatedAt": "2026-12-26T11:25:29.059Z",
       "source": "hook",
       "symbols": [
         {
           "name": "aggregate_heat_load",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 156,
+          "startLine": 107,
+          "endLine": 162,
           "tokens": 547
         },
         {
           "name": "calculate_fan_power",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 193,
+          "startLine": 163,
+          "endLine": 199,
           "tokens": 328
         },
         {
           "name": "calculate_water_balance",
           "kind": "fn",
-          "startLine": 194,
-          "endLine": 234,
+          "startLine": 200,
+          "endLine": 240,
           "tokens": 369
         },
         {
           "name": "calculate_merkel",
           "kind": "fn",
-          "startLine": 235,
-          "endLine": 286,
-          "tokens": 504
+          "startLine": 241,
+          "endLine": 322,
+          "tokens": 791
         },
         {
           "name": "create_cool_tower_result",
           "kind": "fn",
-          "startLine": 287,
-          "endLine": 362,
+          "startLine": 323,
+          "endLine": 398,
           "tokens": 806
         },
         {
           "name": "list_cool_tower_results",
           "kind": "fn",
-          "startLine": 363,
-          "endLine": 398,
-          "tokens": 376
+          "startLine": 399,
+          "endLine": 439,
+          "tokens": 421
         },
         {
           "name": "get_cool_tower_result",
           "kind": "fn",
-          "startLine": 399,
-          "endLine": 435,
-          "tokens": 348
+          "startLine": 440,
+          "endLine": 480,
+          "tokens": 392
         },
         {
           "name": "update_cool_tower_result",
           "kind": "fn",
-          "startLine": 436,
-          "endLine": 516,
-          "tokens": 856
+          "startLine": 481,
+          "endLine": 561,
+          "tokens": 855
         },
         {
           "name": "delete_cool_tower_result",
           "kind": "fn",
-          "startLine": 517,
-          "endLine": 559,
+          "startLine": 562,
+          "endLine": 604,
           "tokens": 422
         }
       ]
@@ -90229,11 +90250,11 @@
     },
     "pcs-backend/tests/api/v1/test_bedd_api.py": {
       "description": "BEDD 版本 / 导入 / 审批 API 测试。",
-      "tokens": 4587,
-      "hash": "08794934992fc73e",
-      "size": 16220,
-      "mtimeMs": 1798089044733.6594,
-      "updatedAt": "2026-12-24T05:10:44.789Z",
+      "tokens": 5211,
+      "hash": "1293fb0fce4af6aa",
+      "size": 18456,
+      "mtimeMs": 1798284833909.0613,
+      "updatedAt": "2026-12-26T11:33:53.967Z",
       "source": "hook",
       "symbols": [
         {
@@ -90317,8 +90338,15 @@
           "name": "test_import_validation_errors",
           "kind": "fn",
           "startLine": 439,
-          "endLine": 484,
+          "endLine": 485,
           "tokens": 471
+        },
+        {
+          "name": "test_reviewer_roles_can_read_pending_bedd_but_cannot_write",
+          "kind": "fn",
+          "startLine": 486,
+          "endLine": 545,
+          "tokens": 623
         }
       ]
     },
@@ -93679,6 +93707,151 @@
       "mtimeMs": 1798282540106.1555,
       "updatedAt": "2026-12-26T10:55:40.166Z",
       "source": "hook"
+    },
+    "pcs-backend/app/api/v1/open_channel.py": {
+      "description": "P6-3 OPEN_CHANNEL API（SPEC §3.2.6 + Task 32）。",
+      "tokens": 5114,
+      "hash": "28e378a14593f9f1",
+      "size": 18799,
+      "mtimeMs": 1798284348160.3245,
+      "updatedAt": "2026-12-26T11:25:48.219Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "calculate_manning",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 137,
+          "tokens": 439
+        },
+        {
+          "name": "calculate_section",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 185,
+          "tokens": 445
+        },
+        {
+          "name": "calculate_critical",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 229,
+          "tokens": 402
+        },
+        {
+          "name": "calculate_jump",
+          "kind": "fn",
+          "startLine": 230,
+          "endLine": 274,
+          "tokens": 433
+        },
+        {
+          "name": "create_open_channel_result",
+          "kind": "fn",
+          "startLine": 275,
+          "endLine": 310,
+          "tokens": 382
+        },
+        {
+          "name": "list_open_channel_results",
+          "kind": "fn",
+          "startLine": 311,
+          "endLine": 349,
+          "tokens": 373
+        },
+        {
+          "name": "get_open_channel_result",
+          "kind": "fn",
+          "startLine": 350,
+          "endLine": 397,
+          "tokens": 465
+        },
+        {
+          "name": "update_open_channel_result",
+          "kind": "fn",
+          "startLine": 398,
+          "endLine": 471,
+          "tokens": 768
+        },
+        {
+          "name": "soft_delete_open_channel_result",
+          "kind": "fn",
+          "startLine": 472,
+          "endLine": 521,
+          "tokens": 512
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_reviewer_visibility.py": {
+      "description": "校对/审核视角可见性测试。",
+      "tokens": 2646,
+      "hash": "804cdc3dfaeab05d",
+      "size": 9625,
+      "mtimeMs": 1798284851310.5862,
+      "updatedAt": "2026-12-26T11:34:11.366Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_auth",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 46
+        },
+        {
+          "name": "_make_pipe",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 59,
+          "tokens": 204
+        },
+        {
+          "name": "test_pending_approvals_role_filter_guard_and_pagination",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 138,
+          "tokens": 751
+        },
+        {
+          "name": "_result_body",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 225,
+          "tokens": 864
+        },
+        {
+          "name": "test_reviewer_only_sees_in_approval_results",
+          "kind": "fn",
+          "startLine": 226,
+          "endLine": 286,
+          "tokens": 604
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/records/PendingApprovalsPage.tsx": {
+      "description": "PendingApprovalsPage —— 计算类记录的「待审核」汇总队列。",
+      "tokens": 1730,
+      "hash": "0ec0e6d37cb3b4b6",
+      "size": 6598,
+      "mtimeMs": 1798285218258.3389,
+      "updatedAt": "2026-12-26T11:40:18.320Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "formatTime",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 64,
+          "tokens": 40
+        },
+        {
+          "name": "PendingApprovalsPage",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 210,
+          "tokens": 1178
+        }
+      ]
     }
   }
 }

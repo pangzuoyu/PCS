@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T10:56:44.526Z
-> Files: 2371 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T11:40:18.320Z
+> Files: 2374 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1753,23 +1753,23 @@
 - `__init__.py` (~2055 tok)
 - `_errors.py` — 工作流家族的 **4xx 响应声明**（TODO-096）。 (~1152 tok)
 - `_exception_handlers.py` — 全局异常处理器注册（`install_exception_handlers`）。 (~1679 tok)
-- `_guard.py` — API endpoint 守卫 helper（BLOCKER-3 修复共享函数）。 (~2706 tok)
+- `_guard.py` — API endpoint 守卫 helper（BLOCKER-3 修复共享函数）。 (~2873 tok)
 - `_rbac_audit.py` — RBAC 拒绝事件的**审计写入** + **per-IP 滑动窗口限流**（F-P3-001 #5）。 (~1448 tok)
 - `admin_users.py` — ADMIN 用户管理端点（SPEC P9A-ADM-001/002，ADR-0046 §⑤）。 (~1256 tok)
 - `audit.py` — Audit Query API (F-P2-009 Sprint 3 / Issue 7 混合 RBAC). (~2535 tok)
 - `auth.py` — POST /api/v1/auth/login + GET /me + POST /refresh + POST /logout。 (~4376 tok)
-- `bedd.py` — BEDD 文档 API（导入 / 版本 / 审批 · SPEC §7.5）。 (~2946 tok)
+- `bedd.py` — BEDD 文档 API（导入 / 版本 / 审批 · SPEC §7.5）。 (~2965 tok)
 - `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~4657 tok)
 - `checklist.py` — Checklist API（Sprint 1）。 (~1678 tok)
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6330 tok)
-- `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5600 tok)
+- `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5996 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5955 tok)
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1788 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5386 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~1654 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~10683 tok)
-- `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~5529 tok)
-- `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~5836 tok)
+- `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~4976 tok)
+- `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~6307 tok)
 - `flash.py` — P4-1-3 FLASH API：只算不落库 + 保存计算结果。 (~3320 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
 - `heat.py` — P5-4-5 HEAT API：HTRI 导入 + 详情读 + 重量估算 3 端点契约。 (~4651 tok)
@@ -1780,6 +1780,7 @@
 - `metrics.py` — `GET /metrics` —— Prometheus 抓取端点（P10-C · T1a（exporters）· 计划 `docs/superpowers/plans/2026-11-23-p10- (~932 tok)
 - `mock_auth.py` — Mock 登录：仅 env != production 时挂载。固定 4 个角色账号，无 LDAP 依赖。 (~816 tok)
 - `notifications.py` — 通知读 / 标已读 API（SPEC P9A-NOT-001/005 / ADR-0049 §① + §⑤ 约束 1）。 (~654 tok)
+- `open_channel.py` — P6-3 OPEN_CHANNEL API（SPEC §3.2.6 + Task 32）。 (~5114 tok)
 - `pipe_classes.py` — 管道等级端点（Task 1.9.2 / P2-STD-001）。 (~5962 tok)
 - `pipe_codes.py` — 管道代码 API（FMT-4 / SUP-002 §11.5/§12）。 (~7325 tok)
 - `pipe_line_list.py` — 管道一览表（**项目作用域**）—— P10-C · T2（TODO-159）。 (~1377 tok)
@@ -1790,10 +1791,10 @@
 - `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5358 tok)
 - `psv_standard_profiles.py` — P5-3-6 PSV 项目标准配置 API。 (~2584 tok)
 - `psv.py` — P5-3-6 PSV API：POST /calculate 端点契约。 (~4499 tok)
-- `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~8037 tok)
+- `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~8134 tok)
 - `pump.py` — P4-4-4 PUMP 链 API。 (~3257 tok)
 - `record_edits.py` — 记录编辑审计读端点（TODO-066 · P9B-2 · T1）。 (~1053 tok)
-- `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~10934 tok)
+- `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11768 tok)
 - `records.py` — Records API（Sprint 2）。 (~3916 tok)
 - `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~7058 tok)
 - `report.py` — `/api/v1/report` 路由。 (~6722 tok)
@@ -1900,7 +1901,7 @@
 - `property.py` — 物性相关的**具名**契约（P10-H · TODO-199）。 (~1124 tok)
 - `psychro.py` — PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。 (~9270 tok)
 - `record_edits.py` — 编辑审计读端点的响应（TODO-066 · P9B-2 · T1）。 (~336 tok)
-- `records_actions.py` — records 写端点的请求/响应 schema（P9A B4）。 (~2014 tok)
+- `records_actions.py` — records 写端点的请求/响应 schema（P9A B4）。 (~2161 tok)
 - `report_builder.py` — `/api/v1/report-builder` 的请求/响应模型（Phase 2）。 (~2072 tok)
 - `report_style.py` — 报表**样式模型**（ADR-P8-001：样式驱动生成，替代 .dotx/.xltx 模板）。 (~1098 tok)
 - `report.py` — `/api/v1/report` 的请求/响应模型。 (~1867 tok)
@@ -2020,7 +2021,7 @@
 
 ## pcs-backend/app/services/filtration/
 
-- `filtration_persist_service.py` — FILTRATION 计算结果持久化服务（SPEC §3.2.7）。 (~4147 tok)
+- `filtration_persist_service.py` — FILTRATION 计算结果持久化服务（SPEC §3.2.7）。 (~4202 tok)
 
 ## pcs-backend/app/services/flare/
 
@@ -2046,7 +2047,7 @@
 
 ## pcs-backend/app/services/open_channel/
 
-- `open_channel_persist_service.py` — OPEN_CHANNEL 计算结果持久化服务（SPEC §3.2.6 P6-OPEN-001）。 (~4949 tok)
+- `open_channel_persist_service.py` — OPEN_CHANNEL 计算结果持久化服务（SPEC §3.2.6 P6-OPEN-001）。 (~5003 tok)
 
 ## pcs-backend/app/services/pipe/
 
@@ -2277,7 +2278,7 @@
 - `test_ai_project_role_guard.py` — AI 端点的**项目角色闸**（批 2 Task 11 · `TODO-150`）。 (~2307 tok)
 - `test_ai_routes.py` — AI 路由骨架（P10-A · Task T9）。 (~2950 tok)
 - `test_batch_endpoints_404_contract.py` — 两个批量端点的 **404 响应体必须在契约里有形状**（评审 MINOR · M-7）。 (~757 tok)
-- `test_bedd_api.py` — BEDD 版本 / 导入 / 审批 API 测试。 (~4587 tok)
+- `test_bedd_api.py` — BEDD 版本 / 导入 / 审批 API 测试。 (~5211 tok)
 - `test_calc_outlet_lookup.py` — 同一源流**算两次** ⇒ 计算端点必须仍然成功（2026-12-13 · 清理计划 §1.7 收口时发现）。 (~1674 tok)
 - `test_change_impact_all_modules.py` — `confirm-recalc` 放行 8 个来源模块（批 2 Task 10 · `TODO-307` **仅 M8**）。 (~1466 tok)
 - `test_change_impact_confirm.py` — CIA 哈希判定分流 + manual-adjust 的端到端测试 —— P9A-4 D3（P9A-CIA-001/002）。 (~2805 tok)
@@ -2379,6 +2380,7 @@
 - `test_report_styles_project_filter.py` — `GET /report/styles` 的 `project_id` **不再是死参数**（TODO-184）。 (~948 tok)
 - `test_report_styles_write.py` — c6：样式写入端点契约。 (~2536 tok)
 - `test_report.py` — `/api/v1/report` 路由契约。 (~7412 tok)
+- `test_reviewer_visibility.py` — 校对/审核视角可见性测试。 (~2646 tok)
 - `test_sep_equip.py` — P5-2-4 SEP_EQUIP API 集成测试。 (~2901 tok)
 - `test_signature_matrix_api.py` — 签署矩阵管理面端点测试（TODO-070 · P9A-DLV-011 T3）。 (~2526 tok)
 - `test_sim_imports_template_endpoint.py` — P3.x SIM-25：GET /imports/excel/template 模板下载端点测试。 (~1818 tok)
@@ -2859,7 +2861,7 @@
 - `projectTemplates.ts` — 项目模板**治理**客户端（裁决实施批 F · TODO-314）。 (~476 tok)
 - `psychro.ts` — PSYCHRO 计算 API 客户端（P6-5 前端补课 / 3 计算页）。 (~334 tok)
 - `recordActions.ts` — 记录级写面客户端（9 态动作 + 批注）—— P9B-2 · SPEC §6.3 / §7.19.1。 (~1178 tok)
-- `records.ts` — 记录域 API 客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~1225 tok)
+- `records.ts` — 记录域 API 客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~1320 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 前端客户端（b10–b12 + c6）。 (~2374 tok)
 - `signatureMatrices.ts` — 签署矩阵管理 API 客户端（TODO-070 · P9A-DLV-011 T3 的前端面）。 (~1648 tok)
 - `status.ts` — 系统状态客户端（P10-C · T1b · SPEC §10.4）。 (~356 tok)
@@ -3066,6 +3068,10 @@
 
 - `PumpComputePage.tsx` — PumpComputePage — PUMP 计算界面（接入后端 /pump/calc-chain）。 (~21017 tok)
 
+## pcs-frontend/src/pages/records/
+
+- `PendingApprovalsPage.tsx` — PendingApprovalsPage —— 计算类记录的「待审核」汇总队列。 (~1730 tok)
+
 ## pcs-frontend/src/pages/report/
 
 - `definitionBody.ts` — 定义体 ⇄ 编辑态的纯函数转换。 (~1072 tok)
@@ -3218,7 +3224,7 @@
 
 ## pcs-frontend/tests/layouts/
 
-- `MainLayout.test.tsx` — MainLayout 的通知接线测试（TODO-065 · P9A Z 收口实测发现）。 (~3674 tok)
+- `MainLayout.test.tsx` — MainLayout 的通知接线测试（TODO-065 · P9A Z 收口实测发现）。 (~3988 tok)
 
 ## pcs-frontend/tests/lib/
 

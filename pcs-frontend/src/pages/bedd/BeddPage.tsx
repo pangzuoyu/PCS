@@ -39,6 +39,7 @@ import {
 } from '../../api/pms';
 import { metaApi } from '../../api/meta';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useAuth } from '../../store/auth';
 import { projectsApi } from '../../api/projects';
 import { UnitSystemSwitch } from './UnitSystemSwitch';
 import {
@@ -183,6 +184,9 @@ function DiffTable({ items, testId }: DiffTableProps): JSX.Element {
 
 export function BeddPage(): JSX.Element {
   const { projectId, loading: scopeLoading, error: scopeError } = useProjectScope();
+  const role = useAuth((s) => s.role);
+  const reviewerOnly =
+    role === 'CHECKER' || role === 'REVIEWER' || role === 'APPROVER';
   const [fields, setFields] = useState<UiSchemaField[]>([]);
   /** 分组 key → {字段 key: 值} */
   const [doc, setDoc] = useState<Record<string, Record<string, unknown>>>({});
@@ -264,9 +268,11 @@ export function BeddPage(): JSX.Element {
   // 只有进行中的版本阻塞新建；已退回版本可重提，也可继续修改后创建新版本
   const locked =
     pending?.sign_status === 'DRAFT' || pending?.sign_status === 'IN_APPROVAL';
+  // 校对/审核角色只读：可查看待审批版本并执行审批动作，但不能编辑或提交新版本
+  const readOnly = locked || reviewerOnly;
 
   async function handleSave(): Promise<void> {
-    if (!projectId || locked) return;
+    if (!projectId || readOnly) return;
     setSaving(true);
     try {
       const payload: Record<string, unknown> = {};
@@ -415,7 +421,7 @@ export function BeddPage(): JSX.Element {
             </Button>
             <Button
               data-testid="bedd-import"
-              disabled={!projectId || scopeLoading || locked}
+              disabled={!projectId || scopeLoading || readOnly}
               onClick={() => {
                 resetImport();
                 setImportOpen(true);
@@ -427,7 +433,7 @@ export function BeddPage(): JSX.Element {
               type="primary"
               data-testid="bedd-save"
               loading={saving}
-              disabled={!projectId || scopeLoading || locked}
+              disabled={!projectId || scopeLoading || readOnly}
               onClick={() => void handleSave()}
             >
               保存
@@ -532,7 +538,7 @@ export function BeddPage(): JSX.Element {
                       </Typography.Text>
                       <UtilityStreamsEditor
                         value={groupDoc[utilityField.path] as UtilityStreamSpec[] | undefined}
-                        disabled={locked}
+                        disabled={readOnly}
                         onChange={(next) =>
                           setDoc((prev) => ({
                             ...prev,
@@ -552,7 +558,7 @@ export function BeddPage(): JSX.Element {
                       </Typography.Text>
                       <ElectricalSpecsEditor
                         value={groupDoc[electricalField.path] as ElectricalSpec[] | undefined}
-                        disabled={locked}
+                        disabled={readOnly}
                         onChange={(next) =>
                           setDoc((prev) => ({
                             ...prev,
@@ -574,6 +580,7 @@ export function BeddPage(): JSX.Element {
                       }}
                       value={groupDoc}
                       unitSystem={unitSystem}
+                      disabled={readOnly}
                       onChange={(values) => {
                         const preserved = Object.fromEntries(
                           structuredFields
@@ -602,7 +609,7 @@ export function BeddPage(): JSX.Element {
         cancelText="取消"
         confirmLoading={submitting}
         okButtonProps={{
-          disabled: !preview || previewDiff.length === 0 || previewLoading || locked,
+          disabled: !preview || previewDiff.length === 0 || previewLoading || readOnly,
           'data-testid': 'bedd-import-confirm',
         }}
         cancelButtonProps={{ 'data-testid': 'bedd-import-cancel' }}

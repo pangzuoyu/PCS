@@ -20,6 +20,28 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.user_project_service import UserProjectService
 
+#: 记录类资源（BEDD / 结果列表）的只读角色。写权限仍由各端点单独收紧。
+RECORD_READ_ROLES = (
+    "DESIGNER",
+    "PROCESS_CONTROLLER",
+    "CHECKER",
+    "REVIEWER",
+    "APPROVER",
+    "SYSTEM_ADMIN",
+)
+_AUTHOR_ROLES = frozenset({"DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"})
+_REVIEWER_ONLY_ROLES = frozenset({"CHECKER", "REVIEWER", "APPROVER"})
+
+
+def is_reviewer_only(user: Any) -> bool:
+    """仅具校对/审核角色、不具设计/工艺/管理员角色的用户。
+
+    这类用户只能看到待审核（IN_APPROVAL）记录，避免看到草稿等未送审数据；
+    与 streams 端点同口径。
+    """
+    roles = set(user.roles)
+    return bool(roles & _REVIEWER_ONLY_ROLES) and not bool(roles & _AUTHOR_ROLES)
+
 
 async def check_project_access_or_404(
     db: AsyncSession,

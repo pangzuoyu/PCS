@@ -9324,3 +9324,44 @@
 | 18:56 | Edited pcs-backend/app/services/psv/hg20570_cases_service.py | 1→2 lines | ~32 |
 | 18:56 | Edited pcs-backend/app/services/psv/psv_persist.py | reduced (-18 lines) | ~96 |
 | 18:56 | Edited pcs-backend/app/services/psv/psv_persist.py | expanded (+18 lines) | ~278 |
+| 19:24 | Edited pcs-backend/app/api/v1/_guard.py | modified is_reviewer_only() | ~198 |
+| 19:25 | Edited pcs-backend/app/api/v1/bedd.py | 2→2 lines | ~39 |
+| 19:25 | Edited pcs-backend/app/api/v1/bedd.py | inline fix | ~29 |
+| 19:25 | Edited pcs-backend/app/services/filtration/filtration_persist_service.py | 5→6 lines | ~59 |
+| 19:25 | Edited pcs-backend/app/services/filtration/filtration_persist_service.py | 4→6 lines | ~74 |
+| 19:25 | Edited pcs-backend/app/services/open_channel/open_channel_persist_service.py | 5→6 lines | ~59 |
+| 19:25 | Edited pcs-backend/app/services/open_channel/open_channel_persist_service.py | 4→6 lines | ~74 |
+| 19:25 | Edited pcs-backend/app/api/v1/cool_tower.py | 1→6 lines | ~41 |
+| 19:25 | Edited pcs-backend/app/api/v1/cool_tower.py | 14→19 lines | ~194 |
+| 19:25 | Edited pcs-backend/app/api/v1/cool_tower.py | 15→19 lines | ~232 |
+| 19:25 | Edited pcs-backend/app/api/v1/flare.py | 1→5 lines | ~32 |
+| 19:25 | Edited pcs-backend/app/api/v1/flare.py | expanded (+6 lines) | ~228 |
+| 19:25 | Edited pcs-backend/app/api/v1/flare.py | 14→16 lines | ~234 |
+| 19:25 | Edited pcs-backend/app/api/v1/psychro.py | 1→5 lines | ~32 |
+| 19:25 | Edited pcs-backend/app/api/v1/psychro.py | expanded (+6 lines) | ~229 |
+| 19:25 | Edited pcs-backend/app/api/v1/psychro.py | 16→18 lines | ~238 |
+| 19:25 | Edited pcs-backend/app/api/v1/filtration.py | 2→7 lines | ~64 |
+| 19:25 | Edited pcs-backend/app/api/v1/filtration.py | 16→19 lines | ~183 |
+| 19:25 | Edited pcs-backend/app/api/v1/filtration.py | 24→26 lines | ~308 |
+| 19:25 | Edited pcs-backend/app/api/v1/open_channel.py | expanded (+6 lines) | ~73 |
+| 19:25 | Edited pcs-backend/app/api/v1/open_channel.py | 14→17 lines | ~168 |
+| 19:25 | Edited pcs-backend/app/api/v1/open_channel.py | 24→26 lines | ~294 |
+| 19:26 | Edited pcs-backend/app/schemas/records_actions.py | modified PendingApprovalItem() | ~176 |
+| 19:26 | Edited pcs-backend/app/api/v1/records_actions.py | 9→10 lines | ~98 |
+| 19:26 | Edited pcs-backend/app/api/v1/records_actions.py | 5→7 lines | ~51 |
+| 19:26 | Edited pcs-backend/app/api/v1/records_actions.py | added 1 condition(s) | ~843 |
+| 19:26 | Edited pcs-backend/app/api/v1/records_actions.py | modified list_pending_approvals() | ~83 |
+| 19:33 | Created pcs-backend/tests/api/v1/test_reviewer_visibility.py | — | ~2970 |
+| 19:33 | Edited pcs-backend/tests/api/v1/test_bedd_api.py | modified test_reviewer_roles_can_read_pending_bedd_but_cannot_write() | ~808 |
+| 19:33 | Edited pcs-backend/tests/api/v1/test_reviewer_visibility.py | — | ~0 |
+| 19:33 | Edited pcs-backend/tests/api/v1/test_reviewer_visibility.py | added 1 import(s) | ~59 |
+| 19:33 | Edited pcs-backend/tests/api/v1/test_reviewer_visibility.py | 3→4 lines | ~32 |
+| 19:33 | Edited pcs-backend/tests/api/v1/test_reviewer_visibility.py | 22→23 lines | ~260 |
+| 19:33 | Edited pcs-backend/tests/api/v1/test_bedd_api.py | post() → _tok() | ~190 |
+| 19:33 | Edited pcs-backend/tests/api/v1/test_bedd_api.py | 8→4 lines | ~46 |
+| 19:34 | Edited pcs-backend/tests/api/v1/test_reviewer_visibility.py | inline fix | ~17 |
+| 19:34 | Edited pcs-backend/tests/api/v1/test_reviewer_visibility.py | inline fix | ~13 |
+| 19:36 | Edited pcs-frontend/tests/layouts/MainLayout.test.tsx | added 1 condition(s) | ~91 |
+| 19:40 | Edited pcs-frontend/src/api/records.ts | 2→3 lines | ~17 |
+| 19:40 | Edited pcs-frontend/src/api/records.ts | 2→7 lines | ~44 |
+| 19:40 | Edited pcs-frontend/src/pages/records/PendingApprovalsPage.tsx | expanded (+6 lines) | ~103 |

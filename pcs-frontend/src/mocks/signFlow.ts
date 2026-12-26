@@ -14,7 +14,11 @@ import type { components } from '../types/api';
 
 import { requireMockRole } from './auth';
 import { bindRecordMatrix } from './signatureMatrices';
-import { beddApprovalStep, beddSubmitApproval } from './domains/contract';
+import {
+  beddApprovalStep,
+  beddPendingApprovalItems,
+  beddSubmitApproval,
+} from './domains/contract';
 import { USER_ALICE, VERSION_2, newMockUuid } from './seed/ids';
 import { createdProjects } from './seed/projects';
 
@@ -430,6 +434,25 @@ export const signFlowHandlers = [
       return HttpResponse.json(body);
     }),
   ),
+
+  // === 记录：计算待审核队列（跨全部支持 9 态工作流的记录表） ===
+  http.get('/api/v1/records/pending-approvals', ({ request }) => {
+    if (!isAuthed(request)) {
+      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+    }
+    const denied = requireMockRole(request, [
+      'CHECKER',
+      'REVIEWER',
+      'APPROVER',
+      'SYSTEM_ADMIN',
+    ]);
+    if (denied) return denied;
+    const projectId = new URL(request.url).searchParams.get('project_id');
+    const items = beddPendingApprovalItems().filter(
+      (item) => !projectId || item.project_id === projectId,
+    );
+    return HttpResponse.json({ items, total: items.length });
+  }),
 
   // === 记录：送审（R-17：批准链从项目矩阵推导 ⇒ 响应带链信息）===
   http.post('/api/v1/records/:module/:record_id/submit-approval', ({ request, params }) => {

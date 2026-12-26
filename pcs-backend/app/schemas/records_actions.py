@@ -275,3 +275,24 @@ class ChangeNoticeResponse(BaseModel):
     title: str
     sign_status: str = Field(description="建单后 = PENDING（进签署中）")
     detail: ChangeNoticeDetailResponse
+
+
+class PendingApprovalItem(BaseModel):
+    """待当前用户审批（或系统管理员可见）的一条记录摘要。"""
+
+    record_type: str
+    record_id: uuid.UUID
+    project_id: uuid.UUID
+    identifier: str | None = None
+    sign_status: str
+    approval_role: str | None = None
+    approval_step: int = 1
+    approval_depth: int = 1
+    created_by: uuid.UUID | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+class PendingApprovalListResponse(BaseModel):
+    items: list[PendingApprovalItem]
+    total: int
