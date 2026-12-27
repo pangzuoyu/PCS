@@ -22,18 +22,24 @@ import {
   Table,
   Tag,
   Typography,
+  Upload,
 } from 'antd';
+import type { UploadFile } from 'antd';
 import {
+  CopyOutlined,
   DeleteOutlined,
+  DownloadOutlined,
   EditOutlined,
   PlusOutlined,
   ReloadOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { describePcsError } from '../../api/errors';
 import {
   streamSymbolsApi,
+  type MediumCodeImportResponse,
   type ProjectStreamSymbolRow,
 } from '../../api/streamSymbols';
 import { useAuth } from '../../store/auth';
@@ -91,6 +97,12 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [form] = Form.useForm<SymbolFormValues>();
+  const [importOpen, setImportOpen] = useState(false);
+  const [importFiles, setImportFiles] = useState<UploadFile[]>([]);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importResult, setImportResult] = useState<MediumCodeImportResponse | null>(null);
+  const [templateLoading, setTemplateLoading] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
     setLoading(true);
@@ -170,6 +182,70 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
     }
   }
 
+  function openImport(): void {
+    setImportFiles([]);
+    setImportError(null);
+    setImportOpen(true);
+  }
+
+  async function handleDownloadTemplate(): Promise<void> {
+    setActionError(null);
+    setTemplateLoading(true);
+    try {
+      const blob = await streamSymbolsApi.downloadTemplate(projectId);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'medium-code-template.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setActionError(describePcsError(err, '模板下载失败'));
+    } finally {
+      setTemplateLoading(false);
+    }
+  }
+
+  async function handleImport(): Promise<void> {
+    const entry = importFiles[0];
+    const file = entry?.originFileObj ?? (entry instanceof File ? entry : null);
+    if (!file) {
+      setImportError('请先选择要导入的 Excel 文件');
+      return;
+    }
+    setImporting(true);
+    setImportError(null);
+    try {
+      const res = await streamSymbolsApi.importFile(projectId, file);
+      setImportResult(res);
+      setImportOpen(false);
+      await load();
+    } catch (err) {
+      setImportError(describePcsError(err, '导入介质代码失败', '无权导入'));
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function handleCopyToProject(row: ProjectStreamSymbolRow): Promise<void> {
+    setActionError(null);
+    setBusyId(row.symbol);
+    try {
+      await streamSymbolsApi.create(projectId, {
+        symbol: row.symbol,
+        name: row.name,
+        category: row.category,
+      });
+      await load();
+    } catch (err) {
+      setActionError(describePcsError(err, '复制为项目物流代码失败', '无权新增'));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function handleFork(): Promise<void> {
     setActionError(null);
     setForking(true);
@@ -238,7 +314,24 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
       width: 170,
       render: (_: unknown, row: ProjectStreamSymbolRow) => {
         if (row.source !== 'PROJECT' || !row.project_symbol_id) {
-          return <Typography.Text type="secondary">只读继承</Typography.Text>;
+          if (!canWrite) {
+            return <Typography.Text type="secondary">只读继承</Typography.Text>;
+          }
+          return (
+            <Space size={4}>
+              <Typography.Text type="secondary">只读继承</Typography.Text>
+              <Button
+                size="small"
+                icon={<CopyOutlined />}
+                data-testid="symbol-copy"
+                data-symbol={row.symbol}
+                loading={busyId === row.symbol}
+                onClick={() => void handleCopyToProject(row)}
+              >
+                复制到项目
+              </Button>
+            </Space>
+          );
         }
         if (!canWrite) {
           return <Typography.Text type="secondary">—</Typography.Text>;
@@ -307,6 +400,25 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
             </Button>
             {canWrite && (
               <Button
+                icon={<DownloadOutlined />}
+                data-testid="symbol-template-download"
+                loading={templateLoading}
+                onClick={() => void handleDownloadTemplate()}
+              >
+                下载标准模板
+              </Button>
+            )}
+            {canWrite && (
+              <Button
+                icon={<UploadOutlined />}
+                data-testid="symbol-import"
+                onClick={openImport}
+              >
+                导入介质代码
+              </Button>
+            )}
+            {canWrite && (
+              <Button
                 data-testid="symbol-fork"
                 loading={forking}
                 onClick={() => void handleFork()}
@@ -327,6 +439,27 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
           </>
         }
       />
+
+      {importResult && (
+        <Alert
+          type={importResult.warnings.length > 0 || importResult.skipped > 0 ? 'warning' : 'success'}
+          showIcon
+          closable
+          message={`介质代码导入完成：新增 ${importResult.created}，更新 ${importResult.updated}，跳过 ${importResult.skipped}`}
+          description={
+            importResult.warnings.length > 0 ? (
+              <ul style={{ margin: 0, paddingLeft: 18 }}>
+                {importResult.warnings.map((w, i) => (
+                  <li key={`${i}-${w}`}>{w}</li>
+                ))}
+              </ul>
+            ) : undefined
+          }
+          data-testid="symbol-import-result"
+          style={{ marginBottom: 12 }}
+          onClose={() => setImportResult(null)}
+        />
+      )}
 
       {actionError && (
         <Alert
@@ -434,6 +567,72 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
             style={{ marginTop: 12 }}
           />
         )}
+      </Modal>
+
+      <Modal
+        open={importOpen}
+        title="导入介质代码"
+        okText="开始导入"
+        cancelText="取消"
+        confirmLoading={importing}
+        okButtonProps={{ 'data-testid': 'symbol-import-confirm' }}
+        cancelButtonProps={{ 'data-testid': 'symbol-import-cancel' }}
+        onOk={() => void handleImport()}
+        onCancel={() => {
+          setImportOpen(false);
+          setImportError(null);
+        }}
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size={12}>
+          <Alert
+            type="info"
+            showIcon
+            message="支持 PPG 原始介质代码表及标准模板（.xls / .xlsx）"
+            description="自动识别 PROCESS / UTILITY 工作表与 Code / Medium 列，去除首尾空白；重复代码保留首次出现项。标准模板含 PROCESS / UTILITY / 说明 三个工作表。"
+          />
+          <Button
+            icon={<DownloadOutlined />}
+            data-testid="symbol-import-template-download"
+            loading={templateLoading}
+            onClick={() => void handleDownloadTemplate()}
+          >
+            下载标准模板
+          </Button>
+          <Upload
+            accept=".xls,.xlsx"
+            maxCount={1}
+            fileList={importFiles}
+            beforeUpload={(file) => {
+              if (!/\.(xls|xlsx)$/i.test(file.name)) {
+                setImportError('只支持 .xls / .xlsx 文件');
+                return Upload.LIST_IGNORE;
+              }
+              if (file.size > 10 * 1024 * 1024) {
+                setImportError('文件超过 10 MB 上限');
+                return Upload.LIST_IGNORE;
+              }
+              setImportError(null);
+              setImportFiles([file]);
+              return false;
+            }}
+            onRemove={() => {
+              setImportFiles([]);
+              return true;
+            }}
+          >
+            <Button icon={<UploadOutlined />} data-testid="symbol-import-select">
+              选择文件
+            </Button>
+          </Upload>
+          {importError && (
+            <Alert
+              type="error"
+              showIcon
+              message={importError}
+              data-testid="symbol-import-error"
+            />
+          )}
+        </Space>
       </Modal>
     </div>
   );

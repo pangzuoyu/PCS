@@ -182,7 +182,91 @@ function validateCode(
   return { valid: errors.length === 0, errors, segments: parsed };
 }
 
+const importedLineFormat: PipeCodeFormatDefinition = {
+  separator: '-',
+  segments: [
+    { key: 'pipe_size', type: 'free_text', position: 1, length: 2, regex: '[0-9]{1,2}' },
+    { key: 'P', type: 'stream_symbol', position: 2, length: 5 },
+    { key: 'material', type: 'free_text', position: 3, length: 3 },
+    {
+      key: 'unit_class',
+      type: 'enum',
+      position: 4,
+      length: 1,
+      values: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+      required: true,
+    },
+    { key: 'unit_serial', type: 'free_text', position: 5, length: 2, regex: '[0-9]{1,2}' },
+    { key: 'pipe_serial', type: 'auto_increment', position: 6, length: 3 },
+    {
+      key: 'tracing',
+      type: 'enum',
+      position: 7,
+      length: 1,
+      values: ['H', 'P', 'E', 'C', 'S', 'W'],
+      required: true,
+    },
+  ],
+};
+
 export const pipeCodeHandlers = [
+  http.get('/api/v1/projects/:project_id/pipe-code-configs/import-template', ({ request }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    return new HttpResponse(new Uint8Array([0x50, 0x4b, 0x03, 0x04]), {
+      headers: {
+        'Content-Type':
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': 'attachment; filename="line-numbering-template.xlsx"',
+      },
+    });
+  }),
+
+  http.post('/api/v1/projects/:project_id/pipe-code-configs/import', async ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const projectId = String(params.project_id);
+    let configName = 'LINE_NUMBERING';
+    let filename = 'line-numbering-template.xlsx';
+    try {
+      const form = await request.formData();
+      const rawName = form.get('config_name');
+      if (typeof rawName === 'string' && rawName.trim()) {
+        configName = rawName.trim();
+      }
+      const file = form.get('file');
+      if (file && typeof file === 'object' && 'name' in file) {
+        filename = String(file.name);
+      }
+    } catch {
+      // ignore malformed form in mock
+    }
+    if (configs.some((row) => row.project_id === projectId && row.config_name === configName)) {
+      return HttpResponse.json(
+        errorEnvelope('PROJECT_PIPE_CODE_CONFIG_DUP', `项目内已存在配置名 ${configName}`),
+        { status: 409 },
+      );
+    }
+    const created: ProjectPipeCodeConfigRow = {
+      config_id: newConfigId(),
+      project_id: projectId,
+      source_template_id: null,
+      config_name: configName,
+      format_definition_json: importedLineFormat,
+      snapshot_json: null,
+      status: 'DRAFT',
+    };
+    configs.push(created);
+    return HttpResponse.json({
+      source_filename: filename,
+      config_id: created.config_id,
+      config_name: created.config_name,
+      status: created.status,
+      segment_count: created.format_definition_json.segments?.length ?? 0,
+      warnings: ['已按参考规格生成 7 段管道编号格式，可在设计器中继续调整'],
+    });
+  }),
+
   http.get('/api/v1/projects/:project_id/pipe-code-configs', ({ request, params }) => {
     const denied = requireMockRole(request, READ_ROLES);
     if (denied) return denied;

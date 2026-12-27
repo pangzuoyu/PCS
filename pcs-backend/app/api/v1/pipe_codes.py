@@ -10,14 +10,20 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from pydantic import BaseModel, JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.schemas.pipe_import import PipeCodeImportResponse
 from app.services.pipe_code_generator import PipeCodeGenerator
+from app.services.pipe_import import (
+    MAX_IMPORT_BYTES,
+    build_line_numbering_template,
+    import_pipe_code_config,
+)
 from app.services.pipe_code_template_service import PipeCodeTemplateService
 
 router = APIRouter(tags=["pipe-codes"])
@@ -331,6 +337,53 @@ async def obsolete_template(
 
 
 # ---------- 项目级配置 ----------
+
+
+@router.post(
+    "/projects/{project_id}/pipe-code-configs/import",
+    response_model=PipeCodeImportResponse,
+)
+async def import_project_config(
+    project_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    file: UploadFile = File(...),
+    config_name: str | None = Form(None),
+):
+    """导入管道编号规格（.doc/.docx/.xlsx/.xls/.txt）为项目草稿配置。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    data = await file.read(MAX_IMPORT_BYTES + 1)
+    result = await import_pipe_code_config(
+        db, project_id=project_id, data=data,
+        filename=file.filename or "line-numbering.doc",
+        config_name=config_name, actor=user,
+    )
+    return PipeCodeImportResponse.model_validate(result)
+
+
+@router.get("/projects/{project_id}/pipe-code-configs/import-template")
+async def download_line_numbering_template(
+    project_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """下载管道编号规格标准导入模板（xlsx）。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    return Response(
+        content=build_line_numbering_template(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": 'attachment; filename="line-numbering-template.xlsx"',
+        },
+    )
 
 
 @router.get("/projects/{project_id}/pipe-code-configs")

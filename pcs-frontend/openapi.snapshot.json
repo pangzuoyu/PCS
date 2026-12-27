@@ -8440,6 +8440,134 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/stream-symbols/import": {
+      "post": {
+        "tags": [
+          "stream-symbols"
+        ],
+        "summary": "Import Project Symbols",
+        "description": "导入介质代码表（.xls/.xlsx），按项目内代码新增或更新。",
+        "operationId": "import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumCodeImportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/stream-symbols/import-template": {
+      "get": {
+        "tags": [
+          "stream-symbols"
+        ],
+        "summary": "Download Project Symbols Template",
+        "description": "下载介质代码标准导入模板（xlsx）。",
+        "operationId": "download_project_symbols_template_api_v1_projects__project_id__stream_symbols_import_template_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/stream-symbols": {
       "get": {
         "tags": [
@@ -23297,6 +23425,134 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/pipe-code-configs/import": {
+      "post": {
+        "tags": [
+          "pipe-codes"
+        ],
+        "summary": "Import Project Config",
+        "description": "导入管道编号规格（.doc/.docx/.xlsx/.xls/.txt）为项目草稿配置。",
+        "operationId": "import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipeCodeImportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/pipe-code-configs/import-template": {
+      "get": {
+        "tags": [
+          "pipe-codes"
+        ],
+        "summary": "Download Line Numbering Template",
+        "description": "下载管道编号规格标准导入模板（xlsx）。",
+        "operationId": "download_line_numbering_template_api_v1_projects__project_id__pipe_code_configs_import_template_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/pipe-code-configs": {
       "get": {
         "tags": [
@@ -31033,6 +31289,45 @@
           "file"
         ],
         "title": "Body_import_pms_api_v1_projects__project_id__pms_import_post"
+      },
+      "Body_import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "config_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post"
+      },
+      "Body_import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post"
       },
       "Body_preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post": {
         "properties": {
@@ -45192,6 +45487,89 @@
         "title": "MeResponse",
         "description": "当前用户信息响应（GET /auth/me 端点）。\n\n业务：返回当前 token 用户的 username + role + user_id；\nuser_id 优先取 JWT user_id 声明，缺省回退 uuid5(NAMESPACE_DNS, username)\n(与 Depends(current_actor) 推导保持一致, 让前端拿到权威 actor id, 避免\nfrontend 自行 deterministicUuid 与 backend uuid5 派生分叉)."
       },
+      "MediumCodeImportItem": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "category",
+          "action"
+        ],
+        "title": "MediumCodeImportItem"
+      },
+      "MediumCodeImportResponse": {
+        "properties": {
+          "source_filename": {
+            "type": "string",
+            "title": "Source Filename"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MediumCodeImportItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_filename",
+          "created",
+          "updated",
+          "skipped"
+        ],
+        "title": "MediumCodeImportResponse"
+      },
       "MerkelRequest": {
         "properties": {
           "project_id": {
@@ -47618,6 +47996,48 @@
         ],
         "title": "PipeClassUpdate",
         "description": "更新管号等级请求体（PUT /pipe-classes/{class_id}，含状态字段）。\n\n业务：在基类基础上加 status 字段。\n\n⚠️ 词表是 `ConfigStatus` 5 态，**不是** 1.9 时代遗留的三态。\nstatus 在这里是**幂等回写**用的：提交与当前状态相同才接受；\n真正的流转走 `POST /pipe-classes/{id}/{submit,approve,publish,obsolete}`\n四个端点（它们走 `ConfigStateMachine.transition`）。\n试图用 PUT 改状态 → 409，见 `PipeClassService.update`。"
+      },
+      "PipeCodeImportResponse": {
+        "properties": {
+          "source_filename": {
+            "type": "string",
+            "title": "Source Filename"
+          },
+          "config_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Config Id"
+          },
+          "config_name": {
+            "type": "string",
+            "title": "Config Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "segment_count": {
+            "type": "integer",
+            "title": "Segment Count"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_filename",
+          "config_id",
+          "config_name",
+          "status",
+          "segment_count"
+        ],
+        "title": "PipeCodeImportResponse"
       },
       "PipeLineListRow": {
         "properties": {

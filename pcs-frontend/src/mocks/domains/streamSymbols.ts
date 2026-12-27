@@ -116,6 +116,68 @@ function isDuplicate(projectId: string, symbol: string): boolean {
 }
 
 export const streamSymbolHandlers = [
+  http.get('/api/v1/projects/:project_id/stream-symbols/import-template', ({ request }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    return new HttpResponse(new Uint8Array([0x50, 0x4b, 0x03, 0x04]), {
+      headers: {
+        'Content-Type':
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': 'attachment; filename="medium-code-template.xlsx"',
+      },
+    });
+  }),
+
+  http.post('/api/v1/projects/:project_id/stream-symbols/import', async ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const projectId = String(params.project_id);
+    let filename = 'medium-code-template.xlsx';
+    try {
+      const form = await request.formData();
+      const file = form.get('file');
+      if (file && typeof file === 'object' && 'name' in file) {
+        filename = String(file.name);
+      }
+    } catch {
+      // ignore malformed form in mock
+    }
+    const seeds = [
+      { code: 'AB', name: 'Inhibitor', category: 'PROCESS' },
+      { code: 'N2', name: 'Nitrogen', category: 'UTILITY' },
+    ];
+    const createdRows: StreamSymbolListRow[] = [];
+    for (const seed of seeds) {
+      if (isDuplicate(projectId, seed.code)) continue;
+      const row: ProjectSymbol = {
+        project_symbol_id: newProjectSymbolId(),
+        project_id: projectId,
+        source_symbol_id: null,
+        symbol: seed.code,
+        name: seed.name,
+        category: seed.category,
+        status: 'DRAFT',
+        is_active: true,
+      };
+      projectSymbols.push(row);
+      createdRows.push(toRow(row));
+    }
+    return HttpResponse.json({
+      source_filename: filename,
+      created: createdRows.length,
+      updated: 0,
+      skipped: 0,
+      items: createdRows.map((r) => ({
+        code: r.symbol,
+        name: r.name,
+        category: r.category,
+        action: 'CREATED',
+        reason: null,
+      })),
+      warnings: [],
+    });
+  }),
+
   http.get("/api/v1/projects/:project_id/stream-symbols", ({ request, params }) => {
     const denied = requireMockRole(request, READ_ROLES);
     if (denied) return denied;

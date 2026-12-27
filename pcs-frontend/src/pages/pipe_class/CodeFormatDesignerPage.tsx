@@ -25,14 +25,19 @@ import {
   Spin,
   Tag,
   Typography,
+  Upload,
 } from 'antd';
+import type { UploadFile } from 'antd';
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
+  CopyOutlined,
   DeleteOutlined,
+  DownloadOutlined,
   PlusOutlined,
   ReloadOutlined,
   SaveOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
 
 import { PageHeader } from '../../components/common/PageHeader';
@@ -170,6 +175,13 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
   const [newName, setNewName] = useState('');
   const [createError, setCreateError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importName, setImportName] = useState('LINE_NUMBERING');
+  const [importFiles, setImportFiles] = useState<UploadFile[]>([]);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importSummary, setImportSummary] = useState<string | null>(null);
+  const [templateLoading, setTemplateLoading] = useState(false);
 
   const symbolKeys = useMemo(() => symbols.map((s) => s.symbol), [symbols]);
 
@@ -268,6 +280,90 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
       setCreateError(describePcsError(err, '新建配置失败', '无权新建'));
     } finally {
       setCreating(false);
+    }
+  }
+
+  function openImport(): void {
+    setImportName('LINE_NUMBERING');
+    setImportFiles([]);
+    setImportError(null);
+    setImportOpen(true);
+  }
+
+  async function handleDownloadTemplate(): Promise<void> {
+    setActionError(null);
+    setTemplateLoading(true);
+    try {
+      const blob = await pipeCodesApi.downloadTemplate(projectId);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'line-numbering-template.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setActionError(describePcsError(err, '模板下载失败'));
+    } finally {
+      setTemplateLoading(false);
+    }
+  }
+
+  async function handleImport(): Promise<void> {
+    const entry = importFiles[0];
+    const file = entry?.originFileObj ?? (entry instanceof File ? entry : null);
+    if (!file) {
+      setImportError('请先选择要导入的管道编号规格文件');
+      return;
+    }
+    if (!importName.trim()) {
+      setImportError('请输入配置名称');
+      return;
+    }
+    setImporting(true);
+    setImportError(null);
+    try {
+      const res = await pipeCodesApi.importFile(projectId, file, importName.trim());
+      setImportOpen(false);
+      setImportSummary(
+        `已导入配置 ${res.config_name}（${res.segment_count} 段）` +
+          (res.warnings.length > 0 ? `；${res.warnings.join('；')}` : ''),
+      );
+      await load(res.config_id);
+    } catch (err) {
+      setImportError(describePcsError(err, '导入管道编号规格失败', '无权导入'));
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  function nextCopyName(base: string): string {
+    const existing = new Set(configs.map((row) => row.config_name));
+    const stem = base.replace(/_COPY(?:\d+)?$/i, '');
+    let name = `${stem}_COPY`;
+    let i = 2;
+    while (existing.has(name)) {
+      name = `${stem}_COPY${i}`;
+      i += 1;
+    }
+    return name;
+  }
+
+  async function handleSaveAsCopy(): Promise<void> {
+    if (!selected || !canWrite || hasErrors) return;
+    setActionError(null);
+    setBusyAction('copy');
+    try {
+      const created = await pipeCodesApi.create(projectId, {
+        config_name: nextCopyName(selected.config_name),
+        format_definition_json: formatForSave(format),
+      });
+      await load(created.config_id);
+    } catch (err) {
+      setActionError(describePcsError(err, '另存为新草稿失败', '无权新建'));
+    } finally {
+      setBusyAction(null);
     }
   }
 
@@ -497,6 +593,25 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
             </Button>
             {canWrite && (
               <Button
+                icon={<DownloadOutlined />}
+                data-testid="code-format-template-download"
+                loading={templateLoading}
+                onClick={() => void handleDownloadTemplate()}
+              >
+                下载标准模板
+              </Button>
+            )}
+            {canWrite && (
+              <Button
+                icon={<UploadOutlined />}
+                data-testid="code-format-import"
+                onClick={openImport}
+              >
+                导入规格
+              </Button>
+            )}
+            {canWrite && (
+              <Button
                 type="primary"
                 icon={<PlusOutlined />}
                 data-testid="code-format-config-create"
@@ -515,6 +630,17 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
           showIcon
           message={loadError}
           data-testid="code-format-load-error"
+          style={{ marginBottom: 16 }}
+        />
+      )}
+      {importSummary && (
+        <Alert
+          type="success"
+          showIcon
+          closable
+          message={importSummary}
+          data-testid="code-format-import-result"
+          onClose={() => setImportSummary(null)}
           style={{ marginBottom: 16 }}
         />
       )}
@@ -572,6 +698,17 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
                       onClick={() => void handleSave()}
                     >
                       保存
+                    </Button>
+                  )}
+                  {canWrite && !editable && (
+                    <Button
+                      icon={<CopyOutlined />}
+                      data-testid="code-format-save-as-copy"
+                      loading={busyAction === 'copy'}
+                      disabled={hasErrors}
+                      onClick={() => void handleSaveAsCopy()}
+                    >
+                      另存为新草稿
                     </Button>
                   )}
                   {status === 'DRAFT' && canWrite && (
@@ -796,6 +933,82 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
               showIcon
               message={createError}
               data-testid="code-format-create-error"
+            />
+          )}
+        </Space>
+      </Modal>
+
+      <Modal
+        open={importOpen}
+        title="导入管道编号规格"
+        okText="开始导入"
+        cancelText="取消"
+        confirmLoading={importing}
+        okButtonProps={{ 'data-testid': 'code-format-import-confirm' }}
+        cancelButtonProps={{ 'data-testid': 'code-format-import-cancel' }}
+        onOk={() => void handleImport()}
+        onCancel={() => {
+          setImportOpen(false);
+          setImportError(null);
+        }}
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size={12}>
+          <Alert
+            type="info"
+            showIcon
+            message="支持 PPG 管道编号规格 .doc/.docx 与标准模板 .xlsx"
+            description="参考规格将解析为 7 段：管径 - 介质代码 - 材料等级 - 单元分类 - 单元序号 - 管道序号(3位自增) - 保温/伴热代码；导入后生成 DRAFT 配置，可继续编辑并保存。"
+          />
+          <Input
+            data-testid="code-format-import-name"
+            addonBefore="配置名称"
+            placeholder="例如 LINE_NUMBERING"
+            value={importName}
+            onChange={(e) => {
+              setImportName(e.target.value);
+              setImportError(null);
+            }}
+          />
+          <Button
+            icon={<DownloadOutlined />}
+            data-testid="code-format-import-template-download"
+            loading={templateLoading}
+            onClick={() => void handleDownloadTemplate()}
+          >
+            下载标准模板
+          </Button>
+          <Upload
+            accept=".doc,.docx,.xlsx,.xls,.txt"
+            maxCount={1}
+            fileList={importFiles}
+            beforeUpload={(file) => {
+              if (!/\.(doc|docx|xlsx|xls|txt)$/i.test(file.name)) {
+                setImportError('只支持 .doc / .docx / .xlsx / .xls / .txt 文件');
+                return Upload.LIST_IGNORE;
+              }
+              if (file.size > 10 * 1024 * 1024) {
+                setImportError('文件超过 10 MB 上限');
+                return Upload.LIST_IGNORE;
+              }
+              setImportError(null);
+              setImportFiles([file]);
+              return false;
+            }}
+            onRemove={() => {
+              setImportFiles([]);
+              return true;
+            }}
+          >
+            <Button icon={<UploadOutlined />} data-testid="code-format-import-select">
+              选择文件
+            </Button>
+          </Upload>
+          {importError && (
+            <Alert
+              type="error"
+              showIcon
+              message={importError}
+              data-testid="code-format-import-error"
             />
           )}
         </Space>

@@ -3,11 +3,11 @@
  *
  * 覆盖：
  * - 项目级符号与继承的公司级符号同表展示，继承行只读
- * - 角色门控：DESIGNER 只读；PROCESS_CONTROLLER 可增删改 / 继承
+ * - 角色门控：PROCESS_CONTROLLER 等管理角色可增删改 / 导入 / 继承；DESIGNER 只读
  * - 新增 / 编辑 / 删除 / 继承 调对应项目作用域端点并刷新列表
  * - 加载失败与保存失败走错误提示，不静默
  */
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -53,6 +53,19 @@ const createBodies: unknown[] = [];
 const updateBodies: Array<{ id: string; body: unknown }> = [];
 const deleteIds: string[] = [];
 let forkCalls = 0;
+let importCalls = 0;
+let templateCalls = 0;
+const importResponse = {
+  source_filename: 'codes.xlsx',
+  created: 2,
+  updated: 0,
+  skipped: 0,
+  items: [
+    { code: 'PP', name: '工艺水', category: 'PROCESS', action: 'CREATED', reason: null },
+    { code: 'CW', name: '循环水', category: 'UTILITY', action: 'CREATED', reason: null },
+  ],
+  warnings: ['第 3 行重复'],
+};
 
 const server = setupServer(
   http.get('/api/v1/projects/:project_id/stream-symbols', () => {
@@ -119,6 +132,27 @@ const server = setupServer(
       return new HttpResponse(null, { status: 204 });
     },
   ),
+  http.get('/api/v1/projects/:project_id/stream-symbols/import-template', () => {
+    templateCalls += 1;
+    return new HttpResponse(new Blob(['PK'], { type: 'application/octet-stream' }), {
+      headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+    });
+  }),
+  http.post('/api/v1/projects/:project_id/stream-symbols/import', async ({ request }) => {
+    importCalls += 1;
+    const form = await request.formData();
+    expect(form.get('file')).toBeTruthy();
+    rows = [
+      ...rows,
+      makeProjectRow({
+        symbol: 'PP',
+        name: '工艺水',
+        category: 'PROCESS',
+        project_symbol_id: '00000000-0000-4000-8000-000000002010',
+      }),
+    ];
+    return HttpResponse.json(importResponse);
+  }),
   http.post('/api/v1/projects/:project_id/stream-symbols/fork', () => {
     forkCalls += 1;
     rows = [
@@ -152,6 +186,8 @@ describe('SymbolTablePage — 管道编号及物流代码', () => {
     updateBodies.length = 0;
     deleteIds.length = 0;
     forkCalls = 0;
+    importCalls = 0;
+    templateCalls = 0;
   });
 
   it('展示标题与项目 / 继承符号，继承行只读', async () => {
@@ -174,16 +210,98 @@ describe('SymbolTablePage — 管道编号及物流代码', () => {
     expect(project.querySelector('[data-testid="symbol-delete"]')).not.toBeNull();
   });
 
-  it('DESIGNER 只读：无新增 / 继承 / 编辑 / 删除入口', async () => {
+  it('只读角色：无新增 / 导入 / 继承 / 编辑 / 删除入口', async () => {
+    useAuth.setState({ role: 'REVIEWER', accessToken: 'test-token' });
+    renderPage();
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="symbol-row"]').length).toBe(2);
+    });
+    expect(screen.queryByTestId('symbol-add')).toBeNull();
+    expect(screen.queryByTestId('symbol-import')).toBeNull();
+    expect(screen.queryByTestId('symbol-template-download')).toBeNull();
+    expect(screen.queryByTestId('symbol-fork')).toBeNull();
+    expect(document.querySelector('[data-testid="symbol-edit"]')).toBeNull();
+    expect(document.querySelector('[data-testid="symbol-delete"]')).toBeNull();
+    expect(document.querySelector('[data-testid="symbol-copy"]')).toBeNull();
+  });
+
+  it('DESIGNER 只读：无新增 / 导入 / 继承 / 编辑 / 删除入口', async () => {
     useAuth.setState({ role: 'DESIGNER', accessToken: 'test-token' });
     renderPage();
     await waitFor(() => {
       expect(document.querySelectorAll('[data-testid="symbol-row"]').length).toBe(2);
     });
     expect(screen.queryByTestId('symbol-add')).toBeNull();
+    expect(screen.queryByTestId('symbol-import')).toBeNull();
+    expect(screen.queryByTestId('symbol-template-download')).toBeNull();
     expect(screen.queryByTestId('symbol-fork')).toBeNull();
     expect(document.querySelector('[data-testid="symbol-edit"]')).toBeNull();
     expect(document.querySelector('[data-testid="symbol-delete"]')).toBeNull();
+    expect(document.querySelector('[data-testid="symbol-copy"]')).toBeNull();
+  });
+
+  it('继承符号可复制到项目并刷新为可编辑行', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(document.querySelector('[data-testid="symbol-copy"][data-symbol="P"]')).not.toBeNull();
+    });
+    fireEvent.click(
+      document.querySelector('[data-testid="symbol-copy"][data-symbol="P"]')!,
+    );
+    await waitFor(() => {
+      expect(createBodies).toEqual([
+        { symbol: 'P', name: '工艺物流', category: 'PROCESS' },
+      ]);
+    });
+  });
+
+  it('导入介质代码：上传文件、展示结果与告警并刷新列表', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('symbol-import')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('symbol-import'));
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).not.toBeNull();
+    const file = new File(['xlsx'], 'codes.xlsx', {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    fireEvent.change(input, { target: { files: [file] } });
+    fireEvent.click(screen.getByTestId('symbol-import-confirm'));
+
+    await waitFor(() => {
+      expect(importCalls).toBe(1);
+      expect(screen.getByTestId('symbol-import-result').textContent).toContain(
+        '新增 2，更新 0，跳过 0',
+      );
+      expect(screen.getByTestId('symbol-import-result').textContent).toContain('第 3 行重复');
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-symbol="PP"]')).not.toBeNull();
+    });
+  });
+
+  it('下载介质代码标准模板', async () => {
+    const createObjectURL = vi.fn(() => 'blob:mock');
+    const revokeObjectURL = vi.fn();
+    const originalCreate = URL.createObjectURL;
+    const originalRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = createObjectURL;
+    URL.revokeObjectURL = revokeObjectURL;
+    try {
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByTestId('symbol-template-download')).toBeTruthy();
+      });
+      fireEvent.click(screen.getByTestId('symbol-template-download'));
+      await waitFor(() => {
+        expect(templateCalls).toBe(1);
+        expect(createObjectURL).toHaveBeenCalled();
+      });
+    } finally {
+      URL.createObjectURL = originalCreate;
+      URL.revokeObjectURL = originalRevoke;
+    }
   });
 
   it('新增物流代码：提交请求体并刷新列表', async () => {

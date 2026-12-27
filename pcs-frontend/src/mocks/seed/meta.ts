@@ -122,9 +122,7 @@ export const metaSeed: {
   permissions: [
     { role: "DESIGNER", resource: "streams", action: "WRITE", permission_code: "STREAMS.WRITE", frontend_behavior: "show" },
     { role: "DESIGNER", resource: "pipe_classes", action: "WRITE", permission_code: "PIPE_CLASSES.WRITE", frontend_behavior: "show" },
-    { role: "DESIGNER", resource: "pipe_codes", action: "WRITE", permission_code: "PIPE_CODES.WRITE", frontend_behavior: "show" },
     { role: "DESIGNER", resource: "config", action: "WRITE", permission_code: "CONFIG.WRITE", frontend_behavior: "show" },
-    { role: "DESIGNER", resource: "stream_symbols", action: "WRITE", permission_code: "STREAM_SYMBOLS.WRITE", frontend_behavior: "show" },
     { role: "DESIGNER", resource: "imports", action: "WRITE", permission_code: "IMPORTS.WRITE", frontend_behavior: "show" },
     { role: "REVIEWER", resource: "pipe_classes", action: "WRITE", permission_code: "PIPE_CLASSES.WRITE", frontend_behavior: "show" },
     { role: "APPROVER", resource: "pipe_classes", action: "WRITE", permission_code: "PIPE_CLASSES.WRITE", frontend_behavior: "show" },

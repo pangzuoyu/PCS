@@ -71,6 +71,15 @@ export type PipeCodeConfigAction =
   | 'publish'
   | 'obsolete';
 
+export type PipeCodeImportResponse = {
+  source_filename: string;
+  config_id: string;
+  config_name: string;
+  status: string;
+  segment_count: number;
+  warnings: string[];
+};
+
 export type GeneratePipeCodeRequest = components['schemas']['GenerateRequest'];
 export type GeneratePipeCodeResponse = components['schemas']['GenerateResponse'];
 export type ValidatePipeCodeRequest = components['schemas']['ValidateRequest'];
@@ -120,6 +129,31 @@ export const pipeCodesApi = {
       .post<ProjectPipeCodeConfigRow>(
         `${basePath(projectId)}/${configId}/${action}`,
       )
+      .then((r) => r.data),
+
+  /** 上传管道编号规格文件，生成项目级 DRAFT 配置。 */
+  importFile: (
+    projectId: string,
+    file: File,
+    configName?: string,
+  ): Promise<PipeCodeImportResponse> => {
+    const form = new FormData();
+    form.append('file', file);
+    if (configName?.trim()) form.append('config_name', configName.trim());
+    return api
+      .post<PipeCodeImportResponse>(
+        `${basePath(projectId)}/import`,
+        form,
+      )
+      .then((r) => r.data);
+  },
+
+  /** 下载管道编号规格标准导入模板。 */
+  downloadTemplate: (projectId: string): Promise<Blob> =>
+    api
+      .get<Blob>(`${basePath(projectId)}/import-template`, {
+        responseType: 'blob',
+      })
       .then((r) => r.data),
 
   generate: (body: GeneratePipeCodeRequest): Promise<GeneratePipeCodeResponse> =>

@@ -2842,6 +2842,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/stream-symbols/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Project Symbols
+         * @description 导入介质代码表（.xls/.xlsx），按项目内代码新增或更新。
+         */
+        post: operations["import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/stream-symbols/import-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Project Symbols Template
+         * @description 下载介质代码标准导入模板（xlsx）。
+         */
+        get: operations["download_project_symbols_template_api_v1_projects__project_id__stream_symbols_import_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/stream-symbols": {
         parameters: {
             query?: never;
@@ -6927,6 +6967,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/pipe-code-configs/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Project Config
+         * @description 导入管道编号规格（.doc/.docx/.xlsx/.xls/.txt）为项目草稿配置。
+         */
+        post: operations["import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/pipe-code-configs/import-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Line Numbering Template
+         * @description 下载管道编号规格标准导入模板（xlsx）。
+         */
+        get: operations["download_line_numbering_template_api_v1_projects__project_id__pipe_code_configs_import_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/pipe-code-configs": {
         parameters: {
             query?: never;
@@ -9469,6 +9549,18 @@ export interface components {
         };
         /** Body_import_pms_api_v1_projects__project_id__pms_import_post */
         Body_import_pms_api_v1_projects__project_id__pms_import_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post */
+        Body_import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post: {
+            /** File */
+            file: string;
+            /** Config Name */
+            config_name?: string | null;
+        };
+        /** Body_import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post */
+        Body_import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post: {
             /** File */
             file: string;
         };
@@ -17551,6 +17643,40 @@ export interface components {
              */
             user_id: string;
         };
+        /** MediumCodeImportItem */
+        MediumCodeImportItem: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Action */
+            action: string;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** MediumCodeImportResponse */
+        MediumCodeImportResponse: {
+            /** Source Filename */
+            source_filename: string;
+            /** Created */
+            created: number;
+            /** Updated */
+            updated: number;
+            /** Skipped */
+            skipped: number;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["MediumCodeImportItem"][];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+        };
         /**
          * MerkelRequest
          * @description Merkel 冷却数请求（POST /cool-tower/merkel）。
@@ -18885,6 +19011,27 @@ export interface components {
              * @default DRAFT
              */
             status: components["schemas"]["ConfigStatus"];
+        };
+        /** PipeCodeImportResponse */
+        PipeCodeImportResponse: {
+            /** Source Filename */
+            source_filename: string;
+            /**
+             * Config Id
+             * Format: uuid
+             */
+            config_id: string;
+            /** Config Name */
+            config_name: string;
+            /** Status */
+            status: string;
+            /** Segment Count */
+            segment_count: number;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
         };
         /**
          * PipeLineListRow
@@ -34558,6 +34705,76 @@ export interface operations {
             };
         };
     };
+    import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediumCodeImportResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_project_symbols_template_api_v1_projects__project_id__stream_symbols_import_template_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_project_symbols_api_v1_projects__project_id__stream_symbols_get: {
         parameters: {
             query?: {
@@ -42812,6 +43029,76 @@ export interface operations {
             };
             path: {
                 template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_project_config_api_v1_projects__project_id__pipe_code_configs_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipeCodeImportResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_line_numbering_template_api_v1_projects__project_id__pipe_code_configs_import_template_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
             };
             cookie?: never;
         };

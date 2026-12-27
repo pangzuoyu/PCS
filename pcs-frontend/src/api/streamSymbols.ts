@@ -39,6 +39,21 @@ export type UpdateProjectSymbolRequest = components['schemas']['ProjectSymbolUpd
 /** 复制公司符号到项目请求体（契约 `ForkProjectSymbolRequest`）。 */
 export type ForkProjectSymbolRequest = components['schemas']['ForkProjectSymbolRequest'];
 
+export type MediumCodeImportResponse = {
+  source_filename: string;
+  created: number;
+  updated: number;
+  skipped: number;
+  items: Array<{
+    code: string;
+    name: string;
+    category: string;
+    action: string;
+    reason: string | null;
+  }>;
+  warnings: string[];
+};
+
 export const streamSymbolsApi = {
   /** 列出当前项目的有效物流代码（含继承的公司级已发布符号）。 */
   listProject: (projectId: string, includeCompany = true): Promise<ProjectStreamSymbolRow[]> =>
@@ -75,6 +90,26 @@ export const streamSymbolsApi = {
     api
       .delete<void>(`/projects/${projectId}/stream-symbols/${projectSymbolId}`)
       .then(() => undefined),
+
+  /** 上传 .xls/.xlsx 介质代码表导入（新增或更新项目介质代码）。 */
+  importFile: (projectId: string, file: File): Promise<MediumCodeImportResponse> => {
+    const form = new FormData();
+    form.append('file', file);
+    return api
+      .post<MediumCodeImportResponse>(
+        `/projects/${projectId}/stream-symbols/import`,
+        form,
+      )
+      .then((r) => r.data);
+  },
+
+  /** 下载介质代码标准导入模板。 */
+  downloadTemplate: (projectId: string): Promise<Blob> =>
+    api
+      .get<Blob>(`/projects/${projectId}/stream-symbols/import-template`, {
+        responseType: 'blob',
+      })
+      .then((r) => r.data),
 
   /** 复制公司级已发布符号到项目（不传 symbol_id 表示全部）。 */
   fork: (

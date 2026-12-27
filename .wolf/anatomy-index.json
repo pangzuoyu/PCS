@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-27T12:18:15.191Z",
-    "fileCount": 2396,
+    "lastScanned": "2026-12-27T14:04:01.168Z",
+    "fileCount": 2400,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "717707c6360fd0f50337e03b4d65613837edabb43673a67f7d6080bdc6802393",
-    "storeUpdatedAt": "2026-12-27T12:18:15.206Z",
-    "rootHash": "fbb148b5715ff0d0"
+    "renderedHash": "b88ae7e429d3aba59357f3fca240a48bcb06bb122b2024a56d97fa8244fc4281",
+    "storeUpdatedAt": "2026-12-27T14:04:01.184Z",
+    "rootHash": "ee87bcf7bbbc8db1"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -95077,6 +95077,314 @@
           "startLine": 84,
           "endLine": 87,
           "tokens": 39
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/pipe_import.py": {
+      "description": "管道编号规格与介质代码导入的响应模型。",
+      "tokens": 177,
+      "hash": "42113b0b9707efc0",
+      "size": 657,
+      "mtimeMs": 1798379958863.0916,
+      "updatedAt": "2026-12-27T13:59:18.919Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/pipe_import.py": {
+      "description": "介质代码（XLS/XLSX）与管道编号规格（DOC/DOCX/XLSX）导入。",
+      "tokens": 6539,
+      "hash": "a0de2283d7024e82",
+      "size": 24266,
+      "mtimeMs": 1798380226903.0625,
+      "updatedAt": "2026-12-27T14:03:46.959Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_err",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 38
+        },
+        {
+          "name": "_text",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 32
+        },
+        {
+          "name": "_normalize_header",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 47,
+          "tokens": 27
+        },
+        {
+          "name": "_code_key",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 52,
+          "tokens": 32
+        },
+        {
+          "name": "MediumCodeRow",
+          "kind": "class",
+          "startLine": 53,
+          "endLine": 60,
+          "tokens": 32
+        },
+        {
+          "name": "ParsedMediumCodes",
+          "kind": "class",
+          "startLine": 61,
+          "endLine": 65,
+          "tokens": 32
+        },
+        {
+          "name": "_read_xls_rows",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 75,
+          "tokens": 76
+        },
+        {
+          "name": "_read_xlsx_rows",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 86,
+          "tokens": 98
+        },
+        {
+          "name": "_read_workbook_rows",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 92,
+          "tokens": 53
+        },
+        {
+          "name": "_looks_like_code",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 97,
+          "tokens": 35
+        },
+        {
+          "name": "_category_for_sheet",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 108,
+          "tokens": 99
+        },
+        {
+          "name": "parse_medium_codes",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 207,
+          "tokens": 1182
+        },
+        {
+          "name": "import_medium_codes",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 312,
+          "tokens": 916
+        },
+        {
+          "name": "ParsedPipeFormat",
+          "kind": "class",
+          "startLine": 313,
+          "endLine": 317,
+          "tokens": 34
+        },
+        {
+          "name": "_extract_doc_text",
+          "kind": "fn",
+          "startLine": 318,
+          "endLine": 372,
+          "tokens": 620
+        },
+        {
+          "name": "_split_values",
+          "kind": "fn",
+          "startLine": 373,
+          "endLine": 388,
+          "tokens": 121
+        },
+        {
+          "name": "_parse_structured_spec",
+          "kind": "fn",
+          "startLine": 389,
+          "endLine": 468,
+          "tokens": 821
+        },
+        {
+          "name": "_parse_doc_spec",
+          "kind": "fn",
+          "startLine": 469,
+          "endLine": 493,
+          "tokens": 244
+        },
+        {
+          "name": "parse_pipe_format",
+          "kind": "fn",
+          "startLine": 494,
+          "endLine": 550,
+          "tokens": 594
+        },
+        {
+          "name": "_project_symbol_key",
+          "kind": "fn",
+          "startLine": 551,
+          "endLine": 563,
+          "tokens": 122
+        },
+        {
+          "name": "import_pipe_code_config",
+          "kind": "fn",
+          "startLine": 564,
+          "endLine": 604,
+          "tokens": 402
+        },
+        {
+          "name": "_active_symbol_keys",
+          "kind": "fn",
+          "startLine": 605,
+          "endLine": 614,
+          "tokens": 87
+        },
+        {
+          "name": "build_medium_code_template",
+          "kind": "fn",
+          "startLine": 615,
+          "endLine": 632,
+          "tokens": 173
+        },
+        {
+          "name": "build_line_numbering_template",
+          "kind": "fn",
+          "startLine": 633,
+          "endLine": 668,
+          "tokens": 416
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_pipe_import.py": {
+      "description": "介质代码 / 管道编号规格导入服务测试。",
+      "tokens": 2694,
+      "hash": "f3f23fd993933c09",
+      "size": 9589,
+      "mtimeMs": 1798380214970.3657,
+      "updatedAt": "2026-12-27T14:03:35.029Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_workbook_bytes",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 38,
+          "tokens": 96
+        },
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 60,
+          "tokens": 168
+        },
+        {
+          "name": "TestParseMediumCodes",
+          "kind": "class",
+          "startLine": 61,
+          "endLine": 123,
+          "tokens": 710
+        },
+        {
+          "name": "TestImportMediumCodes",
+          "kind": "class",
+          "startLine": 124,
+          "endLine": 169,
+          "tokens": 468
+        },
+        {
+          "name": "TestParsePipeFormat",
+          "kind": "class",
+          "startLine": 170,
+          "endLine": 216,
+          "tokens": 583
+        },
+        {
+          "name": "TestImportPipeCodeConfig",
+          "kind": "class",
+          "startLine": 217,
+          "endLine": 263,
+          "tokens": 508
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_pipe_import_api.py": {
+      "description": "介质代码 / 管道编号导入与标准模板下载 API 测试。",
+      "tokens": 1435,
+      "hash": "03eaac1d18cd3203",
+      "size": 5091,
+      "mtimeMs": 1798380241107.707,
+      "updatedAt": "2026-12-27T14:04:01.168Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_auth",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 19,
+          "tokens": 25
+        },
+        {
+          "name": "_medium_xlsx",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 31,
+          "tokens": 73
+        },
+        {
+          "name": "designer_token",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 35
+        },
+        {
+          "name": "sample_project",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 55,
+          "tokens": 139
+        },
+        {
+          "name": "test_designer_downloads_templates",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 71,
+          "tokens": 190
+        },
+        {
+          "name": "test_designer_imports_medium_codes",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 92,
+          "tokens": 210
+        },
+        {
+          "name": "test_pipe_import_requires_symbol_then_creates_config",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 137,
+          "tokens": 478
+        },
+        {
+          "name": "test_import_rejects_non_pdf_like_and_ungranted_project",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 156,
+          "tokens": 192
         }
       ]
     }

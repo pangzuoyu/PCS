@@ -4,13 +4,19 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, Response, UploadFile
 from pydantic import BaseModel, JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.schemas.pipe_import import MediumCodeImportResponse
+from app.services.pipe_import import (
+    MAX_IMPORT_BYTES,
+    build_medium_code_template,
+    import_medium_codes,
+)
 from app.services.stream_symbol_service import StreamSymbolService
 
 router = APIRouter(tags=["stream-symbols"])
@@ -294,6 +300,51 @@ async def fork_project_symbols(
         project_id=project_id,
         symbol_id=symbol_id,
         actor=user,
+    )
+
+
+@router.post(
+    "/projects/{project_id}/stream-symbols/import",
+    response_model=MediumCodeImportResponse,
+)
+async def import_project_symbols(
+    project_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    file: UploadFile = File(...),
+):
+    """导入介质代码表（.xls/.xlsx），按项目内代码新增或更新。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    data = await file.read(MAX_IMPORT_BYTES + 1)
+    result = await import_medium_codes(
+        db, project_id=project_id, data=data,
+        filename=file.filename or "medium-codes.xlsx", actor=user,
+    )
+    return MediumCodeImportResponse.model_validate(result)
+
+
+@router.get("/projects/{project_id}/stream-symbols/import-template")
+async def download_project_symbols_template(
+    project_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """下载介质代码标准导入模板（xlsx）。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    return Response(
+        content=build_medium_code_template(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": 'attachment; filename="medium-code-template.xlsx"',
+        },
     )
 
 

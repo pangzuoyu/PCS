@@ -9488,3 +9488,8 @@
 | 18:01 | Edited pcs-frontend/src/mocks/domains/calcModules.ts | added 2 condition(s) | ~960 |
 | 20:17 | Created pcs-backend/app/services/pump/pump_system_service.py | — | ~2570 |
 | 20:18 | Created pcs-backend/tests/services/pump/test_pump_system.py | — | ~851 |
+| 21:59 | Created pcs-backend/app/schemas/pipe_import.py | — | ~177 |
+| 21:59 | Created pcs-backend/app/services/pipe_import.py | — | ~6610 |
+| 22:03 | Created pcs-backend/tests/services/test_pipe_import.py | — | ~2694 |
+| 22:03 | Edited pcs-backend/app/services/pipe_import.py | reduced (-6 lines) | ~57 |
+| 22:04 | Created pcs-backend/tests/api/v1/test_pipe_import_api.py | — | ~1435 |
