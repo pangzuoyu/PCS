@@ -239,6 +239,49 @@ function requireFields(
 
 export const calcModuleHandlers = [
   // ── FLARE ────────────────────────────────────────────────
+  http.post('/api/v1/flare/auto-fill', async ({ request }) => {
+    const denied = requireMockRole(request, CALC_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    const err = requireFields(body, ['project_id'], 'FLARE_INPUT_ERROR', '必须给 project_id');
+    if (err) return err;
+    const mk = (key: string, value: unknown, source: string, source_path: string, label: string, unit: string) => ({
+      key, value, source, source_path, label, unit, overridable: true,
+    });
+    const fields: Record<string, unknown> = {
+      air_temp_c: mk('air_temp_c', 16, 'BEDD', 'meteorology.temperature', '环境空气温度', '°C'),
+      wind_speed_kmh: mk('wind_speed_kmh', 32.2, 'BEDD', 'meteorology.wind', '设计风速', 'km/h'),
+      wind_speed_m_s: mk('wind_speed_m_s', 7, 'BEDD', 'meteorology.wind', '设计风速', 'm/s'),
+      atmospheric_pressure_kpa: mk('atmospheric_pressure_kpa', 101.3, 'BEDD', 'meteorology.pressure', '大气压', 'kPa'),
+      flare_height_m: mk('flare_height_m', 8.266, 'BEDD', 'flare.flare_height', '火炬高度', 'm'),
+      tip_pressure_kpa_abs: mk('tip_pressure_kpa_abs', 108, 'BEDD', 'flare.tip_pressure', '火炬头压力', 'kPa(abs)'),
+      hvn_mj_sm3: mk('hvn_mj_sm3', 97.51645, 'BEDD', 'flare.net_heating_value', '净热值 HVn', 'MJ/Sm³'),
+      lel_vol_pct: mk('lel_vol_pct', 2.1, 'BEDD', 'flare.lel', '爆炸下限 LEL', '%v/v'),
+      specific_heat_ratio: mk('specific_heat_ratio', 1.1, 'BEDD', 'flare.specific_heat_ratio', '比热比 k', ''),
+      fraction_radiated: mk('fraction_radiated', 0.3, 'BEDD', 'flare.fraction_radiated', '辐射分率 F', ''),
+      transmissivity: mk('transmissivity', 1, 'BEDD', 'flare.transmissivity', '大气透射率 τ', ''),
+      mach: mk('mach', 0.5, 'BEDD', 'flare.tip_mach', '火炬头马赫数', ''),
+      flow_sm3_h: mk('flow_sm3_h', 232651.066, 'BEDD', 'flare.flare_flow', '最大泄放气量', 'Sm³/h'),
+      mw_kg_kmol: mk('mw_kg_kmol', 46.1, 'BEDD', 'flare.flare_mw', '分子量', 'kg/kmol'),
+      flowing_temp_c: mk('flowing_temp_c', 150, 'BEDD', 'flare.flare_temp', '流动温度', '°C'),
+      pipe_inner_diameter_mm: mk('pipe_inner_diameter_mm', 500, 'BEDD', 'flare.header_inner_diameter', '总管内径', 'mm'),
+      pipe_roughness_mm: mk('pipe_roughness_mm', 0.05, 'BEDD', 'flare.pipe_roughness', '管道粗糙度', 'mm'),
+      pipe_length_m: mk('pipe_length_m', 600, 'BEDD', 'flare.header_length', '总管长度', 'm'),
+      vessel_diameter_m: mk('vessel_diameter_m', 3.62, 'BEDD', 'flare.vessel_diameter', 'KOD 直径', 'm'),
+      vessel_length_m: mk('vessel_length_m', 4.57, 'BEDD', 'flare.vessel_length', 'KOD 长度', 'm'),
+      droplet_diameter_micron: mk('droplet_diameter_micron', 300, 'BEDD', 'flare.droplet_diameter', '液滴直径', 'micron'),
+      liquid_holdup_min: mk('liquid_holdup_min', 30, 'BEDD', 'flare.liquid_holdup', '液体停留时间', 'min'),
+      slops_volume_m3: mk('slops_volume_m3', 0, 'BEDD', 'flare.slops_volume', '污油体积', 'm³'),
+      drag_coefficient: mk('drag_coefficient', 1.3, 'BEDD', 'flare.drag_coefficient', '液滴拖曳系数', ''),
+    };
+    return HttpResponse.json({
+      fields,
+      stream: body.stream_id ? { stream_id: body.stream_id, stream_name: 'mock-stream' } : null,
+      warnings: [],
+      project_id: body.project_id,
+    });
+  }),
+
   http.post('/api/v1/flare/header-sizing', async ({ request }) => {
     const denied = requireMockRole(request, CALC_ROLES);
     if (denied) return denied;
@@ -288,6 +331,89 @@ export const calcModuleHandlers = [
       ...flareTipResult(body),
       project_id: body.project_id,
       standard_profile_code: str(body.standard_profile_code, 'API_521'),
+    });
+  }),
+
+  http.post('/api/v1/flare/dispersion', async ({ request }) => {
+    const denied = requireMockRole(request, CALC_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    const err = requireFields(body, ['project_id'], 'FLARE_INPUT_ERROR', '必须给 project_id');
+    if (err) return err;
+    const base = {
+      project_id: body.project_id,
+      standard_profile_code: str(body.standard_profile_code, 'API_521'),
+      calculation_mode: str(body.calculation_mode, 'legacy'),
+    };
+    if (body.calculation_mode === 'exact') {
+      return HttpResponse.json({
+        ...base,
+        formula_ref: 'WS-CA-PR-026 Rev.1 / API 931 Ch.6',
+        exact: {
+          air_density_kg_m3: 1.203614,
+          gas_density_kg_m3: 0.657842,
+          stack_exit_velocity_m_s: 195,
+          sigma_y_m: 3.320293,
+          sigma_z_m: 2.541848,
+          plume_rise_m: 9.842614,
+          effective_height_m: 18.108614,
+          concentration_g_m3: 17.382344,
+          ground_concentration_g_m3: 3.335991e-10,
+          max_concentration_g_m3: 0.507696,
+          formula_ref: 'WS-CA-PR-026 Rev.1 / API 931 Ch.6',
+        },
+      });
+    }
+    return HttpResponse.json({
+      ...base,
+      formula_ref: 'API_521_§5.15+Briggs_1973',
+      centerline_conc_mol_m3: 1.2,
+      sigma_y_m: num(body.downwind_distance_m, 49) * 0.067,
+      sigma_z_m: num(body.downwind_distance_m, 49) * 0.052,
+      heat_intensity_kw_m2: 1.5,
+      r_injury_m: 30,
+      r_lethality_m: 15,
+      pasquill_stability_used: str(body.pasquill_stability_class, 'D'),
+    });
+  }),
+
+  http.post('/api/v1/flare/noise', async ({ request }) => {
+    const denied = requireMockRole(request, CALC_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    const err = requireFields(body, ['project_id'], 'FLARE_INPUT_ERROR', '必须给 project_id');
+    if (err) return err;
+    const base = {
+      project_id: body.project_id,
+      standard_profile_code: str(body.standard_profile_code, 'API_521'),
+      calculation_mode: str(body.calculation_mode, 'legacy'),
+    };
+    if (body.calculation_mode === 'exact') {
+      return HttpResponse.json({
+        ...base,
+        formula_ref: 'WS-CA-PR-033 (Flare Noise Prediction)',
+        sound_pressure_level_dbA: 97.8554054,
+        exact: {
+          calorific_value_btu_h: 2_532_685_200,
+          heat_release_kw: 742287.5733,
+          sound_power_total_db: 148.7057219,
+          sound_power_500hz_db: 145.232684,
+          band_pwl_db: [111.232684, 119.732684, 128.232684, 136.732684, 145.232684, 141.232684, 141.232684, 139.232684, 133.232684, 124.232684],
+          band_spl_db: [61.701784, 70.201784, 78.701784, 87.201784, 95.701784, 91.701784, 91.701784, 89.701784, 83.701784, 74.701784],
+          band_spla_db: [22.701784, 44.201784, 62.701784, 78.201784, 92.701784, 91.701784, 92.701784, 90.701784, 82.701784, 68.101784],
+          sound_pressure_level_dbA: 97.8554054,
+          distance_ft: 282.842712,
+          formula_ref: 'WS-CA-PR-033 (Flare Noise Prediction)',
+        },
+      });
+    }
+    return HttpResponse.json({
+      ...base,
+      formula_ref: 'API_521_§6.4+ISO_9613-2',
+      sound_pressure_level_dbA: 105,
+      leq_24h_dbA: 80.1,
+      flame_power_kw_used: num(body.flame_power_kw, 10000),
+      directivity_factor_db_used: num(body.directivity_factor_db, 3),
     });
   }),
 

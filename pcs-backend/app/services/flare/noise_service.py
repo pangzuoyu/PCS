@@ -134,3 +134,92 @@ __all__ = [
     "FlareNoiseResult",
     "calc_flare_noise",
 ]
+
+# ─────────────────── WS-CA-PR-033 / WS-CA-PR-027 精确声谱 ───────────────────
+
+_NOISE_BANDS = (31.5, 63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0)
+_A_WEIGHTS = (-39.0, -26.0, -16.0, -9.0, -3.0, 0.0, 1.0, 1.0, -1.0, -6.6)
+
+
+@dataclass(frozen=True)
+class ExactFlareNoiseInput:
+    flare_height_ft: float
+    receiver_distance_ft: float
+    flare_gas_flow_mmscfd: float | None = None
+    lhv_btu_scf: float | None = None
+    flare_gas_mass_lbm_h: float | None = None
+    lhv_btu_lbm: float | None = None
+    thermoacoustic_efficiency: float = 1e-6
+    low_freq_falloff_db_oct: float = 8.5
+    high_freq_falloff_db_oct: float = 2.8
+
+
+@dataclass(frozen=True)
+class ExactFlareNoiseResult:
+    calorific_value_btu_h: float
+    heat_release_kw: float
+    sound_power_total_db: float
+    sound_power_500hz_db: float
+    band_pwl_db: tuple[float, ...]
+    band_spl_db: tuple[float, ...]
+    band_spla_db: tuple[float, ...]
+    sound_pressure_level_dbA: float
+    distance_ft: float
+    formula_ref: str = "WS-CA-PR-033 (Flare Noise Prediction)"
+
+
+def calc_exact_flare_noise(inp: ExactFlareNoiseInput) -> ExactFlareNoiseResult:
+    if inp.flare_height_ft < 0 or inp.receiver_distance_ft < 0:
+        raise FlareNoiseInputError("火炬高度与距离不得为负")
+    if inp.flare_height_ft == 0 and inp.receiver_distance_ft == 0:
+        raise FlareNoiseInputError("距离声源距离不得为 0")
+    if inp.thermoacoustic_efficiency <= 0:
+        raise FlareNoiseInputError("thermoacoustic_efficiency 必须 > 0")
+    if inp.flare_gas_flow_mmscfd is not None and inp.lhv_btu_scf is not None:
+        q_btu_h = inp.flare_gas_flow_mmscfd * 1e6 * inp.lhv_btu_scf
+    elif inp.flare_gas_mass_lbm_h is not None and inp.lhv_btu_lbm is not None:
+        q_btu_h = inp.flare_gas_mass_lbm_h * inp.lhv_btu_lbm
+    else:
+        raise FlareNoiseInputError("需提供 (mmscfd, lhv_btu_scf) 或 (lbm/h, lhv_btu_lbm)")
+    if q_btu_h <= 0:
+        raise FlareNoiseInputError("热负荷必须 > 0")
+    q_kw = q_btu_h / 3412.0
+    acoustic_w = 1000.0 * q_kw * inp.thermoacoustic_efficiency
+    pwl_total = 10.0 * math.log10(acoustic_w / 1e-12)
+    # 样表按倍频程阶数计（31.5 Hz 位于 500 Hz 以下第 4 个倍频程，63 Hz 第 3 个），
+    # 不用 log2(500/31.5)=3.9885 的精确频率比。
+    offsets = []
+    for band in _NOISE_BANDS:
+        if band < 500.0:
+            octaves = round(math.log2(500.0 / 31.5)) - round(math.log2(band / 31.5))
+            offsets.append(-octaves * inp.low_freq_falloff_db_oct)
+        elif band > 500.0:
+            offsets.append(-math.log2(band / 500.0) * inp.high_freq_falloff_db_oct)
+        else:
+            offsets.append(0.0)
+    sum_factor = sum(10.0 ** (o / 10.0) for o in offsets)
+    pwl500 = pwl_total - 10.0 * math.log10(sum_factor)
+    band_pwl = tuple(pwl500 + o for o in offsets)
+    r_ft = math.hypot(inp.flare_height_ft, inp.receiver_distance_ft)
+    attenuation = 20.0 * math.log10(r_ft) + 0.5
+    band_spl = tuple(p - attenuation for p in band_pwl)
+    band_spla = tuple(spl + w for spl, w in zip(band_spl, _A_WEIGHTS, strict=True))
+    spla = 10.0 * math.log10(sum(10.0 ** (v / 10.0) for v in band_spla))
+    return ExactFlareNoiseResult(
+        calorific_value_btu_h=q_btu_h,
+        heat_release_kw=q_kw,
+        sound_power_total_db=pwl_total,
+        sound_power_500hz_db=pwl500,
+        band_pwl_db=band_pwl,
+        band_spl_db=band_spl,
+        band_spla_db=band_spla,
+        sound_pressure_level_dbA=spla,
+        distance_ft=r_ft,
+    )
+
+
+__all__ += [
+    "ExactFlareNoiseInput",
+    "ExactFlareNoiseResult",
+    "calc_exact_flare_noise",
+]

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -46,18 +46,64 @@ class HeaderSizingRequest(BaseModel):
     standard_profile_code: str = Field(
         "API_521", description="项目标准（API_521 / GB/T）"
     )
-    relief_mass_flow_kgs: float = Field(
-        ..., gt=0, description="总泄放质量流量 kg/s"
+    calculation_mode: Literal["legacy", "exact"] = Field(
+        "legacy",
+        description="计算模式：legacy=简化 Mach 反求直径；exact=WS-CA-PR-002 等温可压缩管流校核",
     )
-    avg_temperature_k: float = Field(..., gt=0, description="管内平均温度 K")
-    avg_pressure_pa: float = Field(..., gt=0, description="管内平均压力 Pa")
-    mw_kg_kmol: float = Field(..., gt=0, description="气体分子量 kg/kmol")
-    specific_heat_ratio: float = Field(
-        ..., gt=1.0, description="比热比 k = cp/cv"
+    relief_mass_flow_kgs: float | None = Field(
+        None, gt=0, description="总泄放质量流量 kg/s"
+    )
+    avg_temperature_k: float | None = Field(None, gt=0, description="管内平均温度 K")
+    avg_pressure_pa: float | None = Field(None, gt=0, description="管内平均压力 Pa")
+    mw_kg_kmol: float | None = Field(None, gt=0, description="气体分子量 kg/kmol")
+    specific_heat_ratio: float | None = Field(
+        None, gt=1.0, description="比热比 k = cp/cv"
     )
     target_mach: float = Field(
         0.5, ge=0.05, le=1.0, description="目标 Mach 数（默认 0.5 保守）"
     )
+    # exact（WS-CA-PR-002）输入
+    exact_pipe_inner_diameter_mm: float | None = Field(None, gt=0, description="总管内径 mm")
+    exact_pipe_roughness_mm: float | None = Field(None, ge=0, description="管道绝对粗糙度 mm")
+    exact_pipe_length_m: float | None = Field(None, gt=0, description="总管长度 m")
+    exact_std_gas_flow_sm3_d: float | None = Field(None, gt=0, description="标况气量 Sm³/d")
+    exact_pressure_kpa_abs: float | None = Field(None, gt=0, description="入口/出口绝压 kPa(abs)")
+    exact_gas_temperature_c: float | None = Field(None, description="管内温度 °C")
+    exact_gas_viscosity_cp: float | None = Field(None, gt=0, description="气体粘度 cP")
+    exact_specific_heat_ratio: float | None = Field(None, gt=1.0, description="比热比 k")
+    exact_pressure_mode: Literal["subtract_from_inlet", "add_to_outlet"] = Field(
+        "subtract_from_inlet", description="已知压力是入口压（减）还是出口压（加）"
+    )
+
+    @model_validator(mode="after")
+    def _check_header_mode(self) -> HeaderSizingRequest:
+        if self.calculation_mode == "legacy":
+            need = {
+                "relief_mass_flow_kgs": self.relief_mass_flow_kgs,
+                "avg_temperature_k": self.avg_temperature_k,
+                "avg_pressure_pa": self.avg_pressure_pa,
+                "mw_kg_kmol": self.mw_kg_kmol,
+                "specific_heat_ratio": self.specific_heat_ratio,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("legacy 模式缺少字段: " + ", ".join(missing))
+        else:
+            need = {
+                "exact_pipe_inner_diameter_mm": self.exact_pipe_inner_diameter_mm,
+                "exact_pipe_roughness_mm": self.exact_pipe_roughness_mm,
+                "exact_pipe_length_m": self.exact_pipe_length_m,
+                "exact_std_gas_flow_sm3_d": self.exact_std_gas_flow_sm3_d,
+                "exact_pressure_kpa_abs": self.exact_pressure_kpa_abs,
+                "exact_gas_temperature_c": self.exact_gas_temperature_c,
+                "exact_gas_viscosity_cp": self.exact_gas_viscosity_cp,
+                "exact_specific_heat_ratio": self.exact_specific_heat_ratio,
+                "mw_kg_kmol": self.mw_kg_kmol,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("exact 模式缺少字段: " + ", ".join(missing))
+        return self
 
 
 class HeaderSizingResponse(BaseModel):
@@ -91,6 +137,8 @@ class HeaderSizingResponse(BaseModel):
     formula_ref: str = Field(..., description="公式溯源标记（API_521_§5.15.4）")
     project_id: uuid.UUID = Field(..., description="回显请求 project_id")
     standard_profile_code: str = Field(..., description="回显请求 standard_profile_code")
+    calculation_mode: str = Field("legacy", description="计算模式")
+    exact: dict[str, Any] | None = Field(None, description="WS-CA-PR-002 精确计算结果")
 
 
 # ───────────────────────────── Task 21 kod_sizing ─────────────────────────────
@@ -125,14 +173,17 @@ class KodSizingRequest(BaseModel):
     standard_profile_code: str = Field(
         "API_521", description="项目标准（API_521 / GB/T）"
     )
+    calculation_mode: Literal["legacy", "exact"] = Field(
+        "legacy", description="计算模式：legacy=Souders-Brown；exact=WS-CA-PR-012 KOD 尺寸"
+    )
     # KOD 输入
-    vapor_mass_flow_kgs: float = Field(
-        ..., gt=0, description="闪蒸气质量流量 kg/s（来自 Task 19）"
+    vapor_mass_flow_kgs: float | None = Field(
+        None, gt=0, description="闪蒸气质量流量 kg/s（来自 Task 19）"
     )
-    vapor_density_kg_m3: float = Field(
-        ..., gt=0, description="蒸气密度 kg/m³（工况下）"
+    vapor_density_kg_m3: float | None = Field(
+        None, gt=0, description="蒸气密度 kg/m³（工况下）"
     )
-    liquid_density_kg_m3: float = Field(..., gt=0, description="液滴密度 kg/m³")
+    liquid_density_kg_m3: float | None = Field(None, gt=0, description="液滴密度 kg/m³")
     k_sb_m_s: float = Field(
         0.3,
         gt=0,
@@ -140,12 +191,24 @@ class KodSizingRequest(BaseModel):
         description="Souders-Brown 系数 m/s（典型 0.1–0.4，默认 0.3 保守）",
     )
     # Water Seal 输入
-    header_pressure_pa: float = Field(
-        ..., gt=0, description="总管在 water seal 处压力 Pa（来自 Task 20）"
+    header_pressure_pa: float | None = Field(
+        None, gt=0, description="总管在 water seal 处压力 Pa（来自 Task 20）"
     )
-    seal_pot_pressure_pa: float = Field(
-        ..., ge=0, description="seal pot 下游压力 Pa（大气压常 101325）"
+    seal_pot_pressure_pa: float | None = Field(
+        None, ge=0, description="seal pot 下游压力 Pa（大气压常 101325）"
     )
+    # exact（WS-CA-PR-012）输入
+    exact_liquid_mass_flow_kgh: float | None = Field(None, gt=0, description="液相质量流量 kg/h")
+    exact_vapor_mass_flow_kgh: float | None = Field(None, gt=0, description="气相质量流量 kg/h")
+    exact_vapor_viscosity_cp: float | None = Field(None, gt=0, description="气相粘度 cP")
+    exact_droplet_diameter_micron: float | None = Field(None, gt=0, description="液滴直径 micron")
+    exact_vessel_diameter_m: float | None = Field(None, gt=0, description="KOD 直径 m")
+    exact_vessel_length_m: float | None = Field(None, gt=0, description="KOD 长度 m")
+    exact_vapor_passes: int = Field(1, ge=1, description="气相通过次数")
+    exact_slops_volume_m3: float = Field(0.0, ge=0, description="污油体积 m³")
+    exact_liquid_holdup_min: float = Field(30.0, gt=0, description="液体停留时间 min")
+    exact_drag_coefficient: float = Field(1.3, gt=0, description="液滴拖曳系数")
+    exact_gravity_m_s2: float = Field(9.8, gt=0, description="重力加速度 m/s²")
     water_density_kg_m3: float = Field(
         1000.0, gt=0, description="水封液密度 kg/m³（默认 1000 纯水）"
     )
@@ -160,6 +223,36 @@ class KodSizingRequest(BaseModel):
     surge_pressure_pa: float = Field(
         0.0, ge=0, description="浪涌工况额外压力 Pa（默认 0）"
     )
+
+
+    @model_validator(mode="after")
+    def _check_kod_mode(self) -> KodSizingRequest:
+        if self.calculation_mode == "legacy":
+            need = {
+                "vapor_mass_flow_kgs": self.vapor_mass_flow_kgs,
+                "vapor_density_kg_m3": self.vapor_density_kg_m3,
+                "liquid_density_kg_m3": self.liquid_density_kg_m3,
+                "header_pressure_pa": self.header_pressure_pa,
+                "seal_pot_pressure_pa": self.seal_pot_pressure_pa,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("legacy 模式缺少字段: " + ", ".join(missing))
+        else:
+            need = {
+                "exact_liquid_mass_flow_kgh": self.exact_liquid_mass_flow_kgh,
+                "exact_vapor_mass_flow_kgh": self.exact_vapor_mass_flow_kgh,
+                "vapor_density_kg_m3": self.vapor_density_kg_m3,
+                "liquid_density_kg_m3": self.liquid_density_kg_m3,
+                "exact_vapor_viscosity_cp": self.exact_vapor_viscosity_cp,
+                "exact_droplet_diameter_micron": self.exact_droplet_diameter_micron,
+                "exact_vessel_diameter_m": self.exact_vessel_diameter_m,
+                "exact_vessel_length_m": self.exact_vessel_length_m,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("exact 模式缺少字段: " + ", ".join(missing))
+        return self
 
 
 class WaterSealInfo(BaseModel):
@@ -205,6 +298,8 @@ class KodSizingResponse(BaseModel):
     formula_ref: str = Field(
         ..., description="公式溯源标记（API_521_§5.15.3+§5.15.5）"
     )
+    calculation_mode: str = Field("legacy", description="计算模式")
+    exact: dict[str, Any] | None = Field(None, description="WS-CA-PR-012 精确计算结果")
 
 
 # ───────────────────────────── Task 22 stack_design ─────────────────────────────
@@ -240,9 +335,12 @@ class StackDesignRequest(BaseModel):
     standard_profile_code: str = Field(
         "API_521", description="项目标准（API_521 / GB/T）"
     )
+    calculation_mode: Literal["legacy", "exact"] = Field(
+        "legacy", description="计算模式：legacy=简化浮升/点源；exact=API 521 C.3 / WS-CA-PR-004"
+    )
     # Stack Height 输入
-    total_heat_release_mw: float = Field(
-        ..., gt=0, description="总热释放速率 MW（来自 Task 19 aggregate_flare_load）"
+    total_heat_release_mw: float | None = Field(
+        None, gt=0, description="总热释放速率 MW（来自 Task 19 aggregate_flare_load）"
     )
     stability_class: str = Field(
         "D", description="Pasquill-Gifford 大气稳定度等级（A-F，默认 D 中性）"
@@ -254,11 +352,11 @@ class StackDesignRequest(BaseModel):
         5.0, ge=0, le=50.0, description="设计风速 m/s（默认 5，范围 [0, 50]）"
     )
     # Radiation Check 输入
-    q_radiated_mw: float = Field(
-        ..., gt=0, description="火焰辐射热释放 MW（Q_total × fraction_rad）"
+    q_radiated_mw: float | None = Field(
+        None, gt=0, description="火焰辐射热释放 MW（Q_total × fraction_rad）"
     )
-    receptor_distance_m: float = Field(
-        ..., gt=0, description="受体距火炬底水平距离 m（property line）"
+    receptor_distance_m: float | None = Field(
+        None, gt=0, description="受体距火炬底水平距离 m（property line）"
     )
     flame_height_m: float | None = Field(
         None, ge=0, description="火焰长度 m（None 则自动 0.5×H_stack）"
@@ -274,6 +372,58 @@ class StackDesignRequest(BaseModel):
             "emergency 12.6，默认 4.73）"
         ),
     )
+    # exact（API 521 C.3 / WS-CA-PR-004）输入
+    exact_flow_sm3_h: float | None = Field(None, gt=0, description="泄放气量 Sm³/h")
+    exact_mw_kg_kmol: float | None = Field(None, gt=0, description="气体分子量 kg/kmol")
+    exact_flowing_temp_c: float | None = Field(None, description="流动温度 °C")
+    exact_air_temp_c: float | None = Field(None, description="环境空气温度 °C")
+    exact_lel_vol_pct: float | None = Field(None, gt=0, le=100, description="爆炸下限 %v/v")
+    exact_hvn_mj_sm3: float | None = Field(None, gt=0, description="净热值 MJ/Sm³")
+    exact_specific_heat_ratio: float | None = Field(None, gt=1.0, description="比热比 k")
+    exact_tip_pressure_kpa_abs: float | None = Field(None, gt=0, description="火炬头压力 kPa(abs)")
+    exact_wind_speed_kmh: float | None = Field(None, ge=0, description="设计风速 km/h")
+    exact_mach: float | None = Field(None, gt=0, le=1, description="火炬头马赫数")
+    exact_fraction_radiated: float | None = Field(None, gt=0, le=1, description="辐射分率 F")
+    exact_transmissivity: float | None = Field(None, gt=0, le=1, description="大气透射率 τ")
+    exact_radiation_cases: list[dict[str, Any]] | None = Field(
+        None,
+        description=(
+            "允许辐射工况数组 "
+            "[{name,max_allowable_radiation_kw_m2,solar_radiation_kw_m2,horizontal_distance_m}]"
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _check_stack_mode(self) -> StackDesignRequest:
+        if self.calculation_mode == "legacy":
+            need = {
+                "total_heat_release_mw": self.total_heat_release_mw,
+                "q_radiated_mw": self.q_radiated_mw,
+                "receptor_distance_m": self.receptor_distance_m,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("legacy 模式缺少字段: " + ", ".join(missing))
+        else:
+            need = {
+                "exact_flow_sm3_h": self.exact_flow_sm3_h,
+                "exact_mw_kg_kmol": self.exact_mw_kg_kmol,
+                "exact_flowing_temp_c": self.exact_flowing_temp_c,
+                "exact_air_temp_c": self.exact_air_temp_c,
+                "exact_lel_vol_pct": self.exact_lel_vol_pct,
+                "exact_hvn_mj_sm3": self.exact_hvn_mj_sm3,
+                "exact_specific_heat_ratio": self.exact_specific_heat_ratio,
+                "exact_tip_pressure_kpa_abs": self.exact_tip_pressure_kpa_abs,
+                "exact_wind_speed_kmh": self.exact_wind_speed_kmh,
+                "exact_mach": self.exact_mach,
+                "exact_fraction_radiated": self.exact_fraction_radiated,
+                "exact_transmissivity": self.exact_transmissivity,
+                "exact_radiation_cases": self.exact_radiation_cases,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("exact 模式缺少字段: " + ", ".join(missing))
+        return self
 
 
 class StackHeightInfo(BaseModel):
@@ -324,6 +474,8 @@ class StackDesignResponse(BaseModel):
     formula_ref: str = Field(
         ..., description="公式溯源标记（API_521_§7.4.2.2+§7.4.2.3）"
     )
+    calculation_mode: str = Field("legacy", description="计算模式")
+    exact: dict[str, Any] | None = Field(None, description="API 521 C.3 / WS-CA-PR-004 精确结果")
 
 
 __all__ = [
@@ -370,16 +522,19 @@ class FlareTipRequest(BaseModel):
     standard_profile_code: str = Field(
         "API_521", description="项目标准（API_521 / GB/T）"
     )
-    header_diameter_m: float = Field(
-        ..., gt=0, description="火炬总管直径 m（来自 Task 20 header_sizing）"
+    calculation_mode: Literal["legacy", "exact"] = Field(
+        "legacy", description="计算模式：legacy=等温声速；exact=WS-CA-PR-004 火炬头喷气"
     )
-    mw_kg_kmol: float = Field(..., gt=0, description="气体分子量 kg/kmol")
-    tip_temperature_k: float = Field(..., gt=0, description="尖端温度 K（工况下）")
-    tip_pressure_pa: float = Field(
-        ..., gt=0, description="尖端压力 Pa（火炬入口压力）"
+    header_diameter_m: float | None = Field(
+        None, gt=0, description="火炬总管直径 m（来自 Task 20 header_sizing）"
     )
-    specific_heat_ratio: float = Field(
-        ..., gt=1.0, description="比热比 k = cp/cv"
+    mw_kg_kmol: float | None = Field(None, gt=0, description="气体分子量 kg/kmol")
+    tip_temperature_k: float | None = Field(None, gt=0, description="尖端温度 K（工况下）")
+    tip_pressure_pa: float | None = Field(
+        None, gt=0, description="尖端压力 Pa（火炬入口压力）"
+    )
+    specific_heat_ratio: float | None = Field(
+        None, gt=1.0, description="比热比 k = cp/cv"
     )
     target_mach: float = Field(
         0.2,
@@ -387,6 +542,45 @@ class FlareTipRequest(BaseModel):
         le=1.0,
         description="目标 Mach 数（尖端亚音速默认 0.2，范围 [0.05, 1.0]）",
     )
+    # exact（WS-CA-PR-004）输入
+    exact_flow_sm3_h: float | None = Field(None, gt=0, description="泄放气量 Sm³/h")
+    exact_flowing_temp_c: float | None = Field(None, description="流动温度 °C")
+    exact_air_temp_c: float | None = Field(None, description="空气温度 °C")
+    exact_lel_vol_pct: float | None = Field(None, gt=0, le=100, description="爆炸下限 %v/v")
+    exact_wind_speed_kmh: float | None = Field(None, ge=0, description="风速 km/h")
+    exact_mach: float | None = Field(None, gt=0, le=1, description="火炬头马赫数")
+    exact_tip_pressure_kpa_abs: float | None = Field(None, gt=0, description="火炬头压力 kPa(abs)")
+    exact_specific_heat_ratio: float | None = Field(None, gt=1.0, description="比热比 k")
+
+    @model_validator(mode="after")
+    def _check_tip_mode(self) -> FlareTipRequest:
+        if self.calculation_mode == "legacy":
+            need = {
+                "header_diameter_m": self.header_diameter_m,
+                "mw_kg_kmol": self.mw_kg_kmol,
+                "tip_temperature_k": self.tip_temperature_k,
+                "tip_pressure_pa": self.tip_pressure_pa,
+                "specific_heat_ratio": self.specific_heat_ratio,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("legacy 模式缺少字段: " + ", ".join(missing))
+        else:
+            need = {
+                "exact_flow_sm3_h": self.exact_flow_sm3_h,
+                "mw_kg_kmol": self.mw_kg_kmol,
+                "exact_flowing_temp_c": self.exact_flowing_temp_c,
+                "exact_air_temp_c": self.exact_air_temp_c,
+                "exact_lel_vol_pct": self.exact_lel_vol_pct,
+                "exact_wind_speed_kmh": self.exact_wind_speed_kmh,
+                "exact_mach": self.exact_mach,
+                "exact_tip_pressure_kpa_abs": self.exact_tip_pressure_kpa_abs,
+                "exact_specific_heat_ratio": self.exact_specific_heat_ratio,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("exact 模式缺少字段: " + ", ".join(missing))
+        return self
 
 
 class FlareTipResponse(BaseModel):
@@ -421,6 +615,8 @@ class FlareTipResponse(BaseModel):
     standard_profile_code: str = Field(
         ..., description="回显请求 standard_profile_code"
     )
+    calculation_mode: str = Field("legacy", description="计算模式")
+    exact: dict[str, Any] | None = Field(None, description="WS-CA-PR-004 火炬头精确结果")
 
 
 # ───────────────────────────── Task 23 flare_persist ───────────────────────────
@@ -657,3 +853,202 @@ class FlareResultListResponse(BaseModel):
     total: int = Field(..., description="命中条数（默认 DRAFT/CHECKED filter）")
     limit: int = Field(..., description="分页上限")
     offset: int = Field(..., description="分页偏移")
+
+class FlareAutoFillRequest(BaseModel):
+    """GET/POST 火炬输入自动取值请求。"""
+
+    project_id: uuid.UUID = Field(..., description="项目 ID")
+    stream_id: uuid.UUID | None = Field(None, description="来源物流 ID（可选）")
+    standard_profile_code: str = Field("API_521", description="标准配置")
+
+
+class FlareAutoFillField(BaseModel):
+    key: str = Field(..., description="字段键（前端/计算请求映射键）")
+    value: Any = Field(..., description="建议值")
+    source: str = Field(..., description="来源：BEDD / STREAM / HEATING_VALUE / SAFETY_DB / RELIEF")
+    source_path: str = Field(..., description="来源字段路径")
+    label: str = Field(..., description="中文标签")
+    unit: str | None = Field(None, description="单位")
+    overridable: bool = Field(True, description="是否允许手工覆盖")
+
+
+class FlareAutoFillResponse(BaseModel):
+    fields: dict[str, FlareAutoFillField] = Field(default_factory=dict, description="自动取值字段")
+    stream: dict[str, Any] | None = Field(None, description="采用的物流摘要")
+    warnings: list[str] = Field(default_factory=list, description="取值告警")
+    project_id: uuid.UUID = Field(..., description="项目 ID")
+
+
+__all__.extend([
+    "FlareAutoFillRequest",
+    "FlareAutoFillField",
+    "FlareAutoFillResponse",
+])
+
+
+# ───────────────────────────── 扩散 / 噪声 ────────────────────────────────────
+
+StabilityLiteral = Literal["A", "B", "C", "D", "E", "F"]
+
+
+class DispersionRequest(BaseModel):
+    """POST /flare/dispersion 请求（legacy 高斯扩散 / exact WS-CA-PR-026）。"""
+
+    project_id: uuid.UUID = Field(..., description="项目 ID")
+    standard_profile_code: str = Field("API_521", description="项目标准")
+    calculation_mode: Literal["legacy", "exact"] = Field(
+        "legacy", description="legacy=API 521 点源高斯; exact=WS-CA-PR-026"
+    )
+    # legacy
+    gas_release_rate_kg_s: float | None = Field(None, gt=0, description="气体释放速率 kg/s")
+    molecular_weight_kg_kmol: float | None = Field(None, gt=0, description="分子量 kg/kmol")
+    release_height_m: float | None = Field(None, ge=0, description="释放高度 m")
+    wind_speed_m_s: float | None = Field(None, gt=0, description="风速 m/s")
+    pasquill_stability_class: StabilityLiteral | None = Field(None, description="稳定度 A-F")
+    ambient_temperature_k: float | None = Field(None, gt=0, description="环境温度 K")
+    downwind_distance_m: float | None = Field(None, gt=0, description="下风向距离 m")
+    # exact（WS-CA-PR-026）
+    exact_atmospheric_pressure_mbar: float | None = Field(None, gt=0, description="大气压 mbar")
+    exact_ambient_temperature_c: float | None = Field(None, description="环境温度 °C")
+    exact_stack_temperature_c: float | None = Field(None, description="烟气温度 °C")
+    exact_emission_rate_kg_s: float | None = Field(None, gt=0, description="排放速率 kg/s")
+    exact_stack_diameter_m: float | None = Field(None, gt=0, description="烟囱直径 m")
+    exact_wind_speed_m_s: float | None = Field(None, gt=0, description="风速 m/s")
+    exact_stack_height_m: float | None = Field(None, ge=0, description="烟囱高度 m")
+    exact_stability_class: StabilityLiteral = Field("D", description="稳定度 A-F")
+    exact_downwind_distance_m: float | None = Field(None, gt=0, description="下风向距离 m")
+    exact_crosswind_distance_m: float = Field(0.0, description="横风向距离 m")
+    exact_vertical_distance_m: float = Field(0.0, description="垂直距离 m")
+
+    @model_validator(mode="after")
+    def _check_dispersion_mode(self) -> DispersionRequest:
+        if self.calculation_mode == "legacy":
+            need = {
+                "gas_release_rate_kg_s": self.gas_release_rate_kg_s,
+                "molecular_weight_kg_kmol": self.molecular_weight_kg_kmol,
+                "release_height_m": self.release_height_m,
+                "wind_speed_m_s": self.wind_speed_m_s,
+                "pasquill_stability_class": self.pasquill_stability_class,
+                "ambient_temperature_k": self.ambient_temperature_k,
+                "downwind_distance_m": self.downwind_distance_m,
+            }
+        else:
+            need = {
+                "exact_atmospheric_pressure_mbar": self.exact_atmospheric_pressure_mbar,
+                "exact_ambient_temperature_c": self.exact_ambient_temperature_c,
+                "exact_stack_temperature_c": self.exact_stack_temperature_c,
+                "molecular_weight_kg_kmol": self.molecular_weight_kg_kmol,
+                "exact_emission_rate_kg_s": self.exact_emission_rate_kg_s,
+                "exact_stack_diameter_m": self.exact_stack_diameter_m,
+                "exact_wind_speed_m_s": self.exact_wind_speed_m_s,
+                "exact_stack_height_m": self.exact_stack_height_m,
+                "exact_downwind_distance_m": self.exact_downwind_distance_m,
+            }
+        missing = [k for k, v in need.items() if v is None]
+        if missing:
+            raise ValueError(f"{self.calculation_mode} 模式缺少字段: " + ", ".join(missing))
+        return self
+
+
+class DispersionResponse(BaseModel):
+    """POST /flare/dispersion 响应（legacy 字段与 exact 载荷二选一）。"""
+
+    project_id: uuid.UUID = Field(..., description="回显项目 ID")
+    standard_profile_code: str = Field(..., description="回显标准")
+    calculation_mode: str = Field("legacy", description="计算模式")
+    formula_ref: str = Field(..., description="公式溯源标记")
+    formula_refs: dict[str, str] | None = Field(None, description="legacy 分项公式溯源")
+    centerline_conc_mol_m3: float | None = Field(None, description="中心线浓度 mol/m³")
+    sigma_y_m: float | None = Field(None, description="σy m")
+    sigma_z_m: float | None = Field(None, description="σz m")
+    heat_intensity_kw_m2: float | None = Field(None, description="参考点热强度 kW/m²")
+    r_injury_m: float | None = Field(None, description="致伤半径 m")
+    r_lethality_m: float | None = Field(None, description="致死半径 m")
+    pasquill_stability_used: str | None = Field(None, description="采用稳定度")
+    exact: dict[str, Any] | None = Field(None, description="WS-CA-PR-026 精确结果")
+
+
+class NoiseRequest(BaseModel):
+    """POST /flare/noise 请求（legacy API 521 §6.4 / exact WS-CA-PR-033）。"""
+
+    project_id: uuid.UUID = Field(..., description="项目 ID")
+    standard_profile_code: str = Field("API_521", description="项目标准")
+    calculation_mode: Literal["legacy", "exact"] = Field(
+        "legacy", description="legacy=API 521 点源; exact=WS-CA-PR-033 声谱"
+    )
+    # legacy
+    flame_power_kw: float | None = Field(None, gt=0, description="火焰功率 kW")
+    receiver_distance_m: float | None = Field(None, gt=0, description="接收距离 m")
+    frequency_hz: float = Field(500.0, gt=0, description="频率 Hz")
+    atmospheric_absorption_db_per_km: float | None = Field(
+        None, ge=0, description="大气吸收 dB/km（空=默认）"
+    )
+    directivity_factor_db: float = Field(3.0, description="指向性修正 dB")
+    event_duration_min: float = Field(1.0, gt=0, description="事件持续时间 min")
+    n_events_per_24h: int = Field(1, ge=1, description="24h 事件次数")
+    # exact（WS-CA-PR-033）
+    exact_flare_height_ft: float | None = Field(None, ge=0, description="火炬高度 ft")
+    exact_receiver_distance_ft: float | None = Field(None, ge=0, description="接收点距离 ft")
+    exact_flare_gas_flow_mmscfd: float | None = Field(None, description="火炬气流量 MMscfd")
+    exact_lhv_btu_scf: float | None = Field(None, description="低位热值 Btu/scf")
+    exact_flare_gas_mass_lbm_h: float | None = Field(None, description="火炬气质量流量 lbm/h")
+    exact_lhv_btu_lbm: float | None = Field(None, description="低位热值 Btu/lbm")
+    exact_thermoacoustic_efficiency: float = Field(1e-6, gt=0, description="热声效率")
+    exact_low_freq_falloff_db_oct: float = Field(8.5, description="低频衰减 dB/oct")
+    exact_high_freq_falloff_db_oct: float = Field(2.8, description="高频衰减 dB/oct")
+
+    @model_validator(mode="after")
+    def _check_noise_mode(self) -> NoiseRequest:
+        if self.calculation_mode == "legacy":
+            need = {
+                "flame_power_kw": self.flame_power_kw,
+                "receiver_distance_m": self.receiver_distance_m,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            if missing:
+                raise ValueError("legacy 模式缺少字段: " + ", ".join(missing))
+        else:
+            need = {
+                "exact_flare_height_ft": self.exact_flare_height_ft,
+                "exact_receiver_distance_ft": self.exact_receiver_distance_ft,
+            }
+            missing = [k for k, v in need.items() if v is None]
+            vol_ok = (
+                self.exact_flare_gas_flow_mmscfd is not None
+                and self.exact_lhv_btu_scf is not None
+            )
+            mass_ok = (
+                self.exact_flare_gas_mass_lbm_h is not None
+                and self.exact_lhv_btu_lbm is not None
+            )
+            if not vol_ok and not mass_ok:
+                missing.append(
+                    "(exact_flare_gas_flow_mmscfd+exact_lhv_btu_scf) 或 "
+                    "(exact_flare_gas_mass_lbm_h+exact_lhv_btu_lbm)"
+                )
+            if missing:
+                raise ValueError("exact 模式缺少字段: " + ", ".join(missing))
+        return self
+
+
+class NoiseResponse(BaseModel):
+    """POST /flare/noise 响应。"""
+
+    project_id: uuid.UUID = Field(..., description="回显项目 ID")
+    standard_profile_code: str = Field(..., description="回显标准")
+    calculation_mode: str = Field("legacy", description="计算模式")
+    formula_ref: str = Field(..., description="公式溯源标记")
+    formula_refs: dict[str, str] | None = Field(None, description="legacy 分项公式溯源")
+    sound_pressure_level_dbA: float = Field(..., description="A 声级 dB(A)")
+    leq_24h_dbA: float | None = Field(None, description="24h 等效声级 dB(A)")
+    flame_power_kw_used: float | None = Field(None, description="采用火焰功率 kW")
+    directivity_factor_db_used: float | None = Field(None, description="采用指向性 dB")
+    exact: dict[str, Any] | None = Field(None, description="WS-CA-PR-033 精确结果")
+
+
+__all__.extend([
+    "DispersionRequest",
+    "DispersionResponse",
+    "NoiseRequest",
+    "NoiseResponse",
+])

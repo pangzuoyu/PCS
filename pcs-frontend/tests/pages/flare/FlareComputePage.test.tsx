@@ -58,7 +58,8 @@ describe('FlareComputePage', () => {
     expect(calcBody).toMatchObject({
       project_id: 'proj-1',
       standard_profile_code: 'API_521',
-      relief_mass_flow_kgs: 10,
+      calculation_mode: 'exact',
+      exact_pipe_inner_diameter_mm: 500,
     });
 
     fireEvent.click(screen.getByTestId('flare-save'));
@@ -93,6 +94,68 @@ describe('FlareComputePage', () => {
     );
   });
 
+  it('自动取值调 /flare/auto-fill，展示来源与告警并回填计算输入', async () => {
+    apiMocks.post
+      .mockResolvedValueOnce({
+        data: {
+          project_id: 'proj-1',
+          stream: null,
+          warnings: ['未取得气体分子量'],
+          fields: {
+            pipe_inner_diameter_mm: {
+              key: 'pipe_inner_diameter_mm',
+              value: 600,
+              source: 'BEDD',
+              source_path: 'flare.header_inner_diameter',
+              label: '总管内径',
+              unit: 'mm',
+              overridable: true,
+            },
+            std_gas_flow_sm3_d: {
+              key: 'std_gas_flow_sm3_d',
+              value: 2400000,
+              source: 'BEDD',
+              source_path: 'flare.flare_flow',
+              label: '最大泄放气量',
+              unit: 'Sm³/d',
+              overridable: true,
+            },
+          },
+        },
+      })
+      .mockResolvedValueOnce({ data: calcResponse });
+    render(<FlareComputePage projectId="proj-1" workspaceId="ws-1" />);
+
+    fireEvent.change(screen.getByTestId('flare-stream-id'), {
+      target: { value: 'stream-1' },
+    });
+    fireEvent.click(screen.getByTestId('flare-auto-fill'));
+    await waitFor(() =>
+      expect(screen.getByTestId('flare-auto-fill-warnings').textContent).toContain(
+        '未取得气体分子量',
+      ),
+    );
+    const [url, body] = apiMocks.post.mock.calls[0] as [
+      string,
+      Record<string, unknown>,
+    ];
+    expect(url).toBe('/flare/auto-fill');
+    expect(body).toMatchObject({
+      project_id: 'proj-1',
+      stream_id: 'stream-1',
+      standard_profile_code: 'API_521',
+    });
+    expect(screen.getByText(/总管内径=600 mm · BEDD/)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('flare-calculate'));
+    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(2));
+    expect(apiMocks.post.mock.calls[1][1]).toMatchObject({
+      calculation_mode: 'exact',
+      exact_pipe_inner_diameter_mm: 600,
+      exact_std_gas_flow_sm3_d: 2400000,
+    });
+  });
+
   it('未选项目时计算报错，不发请求', async () => {
     render(<FlareComputePage projectId={null} workspaceId={null} />);
     fireEvent.click(screen.getByTestId('flare-calculate'));
@@ -100,5 +163,62 @@ describe('FlareComputePage', () => {
       expect(screen.getByTestId('flare-error').textContent).toContain('请先在顶栏选择项目'),
     );
     expect(apiMocks.post).not.toHaveBeenCalled();
+  });
+
+  it('扩散页签调用 /flare/dispersion 并展示精确结果', async () => {
+    apiMocks.post.mockResolvedValueOnce({
+      data: {
+        project_id: 'proj-1',
+        standard_profile_code: 'API_521',
+        calculation_mode: 'exact',
+        formula_ref: 'WS-CA-PR-026 Rev.1 / API 931 Ch.6',
+        exact: { concentration_g_m3: 17.382344, plume_rise_m: 9.842614 },
+      },
+    });
+    render(<FlareComputePage projectId="proj-1" workspaceId="ws-1" />);
+    fireEvent.click(screen.getByRole('tab', { name: '扩散' }));
+    fireEvent.click(screen.getByTestId('flare-calculate'));
+    await waitFor(() =>
+      expect(screen.getByTestId('flare-result-card').textContent).toContain('WS-CA-PR-026'),
+    );
+    const [url, body] = apiMocks.post.mock.calls[0] as [string, Record<string, unknown>];
+    expect(url).toBe('/flare/dispersion');
+    expect(body).toMatchObject({
+      project_id: 'proj-1',
+      calculation_mode: 'exact',
+      exact_atmospheric_pressure_mbar: 1013,
+      exact_stack_diameter_m: 0.254,
+      exact_stability_class: 'D',
+    });
+    expect(screen.getByTestId('flare-save')).toBeDisabled();
+  });
+
+  it('噪声页签调用 /flare/noise 并展示精确结果', async () => {
+    apiMocks.post.mockResolvedValueOnce({
+      data: {
+        project_id: 'proj-1',
+        standard_profile_code: 'API_521',
+        calculation_mode: 'exact',
+        formula_ref: 'WS-CA-PR-033 (Flare Noise Prediction)',
+        sound_pressure_level_dbA: 97.8554054,
+        exact: { sound_power_total_db: 148.7057219 },
+      },
+    });
+    render(<FlareComputePage projectId="proj-1" workspaceId="ws-1" />);
+    fireEvent.click(screen.getByRole('tab', { name: '噪声' }));
+    fireEvent.click(screen.getByTestId('flare-calculate'));
+    await waitFor(() =>
+      expect(screen.getByTestId('flare-result-card').textContent).toContain('WS-CA-PR-033'),
+    );
+    const [url, body] = apiMocks.post.mock.calls[0] as [string, Record<string, unknown>];
+    expect(url).toBe('/flare/noise');
+    expect(body).toMatchObject({
+      project_id: 'proj-1',
+      calculation_mode: 'exact',
+      exact_flare_height_ft: 200,
+      exact_flare_gas_mass_lbm_h: 208400,
+      exact_lhv_btu_lbm: 12153,
+    });
+    expect(screen.getByTestId('flare-save')).toBeDisabled();
   });
 });

@@ -25,6 +25,16 @@
 from __future__ import annotations
 
 from app.services.exceptions import FlareAggregatorInputError
+from app.services.flare.dispersion_service import (
+    DispersionInput,
+    DispersionInputError,
+    DispersionResult,
+    ExactDispersionInput,
+    ExactDispersionResult,
+    PasquillClass,
+    calc_dispersion,
+    calc_exact_dispersion,
+)
 from app.services.flare.flare_persist_service import (  # P6-2 Task 23
     FlarePersistInputError,
     get_flare_result,
@@ -39,11 +49,22 @@ from app.services.flare.flare_tip import (  # P6-2 Task 23
     FlareTipResult,
     calc_flare_tip,
 )
+from app.services.flare.header_exact import (
+    HeaderExactInput,
+    HeaderExactResult,
+    HeaderSectionResult,
+    calc_header_exact,
+)
 from app.services.flare.header_sizing import (
     HeaderSizingInput,
     HeaderSizingInputError,
     HeaderSizingResult,
     calc_header_sizing,
+)
+from app.services.flare.kod_exact import (
+    KodExactInput,
+    KodExactResult,
+    calc_kod_exact,
 )
 from app.services.flare.kod_sizing import (  # P6-2 Task 21
     KodInput,
@@ -56,6 +77,15 @@ from app.services.flare.kod_sizing import (  # P6-2 Task 21
     calc_kod,
     calc_kod_sizing,
     calc_water_seal,
+)
+from app.services.flare.noise_service import (
+    ExactFlareNoiseInput,
+    ExactFlareNoiseResult,
+    FlareNoiseInput,
+    FlareNoiseInputError,
+    FlareNoiseResult,
+    calc_exact_flare_noise,
+    calc_flare_noise,
 )
 from app.services.flare.relief_aggregator import (
     FlareLoad,
@@ -74,6 +104,16 @@ from app.services.flare.stack_design import (  # P6-2 Task 22
     calc_radiation_check,
     calc_stack_design,
     calc_stack_height,
+)
+from app.services.flare.stack_radiation import (
+    FlareStackExactInput,
+    FlareStackExactResult,
+    FlareTipExactInput,
+    FlareTipExactResult,
+    RadiationCaseInput,
+    RadiationCaseResult,
+    calc_flare_stack_exact,
+    calc_flare_tip_exact,
 )
 
 __all__ = [
@@ -121,4 +161,35 @@ __all__ = [
     "get_flare_result",
     "update_flare_result",
     "soft_delete_flare_result",
+    "HeaderExactInput",
+    "HeaderExactResult",
+    "HeaderSectionResult",
+    "calc_header_exact",
+    "KodExactInput",
+    "KodExactResult",
+    "calc_kod_exact",
+    "FlareStackExactInput",
+    "FlareStackExactResult",
+    "FlareTipExactInput",
+    "FlareTipExactResult",
+    "RadiationCaseInput",
+    "RadiationCaseResult",
+    "calc_flare_stack_exact",
+    "calc_flare_tip_exact",
+    # 扩散 / 噪声
+    "PasquillClass",
+    "DispersionInput",
+    "DispersionInputError",
+    "DispersionResult",
+    "calc_dispersion",
+    "ExactDispersionInput",
+    "ExactDispersionResult",
+    "calc_exact_dispersion",
+    "FlareNoiseInput",
+    "FlareNoiseInputError",
+    "FlareNoiseResult",
+    "calc_flare_noise",
+    "ExactFlareNoiseInput",
+    "ExactFlareNoiseResult",
+    "calc_exact_flare_noise",
 ]

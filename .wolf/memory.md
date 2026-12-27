@@ -9432,3 +9432,57 @@
 | 10:58 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 14→13 lines | ~106 |
 | 10:58 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.test.tsx | modified fn() | ~429 |
 | 10:59 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.test.tsx | added nullish coalescing | ~199 |
+| 16:18 | Created pcs-backend/app/services/flare/stack_radiation.py | — | ~2081 |
+| 16:18 | Edited pcs-backend/app/services/flare/stack_radiation.py | 2→2 lines | ~41 |
+| 16:18 | Created pcs-backend/app/services/flare/kod_exact.py | — | ~1529 |
+| 16:18 | Created pcs-backend/app/services/flare/header_exact.py | — | ~2150 |
+| 16:19 | Edited pcs-backend/app/services/flare/header_exact.py | 11→13 lines | ~130 |
+| 16:20 | Edited pcs-backend/app/services/flare/header_exact.py | 3→3 lines | ~23 |
+| 16:20 | Edited pcs-backend/app/services/flare/header_exact.py | 2→2 lines | ~13 |
+| 16:20 | Edited pcs-backend/app/services/flare/header_exact.py | modified range() | ~45 |
+| 16:20 | Edited pcs-backend/app/services/flare/header_exact.py | 3→7 lines | ~70 |
+| 16:32 | Edited pcs-backend/app/services/flare/noise_service.py | 8→11 lines | ~137 |
+| 16:33 | Created pcs-backend/tests/services/flare/test_exact_calculations.py | — | ~2414 |
+| 16:33 | Edited pcs-backend/app/services/flare/auto_fill.py | modified put() | ~58 |
+| 16:33 | Edited pcs-backend/app/services/flare/auto_fill.py | 4→8 lines | ~146 |
+| 16:33 | Edited pcs-backend/app/services/flare/auto_fill.py | 1→4 lines | ~71 |
+| 16:33 | Edited pcs-backend/app/services/flare/auto_fill.py | 35→36 lines | ~637 |
+| 16:33 | Edited pcs-backend/app/services/flare/auto_fill.py | 9→9 lines | ~162 |
+| 16:33 | Edited pcs-backend/app/services/flare/auto_fill.py | 3→3 lines | ~54 |
+| 16:34 | Created pcs-backend/tests/services/flare/test_auto_fill.py | — | ~1801 |
+| 16:34 | Edited pcs-backend/tests/services/flare/test_auto_fill.py | 2→5 lines | ~40 |
+| 16:34 | Created pcs-backend/tests/api/v1/test_flare_exact_api.py | — | ~2349 |
+| 16:35 | Edited pcs-backend/app/services/flare/auto_fill.py | 3→4 lines | ~41 |
+| 16:35 | Edited pcs-backend/tests/services/flare/test_auto_fill.py | 4→5 lines | ~61 |
+| 16:36 | Edited pcs-frontend/tests/pages/flare/FlareComputePage.test.tsx | expanded (+62 lines) | ~574 |
+| 17:57 | Edited pcs-backend/app/schemas/flare.py | modified _check_dispersion_mode() | ~2464 |
+| 17:57 | Edited pcs-backend/app/api/v1/flare.py | expanded (+10 lines) | ~251 |
+| 17:57 | Edited pcs-backend/app/api/v1/flare.py | expanded (+6 lines) | ~75 |
+| 17:58 | Edited pcs-backend/app/api/v1/flare.py | added error handling | ~1706 |
+| 17:58 | Edited pcs-backend/app/services/flare/__init__.py | expanded (+10 lines) | ~86 |
+| 17:58 | Edited pcs-backend/app/services/flare/__init__.py | expanded (+9 lines) | ~78 |
+| 17:58 | Edited pcs-backend/app/services/flare/__init__.py | expanded (+16 lines) | ~133 |
+| 17:58 | Edited pcs-backend/tests/api/v1/test_flare_exact_api.py | modified test_auto_fill_endpoint_missing_stream_404() | ~1823 |
+| 17:58 | Edited pcs-backend/tests/api/v1/test_flare_exact_api.py | 2→2 lines | ~42 |
+| 17:58 | Edited pcs-backend/app/schemas/flare.py | 2→5 lines | ~67 |
+| 17:59 | Edited pcs-frontend/src/types/flare.ts | expanded (+32 lines) | ~461 |
+| 17:59 | Edited pcs-frontend/src/api/flare.ts | 12→16 lines | ~97 |
+| 17:59 | Edited pcs-frontend/src/api/flare.ts | 2→6 lines | ~118 |
+| 17:59 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | expanded (+7 lines) | ~295 |
+| 17:59 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | expanded (+31 lines) | ~384 |
+| 17:59 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | 9→12 lines | ~94 |
+| 17:59 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | expanded (+29 lines) | ~318 |
+| 17:59 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | expanded (+12 lines) | ~395 |
+| 17:59 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | added 2 condition(s) | ~271 |
+| 18:00 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | added 2 condition(s) | ~2003 |
+| 18:00 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | added optional chaining | ~559 |
+| 18:00 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | added 1 condition(s) | ~68 |
+| 18:00 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | modified entries() | ~55 |
+| 18:00 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | 12→12 lines | ~133 |
+| 18:00 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | 3→5 lines | ~64 |
+| 18:00 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | 12→13 lines | ~273 |
+| 18:00 | Edited pcs-frontend/src/pages/flare/FlareComputePage.tsx | added nullish coalescing | ~68 |
+| 18:01 | Edited pcs-frontend/tests/pages/flare/FlareComputePage.test.tsx | expanded (+57 lines) | ~732 |
+| 18:01 | Edited pcs-frontend/src/mocks/domains/calcModules.ts | added 4 condition(s) | ~947 |
+| 18:01 | Edited pcs-frontend/src/mocks/domains/calcModules.ts | 2→5 lines | ~139 |
+| 18:01 | Edited pcs-frontend/src/mocks/domains/calcModules.ts | added 2 condition(s) | ~960 |

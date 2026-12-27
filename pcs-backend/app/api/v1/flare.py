@@ -28,7 +28,9 @@ Task 22 stack_design + Task 23 flare_tip + flare_persist CRUD 端点。
 """
 from __future__ import annotations
 
+import math
 import uuid
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -46,6 +48,10 @@ from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.schemas.edit_conflict import BASELINE_FIELDS, ConflictEnvelope
 from app.schemas.flare import (
+    DispersionRequest,
+    DispersionResponse,
+    FlareAutoFillRequest,
+    FlareAutoFillResponse,
     FlareResultCreateRequest,
     FlareResultListResponse,
     FlareResultResponse,
@@ -57,6 +63,8 @@ from app.schemas.flare import (
     KodInfo,
     KodSizingRequest,
     KodSizingResponse,
+    NoiseRequest,
+    NoiseResponse,
     RadiationCheckInfo,
     StackDesignRequest,
     StackDesignResponse,
@@ -65,6 +73,13 @@ from app.schemas.flare import (
 )
 from app.services.edit_guard import check_conflict, record_edit_audit
 from app.services.exceptions import PcsError
+from app.services.flare.auto_fill import build_flare_auto_fill
+from app.services.flare.dispersion_service import (
+    DispersionInput,
+    ExactDispersionInput,
+    calc_dispersion,
+    calc_exact_dispersion,
+)
 from app.services.flare.flare_persist_service import (  # P6-2 Task 23
     FlarePersistInputError,
     save_flare_result,
@@ -85,20 +100,35 @@ from app.services.flare.flare_tip import (  # P6-2 Task 23
     FlareTipInput,
     calc_flare_tip,
 )
+from app.services.flare.header_exact import HeaderExactInput, calc_header_exact
 from app.services.flare.header_sizing import (
     HeaderSizingInput,
     calc_header_sizing,
 )
+from app.services.flare.kod_exact import KodExactInput, calc_kod_exact
 from app.services.flare.kod_sizing import (  # P6-2 Task 21
     KodInput,
     WaterSealInput,
     calc_kod_sizing,
+)
+from app.services.flare.noise_service import (
+    ExactFlareNoiseInput,
+    FlareNoiseInput,
+    calc_exact_flare_noise,
+    calc_flare_noise,
 )
 from app.services.flare.stack_design import (  # P6-2 Task 22
     RadiationCheckInput,
     StackHeightInput,
     calc_radiation_check,
     calc_stack_height,
+)
+from app.services.flare.stack_radiation import (
+    FlareStackExactInput,
+    FlareTipExactInput,
+    RadiationCaseInput,
+    calc_flare_stack_exact,
+    calc_flare_tip_exact,
 )
 
 router = APIRouter(prefix="/flare", tags=["flare"])
@@ -121,23 +151,73 @@ async def calculate_header_sizing(
         db, user_id=user.user_id, project_id=req.project_id,
         actor_roles=actor_roles_list,
     )
+    exact_payload: dict | None = None
     try:
-        result = calc_header_sizing(
-            HeaderSizingInput(
-                relief_mass_flow_kgs=req.relief_mass_flow_kgs,
-                avg_temperature_k=req.avg_temperature_k,
-                avg_pressure_pa=req.avg_pressure_pa,
-                mw_kg_kmol=req.mw_kg_kmol,
-                specific_heat_ratio=req.specific_heat_ratio,
-                target_mach=req.target_mach,
+        if req.calculation_mode == "exact":
+            exact = calc_header_exact(
+                HeaderExactInput(
+                    pipe_inner_diameter_mm=req.exact_pipe_inner_diameter_mm,
+                    pipe_roughness_mm=req.exact_pipe_roughness_mm,
+                    pipe_length_m=req.exact_pipe_length_m,
+                    std_gas_flow_sm3_d=req.exact_std_gas_flow_sm3_d,
+                    pressure_kpa_abs=req.exact_pressure_kpa_abs,
+                    mw_kg_kmol=req.mw_kg_kmol,
+                    gas_temperature_c=req.exact_gas_temperature_c,
+                    gas_viscosity_cp=req.exact_gas_viscosity_cp,
+                    specific_heat_ratio=req.exact_specific_heat_ratio,
+                    pressure_mode=req.exact_pressure_mode,
+                )
             )
-        )
+            exact_payload = asdict(exact)
+            diameter = req.exact_pipe_inner_diameter_mm / 1000.0
+            area = exact.cross_section_area_m2
+            mass_flux = (exact.mass_flow_kg_h / 3600.0) / area if area > 0 else 0.0
+            mach = (
+                exact.actual_velocity_inlet_m_s / exact.sonic_velocity_m_s
+                if exact.sonic_velocity_m_s > 0 else 0.0
+            )
+            result = {
+                "diameter_m": diameter,
+                "area_m2": area,
+                "actual_mach": mach,
+                "mass_flux_kgs_m2": mass_flux,
+                "velocity_m_s": exact.actual_velocity_inlet_m_s,
+                "sound_speed_m_s": exact.sonic_velocity_m_s,
+                "gas_density_kg_m3": exact.inlet_density_kg_m3,
+                "formula_ref": exact.formula_ref,
+            }
+        else:
+            result = calc_header_sizing(
+                HeaderSizingInput(
+                    relief_mass_flow_kgs=req.relief_mass_flow_kgs,
+                    avg_temperature_k=req.avg_temperature_k,
+                    avg_pressure_pa=req.avg_pressure_pa,
+                    mw_kg_kmol=req.mw_kg_kmol,
+                    specific_heat_ratio=req.specific_heat_ratio,
+                    target_mach=req.target_mach,
+                )
+            )
     except PcsError as e:
         raise _to_http(e) from e
 
     # 不写 DB（header_sizing 是独立计算，落库由 Task 23 flare_persist 统一处理）
     del db  # 显式不使用 session（避免 pylint unused-argument）
 
+    if req.calculation_mode == "exact":
+        return HeaderSizingResponse(
+            diameter_m=result["diameter_m"],
+            area_m2=result["area_m2"],
+            actual_mach=result["actual_mach"],
+            mass_flux_kgs_m2=result["mass_flux_kgs_m2"],
+            velocity_m_s=result["velocity_m_s"],
+            sound_speed_m_s=result["sound_speed_m_s"],
+            gas_density_kg_m3=result["gas_density_kg_m3"],
+            formula_ref=result["formula_ref"],
+            project_id=req.project_id,
+            standard_profile_code=req.standard_profile_code,
+            calculation_mode="exact",
+            exact=exact_payload,
+        )
     return HeaderSizingResponse(
         diameter_m=result.diameter_m,
         area_m2=result.area_m2,
@@ -173,23 +253,85 @@ async def calculate_kod_sizing(
         db, user_id=user.user_id, project_id=req.project_id,
         actor_roles=actor_roles_list,
     )
+    exact_payload: dict | None = None
     try:
-        result = calc_kod_sizing(
-            kod=KodInput(
-                vapor_mass_flow_kgs=req.vapor_mass_flow_kgs,
-                vapor_density_kg_m3=req.vapor_density_kg_m3,
-                liquid_density_kg_m3=req.liquid_density_kg_m3,
-                k_sb_m_s=req.k_sb_m_s,
-            ),
-            water=WaterSealInput(
-                header_pressure_pa=req.header_pressure_pa,
-                seal_pot_pressure_pa=req.seal_pot_pressure_pa,
-                water_density_kg_m3=req.water_density_kg_m3,
-                gravity_m_s2=req.gravity_m_s2,
-                safety_factor=req.safety_factor,
-                surge_pressure_pa=req.surge_pressure_pa,
-            ),
-        )
+        if req.calculation_mode == "exact":
+            exact = calc_kod_exact(
+                KodExactInput(
+                    liquid_mass_flow_kgh=req.exact_liquid_mass_flow_kgh,
+                    liquid_density_kg_m3=req.liquid_density_kg_m3,
+                    vapor_mass_flow_kgh=req.exact_vapor_mass_flow_kgh,
+                    vapor_density_kg_m3=req.vapor_density_kg_m3,
+                    vapor_viscosity_cp=req.exact_vapor_viscosity_cp,
+                    droplet_diameter_micron=req.exact_droplet_diameter_micron,
+                    vessel_diameter_m=req.exact_vessel_diameter_m,
+                    vessel_length_m=req.exact_vessel_length_m,
+                    vapor_passes=req.exact_vapor_passes,
+                    slops_volume_m3=req.exact_slops_volume_m3,
+                    liquid_holdup_min=req.exact_liquid_holdup_min,
+                    drag_coefficient=req.exact_drag_coefficient,
+                    gravity_m_s2=req.exact_gravity_m_s2,
+                )
+            )
+            exact_payload = asdict(exact)
+            if req.header_pressure_pa is not None and req.seal_pot_pressure_pa is not None:
+                g = req.gravity_m_s2
+                rho_w = req.water_density_kg_m3
+                h_seal = max(0.0, (req.header_pressure_pa - req.seal_pot_pressure_pa) / (rho_w * g))
+                h_design = h_seal * req.safety_factor + req.surge_pressure_pa / (rho_w * g)
+                delta_p = (req.header_pressure_pa - req.seal_pot_pressure_pa) * req.safety_factor
+                ws_ref = "API_521_§5.15.5"
+            else:
+                h_seal = h_design = delta_p = 0.0
+                ws_ref = "exact 模式未提供水封压力参数"
+            kod_out = KodInfo(
+                diameter_m=exact.minimum_diameter_m,
+                area_m2=exact.total_cross_section_area_m2,
+                u_perm_m_s=exact.dropout_velocity_m_s,
+                u_actual_m_s=exact.vapor_velocity_m_s,
+                limit_ratio=(
+                    exact.vapor_velocity_m_s / exact.dropout_velocity_m_s
+                    if exact.dropout_velocity_m_s > 0 else 0.0
+                ),
+                formula_ref=exact.formula_ref,
+            )
+            water_out = WaterSealInfo(
+                h_seal_m=h_seal, h_design_m=h_design,
+                delta_pressure_pa=delta_p, formula_ref=ws_ref,
+            )
+            formula_ref = exact.formula_ref
+        else:
+            result = calc_kod_sizing(
+                kod=KodInput(
+                    vapor_mass_flow_kgs=req.vapor_mass_flow_kgs,
+                    vapor_density_kg_m3=req.vapor_density_kg_m3,
+                    liquid_density_kg_m3=req.liquid_density_kg_m3,
+                    k_sb_m_s=req.k_sb_m_s,
+                ),
+                water=WaterSealInput(
+                    header_pressure_pa=req.header_pressure_pa,
+                    seal_pot_pressure_pa=req.seal_pot_pressure_pa,
+                    water_density_kg_m3=req.water_density_kg_m3,
+                    gravity_m_s2=req.gravity_m_s2,
+                    safety_factor=req.safety_factor,
+                    surge_pressure_pa=req.surge_pressure_pa,
+                ),
+            )
+            kod_out = KodInfo(
+                diameter_m=result.kod.diameter_m,
+                area_m2=result.kod.area_m2,
+                u_perm_m_s=result.kod.u_perm_m_s,
+                u_actual_m_s=result.kod.u_actual_m_s,
+                limit_ratio=result.kod.limit_ratio,
+                formula_ref=result.kod.formula_ref,
+            )
+            water_out = WaterSealInfo(
+                h_seal_m=result.water_seal.h_seal_m,
+                h_design_m=result.water_seal.h_design_m,
+                delta_pressure_pa=result.water_seal.delta_pressure_pa,
+                formula_ref=result.water_seal.formula_ref,
+            )
+            formula_ref = result.formula_ref
     except PcsError as e:
         raise _to_http(e) from e
 
@@ -197,23 +339,13 @@ async def calculate_kod_sizing(
     del db  # 显式不使用 session（避免 pylint unused-argument）
 
     return KodSizingResponse(
-        kod=KodInfo(
-            diameter_m=result.kod.diameter_m,
-            area_m2=result.kod.area_m2,
-            u_perm_m_s=result.kod.u_perm_m_s,
-            u_actual_m_s=result.kod.u_actual_m_s,
-            limit_ratio=result.kod.limit_ratio,
-            formula_ref=result.kod.formula_ref,
-        ),
-        water_seal=WaterSealInfo(
-            h_seal_m=result.water_seal.h_seal_m,
-            h_design_m=result.water_seal.h_design_m,
-            delta_pressure_pa=result.water_seal.delta_pressure_pa,
-            formula_ref=result.water_seal.formula_ref,
-        ),
+        kod=kod_out,
+        water_seal=water_out,
         project_id=req.project_id,
         standard_profile_code=req.standard_profile_code,
-        formula_ref=result.formula_ref,
+        formula_ref=formula_ref,
+        calculation_mode=req.calculation_mode,
+        exact=exact_payload,
     )
 
 
@@ -243,27 +375,103 @@ async def calculate_stack_design(
         db, user_id=user.user_id, project_id=req.project_id,
         actor_roles=actor_roles_list,
     )
+    exact_payload: dict | None = None
     try:
-        # ── 接力 step 1: 先调 stack_height 拿真实 h_stack_m ──
-        stack_r = calc_stack_height(
-            StackHeightInput(
-                total_heat_release_mw=req.total_heat_release_mw,
-                stability_class=req.stability_class,
-                h_min_engineering_m=req.h_min_engineering_m,
-                wind_speed_m_s=req.wind_speed_m_s,
+        if req.calculation_mode == "exact":
+            exact = calc_flare_stack_exact(
+                FlareStackExactInput(
+                    flow_sm3_h=req.exact_flow_sm3_h,
+                    mw_kg_kmol=req.exact_mw_kg_kmol,
+                    flowing_temp_c=req.exact_flowing_temp_c,
+                    air_temp_c=req.exact_air_temp_c,
+                    lel_vol_pct=req.exact_lel_vol_pct,
+                    hvn_mj_sm3=req.exact_hvn_mj_sm3,
+                    specific_heat_ratio=req.exact_specific_heat_ratio,
+                    tip_pressure_kpa_abs=req.exact_tip_pressure_kpa_abs,
+                    wind_speed_kmh=req.exact_wind_speed_kmh,
+                    mach=req.exact_mach,
+                    fraction_radiated=req.exact_fraction_radiated,
+                    transmissivity=req.exact_transmissivity,
+                    radiation_cases=tuple(
+                        RadiationCaseInput(
+                            max_allowable_radiation_kw_m2=float(c["max_allowable_radiation_kw_m2"]),
+                            solar_radiation_kw_m2=float(c.get("solar_radiation_kw_m2", 0.0)),
+                            horizontal_distance_m=(
+                                float(c["horizontal_distance_m"])
+                                if c.get("horizontal_distance_m") is not None else None
+                            ),
+                            name=str(c.get("name", f"case-{i + 1}")),
+                        )
+                        for i, c in enumerate(req.exact_radiation_cases or [])
+                    ),
+                )
             )
-        )
-        # ── 接力 step 2: 用真实 h_stack_m 串入 radiation_check ──
-        radiation_r = calc_radiation_check(
-            RadiationCheckInput(
-                q_radiated_mw=req.q_radiated_mw,
-                h_stack_m=stack_r.h_stack_m,  # 接力：真实高度（非占位 0.0）
-                receptor_distance_m=req.receptor_distance_m,
-                flame_height_m=req.flame_height_m,
-                tilt_angle_deg=req.tilt_angle_deg,
-                bedd_limit_kw_m2=req.bedd_limit_kw_m2,
+            exact_payload = asdict(exact)
+            case = exact.cases[0]
+            h_stack = exact.required_stack_height_m
+            flame_center_h = h_stack + exact.flame_center_vertical_m
+            dx = case.horizontal_distance_m - exact.flame_center_horizontal_m
+            slant = math.sqrt(dx * dx + flame_center_h * flame_center_h)
+            flux_kw = (
+                req.exact_transmissivity * req.exact_fraction_radiated
+                * exact.heat_release_kw / (4.0 * math.pi * slant * slant)
+                if slant > 0 else 0.0
             )
-        )
+            stack_out = StackHeightInfo(
+                h_stack_m=h_stack,
+                h_effective_m=h_stack,
+                buoyancy_rise_m=exact.flame_center_vertical_m,
+                dispersion_factor=1.0,
+                formula_ref=exact.formula_ref,
+            )
+            radiation_out = RadiationCheckInfo(
+                q_at_receptor_w_m2=flux_kw * 1000.0,
+                q_at_receptor_kw_m2=flux_kw,
+                bedd_compliant=flux_kw <= case.max_allowable_radiation_kw_m2,
+                bedd_limit_kw_m2=case.max_allowable_radiation_kw_m2,
+                flame_center_height_m=flame_center_h,
+                slant_distance_m=slant,
+                formula_ref=exact.formula_ref,
+            )
+            formula_ref = exact.formula_ref
+        else:
+            # ── 接力 step 1: 先调 stack_height 拿真实 h_stack_m ──
+            stack_r = calc_stack_height(
+                StackHeightInput(
+                    total_heat_release_mw=req.total_heat_release_mw,
+                    stability_class=req.stability_class,
+                    h_min_engineering_m=req.h_min_engineering_m,
+                    wind_speed_m_s=req.wind_speed_m_s,
+                )
+            )
+            # ── 接力 step 2: 用真实 h_stack_m 串入 radiation_check ──
+            radiation_r = calc_radiation_check(
+                RadiationCheckInput(
+                    q_radiated_mw=req.q_radiated_mw,
+                    h_stack_m=stack_r.h_stack_m,  # 接力：真实高度（非占位 0.0）
+                    receptor_distance_m=req.receptor_distance_m,
+                    flame_height_m=req.flame_height_m,
+                    tilt_angle_deg=req.tilt_angle_deg,
+                    bedd_limit_kw_m2=req.bedd_limit_kw_m2,
+                )
+            )
+            stack_out = StackHeightInfo(
+                h_stack_m=stack_r.h_stack_m,
+                h_effective_m=stack_r.h_effective_m,
+                buoyancy_rise_m=stack_r.buoyancy_rise_m,
+                dispersion_factor=stack_r.dispersion_factor,
+                formula_ref=stack_r.formula_ref,
+            )
+            radiation_out = RadiationCheckInfo(
+                q_at_receptor_w_m2=radiation_r.q_at_receptor_w_m2,
+                q_at_receptor_kw_m2=radiation_r.q_at_receptor_kw_m2,
+                bedd_compliant=radiation_r.bedd_compliant,
+                bedd_limit_kw_m2=radiation_r.bedd_limit_kw_m2,
+                flame_center_height_m=radiation_r.flame_center_height_m,
+                slant_distance_m=radiation_r.slant_distance_m,
+                formula_ref=radiation_r.formula_ref,
+            )
+            formula_ref = "API_521_§7.4.2.2+§7.4.2.3"
     except PcsError as e:
         raise _to_http(e) from e
 
@@ -271,25 +479,13 @@ async def calculate_stack_design(
     del db  # 显式不使用 session（避免 pylint unused-argument）
 
     return StackDesignResponse(
-        stack_height=StackHeightInfo(
-            h_stack_m=stack_r.h_stack_m,
-            h_effective_m=stack_r.h_effective_m,
-            buoyancy_rise_m=stack_r.buoyancy_rise_m,
-            dispersion_factor=stack_r.dispersion_factor,
-            formula_ref=stack_r.formula_ref,
-        ),
-        radiation=RadiationCheckInfo(
-            q_at_receptor_w_m2=radiation_r.q_at_receptor_w_m2,
-            q_at_receptor_kw_m2=radiation_r.q_at_receptor_kw_m2,
-            bedd_compliant=radiation_r.bedd_compliant,
-            bedd_limit_kw_m2=radiation_r.bedd_limit_kw_m2,
-            flame_center_height_m=radiation_r.flame_center_height_m,
-            slant_distance_m=radiation_r.slant_distance_m,
-            formula_ref=radiation_r.formula_ref,
-        ),
+        stack_height=stack_out,
+        radiation=radiation_out,
         project_id=req.project_id,
         standard_profile_code=req.standard_profile_code,
-        formula_ref="API_521_§7.4.2.2+§7.4.2.3",
+        formula_ref=formula_ref,
+        calculation_mode=req.calculation_mode,
+        exact=exact_payload,
     )
 
 
@@ -317,23 +513,71 @@ async def calculate_flare_tip(
         db, user_id=user.user_id, project_id=req.project_id,
         actor_roles=actor_roles_list,
     )
+    exact_payload: dict | None = None
     try:
-        result = calc_flare_tip(
-            FlareTipInput(
-                header_diameter_m=req.header_diameter_m,
-                mw_kg_kmol=req.mw_kg_kmol,
-                tip_temperature_k=req.tip_temperature_k,
-                tip_pressure_pa=req.tip_pressure_pa,
-                specific_heat_ratio=req.specific_heat_ratio,
-                target_mach=req.target_mach,
+        if req.calculation_mode == "exact":
+            exact = calc_flare_tip_exact(
+                FlareTipExactInput(
+                    flow_sm3_h=req.exact_flow_sm3_h,
+                    mw_kg_kmol=req.mw_kg_kmol,
+                    flowing_temp_c=req.exact_flowing_temp_c,
+                    air_temp_c=req.exact_air_temp_c,
+                    lel_vol_pct=req.exact_lel_vol_pct,
+                    specific_heat_ratio=req.exact_specific_heat_ratio,
+                    tip_pressure_kpa_abs=req.exact_tip_pressure_kpa_abs,
+                    wind_speed_kmh=req.exact_wind_speed_kmh,
+                    mach=req.exact_mach,
+                )
             )
-        )
+            exact_payload = asdict(exact)
+            area = math.pi * exact.tip_diameter_m ** 2 / 4.0
+            t_k = req.exact_flowing_temp_c + 273.0
+            rho = (
+                req.exact_tip_pressure_kpa_abs * 1000.0 * req.mw_kg_kmol
+                / (8314.0 * t_k)
+            )
+            result = {
+                "tip_diameter_m": exact.tip_diameter_m,
+                "tip_area_m2": area,
+                "tip_velocity_m_s": exact.jet_velocity_m_s,
+                "actual_mach": req.exact_mach,
+                "sound_speed_m_s": exact.sonic_velocity_m_s,
+                "gas_density_kg_m3": rho,
+                "mass_flux_kgs_m2": (exact.mass_flow_kg_h / 3600.0) / area if area > 0 else 0.0,
+                "formula_ref": exact.formula_ref,
+            }
+        else:
+            result = calc_flare_tip(
+                FlareTipInput(
+                    header_diameter_m=req.header_diameter_m,
+                    mw_kg_kmol=req.mw_kg_kmol,
+                    tip_temperature_k=req.tip_temperature_k,
+                    tip_pressure_pa=req.tip_pressure_pa,
+                    specific_heat_ratio=req.specific_heat_ratio,
+                    target_mach=req.target_mach,
+                )
+            )
     except PcsError as e:
         raise _to_http(e) from e
 
     # 不写 DB（tip 是纯计算，落库由 flare_persist 统一处理）
     del db
 
+    if req.calculation_mode == "exact":
+        return FlareTipResponse(
+            tip_diameter_m=result["tip_diameter_m"],
+            tip_area_m2=result["tip_area_m2"],
+            tip_velocity_m_s=result["tip_velocity_m_s"],
+            actual_mach=result["actual_mach"],
+            sound_speed_m_s=result["sound_speed_m_s"],
+            gas_density_kg_m3=result["gas_density_kg_m3"],
+            mass_flux_kgs_m2=result["mass_flux_kgs_m2"],
+            project_id=req.project_id,
+            standard_profile_code=req.standard_profile_code,
+            formula_ref=result["formula_ref"],
+            calculation_mode="exact",
+            exact=exact_payload,
+        )
     return FlareTipResponse(
         tip_diameter_m=result.tip_diameter_m,
         tip_area_m2=result.tip_area_m2,
@@ -346,6 +590,160 @@ async def calculate_flare_tip(
         standard_profile_code=req.standard_profile_code,
         formula_ref=result.formula_ref,
     )
+
+
+@router.post("/dispersion", response_model=DispersionResponse)
+async def calculate_dispersion(
+    req: DispersionRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> DispersionResponse:
+    """扩散计算（legacy 高斯点源 / exact WS-CA-PR-026）。纯计算不写 DB。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=req.project_id,
+        actor_roles=list(user.roles),
+    )
+    exact_payload: dict | None = None
+    try:
+        if req.calculation_mode == "exact":
+            exact = calc_exact_dispersion(
+                ExactDispersionInput(
+                    atmospheric_pressure_mbar=req.exact_atmospheric_pressure_mbar,
+                    ambient_temperature_c=req.exact_ambient_temperature_c,
+                    stack_temperature_c=req.exact_stack_temperature_c,
+                    molecular_weight_kg_kmol=req.molecular_weight_kg_kmol,
+                    emission_rate_kg_s=req.exact_emission_rate_kg_s,
+                    stack_diameter_m=req.exact_stack_diameter_m,
+                    wind_speed_m_s=req.exact_wind_speed_m_s,
+                    stack_height_m=req.exact_stack_height_m,
+                    stability_class=req.exact_stability_class,
+                    downwind_distance_m=req.exact_downwind_distance_m,
+                    crosswind_distance_m=req.exact_crosswind_distance_m,
+                    vertical_distance_m=req.exact_vertical_distance_m,
+                )
+            )
+            exact_payload = asdict(exact)
+            return DispersionResponse(
+                project_id=req.project_id,
+                standard_profile_code=req.standard_profile_code,
+                calculation_mode="exact",
+                formula_ref=exact.formula_ref,
+                exact=exact_payload,
+            )
+        legacy = calc_dispersion(
+            DispersionInput(
+                gas_release_rate_kg_s=req.gas_release_rate_kg_s,
+                molecular_weight_kg_kmol=req.molecular_weight_kg_kmol,
+                release_height_m=req.release_height_m,
+                wind_speed_m_s=req.wind_speed_m_s,
+                pasquill_stability_class=req.pasquill_stability_class,
+                ambient_temperature_k=req.ambient_temperature_k,
+                downwind_distance_m=req.downwind_distance_m,
+            )
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+
+    del db
+    return DispersionResponse(
+        project_id=req.project_id,
+        standard_profile_code=req.standard_profile_code,
+        calculation_mode="legacy",
+        formula_ref="API_521_§5.15+Briggs_1973",
+        formula_refs=legacy.formula_ref,
+        centerline_conc_mol_m3=legacy.centerline_conc_mol_m3,
+        sigma_y_m=legacy.sigma_y_m,
+        sigma_z_m=legacy.sigma_z_m,
+        heat_intensity_kw_m2=legacy.heat_intensity_kw_m2,
+        r_injury_m=legacy.r_injury_m,
+        r_lethality_m=legacy.r_lethality_m,
+        pasquill_stability_used=legacy.pasquill_stability_used,
+    )
+
+
+@router.post("/noise", response_model=NoiseResponse)
+async def calculate_noise(
+    req: NoiseRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> NoiseResponse:
+    """噪声计算（legacy API 521 §6.4 / exact WS-CA-PR-033）。纯计算不写 DB。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=req.project_id,
+        actor_roles=list(user.roles),
+    )
+    exact_payload: dict | None = None
+    try:
+        if req.calculation_mode == "exact":
+            exact = calc_exact_flare_noise(
+                ExactFlareNoiseInput(
+                    flare_height_ft=req.exact_flare_height_ft,
+                    receiver_distance_ft=req.exact_receiver_distance_ft,
+                    flare_gas_flow_mmscfd=req.exact_flare_gas_flow_mmscfd,
+                    lhv_btu_scf=req.exact_lhv_btu_scf,
+                    flare_gas_mass_lbm_h=req.exact_flare_gas_mass_lbm_h,
+                    lhv_btu_lbm=req.exact_lhv_btu_lbm,
+                    thermoacoustic_efficiency=req.exact_thermoacoustic_efficiency,
+                    low_freq_falloff_db_oct=req.exact_low_freq_falloff_db_oct,
+                    high_freq_falloff_db_oct=req.exact_high_freq_falloff_db_oct,
+                )
+            )
+            exact_payload = asdict(exact)
+            return NoiseResponse(
+                project_id=req.project_id,
+                standard_profile_code=req.standard_profile_code,
+                calculation_mode="exact",
+                formula_ref=exact.formula_ref,
+                sound_pressure_level_dbA=exact.sound_pressure_level_dbA,
+                exact=exact_payload,
+            )
+        legacy = calc_flare_noise(
+            FlareNoiseInput(
+                flame_power_kw=req.flame_power_kw,
+                receiver_distance_m=req.receiver_distance_m,
+                frequency_hz=req.frequency_hz,
+                atmospheric_absorption_db_per_km=req.atmospheric_absorption_db_per_km,
+                directivity_factor_db=req.directivity_factor_db,
+                event_duration_min=req.event_duration_min,
+                n_events_per_24h=req.n_events_per_24h,
+            )
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+
+    del db
+    return NoiseResponse(
+        project_id=req.project_id,
+        standard_profile_code=req.standard_profile_code,
+        calculation_mode="legacy",
+        formula_ref="API_521_§6.4+ISO_9613-2",
+        formula_refs=legacy.formula_ref,
+        sound_pressure_level_dbA=legacy.sound_pressure_level_dbA,
+        leq_24h_dbA=legacy.leq_24h_dbA,
+        flame_power_kw_used=legacy.flame_power_kw_used,
+        directivity_factor_db_used=legacy.directivity_factor_db_used,
+    )
+
+
+@router.post("/auto-fill", response_model=FlareAutoFillResponse)
+async def flare_auto_fill(
+    req: FlareAutoFillRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> FlareAutoFillResponse:
+    """从 BEDD / 物流 / 热值 / 安全数据自动填充火炬计算输入。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=req.project_id,
+        actor_roles=list(user.roles),
+    )
+    try:
+        data = await build_flare_auto_fill(db, req.project_id, req.stream_id)
+    except PcsError as e:
+        raise _to_http(e) from e
+    return FlareAutoFillResponse(**data)
 
 
 # ───────────────────────────── Task 23 flare_persist CRUD ──────────────────────

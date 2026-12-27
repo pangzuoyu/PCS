@@ -82,7 +82,7 @@ graph LR
 | `api.v1.mock_auth` | `app.core.config` · `app.core.errors` · `app.services.token_issuer` |
 | `api.v1.notifications` | `app.api.v1` · `app.db.session` · `app.schemas.notification` |
 | `api.v1.open_channel` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.open_channel` · `app.services.edit_guard` · `app.services.open_channel` |
-| `api.v1.pipe` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.calc_results` · `app.services.atmosphere` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pressure_unit` |
+| `api.v1.pipe` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.config_domain` · `app.models.project` · `app.schemas.calc_results` · `app.services.atmosphere` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pressure_unit` |
 | `api.v1.pipe_classes` | `app.api.v1` · `app.db.session` · `app.schemas.pipe_class` · `app.services.pipe_class_service` |
 | `api.v1.pipe_codes` | `app.api.v1` · `app.db.session` · `app.services.pipe_code_generator` · `app.services.pipe_code_template_service` |
 | `api.v1.pipe_line_list` | `app.api.v1` · `app.db.session` · `app.models.calc` · `app.schemas.pipe_line_list` |
@@ -251,14 +251,18 @@ graph LR
 | `services.filtration.ruth_constant_rate` | `app.services.exceptions` |
 | `services.filtration_persist` | `app.services.filtration` |
 | `services.flare` | `app.services.exceptions` · `app.services.flare` |
+| `services.flare.auto_fill` | `app.models.project` · `app.services.common_service` · `app.services.exceptions` |
 | `services.flare.dispersion_service` | `app.services._compound_config_cache` · `app.services.exceptions` |
 | `services.flare.flare_persist_service` | `app.core.enums` · `app.models.calc` · `app.services.calc_lineage` |
 | `services.flare.flare_tip` | `app.services.exceptions` |
+| `services.flare.header_exact` | `app.services.exceptions` |
 | `services.flare.header_sizing` | `app.services.exceptions` |
+| `services.flare.kod_exact` | `app.services.exceptions` |
 | `services.flare.kod_sizing` | `app.services.exceptions` |
 | `services.flare.noise_service` | `app.services._compound_config_cache` · `app.services.exceptions` |
 | `services.flare.relief_aggregator` | `app.models.calc` · `app.services.exceptions` |
 | `services.flare.stack_design` | `app.services.exceptions` |
+| `services.flare.stack_radiation` | `app.services.exceptions` |
 | `services.flash` | `app.services.flash` |
 | `services.flash.flash_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_entry` · `app.services.calc_lineage` · `app.services.component_name_resolver` · `app.services.exceptions` · `app.services.flash` · `app.services.outlet_stream` |
 | `services.flash.flash_service` | `app.services.exceptions` · `app.services.flash` |
@@ -297,6 +301,7 @@ graph LR
 | `services.pipe.holdup_correlation` | `app.services.exceptions` |
 | `services.pipe.pipe_chain_persist` | `app.models.calc` · `app.models.project` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pipe` · `app.services.pipe_class_service` · `app.services.pressure_unit` |
 | `services.pipe.pipe_chain_service` | `app.services.exceptions` · `app.services.pipe` |
+| `services.pipe.pipe_selection_service` | `app.services.pipe` |
 | `services.pipe.pressure_drop_service` | `app.services.exceptions` · `app.services.pipe` |
 | `services.pipe.sizing_service` | `app.services.exceptions` |
 | `services.pipe.two_phase_erosion` | `app.services.exceptions` |

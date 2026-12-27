@@ -187,3 +187,146 @@ __all__ = [
     "DispersionResult",
     "calc_dispersion",
 ]
+
+# ─────────────────── WS-CA-PR-026 精确扩散（API 931 Ch.6）───────────────────
+
+@dataclass(frozen=True)
+class ExactDispersionInput:
+    atmospheric_pressure_mbar: float
+    ambient_temperature_c: float
+    stack_temperature_c: float
+    molecular_weight_kg_kmol: float
+    emission_rate_kg_s: float
+    stack_diameter_m: float
+    wind_speed_m_s: float
+    stack_height_m: float
+    stability_class: PasquillClass
+    downwind_distance_m: float
+    crosswind_distance_m: float = 0.0
+    vertical_distance_m: float = 0.0
+
+
+@dataclass(frozen=True)
+class ExactDispersionResult:
+    air_density_kg_m3: float
+    gas_density_kg_m3: float
+    stack_exit_velocity_m_s: float
+    sigma_y_m: float
+    sigma_z_m: float
+    plume_rise_m: float
+    effective_height_m: float
+    c1: float
+    c2: float
+    c3: float
+    c4: float
+    c5: float
+    concentration_g_m3: float
+    ground_concentration_g_m3: float
+    max_concentration_g_m3: float
+    formula_ref: str = "WS-CA-PR-026 Rev.1 / API 931 Ch.6"
+
+
+_SigmaZRow = tuple[float, float, float, float | None, float | None, float | None]
+_SIGMA_Z_TABLE: Final[dict[str, _SigmaZRow]] = {
+    "A": (300.0, 0.087, 1.1, -1.67, 0.902, 0.181),
+    "B": (500.0, 0.135, 0.95, -1.25, 1.09, 0.0018),
+    "C": (1000.0, 0.122, 0.91, None, None, None),
+    "D": (500.0, 0.093, 0.85, -1.22, 1.08, -0.061),
+    "E": (500.0, 0.082, 0.82, -1.19, 1.04, -0.07),
+    "F": (500.0, 0.057, 0.8, -1.91, 1.37, -0.119),
+}
+# 每条：limit1, c1, limit2, c2, c3, b
+_SIGMA_Y_TABLE: Final[dict[str, tuple[float, float, float, float, float, float]]] = {
+    "A": (50.0, 0.3, 100.0, 0.38, 0.493, 0.88),
+    "B": (50.0, 0.25, 100.0, 0.3, 0.337, 0.88),
+    "C": (50.0, 0.15, 100.0, 0.176, 0.195, 0.9),
+    "D": (50.0, 0.1, 100.0, 0.12, 0.128, 0.9),
+    "E": (50.0, 0.071, 100.0, 0.085, 0.091, 0.91),
+    "F": (60.0, 0.057, 100.0, 0.061, 0.067, 0.9),
+}
+
+
+def _exact_sy_sz(stability: PasquillClass, x: float) -> tuple[float, float]:
+    lim_z, a, b, c, d, e = _SIGMA_Z_TABLE[stability]
+    if x < lim_z or c is None:
+        sz = a * x**b
+    else:
+        lx = math.log10(x)
+        sz = 10 ** (c + d * lx + e * lx**2)
+    lim1, c1, lim2, c2, c3, by = _SIGMA_Y_TABLE[stability]
+    if x < lim1:
+        cy = c1
+    elif x < lim2:
+        cy = c2
+    else:
+        cy = c3
+    sy = cy * x**by
+    return sy, sz
+
+
+def calc_exact_dispersion(inp: ExactDispersionInput) -> ExactDispersionResult:
+    for name in (
+        "atmospheric_pressure_mbar",
+        "molecular_weight_kg_kmol",
+        "emission_rate_kg_s",
+        "stack_diameter_m",
+        "wind_speed_m_s",
+    ):
+        if getattr(inp, name) <= 0:
+            raise DispersionInputError(f"{name} 必须 > 0")
+    if inp.stack_height_m < 0 or inp.downwind_distance_m <= 0:
+        raise DispersionInputError("stack_height_m 必须 ≥ 0 且 downwind_distance_m > 0")
+    if inp.stability_class not in _SIGMA_Z_TABLE:
+        raise DispersionInputError("稳定度必须 ∈ A-F")
+    ta = inp.ambient_temperature_c + 273.15
+    ts = inp.stack_temperature_c + 273.15
+    if ta <= 0 or ts <= 0:
+        raise DispersionInputError("绝对温度必须 > 0 K")
+    rho_air = 0.1 * inp.atmospheric_pressure_mbar * 28.96 / (8.3144 * ta)
+    rho_gas = (
+        0.1 * inp.atmospheric_pressure_mbar * inp.molecular_weight_kg_kmol
+        / (8.3144 * ts)
+    )
+    exit_velocity = inp.emission_rate_kg_s / (
+        rho_gas * math.pi * inp.stack_diameter_m**2 / 4.0
+    )
+    sy, sz = _exact_sy_sz(inp.stability_class, inp.downwind_distance_m)
+    plume_rise = (exit_velocity * inp.stack_diameter_m / inp.wind_speed_m_s) * (
+        1.5
+        + 2.68 * (0.001 * inp.atmospheric_pressure_mbar) * inp.stack_diameter_m
+        * (ts - ta) / ts
+    )
+    h_eff = inp.stack_height_m + plume_rise
+    c1 = 1.0 / (2.0 * math.pi * sy * sz * inp.wind_speed_m_s)
+    c2 = math.exp(-0.5 * (inp.crosswind_distance_m / sy) ** 2)
+    c3 = math.exp(-0.5 * ((inp.vertical_distance_m - h_eff) / sz) ** 2)
+    c4 = math.exp(-0.5 * ((inp.vertical_distance_m + h_eff) / sz) ** 2)
+    c5 = 2.0 * math.exp(-0.5 * (h_eff / sz) ** 2)
+    q_g_s = inp.emission_rate_kg_s * 1000.0
+    conc = q_g_s * c1 * c2 * (c3 + c4)
+    ground = q_g_s * c1 * c2 * c5
+    c_max = 2.0 * q_g_s / (math.e * math.pi * inp.wind_speed_m_s * h_eff**2) * (sz / sy)
+    return ExactDispersionResult(
+        air_density_kg_m3=rho_air,
+        gas_density_kg_m3=rho_gas,
+        stack_exit_velocity_m_s=exit_velocity,
+        sigma_y_m=sy,
+        sigma_z_m=sz,
+        plume_rise_m=plume_rise,
+        effective_height_m=h_eff,
+        c1=c1,
+        c2=c2,
+        c3=c3,
+        c4=c4,
+        c5=c5,
+        concentration_g_m3=conc,
+        ground_concentration_g_m3=ground,
+        max_concentration_g_m3=c_max,
+    )
+
+
+__all__ += [
+    "ExactDispersionInput",
+    "ExactDispersionResult",
+    "calc_exact_dispersion",
+]

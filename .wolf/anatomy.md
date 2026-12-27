@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-27T02:59:08.830Z
-> Files: 2379 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-27T10:01:49.404Z
+> Files: 2394 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1770,7 +1770,7 @@
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~1654 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~10683 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~4976 tok)
-- `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~6307 tok)
+- `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~11479 tok)
 - `flash.py` — P4-1-3 FLASH API：只算不落库 + 保存计算结果。 (~3320 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
 - `heat.py` — P5-4-5 HEAT API：HTRI 导入 + 详情读 + 重量估算 3 端点契约。 (~4651 tok)
@@ -1888,6 +1888,7 @@
 - `equip_lib.py` — equip-lib 沉淀 schemas（Task 1.9.5 / P2-EQL-001 + P7 §3.2.3(4) 标准化要求）。 (~850 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~2996 tok)
 - `filtration.py` — FILTRATION Pydantic 请求/响应模型（SPEC §3.2.7 P6-3 Task 34）。 (~2963 tok)
+- `flare.py` — FLARE_SYS Pydantic 请求/响应模型。 (~12802 tok)
 - `heat.py` — HEAT 模块载荷 schema（批 4a · `TODO-039` · A2/A3 簇）。 (~1820 tok)
 - `lineage.py` — 血缘图的契约（**具名 schema**）—— P9B-4 T0-D（TODO-136 · TODO-111 的一半）。 (~831 tok)
 - `lock.py` — 编辑锁 API 的响应 schema（ADR-0048 §①⑤ · SPEC §6.21）。 (~404 tok)
@@ -2026,7 +2027,13 @@
 
 ## pcs-backend/app/services/flare/
 
+- `__init__.py` — P6-FLR 火炬系统 FLARE_SYS 模块。 (~1538 tok)
+- `auto_fill.py` — 火炬计算输入自动取值（BEDD / 物流 / 热值 / 安全数据）。 (~3613 tok)
 - `flare_persist_service.py` — FLARE_SYS FlareSystemResult ORM 落库 service。 (~3029 tok)
+- `header_exact.py` — 严格按 WS-CA-PR-002 Rev.2 的等温可压缩气体管流压降计算。 (~2214 tok)
+- `kod_exact.py` — 严格按 WS-CA-PR-012 的水平式火炬分液罐（KOD）尺寸与液滴沉降计算。 (~1529 tok)
+- `noise_service.py` — C-23 FLARE 噪声（API 521 §6.4 + ISO 9613-2 + A 加权声压级）。 (~2188 tok)
+- `stack_radiation.py` — 严格按 API RP 521 4th Ed. Para C.3 / WS-CA-PR-004 的火炬高度与辐射计算。 (~2081 tok)
 
 ## pcs-backend/app/services/flash/
 
@@ -2322,6 +2329,7 @@
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_filtration_api.py` — P6-3 Task 34 FILTRATION API 端点契约测试（SPEC §3.2.7）。 (~4213 tok)
+- `test_flare_exact_api.py` — 火炬精确模式（WS-CA-PR 样表）与自动取值 API 契约测试。 (~4078 tok)
 - `test_flare_persist_api.py` — P6-2 Task 23 FLARE_SYS flare_persist + flare_tip API 端点契约测试。 (~3966 tok)
 - `test_flash_api.py` — P4-1-3 FLASH API + 落库 + 状态点联动 + 出口物流 集成测试。 (~7491 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2722 tok)
@@ -2728,6 +2736,8 @@
 
 ## pcs-backend/tests/services/flare/
 
+- `test_auto_fill.py` — 火炬输入自动取值服务测试（BEDD / 物流 / 热值 / 安全数据）。 (~1834 tok)
+- `test_exact_calculations.py` — WS-CA-PR-002 / 004 / 012 / 026 / 033 样表精确计算回归测试。 (~2414 tok)
 - `test_flare_persist_service.py` — P6-2 Task 23 FLARE_SYS flare_persist_service 测试（SPEC §3.2.3 P6-FLR-004）。 (~4885 tok)
 
 ## pcs-backend/tests/services/heat/
@@ -2851,6 +2861,7 @@
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~1162 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
+- `flare.ts` — FLARE 计算 API 客户端（header sizing / KOD + water seal / stack + radiation / tip）。 (~591 tok)
 - `flash.ts` — FLASH 计算 API 客户端（P4-1-3 契约 + 只算不落库）。 (~2014 tok)
 - `health.ts` — 健康检查客户端（P9B-1 · SPEC §6.23 / P9A-NOT-006）。 (~189 tok)
 - `imports.ts` — SIM 导入 API 客户端（Excel 模板下载 / 预览 / 提交）· TODO-243。 (~592 tok)
@@ -2949,6 +2960,7 @@
 
 - `auth.ts` — MSW mock —— **认证**（dev-only）。 (~509 tok)
 - `calc.ts` — MSW mock —— **计算类端点**（dev-only）。 (~2784 tok)
+- `calcModules.ts` — MSW mock —— FLARE / FILTRATION / OPEN_CHANNEL / COST_EST 计算端点。 (~7163 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~9034 tok)
 - `flash.ts` — MSW mock —— FLASH 计算/保存端点（P4-1-3 契约 + 只算不落库）。 (~1780 tok)
@@ -3026,6 +3038,10 @@
 
 - `EquipListPublishPage.tsx` — EquipListPublishPage —— 设备表发布向导（ADR-0025 · 批 3 · `TODO-312`）。 (~3378 tok)
 - `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~5354 tok)
+
+## pcs-frontend/src/pages/flare/
+
+- `FlareComputePage.tsx` — FLARE 火炬系统计算页（总管 / KOD + 水封 / 火炬高度与热辐射 / 火炬头）。 (~14467 tok)
 
 ## pcs-frontend/src/pages/flash/
 
@@ -3151,6 +3167,7 @@
 - `configAsset.ts` — CONFIG 资产类型定义（P45-2-3 / Task 21）。 (~888 tok)
 - `cool_tower.ts` — COOL_TOWER 模块类型（P6-2 frontend / Task 27）。 (~2107 tok)
 - `cv.ts` — PCS 调节阀 Cv 计算模块类型（SPEC §3.2.1）。 (~414 tok)
+- `flare.ts` — FLARE_SYS 模块类型（P6-2 frontend / Task 27）。 (~2984 tok)
 - `flash.ts` — FLASH 模块类型（P45-3-4 / Task 31）。 (~434 tok)
 - `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~1168 tok)
 - `pipeClass.ts` — PIPE_CLASS 模块类型（P45-3-2 / Task 29）。 (~444 tok)
@@ -3317,6 +3334,10 @@
 ## pcs-frontend/tests/pages/equip/
 
 - `EquipmentListPage.test.tsx` — EquipmentListPage 测试（P10-C · T3 · TODO-157）。 (~4148 tok)
+
+## pcs-frontend/tests/pages/flare/
+
+- `FlareComputePage.test.tsx` — FlareComputePage — 计算不落库、保存与提交校审。 (~2195 tok)
 
 ## pcs-frontend/tests/pages/flash/
 

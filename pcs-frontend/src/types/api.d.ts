@@ -3861,6 +3861,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flare/dispersion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Dispersion
+         * @description 扩散计算（legacy 高斯点源 / exact WS-CA-PR-026）。纯计算不写 DB。
+         */
+        post: operations["calculate_dispersion_api_v1_flare_dispersion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flare/noise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Noise
+         * @description 噪声计算（legacy API 521 §6.4 / exact WS-CA-PR-033）。纯计算不写 DB。
+         */
+        post: operations["calculate_noise_api_v1_flare_noise_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flare/auto-fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Flare Auto Fill
+         * @description 从 BEDD / 物流 / 热值 / 安全数据自动填充火炬计算输入。
+         */
+        post: operations["flare_auto_fill_api_v1_flare_auto_fill_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flare/results": {
         parameters: {
             query?: never;
@@ -8805,6 +8865,54 @@ export interface components {
             back_pressure?: number | null;
             /** Radiation */
             radiation?: number | null;
+            /** Allowable Radiation Personnel */
+            allowable_radiation_personnel?: number | null;
+            /** Allowable Radiation Emergency */
+            allowable_radiation_emergency?: number | null;
+            /** Allowable Radiation Property Line */
+            allowable_radiation_property_line?: number | null;
+            /** Net Heating Value */
+            net_heating_value?: number | null;
+            /** Lel */
+            lel?: number | null;
+            /** Specific Heat Ratio */
+            specific_heat_ratio?: number | null;
+            /** Fraction Radiated */
+            fraction_radiated?: number | null;
+            /** Transmissivity */
+            transmissivity?: number | null;
+            /** Tip Mach */
+            tip_mach?: number | null;
+            /** Tip Pressure */
+            tip_pressure?: number | null;
+            /** Flare Height */
+            flare_height?: number | null;
+            /** Flare Tip Diameter */
+            flare_tip_diameter?: number | null;
+            /** Flare Flow */
+            flare_flow?: number | null;
+            /** Flare Mw */
+            flare_mw?: number | null;
+            /** Flare Temp */
+            flare_temp?: number | null;
+            /** Header Inner Diameter */
+            header_inner_diameter?: number | null;
+            /** Pipe Roughness */
+            pipe_roughness?: number | null;
+            /** Header Length */
+            header_length?: number | null;
+            /** Vessel Diameter */
+            vessel_diameter?: number | null;
+            /** Vessel Length */
+            vessel_length?: number | null;
+            /** Droplet Diameter */
+            droplet_diameter?: number | null;
+            /** Liquid Holdup */
+            liquid_holdup?: number | null;
+            /** Slops Volume */
+            slops_volume?: number | null;
+            /** Drag Coefficient */
+            drag_coefficient?: number | null;
         };
         /**
          * BeddHydrologyGeology
@@ -12291,6 +12399,202 @@ export interface components {
             };
         };
         /**
+         * DispersionRequest
+         * @description POST /flare/dispersion 请求（legacy 高斯扩散 / exact WS-CA-PR-026）。
+         */
+        DispersionRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Standard Profile Code
+             * @description 项目标准
+             * @default API_521
+             */
+            standard_profile_code: string;
+            /**
+             * Calculation Mode
+             * @description legacy=API 521 点源高斯; exact=WS-CA-PR-026
+             * @default legacy
+             * @enum {string}
+             */
+            calculation_mode: "legacy" | "exact";
+            /**
+             * Gas Release Rate Kg S
+             * @description 气体释放速率 kg/s
+             */
+            gas_release_rate_kg_s?: number | null;
+            /**
+             * Molecular Weight Kg Kmol
+             * @description 分子量 kg/kmol
+             */
+            molecular_weight_kg_kmol?: number | null;
+            /**
+             * Release Height M
+             * @description 释放高度 m
+             */
+            release_height_m?: number | null;
+            /**
+             * Wind Speed M S
+             * @description 风速 m/s
+             */
+            wind_speed_m_s?: number | null;
+            /**
+             * Pasquill Stability Class
+             * @description 稳定度 A-F
+             */
+            pasquill_stability_class?: ("A" | "B" | "C" | "D" | "E" | "F") | null;
+            /**
+             * Ambient Temperature K
+             * @description 环境温度 K
+             */
+            ambient_temperature_k?: number | null;
+            /**
+             * Downwind Distance M
+             * @description 下风向距离 m
+             */
+            downwind_distance_m?: number | null;
+            /**
+             * Exact Atmospheric Pressure Mbar
+             * @description 大气压 mbar
+             */
+            exact_atmospheric_pressure_mbar?: number | null;
+            /**
+             * Exact Ambient Temperature C
+             * @description 环境温度 °C
+             */
+            exact_ambient_temperature_c?: number | null;
+            /**
+             * Exact Stack Temperature C
+             * @description 烟气温度 °C
+             */
+            exact_stack_temperature_c?: number | null;
+            /**
+             * Exact Emission Rate Kg S
+             * @description 排放速率 kg/s
+             */
+            exact_emission_rate_kg_s?: number | null;
+            /**
+             * Exact Stack Diameter M
+             * @description 烟囱直径 m
+             */
+            exact_stack_diameter_m?: number | null;
+            /**
+             * Exact Wind Speed M S
+             * @description 风速 m/s
+             */
+            exact_wind_speed_m_s?: number | null;
+            /**
+             * Exact Stack Height M
+             * @description 烟囱高度 m
+             */
+            exact_stack_height_m?: number | null;
+            /**
+             * Exact Stability Class
+             * @description 稳定度 A-F
+             * @default D
+             * @enum {string}
+             */
+            exact_stability_class: "A" | "B" | "C" | "D" | "E" | "F";
+            /**
+             * Exact Downwind Distance M
+             * @description 下风向距离 m
+             */
+            exact_downwind_distance_m?: number | null;
+            /**
+             * Exact Crosswind Distance M
+             * @description 横风向距离 m
+             * @default 0
+             */
+            exact_crosswind_distance_m: number;
+            /**
+             * Exact Vertical Distance M
+             * @description 垂直距离 m
+             * @default 0
+             */
+            exact_vertical_distance_m: number;
+        };
+        /**
+         * DispersionResponse
+         * @description POST /flare/dispersion 响应（legacy 字段与 exact 载荷二选一）。
+         */
+        DispersionResponse: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 回显项目 ID
+             */
+            project_id: string;
+            /**
+             * Standard Profile Code
+             * @description 回显标准
+             */
+            standard_profile_code: string;
+            /**
+             * Calculation Mode
+             * @description 计算模式
+             * @default legacy
+             */
+            calculation_mode: string;
+            /**
+             * Formula Ref
+             * @description 公式溯源标记
+             */
+            formula_ref: string;
+            /**
+             * Formula Refs
+             * @description legacy 分项公式溯源
+             */
+            formula_refs?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Centerline Conc Mol M3
+             * @description 中心线浓度 mol/m³
+             */
+            centerline_conc_mol_m3?: number | null;
+            /**
+             * Sigma Y M
+             * @description σy m
+             */
+            sigma_y_m?: number | null;
+            /**
+             * Sigma Z M
+             * @description σz m
+             */
+            sigma_z_m?: number | null;
+            /**
+             * Heat Intensity Kw M2
+             * @description 参考点热强度 kW/m²
+             */
+            heat_intensity_kw_m2?: number | null;
+            /**
+             * R Injury M
+             * @description 致伤半径 m
+             */
+            r_injury_m?: number | null;
+            /**
+             * R Lethality M
+             * @description 致死半径 m
+             */
+            r_lethality_m?: number | null;
+            /**
+             * Pasquill Stability Used
+             * @description 采用稳定度
+             */
+            pasquill_stability_used?: string | null;
+            /**
+             * Exact
+             * @description WS-CA-PR-026 精确结果
+             */
+            exact?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
          * DnSeries
          * @description DN 系列范围（mm）—— 键集 = `{min, max}`。
          *
@@ -13760,6 +14064,96 @@ export interface components {
              */
             quantity: number;
         };
+        /** FlareAutoFillField */
+        FlareAutoFillField: {
+            /**
+             * Key
+             * @description 字段键（前端/计算请求映射键）
+             */
+            key: string;
+            /**
+             * Value
+             * @description 建议值
+             */
+            value: unknown;
+            /**
+             * Source
+             * @description 来源：BEDD / STREAM / HEATING_VALUE / SAFETY_DB / RELIEF
+             */
+            source: string;
+            /**
+             * Source Path
+             * @description 来源字段路径
+             */
+            source_path: string;
+            /**
+             * Label
+             * @description 中文标签
+             */
+            label: string;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Overridable
+             * @description 是否允许手工覆盖
+             * @default true
+             */
+            overridable: boolean;
+        };
+        /**
+         * FlareAutoFillRequest
+         * @description GET/POST 火炬输入自动取值请求。
+         */
+        FlareAutoFillRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Stream Id
+             * @description 来源物流 ID（可选）
+             */
+            stream_id?: string | null;
+            /**
+             * Standard Profile Code
+             * @description 标准配置
+             * @default API_521
+             */
+            standard_profile_code: string;
+        };
+        /** FlareAutoFillResponse */
+        FlareAutoFillResponse: {
+            /**
+             * Fields
+             * @description 自动取值字段
+             */
+            fields?: {
+                [key: string]: components["schemas"]["FlareAutoFillField"];
+            };
+            /**
+             * Stream
+             * @description 采用的物流摘要
+             */
+            stream?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Warnings
+             * @description 取值告警
+             */
+            warnings?: string[];
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+        };
         /**
          * FlareResultCreateRequest
          * @description FlareSystemResult 创建请求（POST /flare/results）。
@@ -14237,36 +14631,83 @@ export interface components {
              */
             standard_profile_code: string;
             /**
+             * Calculation Mode
+             * @description 计算模式：legacy=等温声速；exact=WS-CA-PR-004 火炬头喷气
+             * @default legacy
+             * @enum {string}
+             */
+            calculation_mode: "legacy" | "exact";
+            /**
              * Header Diameter M
              * @description 火炬总管直径 m（来自 Task 20 header_sizing）
              */
-            header_diameter_m: number;
+            header_diameter_m?: number | null;
             /**
              * Mw Kg Kmol
              * @description 气体分子量 kg/kmol
              */
-            mw_kg_kmol: number;
+            mw_kg_kmol?: number | null;
             /**
              * Tip Temperature K
              * @description 尖端温度 K（工况下）
              */
-            tip_temperature_k: number;
+            tip_temperature_k?: number | null;
             /**
              * Tip Pressure Pa
              * @description 尖端压力 Pa（火炬入口压力）
              */
-            tip_pressure_pa: number;
+            tip_pressure_pa?: number | null;
             /**
              * Specific Heat Ratio
              * @description 比热比 k = cp/cv
              */
-            specific_heat_ratio: number;
+            specific_heat_ratio?: number | null;
             /**
              * Target Mach
              * @description 目标 Mach 数（尖端亚音速默认 0.2，范围 [0.05, 1.0]）
              * @default 0.2
              */
             target_mach: number;
+            /**
+             * Exact Flow Sm3 H
+             * @description 泄放气量 Sm³/h
+             */
+            exact_flow_sm3_h?: number | null;
+            /**
+             * Exact Flowing Temp C
+             * @description 流动温度 °C
+             */
+            exact_flowing_temp_c?: number | null;
+            /**
+             * Exact Air Temp C
+             * @description 空气温度 °C
+             */
+            exact_air_temp_c?: number | null;
+            /**
+             * Exact Lel Vol Pct
+             * @description 爆炸下限 %v/v
+             */
+            exact_lel_vol_pct?: number | null;
+            /**
+             * Exact Wind Speed Kmh
+             * @description 风速 km/h
+             */
+            exact_wind_speed_kmh?: number | null;
+            /**
+             * Exact Mach
+             * @description 火炬头马赫数
+             */
+            exact_mach?: number | null;
+            /**
+             * Exact Tip Pressure Kpa Abs
+             * @description 火炬头压力 kPa(abs)
+             */
+            exact_tip_pressure_kpa_abs?: number | null;
+            /**
+             * Exact Specific Heat Ratio
+             * @description 比热比 k
+             */
+            exact_specific_heat_ratio?: number | null;
         };
         /**
          * FlareTipResponse
@@ -14336,6 +14777,19 @@ export interface components {
              * @description 回显请求 standard_profile_code
              */
             standard_profile_code: string;
+            /**
+             * Calculation Mode
+             * @description 计算模式
+             * @default legacy
+             */
+            calculation_mode: string;
+            /**
+             * Exact
+             * @description WS-CA-PR-004 火炬头精确结果
+             */
+            exact?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * FlashCalculateResultPayload
@@ -14881,36 +15335,90 @@ export interface components {
              */
             standard_profile_code: string;
             /**
+             * Calculation Mode
+             * @description 计算模式：legacy=简化 Mach 反求直径；exact=WS-CA-PR-002 等温可压缩管流校核
+             * @default legacy
+             * @enum {string}
+             */
+            calculation_mode: "legacy" | "exact";
+            /**
              * Relief Mass Flow Kgs
              * @description 总泄放质量流量 kg/s
              */
-            relief_mass_flow_kgs: number;
+            relief_mass_flow_kgs?: number | null;
             /**
              * Avg Temperature K
              * @description 管内平均温度 K
              */
-            avg_temperature_k: number;
+            avg_temperature_k?: number | null;
             /**
              * Avg Pressure Pa
              * @description 管内平均压力 Pa
              */
-            avg_pressure_pa: number;
+            avg_pressure_pa?: number | null;
             /**
              * Mw Kg Kmol
              * @description 气体分子量 kg/kmol
              */
-            mw_kg_kmol: number;
+            mw_kg_kmol?: number | null;
             /**
              * Specific Heat Ratio
              * @description 比热比 k = cp/cv
              */
-            specific_heat_ratio: number;
+            specific_heat_ratio?: number | null;
             /**
              * Target Mach
              * @description 目标 Mach 数（默认 0.5 保守）
              * @default 0.5
              */
             target_mach: number;
+            /**
+             * Exact Pipe Inner Diameter Mm
+             * @description 总管内径 mm
+             */
+            exact_pipe_inner_diameter_mm?: number | null;
+            /**
+             * Exact Pipe Roughness Mm
+             * @description 管道绝对粗糙度 mm
+             */
+            exact_pipe_roughness_mm?: number | null;
+            /**
+             * Exact Pipe Length M
+             * @description 总管长度 m
+             */
+            exact_pipe_length_m?: number | null;
+            /**
+             * Exact Std Gas Flow Sm3 D
+             * @description 标况气量 Sm³/d
+             */
+            exact_std_gas_flow_sm3_d?: number | null;
+            /**
+             * Exact Pressure Kpa Abs
+             * @description 入口/出口绝压 kPa(abs)
+             */
+            exact_pressure_kpa_abs?: number | null;
+            /**
+             * Exact Gas Temperature C
+             * @description 管内温度 °C
+             */
+            exact_gas_temperature_c?: number | null;
+            /**
+             * Exact Gas Viscosity Cp
+             * @description 气体粘度 cP
+             */
+            exact_gas_viscosity_cp?: number | null;
+            /**
+             * Exact Specific Heat Ratio
+             * @description 比热比 k
+             */
+            exact_specific_heat_ratio?: number | null;
+            /**
+             * Exact Pressure Mode
+             * @description 已知压力是入口压（减）还是出口压（加）
+             * @default subtract_from_inlet
+             * @enum {string}
+             */
+            exact_pressure_mode: "subtract_from_inlet" | "add_to_outlet";
         };
         /**
          * HeaderSizingResponse
@@ -14981,6 +15489,19 @@ export interface components {
              * @description 回显请求 standard_profile_code
              */
             standard_profile_code: string;
+            /**
+             * Calculation Mode
+             * @description 计算模式
+             * @default legacy
+             */
+            calculation_mode: string;
+            /**
+             * Exact
+             * @description WS-CA-PR-002 精确计算结果
+             */
+            exact?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * HealthAIResponse
@@ -16107,20 +16628,27 @@ export interface components {
              */
             standard_profile_code: string;
             /**
+             * Calculation Mode
+             * @description 计算模式：legacy=Souders-Brown；exact=WS-CA-PR-012 KOD 尺寸
+             * @default legacy
+             * @enum {string}
+             */
+            calculation_mode: "legacy" | "exact";
+            /**
              * Vapor Mass Flow Kgs
              * @description 闪蒸气质量流量 kg/s（来自 Task 19）
              */
-            vapor_mass_flow_kgs: number;
+            vapor_mass_flow_kgs?: number | null;
             /**
              * Vapor Density Kg M3
              * @description 蒸气密度 kg/m³（工况下）
              */
-            vapor_density_kg_m3: number;
+            vapor_density_kg_m3?: number | null;
             /**
              * Liquid Density Kg M3
              * @description 液滴密度 kg/m³
              */
-            liquid_density_kg_m3: number;
+            liquid_density_kg_m3?: number | null;
             /**
              * K Sb M S
              * @description Souders-Brown 系数 m/s（典型 0.1–0.4，默认 0.3 保守）
@@ -16131,12 +16659,72 @@ export interface components {
              * Header Pressure Pa
              * @description 总管在 water seal 处压力 Pa（来自 Task 20）
              */
-            header_pressure_pa: number;
+            header_pressure_pa?: number | null;
             /**
              * Seal Pot Pressure Pa
              * @description seal pot 下游压力 Pa（大气压常 101325）
              */
-            seal_pot_pressure_pa: number;
+            seal_pot_pressure_pa?: number | null;
+            /**
+             * Exact Liquid Mass Flow Kgh
+             * @description 液相质量流量 kg/h
+             */
+            exact_liquid_mass_flow_kgh?: number | null;
+            /**
+             * Exact Vapor Mass Flow Kgh
+             * @description 气相质量流量 kg/h
+             */
+            exact_vapor_mass_flow_kgh?: number | null;
+            /**
+             * Exact Vapor Viscosity Cp
+             * @description 气相粘度 cP
+             */
+            exact_vapor_viscosity_cp?: number | null;
+            /**
+             * Exact Droplet Diameter Micron
+             * @description 液滴直径 micron
+             */
+            exact_droplet_diameter_micron?: number | null;
+            /**
+             * Exact Vessel Diameter M
+             * @description KOD 直径 m
+             */
+            exact_vessel_diameter_m?: number | null;
+            /**
+             * Exact Vessel Length M
+             * @description KOD 长度 m
+             */
+            exact_vessel_length_m?: number | null;
+            /**
+             * Exact Vapor Passes
+             * @description 气相通过次数
+             * @default 1
+             */
+            exact_vapor_passes: number;
+            /**
+             * Exact Slops Volume M3
+             * @description 污油体积 m³
+             * @default 0
+             */
+            exact_slops_volume_m3: number;
+            /**
+             * Exact Liquid Holdup Min
+             * @description 液体停留时间 min
+             * @default 30
+             */
+            exact_liquid_holdup_min: number;
+            /**
+             * Exact Drag Coefficient
+             * @description 液滴拖曳系数
+             * @default 1.3
+             */
+            exact_drag_coefficient: number;
+            /**
+             * Exact Gravity M S2
+             * @description 重力加速度 m/s²
+             * @default 9.8
+             */
+            exact_gravity_m_s2: number;
             /**
              * Water Density Kg M3
              * @description 水封液密度 kg/m³（默认 1000 纯水）
@@ -16195,6 +16783,19 @@ export interface components {
              * @description 公式溯源标记（API_521_§5.15.3+§5.15.5）
              */
             formula_ref: string;
+            /**
+             * Calculation Mode
+             * @description 计算模式
+             * @default legacy
+             */
+            calculation_mode: string;
+            /**
+             * Exact
+             * @description WS-CA-PR-012 精确计算结果
+             */
+            exact?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * LatestLineageResponse
@@ -17185,6 +17786,180 @@ export interface components {
              * @description 设备类型（仅 EQUIPMENT_INTERFACE）
              */
             upstream_equipment_type?: string | null;
+        };
+        /**
+         * NoiseRequest
+         * @description POST /flare/noise 请求（legacy API 521 §6.4 / exact WS-CA-PR-033）。
+         */
+        NoiseRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Standard Profile Code
+             * @description 项目标准
+             * @default API_521
+             */
+            standard_profile_code: string;
+            /**
+             * Calculation Mode
+             * @description legacy=API 521 点源; exact=WS-CA-PR-033 声谱
+             * @default legacy
+             * @enum {string}
+             */
+            calculation_mode: "legacy" | "exact";
+            /**
+             * Flame Power Kw
+             * @description 火焰功率 kW
+             */
+            flame_power_kw?: number | null;
+            /**
+             * Receiver Distance M
+             * @description 接收距离 m
+             */
+            receiver_distance_m?: number | null;
+            /**
+             * Frequency Hz
+             * @description 频率 Hz
+             * @default 500
+             */
+            frequency_hz: number;
+            /**
+             * Atmospheric Absorption Db Per Km
+             * @description 大气吸收 dB/km（空=默认）
+             */
+            atmospheric_absorption_db_per_km?: number | null;
+            /**
+             * Directivity Factor Db
+             * @description 指向性修正 dB
+             * @default 3
+             */
+            directivity_factor_db: number;
+            /**
+             * Event Duration Min
+             * @description 事件持续时间 min
+             * @default 1
+             */
+            event_duration_min: number;
+            /**
+             * N Events Per 24H
+             * @description 24h 事件次数
+             * @default 1
+             */
+            n_events_per_24h: number;
+            /**
+             * Exact Flare Height Ft
+             * @description 火炬高度 ft
+             */
+            exact_flare_height_ft?: number | null;
+            /**
+             * Exact Receiver Distance Ft
+             * @description 接收点距离 ft
+             */
+            exact_receiver_distance_ft?: number | null;
+            /**
+             * Exact Flare Gas Flow Mmscfd
+             * @description 火炬气流量 MMscfd
+             */
+            exact_flare_gas_flow_mmscfd?: number | null;
+            /**
+             * Exact Lhv Btu Scf
+             * @description 低位热值 Btu/scf
+             */
+            exact_lhv_btu_scf?: number | null;
+            /**
+             * Exact Flare Gas Mass Lbm H
+             * @description 火炬气质量流量 lbm/h
+             */
+            exact_flare_gas_mass_lbm_h?: number | null;
+            /**
+             * Exact Lhv Btu Lbm
+             * @description 低位热值 Btu/lbm
+             */
+            exact_lhv_btu_lbm?: number | null;
+            /**
+             * Exact Thermoacoustic Efficiency
+             * @description 热声效率
+             * @default 0.000001
+             */
+            exact_thermoacoustic_efficiency: number;
+            /**
+             * Exact Low Freq Falloff Db Oct
+             * @description 低频衰减 dB/oct
+             * @default 8.5
+             */
+            exact_low_freq_falloff_db_oct: number;
+            /**
+             * Exact High Freq Falloff Db Oct
+             * @description 高频衰减 dB/oct
+             * @default 2.8
+             */
+            exact_high_freq_falloff_db_oct: number;
+        };
+        /**
+         * NoiseResponse
+         * @description POST /flare/noise 响应。
+         */
+        NoiseResponse: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 回显项目 ID
+             */
+            project_id: string;
+            /**
+             * Standard Profile Code
+             * @description 回显标准
+             */
+            standard_profile_code: string;
+            /**
+             * Calculation Mode
+             * @description 计算模式
+             * @default legacy
+             */
+            calculation_mode: string;
+            /**
+             * Formula Ref
+             * @description 公式溯源标记
+             */
+            formula_ref: string;
+            /**
+             * Formula Refs
+             * @description legacy 分项公式溯源
+             */
+            formula_refs?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Sound Pressure Level Dba
+             * @description A 声级 dB(A)
+             */
+            sound_pressure_level_dbA: number;
+            /**
+             * Leq 24H Dba
+             * @description 24h 等效声级 dB(A)
+             */
+            leq_24h_dbA?: number | null;
+            /**
+             * Flame Power Kw Used
+             * @description 采用火焰功率 kW
+             */
+            flame_power_kw_used?: number | null;
+            /**
+             * Directivity Factor Db Used
+             * @description 采用指向性 dB
+             */
+            directivity_factor_db_used?: number | null;
+            /**
+             * Exact
+             * @description WS-CA-PR-033 精确结果
+             */
+            exact?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * NotificationDetail
@@ -23308,10 +24083,17 @@ export interface components {
              */
             standard_profile_code: string;
             /**
+             * Calculation Mode
+             * @description 计算模式：legacy=简化浮升/点源；exact=API 521 C.3 / WS-CA-PR-004
+             * @default legacy
+             * @enum {string}
+             */
+            calculation_mode: "legacy" | "exact";
+            /**
              * Total Heat Release Mw
              * @description 总热释放速率 MW（来自 Task 19 aggregate_flare_load）
              */
-            total_heat_release_mw: number;
+            total_heat_release_mw?: number | null;
             /**
              * Stability Class
              * @description Pasquill-Gifford 大气稳定度等级（A-F，默认 D 中性）
@@ -23334,12 +24116,12 @@ export interface components {
              * Q Radiated Mw
              * @description 火焰辐射热释放 MW（Q_total × fraction_rad）
              */
-            q_radiated_mw: number;
+            q_radiated_mw?: number | null;
             /**
              * Receptor Distance M
              * @description 受体距火炬底水平距离 m（property line）
              */
-            receptor_distance_m: number;
+            receptor_distance_m?: number | null;
             /**
              * Flame Height M
              * @description 火焰长度 m（None 则自动 0.5×H_stack）
@@ -23357,6 +24139,73 @@ export interface components {
              * @default 4.73
              */
             bedd_limit_kw_m2: number;
+            /**
+             * Exact Flow Sm3 H
+             * @description 泄放气量 Sm³/h
+             */
+            exact_flow_sm3_h?: number | null;
+            /**
+             * Exact Mw Kg Kmol
+             * @description 气体分子量 kg/kmol
+             */
+            exact_mw_kg_kmol?: number | null;
+            /**
+             * Exact Flowing Temp C
+             * @description 流动温度 °C
+             */
+            exact_flowing_temp_c?: number | null;
+            /**
+             * Exact Air Temp C
+             * @description 环境空气温度 °C
+             */
+            exact_air_temp_c?: number | null;
+            /**
+             * Exact Lel Vol Pct
+             * @description 爆炸下限 %v/v
+             */
+            exact_lel_vol_pct?: number | null;
+            /**
+             * Exact Hvn Mj Sm3
+             * @description 净热值 MJ/Sm³
+             */
+            exact_hvn_mj_sm3?: number | null;
+            /**
+             * Exact Specific Heat Ratio
+             * @description 比热比 k
+             */
+            exact_specific_heat_ratio?: number | null;
+            /**
+             * Exact Tip Pressure Kpa Abs
+             * @description 火炬头压力 kPa(abs)
+             */
+            exact_tip_pressure_kpa_abs?: number | null;
+            /**
+             * Exact Wind Speed Kmh
+             * @description 设计风速 km/h
+             */
+            exact_wind_speed_kmh?: number | null;
+            /**
+             * Exact Mach
+             * @description 火炬头马赫数
+             */
+            exact_mach?: number | null;
+            /**
+             * Exact Fraction Radiated
+             * @description 辐射分率 F
+             */
+            exact_fraction_radiated?: number | null;
+            /**
+             * Exact Transmissivity
+             * @description 大气透射率 τ
+             */
+            exact_transmissivity?: number | null;
+            /**
+             * Exact Radiation Cases
+             * @description 允许辐射工况数组 [{name,max_allowable_radiation_kw_m2,solar_radiation_kw_m2,horizontal_distance_m}]
+             */
+            exact_radiation_cases?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         /**
          * StackDesignResponse
@@ -23390,6 +24239,19 @@ export interface components {
              * @description 公式溯源标记（API_521_§7.4.2.2+§7.4.2.3）
              */
             formula_ref: string;
+            /**
+             * Calculation Mode
+             * @description 计算模式
+             * @default legacy
+             */
+            calculation_mode: string;
+            /**
+             * Exact
+             * @description API 521 C.3 / WS-CA-PR-004 精确结果
+             */
+            exact?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * StackHeightInfo
@@ -35392,6 +36254,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlareTipResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_dispersion_api_v1_flare_dispersion_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispersionResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_noise_api_v1_flare_noise_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoiseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoiseResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    flare_auto_fill_api_v1_flare_auto_fill_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlareAutoFillRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlareAutoFillResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
