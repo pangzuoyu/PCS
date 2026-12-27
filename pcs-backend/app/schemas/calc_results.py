@@ -51,6 +51,30 @@ class PumpCurveInterpPayload(PayloadBase):
     distance_from_rated_pct: float
 
 
+class PumpSystemResultPayload(PayloadBase):
+    discharge_dn: int
+    discharge_inner_diameter_mm: float
+    discharge_required_diameter_mm: float
+    discharge_velocity_m_s: float
+    target_velocity_m_s: float
+    suction_static_head_m: float
+    discharge_static_head_m: float
+    suction_line_dp_kpa: float
+    suction_pressure_kpa: float
+    discharge_line_dp_kpa: float
+    discharge_equipment_dp_kpa: float
+    discharge_flow_element_dp_kpa: float
+    discharge_non_valve_dp_kpa: float
+    control_valve_pressure_share: float
+    control_valve_dp_kpa: float
+    control_valve_kv: float
+    discharge_pressure_kpa: float
+    differential_pressure_kpa: float
+    net_head_m: float
+    design_margin_head_pct: float
+    design_head_m: float
+
+
 class PumpChainResultPayload(PayloadBase):
     selection: PumpSelectionPayload
     npsha: NPSHaPayload
@@ -63,6 +87,7 @@ class PumpChainResultPayload(PayloadBase):
     overall_check_result_reason: str | None
     suction_chain: PipeChainResultPayload | None = None
     discharge_chain: PipeChainResultPayload | None = None
+    system: PumpSystemResultPayload | None = None
 
 
 # ───────────────────────────── PIPE · /pipe/calc-chain ─────────────────────────────

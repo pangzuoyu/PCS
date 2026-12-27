@@ -326,3 +326,58 @@ async def test_api_calc_pump_chain_negative_margin_422(
         assert r.json()["result"]["overall_check_result_reason"] == "NEGATIVE_MARGIN"
     else:
         assert r.json()["code"] in ("NPSHA_INPUT_ERROR", "PUMP_CHAIN_INPUT_ERROR")
+
+
+# ---------------------------------------------------------------------------
+# 5) 排出口系统条件：管径 DN / 调节阀压降 / 净扬程由后端计算
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_api_calc_pump_chain_system_input(
+    strict_client, db_session, sample_designer_token, grant_actor_project
+):
+    project_id = uuid.uuid4()
+    workspace_id = uuid.uuid4()
+    source_stream_id = uuid.uuid4()
+    await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
+    await grant_actor_project("test-designer", project_id)
+
+    body = _happy_body(project_id, workspace_id, source_stream_id)
+    body.pop("head_m")
+    body["discharge_pipe_chain"] = {
+        "segments": [{**_suction_seg(), "mass_flow_kg_s": 30.0, "length_m": 20.0}],
+        "inlet_pressure_pa": 250_000.0,
+        "inlet_temperature_K": 298.15,
+        "parallel_branches": 1,
+    }
+    body["system_input"] = {
+        "suction_vessel_pressure_mpa": 0.15,
+        "discharge_vessel_pressure_mpa": 0.2,
+        "suction_liquid_level_m": 2.0,
+        "discharge_liquid_level_m": 3.6,
+        "pump_centre_elevation_m": 0.6,
+        "suction_pipe_dn_mm": 100.0,
+        "suction_pipe_length_m": 5.0,
+        "discharge_pipe_length_m": 20.0,
+        "discharge_fittings": [{"type": "elbow_90", "quantity": 3}],
+        "discharge_equipment_items_dp_kpa": {"control_valve": 9999.0},
+        "design_margin_head_pct": 10.0,
+        "target_velocity_m_s": 3.0,
+    }
+    r = await strict_client.post(
+        "/api/v1/pump/calc-chain",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 200, r.text
+    result = r.json()["result"]
+    system = result["system"]
+    assert system["discharge_dn"] == 125
+    assert system["control_valve_dp_kpa"] > 0
+    assert system["net_head_m"] > 0
+    # 后端按计算出的内径重算 discharge chain
+    assert result["discharge_chain"]["velocity_m_s"] == pytest.approx(
+        system["discharge_velocity_m_s"], rel=1e-3
+    )
+    assert system["discharge_non_valve_dp_kpa"] < system["control_valve_dp_kpa"] * 3

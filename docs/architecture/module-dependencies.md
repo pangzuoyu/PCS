@@ -363,6 +363,7 @@ graph LR
 | `services.pump.pump_chain_persist` | `app.core.enums` · `app.models.calc` · `app.models.project` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pump` |
 | `services.pump.pump_chain_service` | `app.services.exceptions` · `app.services.pipe` · `app.services.pump` |
 | `services.pump.pump_service` | `app.services.exceptions` · `app.services.pipe` |
+| `services.pump.pump_system_service` | `app.services.exceptions` · `app.services.pipe` |
 | `services.rbac_audit` | `app.core.db_guard` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` |
 | `services.record_cancellation_service` | `app.core.enums` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.exceptions` |
 | `services.record_capabilities` | `app.models.mixins` · `app.services.calc_lineage` |

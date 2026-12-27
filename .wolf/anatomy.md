@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-27T10:01:49.404Z
-> Files: 2394 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-27T12:18:15.191Z
+> Files: 2396 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -2084,6 +2084,7 @@
 ## pcs-backend/app/services/pump/
 
 - `pump_chain_service.py` — P4-4-4：PUMP 链核心算法（select_pump + calc_npsha + interpolate_curve 串联）。 (~2677 tok)
+- `pump_system_service.py` — 泵排出口系统计算：管径选型、压降汇总、调节阀压降与净扬程。 (~2570 tok)
 
 ## pcs-backend/app/services/report/
 
@@ -2766,6 +2767,10 @@
 ## pcs-backend/tests/services/psychro/
 
 - `test_psychro_persist_service.py` — P6-2 Task 26 PSYCHRO psychro_persist_service + coolprop_version 测试 (~5963 tok)
+
+## pcs-backend/tests/services/pump/
+
+- `test_pump_system.py` — 泵排出口系统计算单测：DN 选型 / 调节阀压降派生 / 净扬程。 (~851 tok)
 
 ## pcs-backend/tests/services/report/
 

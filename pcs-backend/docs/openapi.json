@@ -51624,6 +51624,16 @@
                 "type": "null"
               }
             ]
+          },
+          "system": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PumpSystemResultPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": true,
@@ -51844,6 +51854,231 @@
           "check_result_reason"
         ],
         "title": "PumpSelectionPayload"
+      },
+      "PumpSystemInputRequest": {
+        "properties": {
+          "suction_vessel_pressure_mpa": {
+            "type": "number",
+            "title": "Suction Vessel Pressure Mpa"
+          },
+          "discharge_vessel_pressure_mpa": {
+            "type": "number",
+            "title": "Discharge Vessel Pressure Mpa"
+          },
+          "suction_liquid_level_m": {
+            "type": "number",
+            "title": "Suction Liquid Level M"
+          },
+          "discharge_liquid_level_m": {
+            "type": "number",
+            "title": "Discharge Liquid Level M"
+          },
+          "pump_centre_elevation_m": {
+            "type": "number",
+            "title": "Pump Centre Elevation M"
+          },
+          "suction_pipe_dn_mm": {
+            "type": "number",
+            "title": "Suction Pipe Dn Mm"
+          },
+          "suction_pipe_length_m": {
+            "type": "number",
+            "title": "Suction Pipe Length M"
+          },
+          "suction_fittings": {
+            "items": {
+              "$ref": "#/components/schemas/Fitting"
+            },
+            "type": "array",
+            "title": "Suction Fittings"
+          },
+          "suction_roughness_mm": {
+            "type": "number",
+            "title": "Suction Roughness Mm",
+            "default": 0.046
+          },
+          "suction_equipment_dp_kpa": {
+            "type": "number",
+            "title": "Suction Equipment Dp Kpa",
+            "default": 0.0
+          },
+          "suction_strainer_dp_kpa": {
+            "type": "number",
+            "title": "Suction Strainer Dp Kpa",
+            "default": 0.0
+          },
+          "discharge_pipe_length_m": {
+            "type": "number",
+            "title": "Discharge Pipe Length M",
+            "default": 0.0
+          },
+          "discharge_fittings": {
+            "items": {
+              "$ref": "#/components/schemas/Fitting"
+            },
+            "type": "array",
+            "title": "Discharge Fittings"
+          },
+          "discharge_roughness_mm": {
+            "type": "number",
+            "title": "Discharge Roughness Mm",
+            "default": 0.046
+          },
+          "discharge_equipment_dp_kpa": {
+            "type": "number",
+            "title": "Discharge Equipment Dp Kpa",
+            "default": 0.0
+          },
+          "discharge_flow_element_dp_kpa": {
+            "type": "number",
+            "title": "Discharge Flow Element Dp Kpa",
+            "default": 0.0
+          },
+          "discharge_equipment_items_dp_kpa": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Discharge Equipment Items Dp Kpa",
+            "description": "出口设备分项压降 (kPa)；control_valve 键会被忽略（不可输入）"
+          },
+          "design_margin_head_pct": {
+            "type": "number",
+            "title": "Design Margin Head Pct",
+            "default": 0.0
+          },
+          "target_velocity_m_s": {
+            "type": "number",
+            "title": "Target Velocity M S",
+            "default": 3.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "suction_vessel_pressure_mpa",
+          "discharge_vessel_pressure_mpa",
+          "suction_liquid_level_m",
+          "discharge_liquid_level_m",
+          "pump_centre_elevation_m",
+          "suction_pipe_dn_mm",
+          "suction_pipe_length_m"
+        ],
+        "title": "PumpSystemInputRequest",
+        "description": "排出口系统原始条件（管径 DN / 净扬程 / 调节阀压降由服务端计算）。"
+      },
+      "PumpSystemResultPayload": {
+        "properties": {
+          "discharge_dn": {
+            "type": "integer",
+            "title": "Discharge Dn"
+          },
+          "discharge_inner_diameter_mm": {
+            "type": "number",
+            "title": "Discharge Inner Diameter Mm"
+          },
+          "discharge_required_diameter_mm": {
+            "type": "number",
+            "title": "Discharge Required Diameter Mm"
+          },
+          "discharge_velocity_m_s": {
+            "type": "number",
+            "title": "Discharge Velocity M S"
+          },
+          "target_velocity_m_s": {
+            "type": "number",
+            "title": "Target Velocity M S"
+          },
+          "suction_static_head_m": {
+            "type": "number",
+            "title": "Suction Static Head M"
+          },
+          "discharge_static_head_m": {
+            "type": "number",
+            "title": "Discharge Static Head M"
+          },
+          "suction_line_dp_kpa": {
+            "type": "number",
+            "title": "Suction Line Dp Kpa"
+          },
+          "suction_pressure_kpa": {
+            "type": "number",
+            "title": "Suction Pressure Kpa"
+          },
+          "discharge_line_dp_kpa": {
+            "type": "number",
+            "title": "Discharge Line Dp Kpa"
+          },
+          "discharge_equipment_dp_kpa": {
+            "type": "number",
+            "title": "Discharge Equipment Dp Kpa"
+          },
+          "discharge_flow_element_dp_kpa": {
+            "type": "number",
+            "title": "Discharge Flow Element Dp Kpa"
+          },
+          "discharge_non_valve_dp_kpa": {
+            "type": "number",
+            "title": "Discharge Non Valve Dp Kpa"
+          },
+          "control_valve_pressure_share": {
+            "type": "number",
+            "title": "Control Valve Pressure Share"
+          },
+          "control_valve_dp_kpa": {
+            "type": "number",
+            "title": "Control Valve Dp Kpa"
+          },
+          "control_valve_kv": {
+            "type": "number",
+            "title": "Control Valve Kv"
+          },
+          "discharge_pressure_kpa": {
+            "type": "number",
+            "title": "Discharge Pressure Kpa"
+          },
+          "differential_pressure_kpa": {
+            "type": "number",
+            "title": "Differential Pressure Kpa"
+          },
+          "net_head_m": {
+            "type": "number",
+            "title": "Net Head M"
+          },
+          "design_margin_head_pct": {
+            "type": "number",
+            "title": "Design Margin Head Pct"
+          },
+          "design_head_m": {
+            "type": "number",
+            "title": "Design Head M"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "discharge_dn",
+          "discharge_inner_diameter_mm",
+          "discharge_required_diameter_mm",
+          "discharge_velocity_m_s",
+          "target_velocity_m_s",
+          "suction_static_head_m",
+          "discharge_static_head_m",
+          "suction_line_dp_kpa",
+          "suction_pressure_kpa",
+          "discharge_line_dp_kpa",
+          "discharge_equipment_dp_kpa",
+          "discharge_flow_element_dp_kpa",
+          "discharge_non_valve_dp_kpa",
+          "control_valve_pressure_share",
+          "control_valve_dp_kpa",
+          "control_valve_kv",
+          "discharge_pressure_kpa",
+          "differential_pressure_kpa",
+          "net_head_m",
+          "design_margin_head_pct",
+          "design_head_m"
+        ],
+        "title": "PumpSystemResultPayload"
       },
       "QueueStatus": {
         "properties": {
@@ -67335,7 +67570,14 @@
             "title": "Flow M3 S"
           },
           "head_m": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Head M"
           },
           "fluid_density_kg_m3": {
@@ -67364,6 +67606,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PipeChainRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "system_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PumpSystemInputRequest"
               },
               {
                 "type": "null"
@@ -67410,7 +67662,6 @@
           "source_stream_id",
           "tag_number",
           "flow_m3_s",
-          "head_m",
           "fluid_density_kg_m3",
           "fluid_viscosity_pa_s",
           "pump_curve",

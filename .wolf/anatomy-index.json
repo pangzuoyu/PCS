@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-27T10:01:49.404Z",
-    "fileCount": 2394,
+    "lastScanned": "2026-12-27T12:18:15.191Z",
+    "fileCount": 2396,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "27d56729fbf6098f57b4386e840fcf5f4e3215ed8945147fd3befe7e31d0fac3",
-    "storeUpdatedAt": "2026-12-27T10:01:49.420Z",
-    "rootHash": "0fe7b2687a1ab074"
+    "renderedHash": "717707c6360fd0f50337e03b4d65613837edabb43673a67f7d6080bdc6802393",
+    "storeUpdatedAt": "2026-12-27T12:18:15.206Z",
+    "rootHash": "fbb148b5715ff0d0"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -94971,6 +94971,112 @@
           "startLine": 226,
           "endLine": 643,
           "tokens": 4924
+        }
+      ]
+    },
+    "pcs-backend/app/services/pump/pump_system_service.py": {
+      "description": "泵排出口系统计算：管径选型、压降汇总、调节阀压降与净扬程。",
+      "tokens": 2570,
+      "hash": "240f4f556a6c8ea9",
+      "size": 9821,
+      "mtimeMs": 1798373822755.6013,
+      "updatedAt": "2026-12-27T12:17:02.813Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PumpSystemInputError",
+          "kind": "class",
+          "startLine": 34,
+          "endLine": 41,
+          "tokens": 43
+        },
+        {
+          "name": "PumpSystemInput",
+          "kind": "class",
+          "startLine": 42,
+          "endLine": 69,
+          "tokens": 292
+        },
+        {
+          "name": "PumpSystemResult",
+          "kind": "class",
+          "startLine": 70,
+          "endLine": 95,
+          "tokens": 219
+        },
+        {
+          "name": "_non_negative",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 101,
+          "tokens": 54
+        },
+        {
+          "name": "_validate",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 122,
+          "tokens": 213
+        },
+        {
+          "name": "_line_dp_kpa",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 146,
+          "tokens": 181
+        },
+        {
+          "name": "calc_pump_system",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 277,
+          "tokens": 1325
+        }
+      ]
+    },
+    "pcs-backend/tests/services/pump/test_pump_system.py": {
+      "description": "泵排出口系统计算单测：DN 选型 / 调节阀压降派生 / 净扬程。",
+      "tokens": 851,
+      "hash": "c19142cc40b3f26b",
+      "size": 3099,
+      "mtimeMs": 1798373895133.155,
+      "updatedAt": "2026-12-27T12:18:15.191Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_input",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 43,
+          "tokens": 263
+        },
+        {
+          "name": "test_discharge_dn_sized_by_velocity",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 50,
+          "tokens": 83
+        },
+        {
+          "name": "test_control_valve_dp_derived_not_input",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 70,
+          "tokens": 234
+        },
+        {
+          "name": "test_net_head_and_design_head",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 83,
+          "tokens": 141
+        },
+        {
+          "name": "test_invalid_flow_rejected",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 87,
+          "tokens": 39
         }
       ]
     }

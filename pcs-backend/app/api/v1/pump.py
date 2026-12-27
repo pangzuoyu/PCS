@@ -38,13 +38,19 @@ from app.schemas.payload_base import none_is_absent
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.pipe.pipe_chain_service import PipeChainInput  # 复用类型
+from app.services.pipe.pressure_drop_service import Fitting
 from app.services.pump.curve_service import PumpCurve, PumpCurvePoint
 from app.services.pump.pump_chain_persist import persist_pump_chain_result
 from app.services.pump.pump_chain_service import (
     PumpChainInput,
+    PumpChainInputError,
 )
 from app.services.pump.pump_chain_service import (
     calc_pump_chain as _calc_pump_chain,
+)
+from app.services.pump.pump_system_service import (
+    PumpSystemInput,
+    calc_pump_system,
 )
 
 router = APIRouter(prefix="/pump", tags=["pump"])
@@ -95,6 +101,33 @@ class PumpCurveRequest(BaseModel):
     rated_efficiency: float
 
 
+class PumpSystemInputRequest(BaseModel):
+    """排出口系统原始条件（管径 DN / 净扬程 / 调节阀压降由服务端计算）。"""
+
+    suction_vessel_pressure_mpa: float
+    discharge_vessel_pressure_mpa: float
+    suction_liquid_level_m: float
+    discharge_liquid_level_m: float
+    pump_centre_elevation_m: float
+    suction_pipe_dn_mm: float
+    suction_pipe_length_m: float
+    suction_fittings: list[Fitting] = Field(default_factory=list)
+    suction_roughness_mm: float = 0.046
+    suction_equipment_dp_kpa: float = 0.0
+    suction_strainer_dp_kpa: float = 0.0
+    discharge_pipe_length_m: float = 0.0
+    discharge_fittings: list[Fitting] = Field(default_factory=list)
+    discharge_roughness_mm: float = 0.046
+    discharge_equipment_dp_kpa: float = 0.0
+    discharge_flow_element_dp_kpa: float = 0.0
+    discharge_equipment_items_dp_kpa: dict[str, float] = Field(
+        default_factory=dict,
+        description="出口设备分项压降 (kPa)；control_valve 键会被忽略（不可输入）",
+    )
+    design_margin_head_pct: float = 0.0
+    target_velocity_m_s: float = 3.0
+
+
 class CalcChainRequest(BaseModel):
     """POST /pump/calc-chain 请求体。"""
 
@@ -103,7 +136,7 @@ class CalcChainRequest(BaseModel):
     source_stream_id: uuid.UUID
     tag_number: str
     flow_m3_s: float
-    head_m: float
+    head_m: float | None = None
     fluid_density_kg_m3: float
     fluid_viscosity_pa_s: float
     pump_curve: PumpCurveRequest
@@ -111,6 +144,7 @@ class CalcChainRequest(BaseModel):
     system_pressure_pa: float
     suction_pipe_chain: PipeChainRef
     discharge_pipe_chain: PipeChainRef | None = None
+    system_input: PumpSystemInputRequest | None = None
     speed_rpm: float = 2950.0
     elevation_change_m: float = 0.0
     efficiency_target: float | None = None
@@ -178,7 +212,6 @@ def _pipe_chain_ref_to_dc(
     from app.services.pipe.pipe_chain_service import (
         PipeSegmentInput,
     )
-    from app.services.pipe.pressure_drop_service import Fitting
 
     segments: list[PipeSegmentInput] = []
     for seg in ref.segments:
@@ -270,13 +303,66 @@ async def _compute_pump_chain(
     )
     curve_dc = _curve_req_to_dataclass(req.pump_curve)
 
+    system_res = None
+    head_m = req.head_m
+    elevation_change_m = req.elevation_change_m
+    if req.system_input is not None:
+        si = req.system_input
+        try:
+            system_res = calc_pump_system(
+                PumpSystemInput(
+                    flow_m3_s=req.flow_m3_s,
+                    density_kg_m3=req.fluid_density_kg_m3,
+                    viscosity_pa_s=req.fluid_viscosity_pa_s,
+                    suction_vessel_pressure_mpa=si.suction_vessel_pressure_mpa,
+                    discharge_vessel_pressure_mpa=si.discharge_vessel_pressure_mpa,
+                    suction_liquid_level_m=si.suction_liquid_level_m,
+                    discharge_liquid_level_m=si.discharge_liquid_level_m,
+                    pump_centre_elevation_m=si.pump_centre_elevation_m,
+                    suction_pipe_dn_mm=si.suction_pipe_dn_mm,
+                    suction_pipe_length_m=si.suction_pipe_length_m,
+                    suction_fittings=list(si.suction_fittings),
+                    suction_roughness_mm=si.suction_roughness_mm,
+                    suction_equipment_dp_kpa=si.suction_equipment_dp_kpa,
+                    suction_strainer_dp_kpa=si.suction_strainer_dp_kpa,
+                    discharge_pipe_length_m=si.discharge_pipe_length_m,
+                    discharge_fittings=list(si.discharge_fittings),
+                    discharge_roughness_mm=si.discharge_roughness_mm,
+                    discharge_equipment_dp_kpa=si.discharge_equipment_dp_kpa,
+                    discharge_flow_element_dp_kpa=si.discharge_flow_element_dp_kpa,
+                    discharge_equipment_items_dp_kpa=si.discharge_equipment_items_dp_kpa,
+                    design_margin_head_pct=si.design_margin_head_pct,
+                    target_velocity_m_s=si.target_velocity_m_s,
+                ),
+                project_id=req.project_id,
+            )
+        except PcsError as e:
+            raise _to_http(e) from e
+        head_m = system_res.design_head_m
+        elevation_change_m = si.pump_centre_elevation_m - si.suction_liquid_level_m
+        if discharge_dc is not None:
+            discharge_dc = dataclasses.replace(
+                discharge_dc,
+                segments=[
+                    dataclasses.replace(
+                        seg,
+                        pipe_diameter_m=system_res.discharge_inner_diameter_mm / 1000.0,
+                    )
+                    for seg in discharge_dc.segments
+                ],
+            )
+    if head_m is None:
+        raise _to_http(
+            PumpChainInputError("head_m 与 system_input 至少提供一个")
+        )
+
     chain_inp = PumpChainInput(
         project_id=req.project_id,
         workspace_id=req.workspace_id,
         source_stream_id=req.source_stream_id,
         tag_number=req.tag_number,
         flow_m3_s=req.flow_m3_s,
-        head_m=req.head_m,
+        head_m=head_m,
         fluid_density_kg_m3=req.fluid_density_kg_m3,
         fluid_viscosity_pa_s=req.fluid_viscosity_pa_s,
         pump_curve=curve_dc,
@@ -285,7 +371,7 @@ async def _compute_pump_chain(
         suction_pipe_chain=suction_dc,
         discharge_pipe_chain=discharge_dc,
         speed_rpm=req.speed_rpm,
-        elevation_change_m=req.elevation_change_m,
+        elevation_change_m=elevation_change_m,
         efficiency_target=req.efficiency_target,
     )
 
@@ -294,6 +380,7 @@ async def _compute_pump_chain(
         chain_res = _calc_pump_chain(chain_inp)
     except PcsError as e:
         raise _to_http(e) from e
+    chain_res.system = system_res
     return chain_inp, chain_res
 
 

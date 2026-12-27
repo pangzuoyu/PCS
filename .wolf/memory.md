@@ -9486,3 +9486,5 @@
 | 18:01 | Edited pcs-frontend/src/mocks/domains/calcModules.ts | added 4 condition(s) | ~947 |
 | 18:01 | Edited pcs-frontend/src/mocks/domains/calcModules.ts | 2→5 lines | ~139 |
 | 18:01 | Edited pcs-frontend/src/mocks/domains/calcModules.ts | added 2 condition(s) | ~960 |
+| 20:17 | Created pcs-backend/app/services/pump/pump_system_service.py | — | ~2570 |
+| 20:18 | Created pcs-backend/tests/services/pump/test_pump_system.py | — | ~851 |

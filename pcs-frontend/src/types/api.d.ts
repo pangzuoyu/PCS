@@ -20971,6 +20971,7 @@ export interface components {
             overall_check_result_reason: string | null;
             suction_chain?: components["schemas"]["PipeChainResultPayload"] | null;
             discharge_chain?: components["schemas"]["PipeChainResultPayload"] | null;
+            system?: components["schemas"]["PumpSystemResultPayload"] | null;
         } & {
             [key: string]: unknown;
         };
@@ -21072,6 +21073,129 @@ export interface components {
             check_result: string;
             /** Check Result Reason */
             check_result_reason: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * PumpSystemInputRequest
+         * @description 排出口系统原始条件（管径 DN / 净扬程 / 调节阀压降由服务端计算）。
+         */
+        PumpSystemInputRequest: {
+            /** Suction Vessel Pressure Mpa */
+            suction_vessel_pressure_mpa: number;
+            /** Discharge Vessel Pressure Mpa */
+            discharge_vessel_pressure_mpa: number;
+            /** Suction Liquid Level M */
+            suction_liquid_level_m: number;
+            /** Discharge Liquid Level M */
+            discharge_liquid_level_m: number;
+            /** Pump Centre Elevation M */
+            pump_centre_elevation_m: number;
+            /** Suction Pipe Dn Mm */
+            suction_pipe_dn_mm: number;
+            /** Suction Pipe Length M */
+            suction_pipe_length_m: number;
+            /** Suction Fittings */
+            suction_fittings?: components["schemas"]["Fitting"][];
+            /**
+             * Suction Roughness Mm
+             * @default 0.046
+             */
+            suction_roughness_mm: number;
+            /**
+             * Suction Equipment Dp Kpa
+             * @default 0
+             */
+            suction_equipment_dp_kpa: number;
+            /**
+             * Suction Strainer Dp Kpa
+             * @default 0
+             */
+            suction_strainer_dp_kpa: number;
+            /**
+             * Discharge Pipe Length M
+             * @default 0
+             */
+            discharge_pipe_length_m: number;
+            /** Discharge Fittings */
+            discharge_fittings?: components["schemas"]["Fitting"][];
+            /**
+             * Discharge Roughness Mm
+             * @default 0.046
+             */
+            discharge_roughness_mm: number;
+            /**
+             * Discharge Equipment Dp Kpa
+             * @default 0
+             */
+            discharge_equipment_dp_kpa: number;
+            /**
+             * Discharge Flow Element Dp Kpa
+             * @default 0
+             */
+            discharge_flow_element_dp_kpa: number;
+            /**
+             * Discharge Equipment Items Dp Kpa
+             * @description 出口设备分项压降 (kPa)；control_valve 键会被忽略（不可输入）
+             */
+            discharge_equipment_items_dp_kpa?: {
+                [key: string]: number;
+            };
+            /**
+             * Design Margin Head Pct
+             * @default 0
+             */
+            design_margin_head_pct: number;
+            /**
+             * Target Velocity M S
+             * @default 3
+             */
+            target_velocity_m_s: number;
+        };
+        /** PumpSystemResultPayload */
+        PumpSystemResultPayload: {
+            /** Discharge Dn */
+            discharge_dn: number;
+            /** Discharge Inner Diameter Mm */
+            discharge_inner_diameter_mm: number;
+            /** Discharge Required Diameter Mm */
+            discharge_required_diameter_mm: number;
+            /** Discharge Velocity M S */
+            discharge_velocity_m_s: number;
+            /** Target Velocity M S */
+            target_velocity_m_s: number;
+            /** Suction Static Head M */
+            suction_static_head_m: number;
+            /** Discharge Static Head M */
+            discharge_static_head_m: number;
+            /** Suction Line Dp Kpa */
+            suction_line_dp_kpa: number;
+            /** Suction Pressure Kpa */
+            suction_pressure_kpa: number;
+            /** Discharge Line Dp Kpa */
+            discharge_line_dp_kpa: number;
+            /** Discharge Equipment Dp Kpa */
+            discharge_equipment_dp_kpa: number;
+            /** Discharge Flow Element Dp Kpa */
+            discharge_flow_element_dp_kpa: number;
+            /** Discharge Non Valve Dp Kpa */
+            discharge_non_valve_dp_kpa: number;
+            /** Control Valve Pressure Share */
+            control_valve_pressure_share: number;
+            /** Control Valve Dp Kpa */
+            control_valve_dp_kpa: number;
+            /** Control Valve Kv */
+            control_valve_kv: number;
+            /** Discharge Pressure Kpa */
+            discharge_pressure_kpa: number;
+            /** Differential Pressure Kpa */
+            differential_pressure_kpa: number;
+            /** Net Head M */
+            net_head_m: number;
+            /** Design Margin Head Pct */
+            design_margin_head_pct: number;
+            /** Design Head M */
+            design_head_m: number;
         } & {
             [key: string]: unknown;
         };
@@ -29441,7 +29565,7 @@ export interface components {
             /** Flow M3 S */
             flow_m3_s: number;
             /** Head M */
-            head_m: number;
+            head_m?: number | null;
             /** Fluid Density Kg M3 */
             fluid_density_kg_m3: number;
             /** Fluid Viscosity Pa S */
@@ -29453,6 +29577,7 @@ export interface components {
             system_pressure_pa: number;
             suction_pipe_chain: components["schemas"]["PipeChainRef"];
             discharge_pipe_chain?: components["schemas"]["PipeChainRef"] | null;
+            system_input?: components["schemas"]["PumpSystemInputRequest"] | null;
             /**
              * Speed Rpm
              * @default 2950

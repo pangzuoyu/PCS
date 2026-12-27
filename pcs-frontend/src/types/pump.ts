@@ -66,15 +66,17 @@ export interface PumpSuction {
   strainer_dp_kpa?: number;
 }
 
-/** 泵排出口条件：排出容器压力 + 静扬程 + 管径 + 管道/管件压降输入。 */
+/** 泵排出口条件：容器压力/液位/长度/管件/设备压降；DN 与净扬程由计算得出。 */
 export interface PumpDischarge {
   vessel_pressure_mpa: number;
-  static_head_m: number;
-  pipe_dn: number;
+  /** @deprecated 计算得出；兼容旧输入保留可选 */
+  static_head_m?: number;
+  /** 计算得出（管径选型）；兼容旧数据保留可选 */
+  pipe_dn?: number;
   fittings_json: Record<string, number>;
   /** 可选：从管道计算模块（管道一览）选取的管道号。 */
   pipe_no?: string;
-  /** 排出液位标高（m）；提供时优先于 static_head_m 参与静扬程计算。 */
+  /** 排出液位标高（m，相对基准）；据此计算静扬程。 */
   liquid_level_elevation_m?: number;
   pipe_length_m?: number;
   fittings_equivalent_length_m?: number;
@@ -135,6 +137,32 @@ export interface PumpBackendResult {
   overall_check_result_reason?: string | null;
   suction_chain?: PumpChainLite;
   discharge_chain?: PumpChainLite;
+  system?: PumpSystemBackendResult;
+}
+
+/** 后端排出口系统计算结果（管径/阀压降/净扬程）。 */
+export interface PumpSystemBackendResult {
+  discharge_dn?: number;
+  discharge_inner_diameter_mm?: number;
+  discharge_required_diameter_mm?: number;
+  discharge_velocity_m_s?: number;
+  target_velocity_m_s?: number;
+  suction_static_head_m?: number;
+  discharge_static_head_m?: number;
+  suction_line_dp_kpa?: number;
+  suction_pressure_kpa?: number;
+  discharge_line_dp_kpa?: number;
+  discharge_equipment_dp_kpa?: number;
+  discharge_flow_element_dp_kpa?: number;
+  discharge_non_valve_dp_kpa?: number;
+  control_valve_pressure_share?: number;
+  control_valve_dp_kpa?: number;
+  control_valve_kv?: number;
+  discharge_pressure_kpa?: number;
+  differential_pressure_kpa?: number;
+  net_head_m?: number;
+  design_margin_head_pct?: number;
+  design_head_m?: number;
 }
 
 export interface PumpChainLite {
@@ -177,7 +205,8 @@ export interface PumpInput {
   discharge: PumpDischarge;
   flow: PumpFlow;
   efficiency: PumpEfficiency;
-  control_valve_dp_kpa: number;
+  /** @deprecated 调节阀压降由后端按系统动态压降派生，不再作为输入 */
+  control_valve_dp_kpa?: number;
   curve?: PumpCurveInput;
 }
 
@@ -206,6 +235,11 @@ export interface PumpResult {
   discharge_head_m: number;
   differential_pressure_kpa: number;
   differential_head_m: number;
+  /** 净扬程（压差扬程，计算得出） */
+  net_head_m?: number;
+  /** 排出口管径 DN（后端管径选型计算得出） */
+  discharge_dn?: number;
+  control_valve_dp_kpa?: number;
   hydraulic_power_kw: number;
   estimated_power_kw: number;
   /** 后端 calc-chain 原始结果（有则为真实后端计算） */

@@ -28,15 +28,18 @@ describe('PumpComputePage — 渲染 (P45-3-7)', () => {
     expect(screen.getByTestId('pump-suction-dn')).toBeTruthy();
   });
 
-  it('切到「排出口」Tab：显示容器压力 + 静扬程 + 管径', () => {
+  it('切到「排出口」Tab：静扬程与管径为自动计算只读字段', () => {
     render(<PumpComputePage streams={streams} />);
     fireEvent.click(screen.getByTestId('pump-tab-discharge'));
     expect(screen.getByTestId('pump-discharge-p')).toBeTruthy();
-    expect(screen.getByTestId('pump-discharge-head')).toBeTruthy();
-    expect(screen.getByTestId('pump-discharge-dn')).toBeTruthy();
+    const head = screen.getByTestId('pump-discharge-head') as HTMLInputElement;
+    const dn = screen.getByTestId('pump-discharge-dn') as HTMLInputElement;
+    expect(head.disabled).toBe(true);
+    expect(dn.disabled).toBe(true);
+    expect(Number(head.value)).toBeCloseTo(15, 2);
   });
 
-  it('切到「流量 / 效率」Tab：显示 3 流量 + 2 效率 + 控制阀压降', () => {
+  it('切到「流量 / 效率」Tab：调节阀压降为自动分配只读字段', () => {
     render(<PumpComputePage streams={streams} />);
     fireEvent.click(screen.getByTestId('pump-tab-flow'));
     expect(screen.getByTestId('pump-flow-normal')).toBeTruthy();
@@ -44,7 +47,8 @@ describe('PumpComputePage — 渲染 (P45-3-7)', () => {
     expect(screen.getByTestId('pump-flow-design')).toBeTruthy();
     expect(screen.getByTestId('pump-eff-pump')).toBeTruthy();
     expect(screen.getByTestId('pump-eff-motor')).toBeTruthy();
-    expect(screen.getByTestId('pump-cv-dp')).toBeTruthy();
+    const cv = screen.getByTestId('pump-cv-dp') as HTMLInputElement;
+    expect(cv.disabled).toBe(true);
     expect(screen.getByTestId('pump-flow-margin')).toBeTruthy();
   });
 
@@ -102,7 +106,7 @@ describe('PumpComputePage — 渲染 (P45-3-7)', () => {
     fireEvent.click(screen.getByTestId('pump-tab-discharge'));
     const el = screen.getByTestId('pump-discharge-fittings-length') as HTMLInputElement;
     expect(el.disabled).toBe(true);
-    expect(Number(el.value)).toBeCloseTo(21.4, 2);
+    expect(Number(el.value)).toBeCloseTo(33.44, 2);
   });
 
   it('泵曲线 Tab：显示额定流量/扬程/效率/NPSHr/关死点扬程', () => {
@@ -173,11 +177,13 @@ describe('PumpComputePage — 默认值 (P45-3-7)', () => {
     expect(pInput).toBeTruthy();
   });
 
-  it('排出口默认值：容器压力 1.0 MPa / 静扬程 15 m / DN80', () => {
+  it('排出口默认值：容器压力 1.0 MPa / 排出液位标高 15.6 m（静扬程自动 15 m）', () => {
     render(<PumpComputePage streams={streams} />);
     fireEvent.click(screen.getByTestId('pump-tab-discharge'));
     const pInput = screen.getByTestId('pump-discharge-p');
     expect(pInput).toBeTruthy();
+    const level = screen.getByTestId('pump-discharge-level') as HTMLInputElement;
+    expect(Number(level.value)).toBeCloseTo(15.6, 2);
   });
 
   it('流量默认值：normal 100 / min 50 / design 120', () => {
@@ -195,10 +201,11 @@ describe('PumpComputePage — 默认值 (P45-3-7)', () => {
     expect(screen.getByTestId('pump-eff-motor')).toBeTruthy();
   });
 
-  it('控制阀压降默认 = 30 kPa', () => {
+  it('调节阀压降无输入默认值，计算后由后端分配', () => {
     render(<PumpComputePage streams={streams} />);
     fireEvent.click(screen.getByTestId('pump-tab-flow'));
-    const cv = screen.getByTestId('pump-cv-dp');
-    expect(cv).toBeTruthy();
+    const cv = screen.getByTestId('pump-cv-dp') as HTMLInputElement;
+    expect(cv.disabled).toBe(true);
+    expect(cv.value).toBe('');
   });
 });

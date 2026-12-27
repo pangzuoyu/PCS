@@ -42,6 +42,7 @@ from app.services.pump.pump_service import (
 
 if TYPE_CHECKING:
     from app.services.pipe.pipe_chain_service import PipeChainInput, PipeChainResult
+    from app.services.pump.pump_system_service import PumpSystemResult
 
 Confidence = Literal["HIGH", "MEDIUM", "LOW"]
 CheckResult = Literal["PASS", "WARNING", "FAIL"]
@@ -138,6 +139,7 @@ class PumpChainResult:
     overall_check_result_reason: str | None
     suction_chain: PipeChainResult | None = None
     discharge_chain: PipeChainResult | None = None
+    system: PumpSystemResult | None = None
 
 
 # ---------------------------------------------------------------------------

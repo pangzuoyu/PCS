@@ -86,6 +86,23 @@ describe('PumpComputePage — 后端计算链路', () => {
             friction_factor: 0.02,
             total_K: 5.35,
           },
+          system: {
+            discharge_dn: 125,
+            discharge_inner_diameter_mm: 128.2,
+            discharge_velocity_m_s: 2.58,
+            suction_line_dp_kpa: 1.0,
+            discharge_line_dp_kpa: 26.8,
+            discharge_equipment_dp_kpa: 0,
+            discharge_flow_element_dp_kpa: 0,
+            discharge_non_valve_dp_kpa: 26.8,
+            control_valve_dp_kpa: 13.4,
+            control_valve_kv: 11.8,
+            discharge_pressure_kpa: 1178.7,
+            suction_pressure_kpa: 120.6,
+            differential_pressure_kpa: 1058.1,
+            net_head_m: 112.88,
+            design_head_m: 124.17,
+          },
         },
       },
     });
@@ -116,6 +133,14 @@ describe('PumpComputePage — 后端计算链路', () => {
     expect(body.project_id).toBe('proj-1');
     expect(body.workspace_id).toBe('ws-1');
     expect(body.source_stream_id).toBe('s-1');
+    expect(body.head_m).toBeUndefined();
+    const systemInput = body.system_input as Record<string, unknown>;
+    expect(systemInput.discharge_pipe_length_m).toBe(20);
+    expect(systemInput.discharge_liquid_level_m).toBeCloseTo(15.6, 2);
+    expect(systemInput.discharge_equipment_items_dp_kpa).not.toHaveProperty(
+      'control_valve',
+    );
+    expect(systemInput.target_velocity_m_s).toBe(3.0);
 
     const suction = body.suction_pipe_chain as {
       segments: Array<{ fittings: Array<{ type: string; quantity: number }> }>;
@@ -148,8 +173,29 @@ describe('PumpComputePage — 后端计算链路', () => {
     await waitFor(() => {
       expect(screen.getByTestId('pump-result-npsh').textContent).toContain('5.5');
     });
+    expect(screen.getByTestId('pump-result-head').textContent).toContain('124.17');
+    fireEvent.click(screen.getByTestId('pump-tab-discharge'));
+    expect(
+      (screen.getByTestId('pump-discharge-dn') as HTMLInputElement).value,
+    ).toBe('125');
+    fireEvent.click(screen.getByTestId('pump-tab-flow'));
+    expect(
+      Number((screen.getByTestId('pump-cv-dp') as HTMLInputElement).value),
+    ).toBeCloseTo(13.4, 1);
     expect(screen.getByTestId('pump-result-npsh-required').textContent).toContain('2.5');
     expect(screen.getByTestId('pump-result-check').textContent).toContain('PASS');
+
+    // 结果区按样本计算书格式展示：当量长度 / 压降 / 计算链
+    expect(screen.getByTestId('pump-result-details').textContent).toContain('泵计算书');
+    expect(
+      screen.getByTestId('pump-calc-equivalent-length').textContent,
+    ).toContain('DN125');
+    expect(screen.getByTestId('pump-calc-pressure-drop').textContent).toContain(
+      '13.40',
+    );
+    expect(screen.getByTestId('pump-calc-chain').textContent).toContain(
+      '1058.10',
+    );
   });
 
   it('保存与提交校审：调用 /pump/results 后提交通用记录审批', async () => {

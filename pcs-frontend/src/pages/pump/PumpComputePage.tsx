@@ -61,6 +61,7 @@ import {
   fittingEquivalentLengthM,
   fittingsKSum,
   toApiFittings,
+  type FittingKind,
   type FittingRow,
 } from '../../utils/fittings';
 
@@ -142,8 +143,7 @@ const DEFAULT_INPUT: Partial<PumpInput> = {
   },
   discharge: {
     vessel_pressure_mpa: 1.0,
-    static_head_m: 15.0,
-    pipe_dn: 80,
+    liquid_level_elevation_m: 15.6,
     pipe_length_m: 20,
     equipment_dp_kpa: 0,
     flow_element_dp_kpa: 0,
@@ -154,7 +154,6 @@ const DEFAULT_INPUT: Partial<PumpInput> = {
   },
   flow: { normal: 100, min: 50, design: 120 },
   efficiency: { pump: 0.7, motor: 0.95 },
-  control_valve_dp_kpa: 30,
   curve: { ...DEFAULT_CURVE },
 };
 
@@ -162,6 +161,50 @@ const G_ACCEL = 9.81;
 const ATM_MPA = 0.101325;
 const VALID_PUMP_TYPES = ['CENTRIFUGAL', 'MIXED_FLOW', 'AXIAL'] as const;
 const VALID_API610 = ['OH2', 'OH3', 'BB1', 'BB3', 'VS1'] as const;
+
+interface EqRow {
+  key: string;
+  item: string;
+  suction: string;
+  discharge: string;
+}
+
+const EQ_CATEGORIES: { key: string; label: string; types: FittingKind[] }[] = [
+  { key: 'bends', label: '弯头', types: ['elbow_90', 'elbow_45'] },
+  { key: 'valves', label: '阀门', types: ['valve_gate', 'valve_ball', 'valve_globe', 'valve_butterfly'] },
+  { key: 'tee', label: '三通', types: ['tee_branch', 'tee_through'] },
+  { key: 'reducer', label: '异径管', types: ['reducer', 'expander'] },
+  { key: 'check', label: '止回阀', types: ['valve_check'] },
+  { key: 'strainer', label: '过滤器', types: ['strainer'] },
+  { key: 'other', label: '入口/出口', types: ['entrance', 'exit'] },
+];
+
+function fmtNum(v: number | null | undefined, digits = 2): string {
+  return v == null || !Number.isFinite(v) ? '—' : v.toFixed(digits);
+}
+
+function eqFittingText(
+  rows: FittingRow[] | undefined,
+  types: FittingKind[],
+  dnMm: number,
+): string {
+  const matched = (rows ?? []).filter((r) => types.includes(r.type) && r.quantity > 0);
+  const qty = matched.reduce((sum, r) => sum + Math.max(0, r.quantity), 0);
+  if (qty <= 0) return '—';
+  const leq = fittingEquivalentLengthM(matched, dnMm / 1000, 0.02);
+  return `${qty} 个 / ${leq.toFixed(2)} m`;
+}
+
+function eqSideTotal(
+  rows: FittingRow[] | undefined,
+  lengthM: number,
+  dnMm: number,
+  backendEq?: number,
+): string {
+  const leq =
+    backendEq ?? fittingEquivalentLengthM(rows, dnMm / 1000, 0.02);
+  return (Math.max(0, lengthM) + Math.max(0, leq)).toFixed(2) + ' m';
+}
 
 function calcPipeDpKpa(
   flowM3H: number,
@@ -227,6 +270,7 @@ interface LocalEstimate {
   dischargeLineDp: number;
   dischargeEquipmentDp: number;
   flowElementDp: number;
+  controlValveDp: number;
   suctionPressureKpa: number;
   suctionHead: number;
   npshAvailable: number;
@@ -264,18 +308,22 @@ function estimateLocal(input: PumpInput, suctionEq: number, dischargeEq: number)
   const strainerDp = input.suction.strainer_dp_kpa ?? 0;
   const dischargeLineDp = calcPipeDpKpa(
     designFlow,
-    input.discharge.pipe_dn,
+    input.discharge.pipe_dn ?? 125,
     input.discharge.pipe_length_m ?? 0,
     dischargeEq,
     rho,
     mu,
   );
-  const itemsDp = Object.values(input.discharge.equipment_dp_items ?? {}).reduce(
-    (sum, v) => sum + (Number.isFinite(v) ? v : 0),
+  // 调节阀压降不是输入值：按出口系统动态压降的阀权度 ≈ 1/3 派生
+  // （ΔPv = S/(1-S) · ΔP_other；S=1/3 时 0.5 × 其他动态压降）。
+  const itemsDp = Object.entries(input.discharge.equipment_dp_items ?? {}).reduce(
+    (sum, [key, v]) =>
+      key === 'control_valve' ? sum : sum + (Number.isFinite(v) ? v : 0),
     0,
   );
   const dischargeEquipmentDp = (input.discharge.equipment_dp_kpa ?? 0) + itemsDp;
   const flowElementDp = input.discharge.flow_element_dp_kpa ?? 0;
+  const controlValveDp = (dischargeLineDp + dischargeEquipmentDp + flowElementDp) * 0.5;
 
   const centre = specs.centre_line_elevation_m;
   const suctionStaticHead = input.suction.liquid_level_m - centre;
@@ -293,7 +341,7 @@ function estimateLocal(input: PumpInput, suctionEq: number, dischargeEq: number)
 
   const dischargeLevel =
     input.discharge.liquid_level_elevation_m ??
-    centre + input.discharge.static_head_m;
+    centre + (input.discharge.static_head_m ?? 0);
   const dischargeStaticHead = dischargeLevel - centre;
   const dischargePressureKpa =
     input.discharge.vessel_pressure_mpa * 1000 +
@@ -301,7 +349,7 @@ function estimateLocal(input: PumpInput, suctionEq: number, dischargeEq: number)
     dischargeLineDp +
     dischargeEquipmentDp +
     flowElementDp +
-    input.control_valve_dp_kpa;
+    controlValveDp;
   const dischargeHead = (dischargePressureKpa * 1000) / (rho * G_ACCEL);
 
   const diffKpa = dischargePressureKpa - suctionPressureKpa;
@@ -327,6 +375,7 @@ function estimateLocal(input: PumpInput, suctionEq: number, dischargeEq: number)
     dischargeLineDp,
     dischargeEquipmentDp,
     flowElementDp,
+    controlValveDp,
     suctionPressureKpa,
     suctionHead,
     npshAvailable,
@@ -360,7 +409,7 @@ function localResult(
     { segment: '出口管道/管件', dp_kpa: est.dischargeLineDp },
     { segment: '出口设备', dp_kpa: est.dischargeEquipmentDp },
     { segment: '流量元件', dp_kpa: est.flowElementDp },
-    { segment: '控制阀', dp_kpa: input.control_valve_dp_kpa },
+    { segment: '控制阀（自动分配）', dp_kpa: est.controlValveDp },
   ];
   return {
     head_m: Math.round(est.designHead * 100) / 100,
@@ -369,8 +418,8 @@ function localResult(
     design_pressure_mpa:
       (Math.max(est.dischargePressureKpa, est.suctionPressureKpa) / 1000) * 1.1,
     control_valve_kv:
-      input.control_valve_dp_kpa > 0
-        ? Math.round((est.designFlow / Math.sqrt(input.control_valve_dp_kpa)) * 10) / 10
+      est.controlValveDp > 0
+        ? Math.round((est.designFlow / Math.sqrt(est.controlValveDp)) * 10) / 10
         : 0,
     equivalent_length_m: totalLength,
     dp_breakdown,
@@ -384,6 +433,9 @@ function localResult(
     discharge_head_m: est.dischargeHead,
     differential_pressure_kpa: est.diffKpa,
     differential_head_m: est.diffHead,
+    net_head_m: est.diffHead,
+    discharge_dn: input.discharge.pipe_dn ?? 125,
+    control_valve_dp_kpa: est.controlValveDp,
     hydraulic_power_kw: est.hydraulicPower,
     estimated_power_kw: est.estimatedPower,
     suction_equivalent_length_m: est.suctionEq,
@@ -578,7 +630,7 @@ export function PumpComputePage({
   );
   const dischargeEq = fittingEquivalentLengthM(
     input.discharge?.fittings,
-    (input.discharge?.pipe_dn ?? 80) / 1000,
+    (input.discharge?.pipe_dn ?? 125) / 1000,
   );
 
   const selectStream = (streamId: string) => {
@@ -625,10 +677,8 @@ export function PumpComputePage({
         ...(row ? { pipe_dn: parsePipeDn(row.size, input.suction?.pipe_dn ?? 100) } : {}),
       });
     } else {
-      patchDischarge({
-        pipe_no: pipeNo,
-        ...(row ? { pipe_dn: parsePipeDn(row.size, input.discharge?.pipe_dn ?? 80) } : {}),
-      });
+      // 排出口管径 DN 由后端按流速选型计算，不从管道一览反填为输入
+      patchDischarge({ pipe_no: pipeNo });
     }
   };
 
@@ -638,7 +688,7 @@ export function PumpComputePage({
     finalInput: PumpInput,
   ) => {
     const pipe = side === 'suction' ? finalInput.suction : finalInput.discharge;
-    const dnM = Math.max(0.001, (pipe.pipe_dn || (side === 'suction' ? 100 : 80)) / 1000);
+    const dnM = Math.max(0.001, (pipe.pipe_dn || (side === 'suction' ? 100 : 125)) / 1000);
     const tempK = (est.g.fluid_temperature_c ?? 25) + 273.15;
     const inletPressurePa =
       (pipe.vessel_pressure_mpa + ATM_MPA + (est.rho * G_ACCEL * (side === 'suction' ? est.suctionStaticHead : est.dischargeStaticHead)) / 1e6) *
@@ -701,7 +751,6 @@ export function PumpComputePage({
       source_stream_id: finalInput.stream_id,
       tag_number: responseTag,
       flow_m3_s: est.designFlow / 3600,
-      head_m: est.designHead,
       fluid_density_kg_m3: est.rho,
       fluid_viscosity_pa_s: Math.max(1e-6, est.mu * 1e-3),
       pump_curve: {
@@ -728,6 +777,33 @@ export function PumpComputePage({
         finalInput.efficiency.pump > 0 && finalInput.efficiency.pump <= 1
           ? finalInput.efficiency.pump
           : undefined,
+      system_input: {
+        suction_vessel_pressure_mpa: finalInput.suction.vessel_pressure_mpa,
+        discharge_vessel_pressure_mpa: finalInput.discharge.vessel_pressure_mpa,
+        suction_liquid_level_m: finalInput.suction.liquid_level_m,
+        discharge_liquid_level_m:
+          finalInput.discharge.liquid_level_elevation_m ??
+          est.specs.centre_line_elevation_m + (finalInput.discharge.static_head_m ?? 0),
+        pump_centre_elevation_m: est.specs.centre_line_elevation_m,
+        suction_pipe_dn_mm: finalInput.suction.pipe_dn,
+        suction_pipe_length_m: finalInput.suction.pipe_length_m ?? 0,
+        suction_fittings: toApiFittings(finalInput.suction.fittings),
+        suction_roughness_mm: finalInput.suction.roughness_mm ?? 0.046,
+        suction_equipment_dp_kpa: finalInput.suction.equipment_dp_kpa ?? 0,
+        suction_strainer_dp_kpa: finalInput.suction.strainer_dp_kpa ?? 0,
+        discharge_pipe_length_m: finalInput.discharge.pipe_length_m ?? 0,
+        discharge_fittings: toApiFittings(finalInput.discharge.fittings),
+        discharge_roughness_mm: finalInput.discharge.roughness_mm ?? 0.046,
+        discharge_equipment_dp_kpa: finalInput.discharge.equipment_dp_kpa ?? 0,
+        discharge_flow_element_dp_kpa: finalInput.discharge.flow_element_dp_kpa ?? 0,
+        discharge_equipment_items_dp_kpa: Object.fromEntries(
+          Object.entries(finalInput.discharge.equipment_dp_items ?? {}).filter(
+            ([key]) => key !== 'control_valve',
+          ),
+        ),
+        design_margin_head_pct: est.specs.design_margin_head_pct ?? 0,
+        target_velocity_m_s: 3.0,
+      },
     };
   };
 
@@ -793,17 +869,48 @@ export function PumpComputePage({
       const op = r.operating_point;
       const sc = r.suction_chain;
       const dc = r.discharge_chain;
+      const sys = r.system;
+      const dischargeDnMm =
+        sys?.discharge_inner_diameter_mm ?? finalInput.discharge.pipe_dn ?? 125;
       const suctionEqRes = eqLengthFromChain(sc, finalInput.suction.pipe_dn, suctionEq);
-      const dischargeEqRes = eqLengthFromChain(dc, finalInput.discharge.pipe_dn, dischargeEq);
-      const suctionDp = sc?.total_dp_pa != null ? sc.total_dp_pa / 1000 : est.suctionLineDp;
-      const dischargeDp = dc?.total_dp_pa != null ? dc.total_dp_pa / 1000 : est.dischargeLineDp;
+      const dischargeEqRes = eqLengthFromChain(dc, dischargeDnMm, dischargeEq);
+      const suctionDp =
+        sys?.suction_line_dp_kpa ??
+        (sc?.total_dp_pa != null ? sc.total_dp_pa / 1000 : est.suctionLineDp);
+      const dischargeDp =
+        sys?.discharge_line_dp_kpa ??
+        (dc?.total_dp_pa != null ? dc.total_dp_pa / 1000 : est.dischargeLineDp);
+      const valveDp = sys?.control_valve_dp_kpa ?? est.controlValveDp;
+      const designHead = sys?.design_head_m ?? est.designHead;
+      const netHead = sys?.net_head_m ?? est.diffHead;
       const curvePoints = curvePointsFor(finalInput.curve, est.designFlow);
       const selectedShaft = selection?.estimated_power_kw ?? est.shaftPower;
       const motorEff = Math.min(1, Math.max(0.01, finalInput.efficiency.motor || 0.95));
       const motorPower = selectedShaft / motorEff;
+      const hydraulicPower =
+        sys?.differential_pressure_kpa != null
+          ? (sys.differential_pressure_kpa * est.designFlow) / 3600
+          : est.hydraulicPower;
       const out: PumpResult = {
         ...localResult(finalInput, est),
-        head_m: Math.round(est.designHead * 100) / 100,
+        head_m: Math.round(designHead * 100) / 100,
+        net_head_m: netHead,
+        differential_head_m: netHead,
+        differential_pressure_kpa: sys?.differential_pressure_kpa ?? est.diffKpa,
+        suction_pressure_mpa:
+          sys?.suction_pressure_kpa != null
+            ? sys.suction_pressure_kpa / 1000
+            : est.suctionPressureKpa / 1000,
+        discharge_pressure_mpa:
+          sys?.discharge_pressure_kpa != null
+            ? sys.discharge_pressure_kpa / 1000
+            : est.dischargePressureKpa / 1000,
+        discharge_dn: sys?.discharge_dn ?? finalInput.discharge.pipe_dn,
+        control_valve_dp_kpa: valveDp,
+        control_valve_kv:
+          sys?.control_valve_kv ??
+          (valveDp > 0 ? Math.round((est.designFlow / Math.sqrt(valveDp)) * 10) / 10 : 0),
+        hydraulic_power_kw: hydraulicPower,
         npsh_m: Math.round((npsha?.npsha_m ?? est.npshAvailable) * 100) / 100,
         power_kw: Math.round(motorPower * 100) / 100,
         npsh_available_m: npsha?.npsha_m ?? est.npshAvailable,
@@ -822,7 +929,7 @@ export function PumpComputePage({
         suction_dp_kpa: suctionDp,
         discharge_dp_kpa: dischargeDp,
         suction_velocity_m_s: sc?.velocity_m_s,
-        discharge_velocity_m_s: dc?.velocity_m_s,
+        discharge_velocity_m_s: sys?.discharge_velocity_m_s ?? dc?.velocity_m_s,
         suction_reynolds: sc?.reynolds,
         discharge_reynolds: dc?.reynolds,
         suction_friction_factor: sc?.friction_factor,
@@ -832,9 +939,15 @@ export function PumpComputePage({
           { segment: '入口设备', dp_kpa: est.suctionEquipmentDp },
           { segment: '入口过滤器', dp_kpa: est.strainerDp },
           { segment: '出口管道/管件', dp_kpa: dischargeDp },
-          { segment: '出口设备', dp_kpa: est.dischargeEquipmentDp },
-          { segment: '流量元件', dp_kpa: est.flowElementDp },
-          { segment: '控制阀', dp_kpa: finalInput.control_valve_dp_kpa },
+          {
+            segment: '出口设备',
+            dp_kpa: sys?.discharge_equipment_dp_kpa ?? est.dischargeEquipmentDp,
+          },
+          {
+            segment: '流量元件',
+            dp_kpa: sys?.discharge_flow_element_dp_kpa ?? est.flowElementDp,
+          },
+          { segment: '控制阀（自动分配）', dp_kpa: valveDp },
         ],
         backend: r,
         overall_check_result: r.overall_check_result,
@@ -962,6 +1075,113 @@ export function PumpComputePage({
   const checkColor = (v: string | undefined) =>
     v === 'PASS' ? 'green' : v === 'FAIL' ? 'red' : 'orange';
 
+  // 样本格式（Pump Calculation 计算书）所需的展示数据
+  const gDisplay = input.general ?? DEFAULT_GENERAL;
+  const specsDisplay = input.specs ?? DEFAULT_SPECS;
+  const flowDisplay = input.flow ?? DEFAULT_FLOW_FALLBACK;
+  const rhoDisplay = gDisplay.density_kg_m3 > 0 ? gDisplay.density_kg_m3 : 1000;
+  const suctionDnMm = input.suction?.pipe_dn ?? 100;
+  const dischargeInnerDnMm =
+    backend?.system?.discharge_inner_diameter_mm ??
+    input.discharge?.pipe_dn ??
+    125;
+  const suctionLengthM = Math.max(0, input.suction?.pipe_length_m ?? 0);
+  const dischargeLengthM = Math.max(0, input.discharge?.pipe_length_m ?? 0);
+  const suctionStaticHeadM =
+    (input.suction?.liquid_level_m ?? specsDisplay.centre_line_elevation_m) -
+    specsDisplay.centre_line_elevation_m;
+  const dischargeStaticHeadM =
+    backend?.system?.discharge_static_head_m ??
+    (input.discharge?.liquid_level_elevation_m ??
+      specsDisplay.centre_line_elevation_m +
+        (input.discharge?.static_head_m ?? 0)) -
+      specsDisplay.centre_line_elevation_m;
+  const suctionEquipDpKpa =
+    (input.suction?.equipment_dp_kpa ?? 0) +
+    (input.suction?.strainer_dp_kpa ?? 0);
+  const suctionLineDpKpa = result?.suction_dp_kpa ?? 0;
+  const suctionTotalDpKpa = suctionLineDpKpa + suctionEquipDpKpa;
+  const suctionTotalDpM =
+    (suctionTotalDpKpa * 1000) / (rhoDisplay * G_ACCEL);
+  const suctionMinHeadM = suctionStaticHeadM - suctionTotalDpM;
+  const dischargeItemsDpKpa = Object.entries(
+    input.discharge?.equipment_dp_items ?? {},
+  ).reduce(
+    (sum, [key, v]) =>
+      key === 'control_valve' ? sum : sum + (Number.isFinite(v) ? v : 0),
+    0,
+  );
+  const dischargeEquipDpKpa =
+    (input.discharge?.equipment_dp_kpa ?? 0) +
+    dischargeItemsDpKpa +
+    (input.discharge?.flow_element_dp_kpa ?? 0);
+  const dischargeLineDpKpa = result?.discharge_dp_kpa ?? 0;
+  const valveDpKpa = result?.control_valve_dp_kpa ?? 0;
+  const dischargeTotalDpKpa =
+    dischargeLineDpKpa + dischargeEquipDpKpa + valveDpKpa;
+  const dischargeTotalDpM =
+    (dischargeTotalDpKpa * 1000) / (rhoDisplay * G_ACCEL);
+  const netHeadM = result?.net_head_m ?? result?.differential_head_m ?? 0;
+  const vapourPressureMpa = (gDisplay.vapour_pressure_kpa ?? 0) / 1000;
+  const npshMarginM =
+    (result?.npsh_available_m ?? 0) - (result?.npsh_required_m ?? 0);
+  const pumpEffPct = (input.efficiency?.pump ?? 0.7) * 100;
+  const motorEffPct = (input.efficiency?.motor ?? 0.95) * 100;
+  const eqRows: EqRow[] = [
+    {
+      key: 'dn',
+      item: '管径 DN',
+      suction: `DN${fmtNum(suctionDnMm, 0)}`,
+      discharge:
+        result?.discharge_dn != null
+          ? `DN${result.discharge_dn}（内径 ${fmtNum(dischargeInnerDnMm, 1)} mm）`
+          : '计算后生成',
+    },
+    {
+      key: 'service',
+      item: '管线号',
+      suction: input.suction?.pipe_no || '—',
+      discharge: input.discharge?.pipe_no || '—',
+    },
+    {
+      key: 'tube',
+      item: '直管',
+      suction: `${suctionLengthM.toFixed(1)} m`,
+      discharge: `${dischargeLengthM.toFixed(1)} m`,
+    },
+    ...EQ_CATEGORIES.map((cat) => ({
+      key: cat.key,
+      item: cat.label,
+      suction: eqFittingText(input.suction?.fittings, cat.types, suctionDnMm),
+      discharge: eqFittingText(
+        input.discharge?.fittings,
+        cat.types,
+        dischargeInnerDnMm,
+      ),
+    })),
+    {
+      key: 'total',
+      item: '合计',
+      suction: eqSideTotal(
+        input.suction?.fittings,
+        suctionLengthM,
+        suctionDnMm,
+        result?.suction_equivalent_length_m,
+      ),
+      discharge: eqSideTotal(
+        input.discharge?.fittings,
+        dischargeLengthM,
+        dischargeInnerDnMm,
+        result?.discharge_equivalent_length_m,
+      ),
+    },
+  ];
+  const eqColumns: StrictColumns<EqRow> = [
+    { title: '项目', dataIndex: 'item', width: 86 },
+    { title: '吸入', dataIndex: 'suction' },
+    { title: '排出', dataIndex: 'discharge' },
+  ];
+
   return (
     <div data-testid="pump-compute-page">
       <PageHeader
@@ -1018,7 +1238,7 @@ export function PumpComputePage({
       />
 
       <Row gutter={16}>
-        <Col span={10}>
+        <Col span={9}>
           <Card title="输入条件" size="small">
             <Tabs
               data-testid="pump-input-tabs"
@@ -1170,19 +1390,31 @@ export function PumpComputePage({
                         step={0.5}
                         onChange={(v) => patchDischarge({ liquid_level_elevation_m: v })}
                       />
-                      <NumField
-                        label="静扬程 (m)"
-                        testId="pump-discharge-head"
-                        value={input.discharge?.static_head_m}
-                        step={0.5}
-                        onChange={(v) => patchDischarge({ static_head_m: v })}
-                      />
-                      <NumField
-                        label="管径 DN"
-                        testId="pump-discharge-dn"
-                        value={input.discharge?.pipe_dn}
-                        onChange={(v) => patchDischarge({ pipe_dn: v })}
-                      />
+                      <Form.Item label="静扬程 (m，按排出液位与泵中心线自动计算)">
+                        <InputNumber
+                          data-testid="pump-discharge-head"
+                          value={
+                            (input.discharge?.liquid_level_elevation_m ??
+                              (input.specs?.centre_line_elevation_m ??
+                                DEFAULT_SPECS.centre_line_elevation_m)) -
+                            (input.specs?.centre_line_elevation_m ??
+                              DEFAULT_SPECS.centre_line_elevation_m)
+                          }
+                          disabled
+                          className="value-calculated"
+                          style={{ width: '100%' }}
+                        />
+                      </Form.Item>
+                      <Form.Item label="管径 DN（按设计流量与目标流速自动计算）">
+                        <InputNumber
+                          data-testid="pump-discharge-dn"
+                          value={result?.discharge_dn}
+                          placeholder="计算后生成"
+                          disabled
+                          className="value-calculated"
+                          style={{ width: '100%' }}
+                        />
+                      </Form.Item>
                       <NumField
                         label="出口管道长度 (m)"
                         testId="pump-discharge-pipe-length"
@@ -1246,7 +1478,6 @@ export function PumpComputePage({
                             ['filter', '过滤设备'],
                             ['orifice', '孔板'],
                             ['flow_meter', '流量计'],
-                            ['control_valve', '调节阀'],
                           ].map(([key, label]) => (
                             <Space key={key}>
                               <Typography.Text style={{ width: 90, display: 'inline-block' }}>
@@ -1345,12 +1576,16 @@ export function PumpComputePage({
                         step={0.05}
                         onChange={(v) => patchEfficiency({ motor: v })}
                       />
-                      <NumField
-                        label="控制阀压降 (kPa)"
-                        testId="pump-cv-dp"
-                        value={input.control_valve_dp_kpa}
-                        onChange={(v) => setInput((s) => ({ ...s, control_valve_dp_kpa: v }))}
-                      />
+                      <Form.Item label="调节阀压降 (kPa，按出口动态压降自动分配)">
+                        <InputNumber
+                          data-testid="pump-cv-dp"
+                          value={result?.control_valve_dp_kpa}
+                          placeholder="计算后生成"
+                          disabled
+                          className="value-calculated"
+                          style={{ width: '100%' }}
+                        />
+                      </Form.Item>
                     </Form>
                   ),
                 },
@@ -1625,7 +1860,7 @@ export function PumpComputePage({
           </Card>
         </Col>
 
-        <Col span={14}>
+        <Col span={15}>
           <Card title="结果" size="small" className="calc-result" data-testid="pump-result-card">
             {error && (
               <Alert
@@ -1710,103 +1945,210 @@ export function PumpComputePage({
                   </Space>
                 )}
 
-                <Descriptions size="small" column={2} data-testid="pump-result-details">
-                  <Descriptions.Item label="入口压力 (MPa)">
-                    {result.suction_pressure_mpa.toFixed(3)}
+                <Descriptions
+                  size="small"
+                  column={4}
+                  data-testid="pump-result-details"
+                  title="泵计算书（按样本格式）"
+                >
+                  <Descriptions.Item label="SERVICE">
+                    {gDisplay.service || '—'}
                   </Descriptions.Item>
-                  <Descriptions.Item label="入口扬程 (m)">
-                    {result.suction_head_m.toFixed(2)}
+                  <Descriptions.Item label="ITEM / TAG">
+                    {gDisplay.equipment_number || '—'}
                   </Descriptions.Item>
-                  <Descriptions.Item label="NPSH 设计裕量 (m)">
-                    {result.npsh_design_margin_m.toFixed(2)}
+                  <Descriptions.Item label="FLUID">
+                    {gDisplay.fluid_pumped || '—'}
                   </Descriptions.Item>
-                  <Descriptions.Item label="出口压力 (MPa)">
-                    {result.discharge_pressure_mpa.toFixed(3)}
+                  <Descriptions.Item label="操作温度 (℃)">
+                    {fmtNum(gDisplay.fluid_temperature_c, 1)}
                   </Descriptions.Item>
-                  <Descriptions.Item label="出口扬程 (m)">
-                    {result.discharge_head_m.toFixed(2)}
+                  <Descriptions.Item label="密度 (kg/m³)">
+                    {fmtNum(gDisplay.density_kg_m3, 1)}
                   </Descriptions.Item>
-                  <Descriptions.Item label="压差 (kPa)">
-                    {result.differential_pressure_kpa.toFixed(2)}
+                  <Descriptions.Item label="粘度 (cP)">
+                    {fmtNum(gDisplay.viscosity_cp, 2)}
                   </Descriptions.Item>
-                  <Descriptions.Item label="设计压差扬程 (m)">
-                    {result.differential_head_m.toFixed(2)}
+                  <Descriptions.Item label="汽化压力 (MPa)">
+                    {fmtNum(vapourPressureMpa, 4)}
                   </Descriptions.Item>
-                  <Descriptions.Item label="设计压力 (MPa)">
-                    {result.design_pressure_mpa.toFixed(3)}
+                  <Descriptions.Item label="流量 QN / Qmin / QD (m³/h)">
+                    {fmtNum(flowDisplay.normal, 1)} / {fmtNum(flowDisplay.min, 1)} /{' '}
+                    {fmtNum(flowDisplay.design, 1)}
                   </Descriptions.Item>
-                  <Descriptions.Item label="控制阀 Kv">
-                    {result.control_valve_kv.toFixed(2)}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="当量长度 (m)">
-                    {result.equivalent_length_m.toFixed(2)}
-                  </Descriptions.Item>
-                  {result.suction_equivalent_length_m != null && (
-                    <Descriptions.Item label="入口当量长度 (m)">
-                      {result.suction_equivalent_length_m.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.discharge_equivalent_length_m != null && (
-                    <Descriptions.Item label="出口当量长度 (m)">
-                      {result.discharge_equivalent_length_m.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.shaft_power_kw != null && (
-                    <Descriptions.Item label="轴功率 (kW)">
-                      {result.shaft_power_kw.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.motor_power_kw != null && (
-                    <Descriptions.Item label="电机功率 (kW)">
-                      {result.motor_power_kw.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.motor_selected_power_kw != null && (
-                    <Descriptions.Item label="电机额定功率 (kW)">
-                      {result.motor_selected_power_kw.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.suction_dp_kpa != null && (
-                    <Descriptions.Item label="入口管损 (kPa)">
-                      {result.suction_dp_kpa.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.discharge_dp_kpa != null && (
-                    <Descriptions.Item label="出口管损 (kPa)">
-                      {result.discharge_dp_kpa.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.suction_velocity_m_s != null && (
-                    <Descriptions.Item label="入口流速 (m/s)">
-                      {result.suction_velocity_m_s.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.discharge_velocity_m_s != null && (
-                    <Descriptions.Item label="出口流速 (m/s)">
-                      {result.discharge_velocity_m_s.toFixed(2)}
-                    </Descriptions.Item>
-                  )}
-                  {result.suction_reynolds != null && (
-                    <Descriptions.Item label="入口雷诺数">
-                      {result.suction_reynolds.toFixed(0)}
-                    </Descriptions.Item>
-                  )}
-                  {result.discharge_reynolds != null && (
-                    <Descriptions.Item label="出口雷诺数">
-                      {result.discharge_reynolds.toFixed(0)}
-                    </Descriptions.Item>
-                  )}
-                  {result.suction_friction_factor != null && (
-                    <Descriptions.Item label="入口摩擦系数">
-                      {result.suction_friction_factor.toFixed(4)}
-                    </Descriptions.Item>
-                  )}
-                  {result.discharge_friction_factor != null && (
-                    <Descriptions.Item label="出口摩擦系数">
-                      {result.discharge_friction_factor.toFixed(4)}
-                    </Descriptions.Item>
-                  )}
                 </Descriptions>
+
+                <Row gutter={12} align="top">
+                  <Col span={8}>
+                    <Card
+                      size="small"
+                      title="当量长度计算"
+                      data-testid="pump-calc-equivalent-length"
+                    >
+                      <Table<EqRow>
+                        size="small"
+                        rowKey="key"
+                        columns={eqColumns}
+                        dataSource={eqRows}
+                        pagination={false}
+                        bordered
+                      />
+                    </Card>
+                  </Col>
+
+                  <Col span={8}>
+                    <Card
+                      size="small"
+                      title="吸入 / 排出压降"
+                      data-testid="pump-calc-pressure-drop"
+                    >
+                      <Descriptions size="small" column={1} colon>
+                        <Descriptions.Item label="吸入管路压降 (line)">
+                          {fmtNum(suctionLineDpKpa, 2)} kPa /{' '}
+                          {fmtNum(
+                            (suctionLineDpKpa * 1000) / (rhoDisplay * G_ACCEL),
+                            2,
+                          )}{' '}
+                          m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="吸入设备 / 过滤器">
+                          {fmtNum(suctionEquipDpKpa, 2)} kPa /{' '}
+                          {fmtNum(
+                            (suctionEquipDpKpa * 1000) / (rhoDisplay * G_ACCEL),
+                            2,
+                          )}{' '}
+                          m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="吸入总压降">
+                          {fmtNum(suctionTotalDpKpa, 2)} kPa /{' '}
+                          {fmtNum(suctionTotalDpM, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="排出管路压降 (line)">
+                          {fmtNum(dischargeLineDpKpa, 2)} kPa /{' '}
+                          {fmtNum(
+                            (dischargeLineDpKpa * 1000) / (rhoDisplay * G_ACCEL),
+                            2,
+                          )}{' '}
+                          m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="排出设备 / 流量元件">
+                          {fmtNum(dischargeEquipDpKpa, 2)} kPa /{' '}
+                          {fmtNum(
+                            (dischargeEquipDpKpa * 1000) /
+                              (rhoDisplay * G_ACCEL),
+                            2,
+                          )}{' '}
+                          m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="调节阀（自动分配）">
+                          {fmtNum(valveDpKpa, 2)} kPa /{' '}
+                          {fmtNum(
+                            (valveDpKpa * 1000) / (rhoDisplay * G_ACCEL),
+                            2,
+                          )}{' '}
+                          m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="排出总压降">
+                          {fmtNum(dischargeTotalDpKpa, 2)} kPa /{' '}
+                          {fmtNum(dischargeTotalDpM, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="调节阀 Kv">
+                          {fmtNum(result.control_valve_kv, 2)}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="调节阀分配规则">
+                          阀权度 S≈1/3，ΔPv = 0.5 × 其他出口动态压降
+                        </Descriptions.Item>
+                        <Descriptions.Item label="吸入流速 / 雷诺数">
+                          {fmtNum(result.suction_velocity_m_s, 2)} m/s /{' '}
+                          {result.suction_reynolds != null
+                            ? result.suction_reynolds.toFixed(0)
+                            : '—'}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="排出流速 / 雷诺数">
+                          {fmtNum(result.discharge_velocity_m_s, 2)} m/s /{' '}
+                          {result.discharge_reynolds != null
+                            ? result.discharge_reynolds.toFixed(0)
+                            : '—'}
+                        </Descriptions.Item>
+                      </Descriptions>
+                    </Card>
+                  </Col>
+
+                  <Col span={8}>
+                    <Card
+                      size="small"
+                      title="压力 / 扬程计算链"
+                      data-testid="pump-calc-chain"
+                    >
+                      <Descriptions size="small" column={1} colon>
+                        <Descriptions.Item label="1  最低吸入液位标高">
+                          {fmtNum(input.suction?.liquid_level_m, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="2  泵中心线标高">
+                          {fmtNum(specsDisplay.centre_line_elevation_m, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="3  吸入管路总压降">
+                          {fmtNum(suctionTotalDpM, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="4  最小吸入液柱 = 1−2−3">
+                          {fmtNum(suctionMinHeadM, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="5  吸入容器操作压力">
+                          {fmtNum(input.suction?.vessel_pressure_mpa, 3)} MPa
+                        </Descriptions.Item>
+                        <Descriptions.Item label="6  最小吸入压力 = 4+5">
+                          {fmtNum(result.suction_pressure_mpa, 3)} MPa
+                        </Descriptions.Item>
+                        <Descriptions.Item label="7  操作条件汽化压力">
+                          {fmtNum(vapourPressureMpa, 4)} MPa
+                        </Descriptions.Item>
+                        <Descriptions.Item label="8  有效 NPSH = 6−7">
+                          {fmtNum(result.npsh_available_m, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="NPSH 裕量 (NPSHa−NPSHr)">
+                          {fmtNum(npshMarginM, 2)} m（要求 ≥{' '}
+                          {fmtNum(specsDisplay.npsh_design_margin_m, 1)} m）
+                        </Descriptions.Item>
+                        <Descriptions.Item label="9  排出容器 / 界面压力">
+                          {fmtNum(input.discharge?.vessel_pressure_mpa, 3)} MPa
+                        </Descriptions.Item>
+                        <Descriptions.Item label="10  泵轴以上静扬程">
+                          {fmtNum(dischargeStaticHeadM, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="11  排出系统总压降">
+                          {fmtNum(dischargeTotalDpM, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="12  排出压力 = 9+10+11">
+                          {fmtNum(result.discharge_pressure_mpa, 3)} MPa
+                        </Descriptions.Item>
+                        <Descriptions.Item label="14  差压 = 12−6">
+                          {fmtNum(result.differential_pressure_kpa, 2)} kPa
+                        </Descriptions.Item>
+                        <Descriptions.Item label="净扬程">
+                          {fmtNum(netHeadM, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="设计扬程（含裕量）">
+                          {fmtNum(result.head_m, 2)} m
+                        </Descriptions.Item>
+                        <Descriptions.Item label="泵设计压力">
+                          {fmtNum(result.design_pressure_mpa, 3)} MPa
+                        </Descriptions.Item>
+                        <Descriptions.Item label="泵效率 / 电机效率">
+                          {fmtNum(pumpEffPct, 1)}% / {fmtNum(motorEffPct, 1)}%
+                        </Descriptions.Item>
+                        <Descriptions.Item label="轴功率 BHP">
+                          {fmtNum(result.shaft_power_kw, 2)} kW
+                        </Descriptions.Item>
+                        <Descriptions.Item label="电机吸收功率">
+                          {fmtNum(result.motor_power_kw ?? result.estimated_power_kw, 2)} kW
+                        </Descriptions.Item>
+                        <Descriptions.Item label="选用电机功率">
+                          {fmtNum(result.motor_selected_power_kw, 2)} kW
+                        </Descriptions.Item>
+                      </Descriptions>
+                    </Card>
+                  </Col>
+                </Row>
 
                 {backend && (
                   <Descriptions
