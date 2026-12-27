@@ -1,8 +1,8 @@
 /**
  * 管道公称直径 / 标准壁厚 / 内径推导。
  *
- * - 管径可选集：优先取所选管道等级 `sch_series_json` 的 DN 键；
- *   等级无 DN 映射时按 `dn_series_json` 范围筛选标准工程 DN 系列；
+ * - 管径可选集：优先按所选管道等级 `dn_series_json` 范围筛选标准工程 DN 系列；
+ *   无 DN 范围时才取 `sch_series_json` 的 DN 键（稀疏壁厚表不代表 DN 白名单）；
  *   没有管道等级时直接使用标准工程 DN 系列。
  * - 内径：外径 − 2 × 壁厚；壁厚优先取等级表 Sch/显式 mm 值，
  *   缺失或无法识别时回退标准管（STD）壁厚。
@@ -106,19 +106,24 @@ function parseExplicitThicknessMm(raw: string): number | null {
 /** 管道等级允许的 DN 列表；无等级（或等级无 DN 信息）时回退标准工程 DN 系列。 */
 export function allowedDnsForPipeClass(cls?: PipeClassSizingInfo | null): number[] {
   if (!cls) return [...STANDARD_DN_LIST];
+  // dn_series_json 是等级的管径适用范围，优先按标准 DN 系列展开。
+  // ⚠️ sch_series_json 可能只是稀疏的壁厚表（例如占位等级只写了 DN15/DN600
+  // 两条，不代表等级只允许这两个管径）⇒ 不能拿它当 DN 白名单。
+  const min = cls.dn_series_json?.min;
+  const max = cls.dn_series_json?.max;
+  if (min != null || max != null) {
+    const filtered = STANDARD_DN_LIST.filter(
+      (dn) => (min == null || dn >= min) && (max == null || dn <= max),
+    );
+    if (filtered.length > 0) return filtered;
+  }
+
   const fromSch = Object.keys(cls.sch_series_json ?? {})
     .map(Number)
     .filter((n) => Number.isFinite(n) && n > 0)
     .sort((a, b) => a - b);
   if (fromSch.length > 0) return Array.from(new Set(fromSch));
-
-  const min = cls.dn_series_json?.min;
-  const max = cls.dn_series_json?.max;
-  if (min == null && max == null) return [...STANDARD_DN_LIST];
-  const filtered = STANDARD_DN_LIST.filter(
-    (dn) => (min == null || dn >= min) && (max == null || dn <= max),
-  );
-  return filtered.length > 0 ? filtered : [...STANDARD_DN_LIST];
+  return [...STANDARD_DN_LIST];
 }
 
 /** 在当前允许 DN 列表中保留已有选择；不允许时取最接近值（平局取小）。 */

@@ -9406,3 +9406,29 @@
 | 23:13 | Edited pcs-backend/alembic/versions/p10_042_stream_pending_obsolete.py | modified downgrade() | ~19 |
 | 23:13 | Edited pcs-backend/alembic/versions/p10_042_stream_pending_obsolete.py | "添加待审作废原因与提交前状态列。" → "Add pending obsolete colu" | ~12 |
 | 23:13 | Edited pcs-backend/alembic/versions/p10_042_stream_pending_obsolete.py | "删除待审作废字段。" → "Drop pending obsolete col" | ~12 |
+| 10:37 | Created pcs-frontend/src/utils/pipeSizing.ts | — | ~2018 |
+| 10:37 | Edited pcs-frontend/src/utils/pipeSizes.ts | added 1 condition(s) | ~230 |
+| 10:37 | Edited pcs-frontend/src/utils/pipeSizes.ts | 3→3 lines | ~40 |
+| 10:38 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 8→9 lines | ~28 |
+| 10:38 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+7 lines) | ~82 |
+| 10:38 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+29 lines) | ~242 |
+| 10:38 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 2→4 lines | ~78 |
+| 10:38 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: next | ~79 |
+| 10:38 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added optional chaining | ~527 |
+| 10:39 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added 1 condition(s) | ~192 |
+| 10:39 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~368 |
+| 10:39 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: resultChecks | ~362 |
+| 10:40 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 4→4 lines | ~34 |
+| 10:40 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+79 lines) | ~1005 |
+| 10:40 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 5→6 lines | ~50 |
+| 10:40 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | removed 50 lines | ~107 |
+| 10:41 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: width | ~1111 |
+| 10:41 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+11 lines) | ~209 |
+| 10:41 | Edited pcs-frontend/tests/utils/pipeSizes.test.ts | expanded (+11 lines) | ~175 |
+| 10:41 | Created pcs-frontend/tests/utils/pipeSizing.test.ts | — | ~1149 |
+| 10:42 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.test.tsx | modified openDnDropdown() | ~1849 |
+| 10:43 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.backend.test.tsx | 5→6 lines | ~62 |
+| 10:44 | Edited pcs-frontend/tests/utils/pipeSizing.test.ts | 3→3 lines | ~50 |
+| 10:58 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 14→13 lines | ~106 |
+| 10:58 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.test.tsx | modified fn() | ~429 |
+| 10:59 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.test.tsx | added nullish coalescing | ~199 |

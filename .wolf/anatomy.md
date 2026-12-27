@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T15:13:56.585Z
-> Files: 2375 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-27T02:59:08.830Z
+> Files: 2379 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -3037,7 +3037,7 @@
 
 ## pcs-frontend/src/pages/pipe/
 
-- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~12775 tok)
+- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~17162 tok)
 - `PipeLineListPage.tsx` — PipeLineListPage — 管道一览表（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2121 tok)
 
 ## pcs-frontend/src/pages/pipe_class/
@@ -3164,7 +3164,8 @@
 
 - `computeApi.ts` — 计算页共用：从 axios 错误里取后端业务错误码/消息。 (~233 tok)
 - `fittings.ts` — 管件默认 K 值（与后端 data/fittings_k_default.json 对齐；Crane TP-410）。 (~659 tok)
-- `pipeSizes.ts` — 管道公称直径 / 标准壁厚 / 内径推导。 (~2168 tok)
+- `pipeSizes.ts` — 管道公称直径 / 标准壁厚 / 内径推导。 (~2211 tok)
+- `pipeSizing.ts` — 管道选管径计算（纯函数，前端即时反馈）。 (~2018 tok)
 - `units.ts` — 单位制换算（P10-K · W-5 / W-19 · SPEC §7.5 单位制切换）。 (~1175 tok)
 
 ## pcs-frontend/tests/
@@ -3323,6 +3324,8 @@
 
 ## pcs-frontend/tests/pages/pipe/
 
+- `PipeComputePage.backend.test.tsx` — PipeComputePage — 后端计算只算不落库，保存/提交校审链路回归测试。 (~1194 tok)
+- `PipeComputePage.test.tsx` — PipeComputePage 测试（P45-3-5 / Task 32）。 (~4159 tok)
 - `PipeLineListPage.test.tsx` — PipeLineListPage 测试（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2142 tok)
 
 ## pcs-frontend/tests/pages/pipe_class/
@@ -3429,7 +3432,8 @@
 
 ## pcs-frontend/tests/utils/
 
-- `pipeSizes.test.ts` — Declares list (~614 tok)
+- `pipeSizes.test.ts` — Declares list (~720 tok)
+- `pipeSizing.test.ts` — Declares PipeFlowConditions (~1150 tok)
 - `units.test.ts` — 单位制换算（`src/utils/units.ts`）—— P10-K · W-5 / W-19。 (~948 tok)
 
 ## scripts/

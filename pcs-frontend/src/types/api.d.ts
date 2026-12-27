@@ -2518,6 +2518,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pipe/sizing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Size Pipe Endpoint
+         * @description POST /api/v1/pipe/sizing：按流速/允许压降选管径（只计算，不落库）。
+         */
+        post: operations["size_pipe_endpoint_api_v1_pipe_sizing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pipe-net/solve": {
         parameters: {
             query?: never;
@@ -18415,6 +18435,107 @@ export interface components {
             /** Check Result Reason */
             check_result_reason: string | null;
         };
+        /** PipeSizingCandidateResponse */
+        PipeSizingCandidateResponse: {
+            /** Dn */
+            dn: number;
+            /** Inner Diameter Mm */
+            inner_diameter_mm: number;
+            /** Wall Thickness Mm */
+            wall_thickness_mm?: number | null;
+            /** Schedule Label */
+            schedule_label?: string | null;
+            /** Velocity M S */
+            velocity_m_s: number;
+            /** Dp Per 100M Kpa */
+            dp_per_100m_kpa: number;
+            /** Reynolds */
+            reynolds: number;
+            /** Friction Factor */
+            friction_factor: number;
+        };
+        /**
+         * PipeSizingRequest
+         * @description POST /pipe/sizing 请求体：原始工艺输入（前端不暴露选型公式）。
+         */
+        PipeSizingRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 UUID
+             */
+            project_id: string;
+            /**
+             * Method
+             * @description 选型方法：velocity 按流速 / dp 按允许压降
+             * @enum {string}
+             */
+            method: "velocity" | "dp";
+            /**
+             * Pipe Class Id
+             * @description 管道等级 class_id（None 时用标准 DN + STD 壁厚）
+             */
+            pipe_class_id?: string | null;
+            /**
+             * Flow Mode
+             * @description 单相/两相
+             * @default SINGLE
+             * @enum {string}
+             */
+            flow_mode: "SINGLE" | "TWO_PHASE";
+            /** Max Mass Flow Kg H */
+            max_mass_flow_kg_h?: number | null;
+            /** Normal Mass Flow Kg H */
+            normal_mass_flow_kg_h?: number | null;
+            /**
+             * Max Flow Factor
+             * @default 1.1
+             */
+            max_flow_factor: number | null;
+            /** Density Kg M3 */
+            density_kg_m3?: number | null;
+            /** Viscosity Cp */
+            viscosity_cp?: number | null;
+            /** Viscosity Cst */
+            viscosity_cst?: number | null;
+            /**
+             * Roughness Mm
+             * @default 0.046
+             */
+            roughness_mm: number | null;
+            /** Gas Mass Flow Kg H */
+            gas_mass_flow_kg_h?: number | null;
+            /** Liquid Mass Flow Kg H */
+            liquid_mass_flow_kg_h?: number | null;
+            /** Gas Density Kg M3 */
+            gas_density_kg_m3?: number | null;
+            /** Liquid Density Kg M3 */
+            liquid_density_kg_m3?: number | null;
+            /** Homogeneous Density Kg M3 */
+            homogeneous_density_kg_m3?: number | null;
+            /** Liquid Viscosity Cp */
+            liquid_viscosity_cp?: number | null;
+            /** Target Velocity M S */
+            target_velocity_m_s?: number | null;
+            /** Allowable Dp Per 100M Kpa */
+            allowable_dp_per_100m_kpa?: number | null;
+        };
+        /** PipeSizingResponse */
+        PipeSizingResponse: {
+            /** Method */
+            method: string;
+            /** Required Diameter Mm */
+            required_diameter_mm?: number | null;
+            /** Target Velocity M S */
+            target_velocity_m_s?: number | null;
+            /** Allowable Dp Per 100M Kpa */
+            allowable_dp_per_100m_kpa?: number | null;
+            /** Recommended Dn */
+            recommended_dn: number;
+            /** Allowed Dns */
+            allowed_dns: number[];
+            candidate: components["schemas"]["PipeSizingCandidateResponse"];
+        };
         /**
          * PmsComponent
          * @description 逐等级组件明细的一行（不同组件组使用各自列）。
@@ -32961,6 +33082,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PipeChainSaveResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    size_pipe_endpoint_api_v1_pipe_sizing_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipeSizingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipeSizingResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

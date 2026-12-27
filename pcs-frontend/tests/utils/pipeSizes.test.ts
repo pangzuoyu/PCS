@@ -30,6 +30,17 @@ describe('pipeSizes — 管径可选集', () => {
     });
     expect(list).toEqual([50, 65, 80, 100, 125, 150, 200]);
   });
+
+  it('有 dn_series_json 时按范围展开，稀疏 sch_series_json 不会把管径缩成 2 个', () => {
+    const list = allowedDnsForPipeClass({
+      dn_series_json: { min: 15, max: 600 },
+      sch_series_json: { '15': '0.5', '600': '1.2' },
+    });
+    expect(list).toContain(15);
+    expect(list).toContain(100);
+    expect(list).toContain(600);
+    expect(list.length).toBeGreaterThan(10);
+  });
 });
 
 describe('pipeSizes — 选择 DN', () => {

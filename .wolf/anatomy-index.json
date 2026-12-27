@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-26T15:13:56.585Z",
-    "fileCount": 2375,
+    "lastScanned": "2026-12-27T02:59:08.830Z",
+    "fileCount": 2379,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d481dfd23e27ef286049e830f5b071decf8a60f97127babc0917bca89f7e7607",
-    "storeUpdatedAt": "2026-12-26T15:13:56.618Z",
-    "rootHash": "d809946148b69214"
+    "renderedHash": "11879909d80a82df5465c7cf6557568b6acbe7d44f7f13f737998e7b7f93a7a0",
+    "storeUpdatedAt": "2026-12-27T02:59:08.849Z",
+    "rootHash": "116ab8e5f31f9c36"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -88733,61 +88733,61 @@
     },
     "pcs-frontend/src/pages/pipe/PipeComputePage.tsx": {
       "description": "PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。",
-      "tokens": 12775,
-      "hash": "eb15b98f4b172d58",
-      "size": 46085,
-      "mtimeMs": 1797949295280.5176,
-      "updatedAt": "2026-12-22T14:21:35.343Z",
+      "tokens": 17162,
+      "hash": "25b8b3d9f980643a",
+      "size": 62294,
+      "mtimeMs": 1798340306063.4426,
+      "updatedAt": "2026-12-27T02:58:26.125Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PipeClassLite",
           "kind": "section",
-          "startLine": 67,
-          "endLine": 72,
+          "startLine": 76,
+          "endLine": 81,
           "tokens": 40
         },
         {
           "name": "applyPipeSize",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 91,
+          "startLine": 82,
+          "endLine": 100,
           "tokens": 180
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 92,
-          "endLine": 142,
-          "tokens": 356
+          "startLine": 101,
+          "endLine": 180,
+          "tokens": 552
         },
         {
           "name": "normalizePattern",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 149,
+          "startLine": 181,
+          "endLine": 187,
           "tokens": 60
         },
         {
           "name": "NumField",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 184,
+          "startLine": 188,
+          "endLine": 222,
           "tokens": 173
         },
         {
           "name": "FittingRows",
           "kind": "fn",
-          "startLine": 185,
-          "endLine": 243,
+          "startLine": 223,
+          "endLine": 281,
           "tokens": 515
         },
         {
           "name": "PipeComputePage",
           "kind": "fn",
-          "startLine": 244,
-          "endLine": 1198,
-          "tokens": 11007
+          "startLine": 282,
+          "endLine": 1626,
+          "tokens": 15124
         }
       ]
     },
@@ -89359,11 +89359,11 @@
     },
     "pcs-frontend/src/utils/pipeSizes.ts": {
       "description": "管道公称直径 / 标准壁厚 / 内径推导。",
-      "tokens": 2168,
-      "hash": "b0a61ee2aeebf889",
-      "size": 8133,
-      "mtimeMs": 1797949291356.0034,
-      "updatedAt": "2026-12-22T14:21:31.414Z",
+      "tokens": 2211,
+      "hash": "4a647d8b2d38271a",
+      "size": 8448,
+      "mtimeMs": 1798339065657.4302,
+      "updatedAt": "2026-12-27T02:37:45.718Z",
       "source": "hook",
       "symbols": [
         {
@@ -89405,32 +89405,32 @@
           "name": "allowedDnsForPipeClass",
           "kind": "fn",
           "startLine": 107,
-          "endLine": 124,
-          "tokens": 204
+          "endLine": 129,
+          "tokens": 242
         },
         {
           "name": "pickDnForClass",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 142,
+          "startLine": 130,
+          "endLine": 147,
           "tokens": 146
         },
         {
           "name": "resolvePipeSize",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 178,
+          "startLine": 148,
+          "endLine": 183,
           "tokens": 332
         }
       ]
     },
     "pcs-frontend/tests/utils/pipeSizes.test.ts": {
       "description": "Declares list",
-      "tokens": 614,
-      "hash": "830c92c6caf66449",
-      "size": 2364,
-      "mtimeMs": 1797949398831.7512,
-      "updatedAt": "2026-12-22T14:23:18.884Z",
+      "tokens": 720,
+      "hash": "d6dc3cabcf02ef21",
+      "size": 2770,
+      "mtimeMs": 1798339298010.499,
+      "updatedAt": "2026-12-27T02:41:38.068Z",
       "source": "hook"
     },
     "pcs-backend/tests/services/test_stream_service.py": {
@@ -93895,6 +93895,121 @@
       "size": 1147,
       "mtimeMs": 1798298036438.133,
       "updatedAt": "2026-12-26T15:13:56.584Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/utils/pipeSizing.ts": {
+      "description": "管道选管径计算（纯函数，前端即时反馈）。",
+      "tokens": 2018,
+      "hash": "dbf3138690ded39f",
+      "size": 7898,
+      "mtimeMs": 1798339050299.5554,
+      "updatedAt": "2026-12-27T02:37:30.356Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PipeSizingCandidate",
+          "kind": "section",
+          "startLine": 15,
+          "endLine": 23,
+          "tokens": 50
+        },
+        {
+          "name": "PipeVelocitySizingResult",
+          "kind": "section",
+          "startLine": 24,
+          "endLine": 31,
+          "tokens": 54
+        },
+        {
+          "name": "PipeDpSizingResult",
+          "kind": "section",
+          "startLine": 32,
+          "endLine": 41,
+          "tokens": 76
+        },
+        {
+          "name": "PipeFlowConditions",
+          "kind": "section",
+          "startLine": 42,
+          "endLine": 49,
+          "tokens": 47
+        },
+        {
+          "name": "derivePipeFlowConditions",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 90,
+          "tokens": 451
+        },
+        {
+          "name": "frictionFactor",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 104,
+          "tokens": 128
+        },
+        {
+          "name": "evaluatePipeCandidate",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 130,
+          "tokens": 211
+        },
+        {
+          "name": "validateFlow",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 146,
+          "tokens": 101
+        },
+        {
+          "name": "sizePipeByVelocity",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 189,
+          "tokens": 362
+        },
+        {
+          "name": "sizePipeByDp",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 229,
+          "tokens": 376
+        },
+        {
+          "name": "pipeSizeResolver",
+          "kind": "fn",
+          "startLine": 230,
+          "endLine": 235,
+          "tokens": 58
+        }
+      ]
+    },
+    "pcs-frontend/tests/utils/pipeSizing.test.ts": {
+      "description": "Declares PipeFlowConditions",
+      "tokens": 1150,
+      "hash": "fd6e67bf5fa5b841",
+      "size": 4384,
+      "mtimeMs": 1798339440756.941,
+      "updatedAt": "2026-12-27T02:44:00.816Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/pages/pipe/PipeComputePage.test.tsx": {
+      "description": "PipeComputePage 测试（P45-3-5 / Task 32）。",
+      "tokens": 4159,
+      "hash": "ae4340d55c6481c5",
+      "size": 15606,
+      "mtimeMs": 1798340348768.249,
+      "updatedAt": "2026-12-27T02:59:08.830Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/pages/pipe/PipeComputePage.backend.test.tsx": {
+      "description": "PipeComputePage — 后端计算只算不落库，保存/提交校审链路回归测试。",
+      "tokens": 1194,
+      "hash": "f6a26ea552d5e3f8",
+      "size": 4341,
+      "mtimeMs": 1798339398671.3896,
+      "updatedAt": "2026-12-27T02:43:18.727Z",
       "source": "hook"
     }
   }

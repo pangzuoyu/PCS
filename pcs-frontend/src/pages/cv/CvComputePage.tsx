@@ -97,6 +97,7 @@ function NumberField({
   min,
   disabled = false,
   extra,
+  className,
   onChange = () => undefined,
 }: {
   label: string;
@@ -106,6 +107,7 @@ function NumberField({
   min?: number;
   disabled?: boolean;
   extra?: string;
+  className?: string;
   onChange?: (v: number) => void;
 }): JSX.Element {
   return (
@@ -116,6 +118,7 @@ function NumberField({
         step={step}
         min={min}
         disabled={disabled}
+        className={className}
         style={{ width: '100%' }}
         onChange={(v) => onChange(v ?? 0)}
       />
@@ -446,6 +449,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   data-testid="cv-phase-select"
                   value={phase}
                   disabled={streamPhase != null}
+                  className={streamPhase != null ? 'value-reference' : undefined}
                   onChange={(v) => setManualPhase(v)}
                   options={PHASE_OPTIONS}
                 />
@@ -458,6 +462,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   step={1}
                   min={0}
                   disabled={streamLiquidQ != null}
+                  className={streamLiquidQ != null ? 'value-reference' : undefined}
                   extra={streamLiquidQ != null ? '自动取自所选物流' : undefined}
                   onChange={setQM3h}
                 />
@@ -469,6 +474,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   step={10}
                   min={0}
                   disabled={streamGasQ != null}
+                  className={streamGasQ != null ? 'value-reference' : undefined}
                   extra={streamGasQ != null ? '自动取自所选物流' : undefined}
                   onChange={setQNm3h}
                 />
@@ -480,6 +486,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                 step={10000}
                 min={0}
                 disabled={streamP1Pa != null}
+                className={streamP1Pa != null ? 'value-reference' : undefined}
                 extra={streamP1Pa != null ? '自动取自所选物流（MPaG → 绝压 Pa）' : undefined}
                 onChange={setP1Pa}
               />
@@ -491,6 +498,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                 step={1}
                 min={0}
                 disabled={streamTempK != null}
+                className={streamTempK != null ? 'value-reference' : undefined}
                 extra={streamTempK != null ? '自动取自所选物流' : undefined}
                 onChange={setT1K}
               />
@@ -507,6 +515,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                     step={0.05}
                     min={0}
                     disabled={streamSg != null}
+                    className={streamSg != null ? 'value-reference' : undefined}
                     extra={streamSg != null ? '自动取自所选物流' : undefined}
                     onChange={setSg}
                   />
@@ -516,6 +525,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                     value={dpBar}
                     step={0.1}
                     disabled
+                    className="value-calculated"
                     extra="自动由 P1 − P2 计算"
                   />
                   <NumberField
@@ -525,6 +535,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                     step={100}
                     min={0}
                     disabled={streamPvPa != null}
+                    className={streamPvPa != null ? 'value-reference' : undefined}
                     extra={streamPvPa != null ? '自动取自所选物流' : undefined}
                     onChange={setPvPa}
                   />
@@ -535,6 +546,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                     step={100000}
                     min={0}
                     disabled={streamPcPa != null}
+                    className={streamPcPa != null ? 'value-reference' : undefined}
                     extra={streamPcPa != null ? '自动取自所选物流' : undefined}
                     onChange={setPcPa}
                   />
@@ -554,6 +566,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                     step={0.5}
                     min={0}
                     disabled={streamM != null}
+                    className={streamM != null ? 'value-reference' : undefined}
                     extra={streamM != null ? '自动取自所选物流' : undefined}
                     onChange={setM}
                   />
@@ -564,6 +577,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                     step={0.01}
                     min={0}
                     disabled={streamZ != null}
+                    className={streamZ != null ? 'value-reference' : undefined}
                     extra={streamZ != null ? '自动取自所选物流' : undefined}
                     onChange={setZ}
                   />
@@ -574,6 +588,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                     value={dpPa}
                     step={10000}
                     disabled
+                    className="value-calculated"
                     extra="自动由 P1 − P2 计算"
                   />
                   <NumberField label="临界压差比 xT（典型 0.4~0.8）" testId="cv-xt" value={xT} step={0.05} min={0} onChange={setXT} />
@@ -584,7 +599,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
         </Col>
 
         <Col span={14}>
-          <Card title="结果" size="small" data-testid="cv-result-card">
+          <Card title="结果" size="small" className="calc-result" data-testid="cv-result-card">
             {error && (
               <Typography.Text type="danger" data-testid="cv-error">
                 {error}

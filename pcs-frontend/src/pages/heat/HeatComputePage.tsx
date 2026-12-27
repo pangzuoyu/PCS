@@ -425,6 +425,7 @@ export function HeatComputePage(): JSX.Element {
 
       {heatDetail && (
         <Card
+          className="calc-result"
           title="计算结果"
           extra={<StateBadge module="HEAT" status={signStatus} />}
           style={{ marginBottom: 16 }}
@@ -516,7 +517,7 @@ export function HeatComputePage(): JSX.Element {
             </Form>
 
             {weightResult && (
-              <Card type="inner" title="重量结果" style={{ marginTop: 12 }}>
+              <Card type="inner" className="calc-result" title="重量结果" style={{ marginTop: 12 }}>
                 <Descriptions column={2} bordered size="small">
                   <Descriptions.Item label="总重 (kg)">
                     {weightResult.total_weight_kg.toFixed(1)}

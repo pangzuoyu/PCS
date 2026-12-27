@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import dataclasses
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -33,6 +33,7 @@ from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.enums import to_value
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
+from app.models.config_domain import PipeClass
 from app.models.project import Stream
 from app.schemas.calc_results import PipeChainResultPayload
 from app.services.atmosphere import resolve_atmosphere_pa, row_atmosphere_pa
@@ -44,6 +45,10 @@ from app.services.pipe.pipe_chain_service import (
     PipeChainInput,
     PipeSegmentInput,
     calc_chain,
+)
+from app.services.pipe.pipe_selection_service import (
+    allowed_dns_for_pipe_class,
+    size_pipe,
 )
 from app.services.pipe.pressure_drop_service import Fitting
 from app.services.pressure_unit import mpag_gauge_to_pa_abs
@@ -108,6 +113,58 @@ class CalcChainResponse(BaseModel):
     result: PipeChainResultPayload = Field(
         default_factory=dict, description="链计算结果"
     )
+
+
+class PipeSizingRequest(BaseModel):
+    """POST /pipe/sizing 请求体：原始工艺输入（前端不暴露选型公式）。"""
+
+    project_id: uuid.UUID = Field(..., description="项目 UUID")
+    method: Literal["velocity", "dp"] = Field(
+        ..., description="选型方法：velocity 按流速 / dp 按允许压降"
+    )
+    pipe_class_id: str | None = Field(
+        None, description="管道等级 class_id（None 时用标准 DN + STD 壁厚）"
+    )
+    flow_mode: Literal["SINGLE", "TWO_PHASE"] = Field("SINGLE", description="单相/两相")
+    # 单相
+    max_mass_flow_kg_h: float | None = None
+    normal_mass_flow_kg_h: float | None = None
+    max_flow_factor: float | None = 1.1
+    density_kg_m3: float | None = None
+    viscosity_cp: float | None = None
+    viscosity_cst: float | None = None
+    roughness_mm: float | None = 0.046
+    # 两相
+    gas_mass_flow_kg_h: float | None = None
+    liquid_mass_flow_kg_h: float | None = None
+    gas_density_kg_m3: float | None = None
+    liquid_density_kg_m3: float | None = None
+    homogeneous_density_kg_m3: float | None = None
+    liquid_viscosity_cp: float | None = None
+    # 目标
+    target_velocity_m_s: float | None = None
+    allowable_dp_per_100m_kpa: float | None = None
+
+
+class PipeSizingCandidateResponse(BaseModel):
+    dn: int
+    inner_diameter_mm: float
+    wall_thickness_mm: float | None = None
+    schedule_label: str | None = None
+    velocity_m_s: float
+    dp_per_100m_kpa: float
+    reynolds: float
+    friction_factor: float
+
+
+class PipeSizingResponse(BaseModel):
+    method: str
+    required_diameter_mm: float | None = None
+    target_velocity_m_s: float | None = None
+    allowable_dp_per_100m_kpa: float | None = None
+    recommended_dn: int
+    allowed_dns: list[int]
+    candidate: PipeSizingCandidateResponse
 
 
 class PipeChainSaveResponse(BaseModel):
@@ -262,6 +319,62 @@ async def save_pipe_chain_result(
         record_hash=row.record_hash,
         sign_status=to_value(row.sign_status),
         result=dataclasses.asdict(chain_res),
+    )
+
+
+@router.post(
+    "/sizing",
+    response_model=PipeSizingResponse,
+)
+async def size_pipe_endpoint(
+    req: PipeSizingRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> PipeSizingResponse:
+    """POST /api/v1/pipe/sizing：按流速/允许压降选管径（只计算，不落库）。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db,
+        user_id=user.user_id,
+        project_id=req.project_id,
+        actor_roles=list(user.roles),
+    )
+    pipe_class = None
+    if req.pipe_class_id:
+        pipe_class = await db.get(PipeClass, req.pipe_class_id)
+        if pipe_class is None:
+            raise CorePcsError(
+                code="PIPE_CLASS_NOT_FOUND",
+                message=f"管道等级 {req.pipe_class_id} 不存在",
+                status=404,
+            )
+    inputs = req.model_dump(exclude={"project_id", "method", "pipe_class_id"})
+    try:
+        outcome = size_pipe(inputs, req.method, pipe_class)
+    except PcsError as e:
+        raise _to_http(e) from e
+    allowed = allowed_dns_for_pipe_class(
+        getattr(pipe_class, "dn_series_json", None) if pipe_class else None,
+        getattr(pipe_class, "sch_series_json", None) if pipe_class else None,
+    )
+    cand = outcome.candidate
+    return PipeSizingResponse(
+        method=outcome.method,
+        required_diameter_mm=outcome.required_diameter_mm,
+        target_velocity_m_s=outcome.target_velocity_m_s,
+        allowable_dp_per_100m_kpa=outcome.allowable_dp_per_100m_kpa,
+        recommended_dn=outcome.recommended_dn,
+        allowed_dns=allowed,
+        candidate=PipeSizingCandidateResponse(
+            dn=cand.dn,
+            inner_diameter_mm=cand.inner_diameter_mm,
+            wall_thickness_mm=cand.wall_thickness_mm,
+            schedule_label=cand.schedule_label,
+            velocity_m_s=cand.velocity_m_s,
+            dp_per_100m_kpa=cand.dp_per_100m_kpa,
+            reynolds=cand.reynolds,
+            friction_factor=cand.friction_factor,
+        ),
     )
 
 

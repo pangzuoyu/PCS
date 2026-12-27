@@ -400,7 +400,7 @@ export function SepEquipComputePage({
         </Col>
 
         <Col span={14}>
-          <Card title="结果" size="small" data-testid="sep-equip-result-card">
+          <Card title="结果" size="small" className="calc-result" data-testid="sep-equip-result-card">
             <Spin spinning={calculating}>
               {error && (
                 <Alert

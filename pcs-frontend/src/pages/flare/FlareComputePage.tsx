@@ -920,7 +920,7 @@ export function FlareComputePage({
         </Col>
 
         <Col span={14}>
-          <Card title="结果" size="small" data-testid="flare-result-card">
+          <Card title="结果" size="small" className="calc-result" data-testid="flare-result-card">
             {error && (
               <Typography.Text type="danger" data-testid="flare-error">
                 {error}

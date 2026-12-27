@@ -1633,17 +1633,17 @@ function InputPanel({
             <Descriptions.Item label="物流自动带出">
               {selectedStream ? (
                 <Space wrap size={4}>
-                  {selectedStream.temp != null && <Tag>温度 {selectedStream.temp} °C</Tag>}
+                  {selectedStream.temp != null && <Tag color="green">温度 {selectedStream.temp} °C</Tag>}
                   {(selectedStream.molecular_weight ?? selectedStream.vapor_mw) != null && (
-                    <Tag>分子量 {selectedStream.molecular_weight ?? selectedStream.vapor_mw} g/mol</Tag>
+                    <Tag color="green">分子量 {selectedStream.molecular_weight ?? selectedStream.vapor_mw} g/mol</Tag>
                   )}
                   {selectedStream.liquid_density != null && (
-                    <Tag>液密度 {selectedStream.liquid_density} kg/m³</Tag>
+                    <Tag color="green">液密度 {selectedStream.liquid_density} kg/m³</Tag>
                   )}
                   {selectedStream.vapor_density != null && (
-                    <Tag>气密度 {selectedStream.vapor_density} kg/m³</Tag>
+                    <Tag color="green">气密度 {selectedStream.vapor_density} kg/m³</Tag>
                   )}
-                  {selectedStream.vapor_z != null && <Tag>Z={selectedStream.vapor_z}</Tag>}
+                  {selectedStream.vapor_z != null && <Tag color="green">Z={selectedStream.vapor_z}</Tag>}
                 </Space>
               ) : (
                 <Typography.Text type="secondary">选择物流后自动带出温度 / 分子量 / 密度 / Z</Typography.Text>
@@ -1931,6 +1931,7 @@ function ScenarioParamsForm({
                 step={10}
                 style={{ width: '100%' }}
                 disabled={rhoDisabled}
+                className={rhoDisabled ? 'value-reference' : undefined}
               />
             </Form.Item>
           </Col>
@@ -2345,7 +2346,13 @@ function SizingParamsForm({
             initialValue={streamTempC != null ? streamTempC + 273.15 : 350}
             extra={streamTempC != null ? '自动取自物流温度' : undefined}
           >
-            <InputNumber min={0} step={1} style={{ width: '100%' }} disabled={streamTempC != null} />
+            <InputNumber
+              min={0}
+              step={1}
+              style={{ width: '100%' }}
+              disabled={streamTempC != null}
+              className={streamTempC != null ? 'value-reference' : undefined}
+            />
           </Form.Item>
           <Form.Item
             label="分子量 M (kg/mol)"
@@ -2358,6 +2365,7 @@ function SizingParamsForm({
               step={0.001}
               style={{ width: '100%' }}
               disabled={streamMw != null && streamMw > 0}
+              className={streamMw != null && streamMw > 0 ? 'value-reference' : undefined}
             />
           </Form.Item>
           <Form.Item
@@ -2372,6 +2380,7 @@ function SizingParamsForm({
               step={0.01}
               style={{ width: '100%' }}
               disabled={streamZ != null}
+              className={streamZ != null ? 'value-reference' : undefined}
             />
           </Form.Item>
           <Form.Item label="比热容比 k_cp" name="k_cp_ratio" initialValue={1.4}>
@@ -2411,6 +2420,7 @@ function SizingParamsForm({
               step={10}
               style={{ width: '100%' }}
               disabled={streamRhoL != null}
+              className={streamRhoL != null ? 'value-reference' : undefined}
             />
           </Form.Item>
         </>
@@ -2870,7 +2880,7 @@ function ResultPanel({
   ];
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space direction="vertical" size={16} className="calc-result" style={{ width: '100%' }}>
       <Row gutter={16}>
         <Col span={6}>
           <Statistic

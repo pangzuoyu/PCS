@@ -119,6 +119,7 @@ describe('PipeComputePage — 后端计算与保存/提交校审', () => {
     fireEvent.change(screen.getByTestId('pipe-no-input'), {
       target: { value: 'P-101' },
     });
+    fireEvent.click(screen.getByText('③ 所选管径压降校核'));
 
     fireEvent.click(screen.getByTestId('pipe-calculate'));
     await waitFor(() => {

@@ -1094,7 +1094,7 @@ export function PumpComputePage({
                           onChange={(rows) => patchSuction({ fittings: rows })}
                         />
                         <Typography.Text type="secondary">
-                          K 合计 {fittingsKSum(input.suction?.fittings).toFixed(2)}
+                          K 合计 <span className="value-calculated">{fittingsKSum(input.suction?.fittings).toFixed(2)}</span>
                         </Typography.Text>
                       </Form.Item>
                       <Form.Item label="入口管件当量长度 (m，按 K·D/f 自动计算)">
@@ -1102,6 +1102,7 @@ export function PumpComputePage({
                           data-testid="pump-suction-fittings-length"
                           value={Math.round(suctionEq * 100) / 100}
                           disabled
+                          className="value-calculated"
                           style={{ width: '100%' }}
                         />
                       </Form.Item>
@@ -1197,7 +1198,7 @@ export function PumpComputePage({
                           onChange={(rows) => patchDischarge({ fittings: rows })}
                         />
                         <Typography.Text type="secondary">
-                          K 合计 {fittingsKSum(input.discharge?.fittings).toFixed(2)}
+                          K 合计 <span className="value-calculated">{fittingsKSum(input.discharge?.fittings).toFixed(2)}</span>
                         </Typography.Text>
                       </Form.Item>
                       <Form.Item label="出口管件当量长度 (m，按 K·D/f 自动计算)">
@@ -1205,6 +1206,7 @@ export function PumpComputePage({
                           data-testid="pump-discharge-fittings-length"
                           value={Math.round(dischargeEq * 100) / 100}
                           disabled
+                          className="value-calculated"
                           style={{ width: '100%' }}
                         />
                       </Form.Item>
@@ -1624,7 +1626,7 @@ export function PumpComputePage({
         </Col>
 
         <Col span={14}>
-          <Card title="结果" size="small" data-testid="pump-result-card">
+          <Card title="结果" size="small" className="calc-result" data-testid="pump-result-card">
             {error && (
               <Alert
                 type="error"

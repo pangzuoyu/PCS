@@ -539,7 +539,7 @@ export function VesselComputePage({
         </Col>
 
         <Col span={14}>
-          <Card title="结果" size="small" data-testid="vessel-result-card">
+          <Card title="结果" size="small" className="calc-result" data-testid="vessel-result-card">
             <Spin spinning={calculating}>
             {error && (
               <Alert

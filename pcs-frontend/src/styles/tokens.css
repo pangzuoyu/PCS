@@ -170,3 +170,44 @@
   --panel-radius: var(--radius-md);
   --panel-padding: var(--space-4);
 }
+/* === VALUE SOURCE === */
+/* 计算模块值来源色：手工输入（白）/ 引用（绿）/ 计算输出（蓝） */
+:root {
+  --value-manual: var(--text-primary);
+  --value-reference: #3FB950;
+  --value-calculated: #58A6FF;
+}
+
+/* 计算输出区域：Statistic / Descriptions 内容 / 表格数据统一蓝色 */
+.calc-result .ant-statistic-content,
+.calc-result .ant-descriptions-item-content,
+.calc-result .ant-table-tbody > tr > td {
+  color: var(--value-calculated);
+}
+.calc-result code {
+  color: var(--text-mono);
+}
+
+/* 输入框来源色：覆盖 AntD disabled 灰色，保持清晰可读 */
+.ant-input-number.value-reference,
+.ant-input-number.value-reference .ant-input-number-input,
+.ant-select.value-reference .ant-select-selection-item {
+  color: var(--value-reference) !important;
+  -webkit-text-fill-color: var(--value-reference) !important;
+}
+.ant-input-number.value-calculated,
+.ant-input-number.value-calculated .ant-input-number-input {
+  color: var(--value-calculated) !important;
+  -webkit-text-fill-color: var(--value-calculated) !important;
+}
+.ant-input-number.value-reference.ant-input-number-disabled .ant-input-number-input,
+.ant-input-number.value-calculated.ant-input-number-disabled .ant-input-number-input,
+.ant-select.value-reference.ant-select-disabled .ant-select-selection-item {
+  opacity: 1;
+}
+.value-calculated {
+  color: var(--value-calculated);
+}
+.value-reference {
+  color: var(--value-reference);
+}

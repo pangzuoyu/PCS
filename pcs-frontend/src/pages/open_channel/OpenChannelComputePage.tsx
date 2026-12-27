@@ -487,7 +487,7 @@ export function OpenChannelComputePage({
         </Col>
 
         <Col span={14}>
-          <Card title="结果" size="small" data-testid="open-channel-result-card">
+          <Card title="结果" size="small" className="calc-result" data-testid="open-channel-result-card">
             {error && (
               <Typography.Text type="danger" data-testid="open-channel-error">
                 {error}

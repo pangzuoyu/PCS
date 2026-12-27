@@ -7614,6 +7614,66 @@
         }
       }
     },
+    "/api/v1/pipe/sizing": {
+      "post": {
+        "tags": [
+          "pipe"
+        ],
+        "summary": "Size Pipe Endpoint",
+        "description": "POST /api/v1/pipe/sizing：按流速/允许压降选管径（只计算，不落库）。",
+        "operationId": "size_pipe_endpoint_api_v1_pipe_sizing_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipeSizingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipeSizingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/pipe-net/solve": {
       "post": {
         "tags": [
@@ -46358,6 +46418,344 @@
         ],
         "title": "PipeNetSolveResponse",
         "description": "POST /pipe-net/solve 响应。"
+      },
+      "PipeSizingCandidateResponse": {
+        "properties": {
+          "dn": {
+            "type": "integer",
+            "title": "Dn"
+          },
+          "inner_diameter_mm": {
+            "type": "number",
+            "title": "Inner Diameter Mm"
+          },
+          "wall_thickness_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Thickness Mm"
+          },
+          "schedule_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Label"
+          },
+          "velocity_m_s": {
+            "type": "number",
+            "title": "Velocity M S"
+          },
+          "dp_per_100m_kpa": {
+            "type": "number",
+            "title": "Dp Per 100M Kpa"
+          },
+          "reynolds": {
+            "type": "number",
+            "title": "Reynolds"
+          },
+          "friction_factor": {
+            "type": "number",
+            "title": "Friction Factor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dn",
+          "inner_diameter_mm",
+          "velocity_m_s",
+          "dp_per_100m_kpa",
+          "reynolds",
+          "friction_factor"
+        ],
+        "title": "PipeSizingCandidateResponse"
+      },
+      "PipeSizingRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 UUID"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "velocity",
+              "dp"
+            ],
+            "title": "Method",
+            "description": "选型方法：velocity 按流速 / dp 按允许压降"
+          },
+          "pipe_class_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipe Class Id",
+            "description": "管道等级 class_id（None 时用标准 DN + STD 壁厚）"
+          },
+          "flow_mode": {
+            "type": "string",
+            "enum": [
+              "SINGLE",
+              "TWO_PHASE"
+            ],
+            "title": "Flow Mode",
+            "description": "单相/两相",
+            "default": "SINGLE"
+          },
+          "max_mass_flow_kg_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Mass Flow Kg H"
+          },
+          "normal_mass_flow_kg_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Mass Flow Kg H"
+          },
+          "max_flow_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Flow Factor",
+            "default": 1.1
+          },
+          "density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density Kg M3"
+          },
+          "viscosity_cp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viscosity Cp"
+          },
+          "viscosity_cst": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viscosity Cst"
+          },
+          "roughness_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roughness Mm",
+            "default": 0.046
+          },
+          "gas_mass_flow_kg_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas Mass Flow Kg H"
+          },
+          "liquid_mass_flow_kg_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Mass Flow Kg H"
+          },
+          "gas_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas Density Kg M3"
+          },
+          "liquid_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Density Kg M3"
+          },
+          "homogeneous_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Homogeneous Density Kg M3"
+          },
+          "liquid_viscosity_cp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Viscosity Cp"
+          },
+          "target_velocity_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Velocity M S"
+          },
+          "allowable_dp_per_100m_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowable Dp Per 100M Kpa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "method"
+        ],
+        "title": "PipeSizingRequest",
+        "description": "POST /pipe/sizing 请求体：原始工艺输入（前端不暴露选型公式）。"
+      },
+      "PipeSizingResponse": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "required_diameter_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Diameter Mm"
+          },
+          "target_velocity_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Velocity M S"
+          },
+          "allowable_dp_per_100m_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowable Dp Per 100M Kpa"
+          },
+          "recommended_dn": {
+            "type": "integer",
+            "title": "Recommended Dn"
+          },
+          "allowed_dns": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Allowed Dns"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/PipeSizingCandidateResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "recommended_dn",
+          "allowed_dns",
+          "candidate"
+        ],
+        "title": "PipeSizingResponse"
       },
       "PmsComponent": {
         "properties": {

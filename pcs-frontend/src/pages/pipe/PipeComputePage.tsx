@@ -1,16 +1,15 @@
 /**
  * PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。
  *
- * 输入分组参照 `sample/piping cal.xlsx`：
- * - 物流 / 管道号
- * - 几何（直管长度、粗糙度、许用压降、内径/DN、流速与 100m 压降限值）
- * - 管件（类型 + 数量，后端按 Crane K 值计算局部阻力与当量长度）
- * - 设计条件 / 绝热
- * - 单相流核算（流量系数、密度/粘度、温度/压力、管径核算）
- * - 混相流核算（气液流量、密度、粘度、表面张力、压力、均相密度）
+ * 三个计算目的（顶部 Segmented 切换）：
+ * 1. 按经济/安全流速选管径：调用后端 /pipe/sizing（method=velocity）；
+ * 2. 按允许压降选管径：调用后端 /pipe/sizing（method=dp）；
+ * 3. 所选管径压降校核：按所选 DN 调用后端 /pipe/calc-chain 计算总压降并校核限值。
  *
- * 结果展示：管径、压降、流速、雷诺数、摩擦系数、当量长度、100m 压降、
- * 流型、出口压力、校核结果与置信度。
+ * 输入条件分组：物流 / 几何 / 管件 / 单相流 / 混相流 / 设计条件 / 绝热。
+ *
+ * 结果展示：选型推荐 DN（目的 1/2）或管径、压降、流速、雷诺数、摩擦系数、
+ * 当量长度、100m 压降、流型、出口压力、校核结果与置信度（目的 3）。
  */
 import { useEffect, useState } from 'react';
 import {
@@ -24,6 +23,7 @@ import {
   InputNumber,
   message,
   Row,
+  Segmented,
   Select,
   Space,
   Statistic,
@@ -49,6 +49,10 @@ import {
   resolvePipeSize,
   type PipeClassSizingInfo,
 } from '../../utils/pipeSizes';
+import {
+  buildPipeSizingRequest,
+  type PipeSizingResult,
+} from '../../utils/pipeSizing';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { isCalcSelectableStreamStatus, resolveStreamPhase, streamPhaseLabel } from '../../types/stream';
 import type {
@@ -105,6 +109,35 @@ const FLOW_PATTERN_LABEL: Record<TwoPhasePattern, string> = {
   SLUG: '段塞流',
   MIST: '雾状流',
   NONE: '单相',
+};
+
+type PipePurpose = 'velocity' | 'dp' | 'pressure_drop';
+
+const PURPOSE_META: Record<
+  PipePurpose,
+  { label: string; description: string; empty: string; action: string }
+> = {
+  velocity: {
+    label: '① 按流速选管径',
+    description:
+      '按经济流速或安全流速与流量反算所需内径，并在当前管道等级允许的标准 DN 中选取满足要求的最小管径。',
+    empty: '输入目标流速后点击「按流速选管径」',
+    action: '按流速选管径',
+  },
+  dp: {
+    label: '② 按允许压降选管径',
+    description:
+      '逐档计算当前等级标准 DN 的 100m 压降，选取满足允许压降限值的最小管径。',
+    empty: '输入允许压降后点击「按允许压降选管径」',
+    action: '按允许压降选管径',
+  },
+  pressure_drop: {
+    label: '③ 所选管径压降校核',
+    description:
+      '选择管径 DN，调用后端计算该管径下的总压降、流速、雷诺数，并校核允许压降与流速限值。',
+    empty: '选择管径后点击「计算压降」',
+    action: '计算压降',
+  },
 };
 
 const DEFAULT_INPUT: Partial<PipeInput> = {
@@ -262,6 +295,8 @@ export function PipeComputePage({
     ),
   }));
   const [result, setResult] = useState<PipeResult | null>(null);
+  const [sizingResult, setSizingResult] = useState<PipeSizingResult | null>(null);
+  const [purpose, setPurpose] = useState<PipePurpose>('velocity');
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [calcBody, setCalcBody] = useState<Record<string, unknown> | null>(null);
@@ -275,6 +310,15 @@ export function PipeComputePage({
   const [submitting, setSubmitting] = useState(false);
 
   const patch = (p: Partial<PipeInput>) => setInput((s) => ({ ...s, ...p }));
+
+  const handlePurposeChange = (next: PipePurpose) => {
+    setPurpose(next);
+    setSizingResult(null);
+    setResult(null);
+    setError(null);
+    setCalcBody(null);
+    setSavedInfo(null);
+  };
 
   useEffect(() => {
     setInput((prev) => {
@@ -417,14 +461,33 @@ export function PipeComputePage({
     };
   };
 
-  const handleCalculate = async () => {
-    if (!input.stream_id || !input.pipe_no) {
+  const handleCalculate = async (
+    overrideInput?: PipeInput,
+    purposeOverride?: PipePurpose,
+  ) => {
+    const activePurpose = purposeOverride ?? purpose;
+    const finalInput = overrideInput ?? (input as PipeInput);
+    if (!finalInput.stream_id || !finalInput.pipe_no) {
       setError('请选择物流并填写管道号');
       return;
     }
     setError(null);
-    const finalInput = input as PipeInput;
     try {
+      if (activePurpose === 'velocity' || activePurpose === 'dp') {
+        if (!projectId) {
+          setError('缺少项目上下文，无法调用后端选型计算');
+          return;
+        }
+        setCalculating(true);
+        const body = buildPipeSizingRequest(finalInput, projectId, activePurpose);
+        const { data } = await api.post<PipeSizingResult>('/pipe/sizing', body);
+        setSizingResult(data);
+        setResult(null);
+        setCalcBody(null);
+        setSavedInfo(null);
+        return;
+      }
+      setSizingResult(null);
       if (onCalculate) {
         const r = onCalculate(finalInput);
         if (!r) {
@@ -541,12 +604,28 @@ export function PipeComputePage({
       setResult(out);
     } catch (e: unknown) {
       setError(errorText(e, e instanceof Error ? e.message : '计算失败'));
+      setSizingResult(null);
       setCalcBody(null);
       setSavedInfo(null);
       setResult(null);
     } finally {
       setCalculating(false);
     }
+  };
+
+  const handleApplySizing = () => {
+    if (!sizingResult) return;
+    const next = applyPipeSize(
+      input,
+      pipeClasses,
+      input.pipe_class_id,
+      sizingResult.recommended_dn,
+    ) as PipeInput;
+    setInput(next);
+    setPurpose('pressure_drop');
+    setSizingResult(null);
+    message.success(`已采用 DN${sizingResult.recommended_dn}，开始校核管路压降`);
+    void handleCalculate(next, 'pressure_drop');
   };
 
   const handleSave = async (): Promise<typeof savedInfo> => {
@@ -652,6 +731,37 @@ export function PipeComputePage({
       ? `外径 ${selectedSize.odMm?.toFixed(1) ?? '-'} mm − 2 × 壁厚 ${selectedSize.wallThicknessMm.toFixed(2)} mm（${selectedSize.scheduleLabel ?? 'STD'}，${selectedSize.wallSource === 'pipe_class' ? '等级表' : selectedSize.wallSource === 'explicit_mm' ? '等级表显式壁厚' : '标准 STD'}）`
       : '未找到标准壁厚，无法推导内径'
     : null;
+  const calcButtonText = PURPOSE_META[purpose].action;
+
+  type ResultCheck = { key: string; label: string; pass: boolean };
+  const resultChecks: ResultCheck[] =
+    result && purpose === 'pressure_drop'
+      ? ([
+          input.allowable_dp_kpa && input.allowable_dp_kpa > 0
+            ? {
+                key: 'dp',
+                label: `总压降 ${result.dp_kpa.toFixed(2)} / ${input.allowable_dp_kpa} kPa`,
+                pass: result.dp_kpa <= input.allowable_dp_kpa + 1e-6,
+              }
+            : null,
+          input.allowable_dp_per_100m_kpa && input.allowable_dp_per_100m_kpa > 0
+            ? {
+                key: 'dp100',
+                label: `100m 压降 ${(result.dp_per_100m_kpa ?? 0).toFixed(2)} / ${input.allowable_dp_per_100m_kpa} kPa`,
+                pass:
+                  (result.dp_per_100m_kpa ?? 0) <=
+                  input.allowable_dp_per_100m_kpa + 1e-6,
+              }
+            : null,
+          input.velocity_limit_m_s && input.velocity_limit_m_s > 0
+            ? {
+                key: 'velocity',
+                label: `流速 ${result.velocity_m_s.toFixed(2)} / ${input.velocity_limit_m_s} m/s`,
+                pass: result.velocity_m_s <= input.velocity_limit_m_s + 1e-6,
+              }
+            : null,
+        ].filter((x): x is ResultCheck => x !== null))
+      : [];
 
   return (
     <div data-testid="pipe-compute-page">
@@ -665,7 +775,7 @@ export function PipeComputePage({
               loading={calculating}
               onClick={() => void handleCalculate()}
             >
-              计算
+              {calcButtonText}
             </Button>
             <Button
               data-testid="pipe-save"
@@ -710,15 +820,94 @@ export function PipeComputePage({
 
       <Row gutter={16}>
         <Col span={12}>
-          <Card title="输入条件" size="small">
-            {error && (
-              <Alert
-                type="error"
-                message={error}
-                data-testid="pipe-error"
-                style={{ marginBottom: 12 }}
+          <Space direction="vertical" size={16} style={{ width: '100%' }}>
+            <Card title="计算目的" size="small" data-testid="pipe-purpose-card">
+              <Segmented
+                block
+                data-testid="pipe-purpose"
+                value={purpose}
+                onChange={(v) => handlePurposeChange(v as PipePurpose)}
+                options={[
+                  { value: 'velocity', label: PURPOSE_META.velocity.label },
+                  { value: 'dp', label: PURPOSE_META.dp.label },
+                  { value: 'pressure_drop', label: PURPOSE_META.pressure_drop.label },
+                ]}
               />
-            )}
+              <Typography.Paragraph
+                type="secondary"
+                style={{ marginTop: 10, marginBottom: 12 }}
+              >
+                {PURPOSE_META[purpose].description}
+              </Typography.Paragraph>
+              {error && (
+                <Alert
+                  type="error"
+                  message={error}
+                  data-testid="pipe-error"
+                  style={{ marginBottom: 12 }}
+                />
+              )}
+              {purpose === 'velocity' && (
+                <Form layout="vertical">
+                  <NumField
+                    label="目标流速（经济流速 / 安全流速，m/s）"
+                    testId="pipe-velocity-limit"
+                    value={input.velocity_limit_m_s}
+                    step={0.1}
+                    min={0.01}
+                    onChange={(v) => patch({ velocity_limit_m_s: v })}
+                  />
+                </Form>
+              )}
+              {purpose === 'dp' && (
+                <Form layout="vertical">
+                  <NumField
+                    label="允许压降 (kPa/100m)"
+                    testId="pipe-sizing-dp-100m"
+                    value={input.allowable_dp_per_100m_kpa}
+                    step={1}
+                    min={0.01}
+                    onChange={(v) => patch({ allowable_dp_per_100m_kpa: v })}
+                  />
+                </Form>
+              )}
+              {purpose === 'pressure_drop' && (
+                <Form layout="vertical">
+                  <Form.Item label="选用管径 DN" extra={sizeHint}>
+                    <Select
+                      data-testid="pipe-selected-dn"
+                      value={input.selected_dn}
+                      onChange={handleDnChange}
+                      virtual={false}
+                      options={allowedDns.map((dn) => ({
+                        value: dn,
+                        label: `DN${dn}`,
+                      }))}
+                    />
+                  </Form.Item>
+                  <Form.Item label="管道内径 (mm)（按等级表壁厚自动选取）">
+                    <InputNumber
+                      data-testid="pipe-inner-diameter"
+                      value={input.inner_diameter_mm}
+                      readOnly
+                      controls={false}
+                      className="value-calculated"
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                  <NumField
+                    label="允许流速上限 (m/s)"
+                    testId="pipe-velocity-limit"
+                    value={input.velocity_limit_m_s}
+                    step={0.1}
+                    min={0}
+                    onChange={(v) => patch({ velocity_limit_m_s: v })}
+                  />
+                </Form>
+              )}
+            </Card>
+
+            <Card title="输入条件" size="small">
             <Tabs
               data-testid="pipe-input-tabs"
               defaultActiveKey="stream"
@@ -809,52 +998,12 @@ export function PipeComputePage({
                         onChange={(v) => patch({ roughness_mm: v })}
                       />
                       <NumField
-                        label="许用压降 (kPa)"
+                        label="许用总压降 (kPa)"
                         testId="pipe-allowable-dp"
                         value={input.allowable_dp_kpa}
                         step={1}
                         min={0}
                         onChange={(v) => patch({ allowable_dp_kpa: v })}
-                      />
-                      <NumField
-                        label="许用 100m 压降 (kPa/100m)"
-                        testId="pipe-allowable-dp-100m"
-                        value={input.allowable_dp_per_100m_kpa}
-                        step={1}
-                        min={0}
-                        onChange={(v) => patch({ allowable_dp_per_100m_kpa: v })}
-                      />
-                      <Form.Item
-                        label="选用管径 DN"
-                        extra={sizeHint}
-                      >
-                        <Select
-                          data-testid="pipe-selected-dn"
-                          value={input.selected_dn}
-                          onChange={handleDnChange}
-                          virtual={false}
-                          options={allowedDns.map((dn) => ({
-                            value: dn,
-                            label: `DN${dn}`,
-                          }))}
-                        />
-                      </Form.Item>
-                      <Form.Item label="管道内径 (mm)（按等级表壁厚自动选取）">
-                        <InputNumber
-                          data-testid="pipe-inner-diameter"
-                          value={input.inner_diameter_mm}
-                          readOnly
-                          controls={false}
-                          style={{ width: '100%' }}
-                        />
-                      </Form.Item>
-                      <NumField
-                        label="一般流速范围上限 (m/s)"
-                        testId="pipe-velocity-limit"
-                        value={input.velocity_limit_m_s}
-                        step={0.1}
-                        min={0}
-                        onChange={(v) => patch({ velocity_limit_m_s: v })}
                       />
                     </Form>
                   ),
@@ -872,7 +1021,7 @@ export function PipeComputePage({
                           onChange={(rows) => patch({ fittings: rows })}
                         />
                       </Form.Item>
-                      <Descriptions size="small" column={2} data-testid="pipe-fitting-summary">
+                      <Descriptions size="small" column={2} className="calc-result" data-testid="pipe-fitting-summary">
                         <Descriptions.Item label="总局部阻力系数 K">
                           {localK.toFixed(3)}
                         </Descriptions.Item>
@@ -1216,12 +1365,104 @@ export function PipeComputePage({
               ]}
             />
           </Card>
+          </Space>
         </Col>
 
         <Col span={12}>
-          <Card title="结果" size="small" data-testid="pipe-result-card">
-            {!result && !error && (
-              <Typography.Text type="secondary">点击「计算」调用后端管道压降计算</Typography.Text>
+          <Card title="结果" size="small" className="calc-result" data-testid="pipe-result-card">
+            {!result && !sizingResult && !error && (
+              <Typography.Text type="secondary">{PURPOSE_META[purpose].empty}</Typography.Text>
+            )}
+            {sizingResult && (
+              <Space
+                direction="vertical"
+                size={14}
+                style={{ width: '100%' }}
+                data-testid="pipe-sizing-result"
+              >
+                <Alert
+                  type="success"
+                  showIcon
+                  message={
+                    sizingResult.method === 'velocity'
+                      ? `按目标流速 ${sizingResult.target_velocity_m_s} m/s 计算：理论所需内径 ${sizingResult.required_diameter_mm.toFixed(2)} mm，推荐标准管径 DN${sizingResult.recommended_dn}`
+                      : `满足允许压降 ≤ ${sizingResult.allowable_dp_per_100m_kpa} kPa/100m 的最小标准管径为 DN${sizingResult.recommended_dn}（实际 ${sizingResult.candidate.dp_per_100m_kpa.toFixed(2)} kPa/100m）`
+                  }
+                />
+                <Row gutter={12}>
+                  <Col span={8}>
+                    <Statistic
+                      title="推荐管径"
+                      value={`DN${sizingResult.recommended_dn}`}
+                      data-testid="pipe-sizing-dn"
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <Statistic
+                      title="实际内径 (mm)"
+                      value={sizingResult.candidate.inner_diameter_mm}
+                      precision={2}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <Statistic
+                      title="实际流速 (m/s)"
+                      value={sizingResult.candidate.velocity_m_s}
+                      precision={3}
+                    />
+                  </Col>
+                </Row>
+                <Row gutter={12}>
+                  {sizingResult.method === 'velocity' ? (
+                    <>
+                      <Col span={8}>
+                        <Statistic
+                          title="理论所需内径 (mm)"
+                          value={sizingResult.required_diameter_mm}
+                          precision={2}
+                        />
+                      </Col>
+                      <Col span={8}>
+                        <Statistic
+                          title="目标流速 (m/s)"
+                          value={sizingResult.target_velocity_m_s}
+                          precision={2}
+                        />
+                      </Col>
+                    </>
+                  ) : (
+                    <Col span={8}>
+                      <Statistic
+                        title="允许 100m 压降 (kPa)"
+                        value={sizingResult.allowable_dp_per_100m_kpa}
+                        precision={2}
+                      />
+                    </Col>
+                  )}
+                  <Col span={8}>
+                    <Statistic
+                      title="100m 压降 (kPa)"
+                      value={sizingResult.candidate.dp_per_100m_kpa}
+                      precision={2}
+                    />
+                  </Col>
+                </Row>
+                <Descriptions size="small" column={2}>
+                  <Descriptions.Item label="雷诺数 Re">
+                    {sizingResult.candidate.reynolds.toFixed(0)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="摩擦系数 λ">
+                    {sizingResult.candidate.friction_factor.toFixed(5)}
+                  </Descriptions.Item>
+                </Descriptions>
+                <Button
+                  type="primary"
+                  data-testid="pipe-apply-dn"
+                  onClick={handleApplySizing}
+                >
+                  采用 DN{sizingResult.recommended_dn} 并校核压降
+                </Button>
+              </Space>
             )}
             {result && (
               <Space direction="vertical" size={14} style={{ width: '100%' }}>
@@ -1329,6 +1570,17 @@ export function PipeComputePage({
                   <Descriptions.Item label="流态">
                     {(result.flow_regimes ?? []).join(', ') || '—'}
                   </Descriptions.Item>
+                  {resultChecks.length > 0 && (
+                    <Descriptions.Item label="限值校核" span={2}>
+                      <Space wrap data-testid="pipe-limit-checks">
+                        {resultChecks.map((check) => (
+                          <Tag key={check.key} color={check.pass ? 'green' : 'red'}>
+                            {check.label} · {check.pass ? '达标' : '超限'}
+                          </Tag>
+                        ))}
+                      </Space>
+                    </Descriptions.Item>
+                  )}
                 </Descriptions>
 
                 {result.two_phase && (

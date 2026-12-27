@@ -371,7 +371,7 @@ export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): 
         </Col>
 
         <Col span={14}>
-          <Card title="结果" size="small" data-testid="flash-result-card">
+          <Card title="结果" size="small" className="calc-result" data-testid="flash-result-card">
             {error && (
               <Alert
                 type="error"

@@ -405,7 +405,7 @@ export function FiltrationComputePage({
         </Col>
 
         <Col span={14}>
-          <Card title="结果" size="small" data-testid="filtration-result-card">
+          <Card title="结果" size="small" className="calc-result" data-testid="filtration-result-card">
             {error && (
               <Typography.Text type="danger" data-testid="filtration-error">
                 {error}
