@@ -738,6 +738,72 @@ class StreamService:
     # =====================================================================
 
     @staticmethod
+    async def request_obsolete(
+        db: AsyncSession,
+        stream_id: uuid.UUID,
+        *,
+        actor_user_id: uuid.UUID,
+        actor_role: str,
+        reason: str,
+    ) -> Stream:
+        """非 DRAFT 物流提交作废校审（IN_APPROVAL → 审批通过后 OBSOLETE）。
+
+        DRAFT 物流应直接 DELETE；IN_APPROVAL / OBSOLETE 不可重复提交。
+        """
+        stream = await select_stream_for_update(db, stream_id)
+        if stream is None:
+            raise PcsError(
+                f"Stream {stream_id} 不存在",
+                code="SIM_STREAM_NOT_FOUND",
+                status=404,
+            )
+
+        raw_status = stream.sign_status
+        current_status = (
+            raw_status.value if hasattr(raw_status, "value") else str(raw_status)
+        )
+        stream_name = stream.stream_name
+        if current_status in {
+            StreamSignStatus.DRAFT.value,
+            StreamSignStatus.IN_APPROVAL.value,
+            StreamSignStatus.OBSOLETE.value,
+        }:
+            await db.rollback()
+            raise PcsError(
+                f"物流 {stream_name} 当前状态 {current_status} 无法提交作废校审",
+                code="SIM_STREAM_INVALID_TRANSITION",
+                status=422,
+            )
+
+        resolved_role = _resolve_role(actor_role)
+        depth = await resolve_stream_approval_depth(db, stream.project_id)
+        stream.pending_obsolete_reason = reason
+        stream.pending_obsolete_from_status = current_status
+        stream.sign_status = StreamSignStatus.IN_APPROVAL
+        stream.approval_depth = depth
+        stream.approval_step = 1
+        await db.flush()
+        await AuditService(db).write(
+            action=AuditAction.RECORD_TRANSITION,
+            resource_type="streams",
+            resource_id=stream.stream_id,
+            user_id=actor_user_id,
+            detail={
+                "from": current_status,
+                "to": StreamSignStatus.IN_APPROVAL.value,
+                "transition": StateTransition.SUBMIT_FOR_CHECK.value,
+                "reason": reason,
+                "role": resolved_role,
+                "approval_step": 1,
+                "approval_depth": depth,
+                "pending_obsolete": True,
+            },
+        )
+        await db.commit()
+        await db.refresh(stream)
+        return stream
+
+    @staticmethod
     async def transition(
         db: AsyncSession,
         stream_id: uuid.UUID,
@@ -909,6 +975,10 @@ class StreamService:
                 )
 
         sm = StateMachineService(db)
+        pending_obsolete = stream.pending_obsolete_reason is not None
+        pending_obsolete_extra = (
+            {"pending_obsolete": True} if pending_obsolete else {}
+        )
         try:
             if approve and step_value is not None and current_step < depth:
                 next_step = current_step + 1
@@ -929,6 +999,54 @@ class StreamService:
                         "approval_depth": depth,
                         "passed_step": current_step,
                         "next_role": STREAM_APPROVAL_ROLES[next_step - 1],
+                        **pending_obsolete_extra,
+                    },
+                )
+                result = stream
+            elif pending_obsolete and approve:
+                # 作废校审最终通过：真正转 OBSOLETE，使用申请时保存的原因。
+                pending_reason = stream.pending_obsolete_reason or reason
+                stream.approval_step = None
+                stream.pending_obsolete_reason = None
+                stream.pending_obsolete_from_status = None
+                result = await sm.transition(
+                    record=stream,
+                    transition=StateTransition.OBSOLETE,
+                    actor_user_id=actor_user_id,
+                    actor_role=resolved_role,
+                    reason=pending_reason,
+                    audit_extra={
+                        "approval_step": current_step,
+                        "approval_depth": depth,
+                        "pending_obsolete": True,
+                    },
+                )
+            elif pending_obsolete and not approve:
+                # 作废校审被驳回：恢复提交前状态，而不是变成 CHECK_REJECTED。
+                restored_raw = stream.pending_obsolete_from_status
+                try:
+                    restored = StreamSignStatus(restored_raw)
+                except ValueError:
+                    restored = StreamSignStatus.CHECK_REJECTED
+                stream.sign_status = restored
+                stream.approval_step = None
+                stream.pending_obsolete_reason = None
+                stream.pending_obsolete_from_status = None
+                await db.flush()
+                await AuditService(db).write(
+                    action=AuditAction.APPROVAL_STEP_REJECTED,
+                    resource_type="streams",
+                    resource_id=stream.stream_id,
+                    user_id=actor_user_id,
+                    detail={
+                        "from": StreamSignStatus.IN_APPROVAL.value,
+                        "to": restored.value,
+                        "transition": transition.value,
+                        "reason": reason,
+                        "role": resolved_role,
+                        "approval_step": current_step,
+                        "approval_depth": depth,
+                        "pending_obsolete": True,
                     },
                 )
                 result = stream

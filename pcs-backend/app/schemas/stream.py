@@ -356,6 +356,9 @@ class StreamResponse(StreamBase):
     )
     approval_step: int | None = Field(None, description="当前校对步骤")
     approval_depth: int = Field(..., description="校对深度 1~4")
+    pending_obsolete_reason: str | None = Field(
+        None, description="待审作废原因；非空表示当前 IN_APPROVAL 是作废校审"
+    )
     record_hash: str = Field(..., description="SHA-256 实质变更判别")
     reference_count: int = Field(
         0,

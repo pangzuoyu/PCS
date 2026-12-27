@@ -238,7 +238,7 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
     }
   }
 
-  /** 行操作：作废物流（非 DRAFT ⇒ OBSOLETE）。 */
+  /** 行操作：提交作废校审（非 DRAFT ⇒ IN_APPROVAL，校审通过后才 OBSOLETE）。 */
   async function confirmObsolete(): Promise<void> {
     if (!obsoleteTarget) return;
     const reason = obsoleteReason.trim();
@@ -254,7 +254,7 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
     } catch (err) {
       setObsoleteTarget(null);
       setObsoleteReason('');
-      setRowError({ id, text: describePcsError(err, '作废物流失败') });
+      setRowError({ id, text: describePcsError(err, '提交作废校审失败') });
     } finally {
       setSubmittingId(null);
     }
@@ -364,12 +364,19 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
         width: 110,
         // ⚠️ 未知状态由 `StateBadgeBoundary` 兜底（**不**打挂整表）。
         render: (s: Stream['sign_status'], row: Stream) => (
-          <StateBadgeBoundary
-            status={s}
-            module="SIM"
-            step={row.approval_step ?? undefined}
-            depth={row.approval_depth}
-          />
+          <Space size={4}>
+            <StateBadgeBoundary
+              status={s}
+              module="SIM"
+              step={row.approval_step ?? undefined}
+              depth={row.approval_depth}
+            />
+            {row.pending_obsolete_reason ? (
+              <Tag color="red" data-testid={`stream-pending-obsolete-${row.stream_id}`}>
+                待作废
+              </Tag>
+            ) : null}
+          </Space>
         ),
       },
       {
@@ -472,7 +479,9 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
                     删除
                   </Button>
                 )}
-                {row.sign_status !== 'DRAFT' && row.sign_status !== 'OBSOLETE' && (
+                {row.sign_status !== 'DRAFT'
+                  && row.sign_status !== 'OBSOLETE'
+                  && row.sign_status !== 'IN_APPROVAL' && (
                   <Button
                     size="small"
                     danger
@@ -779,12 +788,18 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
             {reviewTarget?.stream.approval_step != null
               && reviewTarget.stream.approval_step < reviewTarget.stream.approval_depth
               ? '批准后将进入下一审批环节。'
-              : '批准后状态变为已审核。'}
+              : reviewTarget?.stream.pending_obsolete_reason
+                ? '批准后物流将作废。'
+                : '批准后状态变为已审核。'}
           </Typography.Paragraph>
         ) : (
           <>
             <Typography.Paragraph>
-              确认拒绝物流「{reviewTarget?.stream.stream_name}」？请填写拒绝原因。
+              确认拒绝物流「{reviewTarget?.stream.stream_name}」？
+              {reviewTarget?.stream.pending_obsolete_reason
+                ? '拒绝后物流恢复原状态。'
+                : ''}
+              请填写拒绝原因。
             </Typography.Paragraph>
             <Input.TextArea
               data-testid="stream-reject-reason"
@@ -801,10 +816,9 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
       <Modal
         open={obsoleteTarget !== null}
         destroyOnHidden
-        title="作废物流"
-        okText="确认作废"
+        title="提交作废校审"
+        okText="提交校审"
         okButtonProps={{
-          danger: true,
           disabled: obsoleteReason.trim().length === 0,
           loading: obsoleteTarget !== null && submittingId === obsoleteTarget.stream_id,
           'data-testid': 'stream-obsolete-confirm',
@@ -817,7 +831,8 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
         }}
       >
         <Typography.Paragraph>
-          确认作废物流「{obsoleteTarget?.stream_name}」？作废后不可恢复，请填写作废原因。
+          确认提交作废物流「{obsoleteTarget?.stream_name}」的校审？提交后进入审批中，
+          审批通过后才会作废，请填写作废原因。
         </Typography.Paragraph>
         <Input.TextArea
           data-testid="stream-obsolete-reason"

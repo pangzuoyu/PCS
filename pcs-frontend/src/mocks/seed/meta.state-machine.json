@@ -264,6 +264,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "REVIEWER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [
@@ -282,6 +283,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "REVIEWER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [
@@ -300,6 +302,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "REVIEWER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [
@@ -318,6 +321,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "REVIEWER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [
@@ -336,6 +340,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "REVIEWER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [
@@ -354,6 +359,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "REVIEWER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [
@@ -372,6 +378,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "REVIEWER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [
@@ -390,6 +397,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "REVIEWER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [

@@ -237,23 +237,30 @@ async def test_api_transition_without_auth_returns_401(strict_client, make_strea
 
 
 # ---------------------------------------------------------------------------
-# POST /streams/{id}/obsolete（作废）
+# POST /streams/{id}/obsolete（非 DRAFT ⇒ 提交作废校审）
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio
-async def test_api_obsolete_checked_stream_writes_metadata(
-    strict_client, db, make_stream, pc_headers, designer_headers
-):
-    """CHECKED → OBSOLETE，写 obsoleted_at/by/reason。"""
-    from sqlalchemy import select
-
-    stream = await make_stream("OBS")
+async def _make_checked_stream(strict_client, make_stream, designer_headers, pc_headers, name):
+    stream = await make_stream(name)
     await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers
     )
     await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers
+    )
+    return stream
+
+
+@pytest.mark.asyncio
+async def test_api_obsolete_checked_stream_submits_for_review_then_approval_obsoletes(
+    strict_client, db, make_stream, pc_headers, designer_headers
+):
+    """CHECKED → 提交作废校审（IN_APPROVAL）→ 审核通过才 OBSOLETE。"""
+    from sqlalchemy import select
+
+    stream = await _make_checked_stream(
+        strict_client, make_stream, designer_headers, pc_headers, "OBS"
     )
     resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/obsolete",
@@ -261,16 +268,51 @@ async def test_api_obsolete_checked_stream_writes_metadata(
         headers=designer_headers,
     )
     assert resp.status_code == 200, resp.text
-    assert resp.json()["sign_status"] == "OBSOLETE"
+    body = resp.json()
+    assert body["sign_status"] == "IN_APPROVAL"
+    assert body["approval_step"] == 1
+
+    await db.refresh(stream)
+    row = (
+        await db.execute(select(Stream).where(Stream.stream_id == stream.stream_id))
+    ).scalar_one()
+    assert row.sign_status == StreamSignStatus.IN_APPROVAL
+    assert row.pending_obsolete_reason == "工艺方案取消"
+    assert row.pending_obsolete_from_status == "CHECKED"
+    assert row.obsoleted_at is None
+
+    approved = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers
+    )
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["sign_status"] == "OBSOLETE"
+    assert approved.json()["approval_step"] is None
 
     await db.refresh(stream)
     row = (
         await db.execute(select(Stream).where(Stream.stream_id == stream.stream_id))
     ).scalar_one()
     assert row.sign_status == StreamSignStatus.OBSOLETE
+    assert row.pending_obsolete_reason is None
+    assert row.pending_obsolete_from_status is None
     assert row.obsoleted_at is not None
     assert row.obsoleted_by is not None
     assert row.obsoleted_reason == "工艺方案取消"
+
+
+@pytest.mark.asyncio
+async def test_api_obsolete_draft_rejected(strict_client, db, make_stream, designer_headers):
+    """DRAFT 不可作废，应直接 DELETE。"""
+    stream = await make_stream("OBS-DRAFT")
+    resp = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": "草稿"},
+        headers=designer_headers,
+    )
+    assert resp.status_code == 422
+    assert resp.json()["code"] == "SIM_STREAM_INVALID_TRANSITION"
+    await db.refresh(stream)
+    assert stream.sign_status == StreamSignStatus.DRAFT
 
 
 @pytest.mark.asyncio
@@ -292,10 +334,12 @@ async def test_api_obsolete_requires_reason(strict_client, make_stream, designer
 
 
 @pytest.mark.asyncio
-async def test_api_obsolete_already_obsolete_returns_422(
-    strict_client, make_stream, designer_headers
+async def test_api_obsolete_already_pending_returns_422(
+    strict_client, make_stream, pc_headers, designer_headers
 ):
-    stream = await make_stream("OBS-TWICE")
+    stream = await _make_checked_stream(
+        strict_client, make_stream, designer_headers, pc_headers, "OBS-TWICE"
+    )
     r1 = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/obsolete",
         json={"reason": "第一次"},
@@ -309,6 +353,35 @@ async def test_api_obsolete_already_obsolete_returns_422(
     )
     assert r2.status_code == 422
     assert r2.json()["code"] == "SIM_STREAM_INVALID_TRANSITION"
+
+
+@pytest.mark.asyncio
+async def test_api_obsolete_rejected_restores_previous_status(
+    strict_client, db, make_stream, pc_headers, designer_headers
+):
+    """作废校审被驳回 ⇒ 恢复提交前状态（CHECKED），而非 CHECK_REJECTED。"""
+    stream = await _make_checked_stream(
+        strict_client, make_stream, designer_headers, pc_headers, "OBS-REJ"
+    )
+    await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": "工艺方案取消"},
+        headers=designer_headers,
+    )
+    rejected = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/reject",
+        json={"reason": "仍需使用"},
+        headers=pc_headers,
+    )
+    assert rejected.status_code == 200, rejected.text
+    assert rejected.json()["sign_status"] == "CHECKED"
+    assert rejected.json()["approval_step"] is None
+
+    await db.refresh(stream)
+    assert stream.sign_status == StreamSignStatus.CHECKED
+    assert stream.pending_obsolete_reason is None
+    assert stream.pending_obsolete_from_status is None
+    assert stream.obsoleted_at is None
 
 
 @pytest.mark.asyncio

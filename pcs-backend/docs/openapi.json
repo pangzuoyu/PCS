@@ -9835,7 +9835,7 @@
           "streams"
         ],
         "summary": "Obsolete Stream",
-        "description": "任意非 OBSOLETE 态 → OBSOLETE（作废）。\n\nbody.reason 必填（作废原因写入 audit 与 obsoleted_reason）。\nDRAFT 物流应直接 DELETE；已提交/签署的物流走本端点。\nACL：DESIGNER / PROCESS_CONTROLLER / APPROVER / SYSTEM_ADMIN",
+        "description": "非 DRAFT 物流提交作废校审（审批通过后 → OBSOLETE）。\n\nbody.reason 必填（作废原因写入 audit 与 obsoleted_reason）。\nDRAFT 物流应直接 DELETE；非 DRAFT 物流走本端点提交校审。\nACL：DESIGNER / PROCESS_CONTROLLER / APPROVER / SYSTEM_ADMIN",
         "operationId": "obsolete_stream_api_v1_streams__stream_id__obsolete_post",
         "parameters": [
           {
@@ -57916,6 +57916,18 @@
             "type": "integer",
             "title": "Approval Depth",
             "description": "校对深度 1~4"
+          },
+          "pending_obsolete_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Obsolete Reason",
+            "description": "待审作废原因；非空表示当前 IN_APPROVAL 是作废校审"
           },
           "record_hash": {
             "type": "string",

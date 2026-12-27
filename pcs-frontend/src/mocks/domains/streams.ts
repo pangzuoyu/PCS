@@ -171,7 +171,11 @@ export const streamHandlers = [
         { status: 422 },
       );
     }
-    return HttpResponse.json({ stream_id: String(params["stream_id"]), sign_status: "OBSOLETE" });
+    return HttpResponse.json({
+      stream_id: String(params["stream_id"]),
+      sign_status: "IN_APPROVAL",
+      approval_step: 1,
+    });
   }),
   http.delete("/api/v1/streams/:stream_id", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });

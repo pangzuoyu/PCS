@@ -220,7 +220,7 @@ export const streamApi = {
   delete: (streamId: string): Promise<void> =>
     api.delete(`/streams/${streamId}`).then(() => undefined),
 
-  /** 作废物流（非 DRAFT ⇒ OBSOLETE；reason 必填）。 */
+  /** 提交作废校审（非 DRAFT ⇒ IN_APPROVAL，校审通过后才 OBSOLETE；reason 必填）。 */
   obsolete: (streamId: string, reason: string): Promise<unknown> =>
     api.post(`/streams/${streamId}/obsolete`, { reason }).then((r) => r.data),
 

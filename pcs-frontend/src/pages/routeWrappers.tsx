@@ -1032,7 +1032,7 @@ export function StreamDetailRoute(): JSX.Element {
       setObsoleteReason('');
       reload();
     } catch (err) {
-      setObsoleteError(describePcsError(err, '作废物流失败'));
+      setObsoleteError(describePcsError(err, '提交作废校审失败'));
     } finally {
       setObsoleting(false);
     }
@@ -1099,10 +1099,9 @@ export function StreamDetailRoute(): JSX.Element {
       <Modal
         open={obsoleteOpen}
         destroyOnHidden
-        title="作废物流"
-        okText="确认作废"
+        title="提交作废校审"
+        okText="提交校审"
         okButtonProps={{
-          danger: true,
           disabled: obsoleteReason.trim().length === 0,
           loading: obsoleting,
           'data-testid': 'stream-detail-obsolete-confirm',
@@ -1115,7 +1114,8 @@ export function StreamDetailRoute(): JSX.Element {
         }}
       >
         <Typography.Paragraph>
-          确认作废物流「{stream.stream_name}」？作废后不可恢复，请填写作废原因。
+          确认提交作废物流「{stream.stream_name}」的校审？提交后进入审批中，
+          审批通过后才会作废，请填写作废原因。
         </Typography.Paragraph>
         <Input.TextArea
           data-testid="stream-detail-obsolete-reason"
@@ -1160,7 +1160,9 @@ export function StreamDetailRoute(): JSX.Element {
             {stream.approval_step != null
               && stream.approval_step < stream.approval_depth
               ? '批准后将进入下一审批环节。'
-              : '批准后状态变为已审核。'}
+              : stream.pending_obsolete_reason
+                ? '批准后物流将作废。'
+                : '批准后状态变为已审核。'}
           </Typography.Paragraph>
         ) : (
           <>

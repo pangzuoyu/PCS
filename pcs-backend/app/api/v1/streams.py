@@ -982,16 +982,26 @@ async def obsolete_stream(
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, Any]:
-    """任意非 OBSOLETE 态 → OBSOLETE（作废）。
+    """非 DRAFT 物流提交作废校审（审批通过后 → OBSOLETE）。
 
     body.reason 必填（作废原因写入 audit 与 obsoleted_reason）。
-    DRAFT 物流应直接 DELETE；已提交/签署的物流走本端点。
+    DRAFT 物流应直接 DELETE；非 DRAFT 物流走本端点提交校审。
     ACL：DESIGNER / PROCESS_CONTROLLER / APPROVER / SYSTEM_ADMIN
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "APPROVER", "SYSTEM_ADMIN")
-    return await _transition_endpoint(
-        stream_id, StateTransition.OBSOLETE, user, db, reason=req.reason
-    )
+    # 先项目守卫（404），再提交作废校审。
+    await _load_stream_guarded(db, stream_id, user)
+    try:
+        stream = await StreamService.request_obsolete(
+            db,
+            stream_id,
+            actor_user_id=user.user_id,
+            actor_role=user.role,
+            reason=req.reason,
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return _review_response(stream)
 
 
 # ---------------------------------------------------------------------------

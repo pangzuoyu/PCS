@@ -3185,10 +3185,10 @@ export interface paths {
         put?: never;
         /**
          * Obsolete Stream
-         * @description 任意非 OBSOLETE 态 → OBSOLETE（作废）。
+         * @description 非 DRAFT 物流提交作废校审（审批通过后 → OBSOLETE）。
          *
          *     body.reason 必填（作废原因写入 audit 与 obsoleted_reason）。
-         *     DRAFT 物流应直接 DELETE；已提交/签署的物流走本端点。
+         *     DRAFT 物流应直接 DELETE；非 DRAFT 物流走本端点提交校审。
          *     ACL：DESIGNER / PROCESS_CONTROLLER / APPROVER / SYSTEM_ADMIN
          */
         post: operations["obsolete_stream_api_v1_streams__stream_id__obsolete_post"];
@@ -24644,6 +24644,11 @@ export interface components {
              * @description 校对深度 1~4
              */
             approval_depth: number;
+            /**
+             * Pending Obsolete Reason
+             * @description 待审作废原因；非空表示当前 IN_APPROVAL 是作废校审
+             */
+            pending_obsolete_reason?: string | null;
             /**
              * Record Hash
              * @description SHA-256 实质变更判别

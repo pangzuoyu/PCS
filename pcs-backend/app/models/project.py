@@ -661,6 +661,13 @@ class Stream(TimestampMixin, Base):
     obsoleted_reason: Mapped[str | None] = mapped_column(
         String(500), comment="作废原因"
     )
+    # === 待审作废（非 DRAFT 物流作废需先走校审，审批通过后才转 OBSOLETE）===
+    pending_obsolete_reason: Mapped[str | None] = mapped_column(
+        String(500), comment="待审作废原因"
+    )
+    pending_obsolete_from_status: Mapped[str | None] = mapped_column(
+        String(32), comment="提交作废校审前的 sign_status，驳回时恢复"
+    )
 
     # === P3.x SIM-17: streams 4 字段 ===
     # simulation_status / tear_stream / estimated / stream_properties_json

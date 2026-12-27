@@ -50,18 +50,19 @@ async def make_project(db: AsyncSession):
 @pytest_asyncio.fixture
 async def make_stream(db: AsyncSession):
     async def _make(project: Project, **overrides) -> Stream:
-        stream = Stream(
-            project_id=project.project_id,
-            workspace_id=project.workspace_id,
-            stream_name=f"S-{uuid.uuid4().hex[:6]}",
-            case_type="NORMAL",
-            data_mode="CHEMICAL",
-            source_type="MANUAL",
-            approval_depth=1,
-            sign_status=StreamSignStatus.DRAFT,
-            composition_json={"WATER": 1.0},
-            **overrides,
-        )
+        defaults = {
+            "project_id": project.project_id,
+            "workspace_id": project.workspace_id,
+            "stream_name": f"S-{uuid.uuid4().hex[:6]}",
+            "case_type": "NORMAL",
+            "data_mode": "CHEMICAL",
+            "source_type": "MANUAL",
+            "approval_depth": 1,
+            "sign_status": StreamSignStatus.DRAFT,
+            "composition_json": {"WATER": 1.0},
+        }
+        defaults.update(overrides)
+        stream = Stream(**defaults)
         db.add(stream)
         await db.commit()
         await db.refresh(stream)
@@ -214,3 +215,76 @@ async def test_reject_at_intermediate_step_clears_step(
     assert r.status_code == 200
     assert r.json()["sign_status"] == "CHECK_REJECTED"
     assert r.json()["approval_step"] is None
+
+
+async def test_pending_obsolete_follows_default_chain_and_final_reviewer_obsoletes(
+    strict_client, db, make_project, make_stream, grant_actor_project
+):
+    project = await make_project()
+    await _setup_applicant_and_chain(grant_actor_project, project)
+    stream = await make_stream(project, sign_status=StreamSignStatus.CHECKED)
+
+    r = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": "工艺方案取消"},
+        headers=_headers("chain-designer", "DESIGNER"),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["sign_status"] == "IN_APPROVAL"
+    assert r.json()["approval_step"] == 1
+
+    # 校对通过 → 仍待审（审核环节）
+    r = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/approve",
+        headers=_headers("chain-checker", "CHECKER"),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["sign_status"] == "IN_APPROVAL"
+    assert r.json()["approval_step"] == 2
+
+    # 审核（REVIEWER）最终批准 → OBSOLETE
+    r = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/approve",
+        headers=_headers("chain-reviewer", "REVIEWER"),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["sign_status"] == "OBSOLETE"
+    assert r.json()["approval_step"] is None
+
+    await db.refresh(stream)
+    assert stream.sign_status == StreamSignStatus.OBSOLETE
+    assert stream.obsoleted_reason == "工艺方案取消"
+    assert stream.pending_obsolete_reason is None
+    assert stream.pending_obsolete_from_status is None
+
+
+async def test_pending_obsolete_rejected_at_reviewer_restores_checked(
+    strict_client, db, make_project, make_stream, grant_actor_project
+):
+    project = await make_project()
+    await _setup_applicant_and_chain(grant_actor_project, project)
+    stream = await make_stream(project, sign_status=StreamSignStatus.CHECKED)
+
+    await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": "工艺方案取消"},
+        headers=_headers("chain-designer", "DESIGNER"),
+    )
+    await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/approve",
+        headers=_headers("chain-checker", "CHECKER"),
+    )
+    r = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/reject",
+        json={"reason": "仍需使用"},
+        headers=_headers("chain-reviewer", "REVIEWER"),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["sign_status"] == "CHECKED"
+    assert r.json()["approval_step"] is None
+
+    await db.refresh(stream)
+    assert stream.sign_status == StreamSignStatus.CHECKED
+    assert stream.pending_obsolete_reason is None
+    assert stream.pending_obsolete_from_status is None
+    assert stream.obsoleted_at is None

@@ -116,7 +116,11 @@ export function StreamDetailPage({
                 <Button
                   danger
                   data-testid="stream-detail-obsolete"
-                  disabled={stream.sign_status === 'OBSOLETE'}
+                  disabled={
+                    stream.sign_status === 'DRAFT'
+                    || stream.sign_status === 'IN_APPROVAL'
+                    || stream.sign_status === 'OBSOLETE'
+                  }
                   onClick={onObsolete}
                 >
                   弃用

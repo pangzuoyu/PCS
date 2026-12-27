@@ -87,9 +87,16 @@ const server = setupServer(
     const body = (await request.json()) as { reason: string };
     obsoleteCalls.push({ id, reason: body.reason });
     rows = rows.map((r) =>
-      r.stream_id === id ? { ...r, sign_status: 'OBSOLETE' } : r,
+      r.stream_id === id
+        ? {
+            ...r,
+            sign_status: 'IN_APPROVAL',
+            approval_step: 1,
+            pending_obsolete_reason: body.reason,
+          }
+        : r,
     );
-    return HttpResponse.json({ stream_id: id, sign_status: 'OBSOLETE' });
+    return HttpResponse.json({ stream_id: id, sign_status: 'IN_APPROVAL', approval_step: 1 });
   }),
   http.post('/api/v1/streams/:stream_id/approve', ({ params }) => {
     const id = String(params['stream_id']);
@@ -317,14 +324,15 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     expect(btnText('stream-change-s-1')).toBe('变更');
   });
 
-  it('DRAFT 行显示「删除」、非 DRAFT 行显示「作废」、OBSOLETE 行不显示二者', async () => {
+  it('DRAFT 行显示「删除」、非 DRAFT 非审批中行显示「作废」、OBSOLETE/IN_APPROVAL 行不显示二者', async () => {
     rows = [
       makeStream({ stream_id: 's-draft', sign_status: 'DRAFT' }),
       makeStream({ stream_id: 's-checked', sign_status: 'CHECKED' }),
       makeStream({ stream_id: 's-obsolete', sign_status: 'OBSOLETE' }),
+      makeStream({ stream_id: 's-approval', sign_status: 'IN_APPROVAL', approval_step: 1 }),
     ];
     renderPage();
-    await waitFor(() => expect(screen.getAllByTestId('stream-row').length).toBe(3));
+    await waitFor(() => expect(screen.getAllByTestId('stream-row').length).toBe(4));
 
     expect(screen.getByTestId('stream-delete-s-draft')).toBeTruthy();
     expect(screen.queryByTestId('stream-obsolete-s-draft')).toBeNull();
@@ -332,6 +340,7 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     expect(screen.queryByTestId('stream-delete-s-checked')).toBeNull();
     expect(screen.queryByTestId('stream-delete-s-obsolete')).toBeNull();
     expect(screen.queryByTestId('stream-obsolete-s-obsolete')).toBeNull();
+    expect(screen.queryByTestId('stream-obsolete-s-approval')).toBeNull();
   });
 
   it('⚠️ DRAFT 行点「删除」⇒ 确认后 DELETE ⇒ 行消失', async () => {
@@ -347,7 +356,7 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     await waitFor(() => expect(screen.queryByTestId('stream-row')).toBeNull());
   });
 
-  it('⚠️ 非 DRAFT 行点「作废」⇒ 原因必填 ⇒ POST reason ⇒ 状态变 OBSOLETE', async () => {
+  it('⚠️ 非 DRAFT 行点「作废」⇒ 原因必填 ⇒ 提交作废校审 ⇒ 状态变 IN_APPROVAL（待作废）', async () => {
     rows = [makeStream({ stream_id: 's-checked', sign_status: 'CHECKED' })];
     renderPage();
     await waitFor(() => expect(screen.getByTestId('stream-row')).toBeTruthy());
@@ -366,8 +375,10 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
       expect(obsoleteCalls).toEqual([{ id: 's-checked', reason: '数据录入错误' }]),
     );
     await waitFor(() =>
-      expect(screen.getByTestId('stream-row').getAttribute('data-status')).toBe('OBSOLETE'),
+      expect(screen.getByTestId('stream-row').getAttribute('data-status')).toBe('IN_APPROVAL'),
     );
+    expect(screen.getByTestId('stream-pending-obsolete-s-checked')).toBeTruthy();
+    expect(screen.queryByTestId('stream-obsolete-s-checked')).toBeNull();
   });
 
   it('⚠️ 点「校对」⇒ 提交校对 ⇒ 该行状态徽章变 IN_APPROVAL', async () => {

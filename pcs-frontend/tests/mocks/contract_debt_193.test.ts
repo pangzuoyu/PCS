@@ -269,7 +269,8 @@ describe('mock ↔ 契约 · streams（记录面）', () => {
   it('POST /api/v1/streams/{stream_id}/obsolete ⇒ StreamTransitionResponse', () => {
     expectContract('/api/v1/streams/{stream_id}/obsolete', 'post', {
       stream_id: STREAM_101,
-      sign_status: 'OBSOLETE',
+      sign_status: 'IN_APPROVAL',
+      approval_step: 1,
     });
   });
 });

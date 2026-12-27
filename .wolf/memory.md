@@ -9375,3 +9375,34 @@
 | 20:39 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | 5→5 lines | ~79 |
 | 20:39 | Edited pcs-frontend/tests/pages/bedd/BeddPage.test.tsx | added 3 condition(s) | ~495 |
 | 20:40 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | 3→3 lines | ~42 |
+| 23:09 | Edited pcs-backend/app/models/project.py | expanded (+7 lines) | ~113 |
+| 23:09 | Created pcs-backend/alembic/versions/p10_042_stream_pending_obsolete.py | — | ~263 |
+| 23:09 | Edited pcs-backend/app/schemas/stream.py | 2→5 lines | ~69 |
+| 23:09 | Edited pcs-backend/app/services/state_machine.py | expanded (+8 lines) | ~71 |
+| 23:10 | Edited pcs-backend/app/services/stream_service.py | modified request_obsolete() | ~714 |
+| 23:10 | Edited pcs-backend/app/services/stream_service.py | added error handling | ~1160 |
+| 23:10 | Edited pcs-backend/app/api/v1/streams.py | added error handling | ~197 |
+| 23:10 | Edited pcs-backend/tests/api/v1/test_streams_state_machine_api.py | modified _make_checked_stream() | ~1640 |
+| 23:11 | Edited pcs-backend/tests/api/v1/test_stream_approval_chain.py | 12→13 lines | ~142 |
+| 23:11 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | modified confirmObsolete() | ~182 |
+| 23:11 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | expanded (+7 lines) | ~145 |
+| 23:11 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 13→15 lines | ~158 |
+| 23:11 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 4→6 lines | ~86 |
+| 23:11 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 3→7 lines | ~76 |
+| 23:11 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 21→21 lines | ~211 |
+| 23:11 | Edited pcs-frontend/src/pages/sim/StreamDetailPage.tsx | 8→12 lines | ~122 |
+| 23:11 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified catch() | ~27 |
+| 23:11 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 21→21 lines | ~192 |
+| 23:11 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 4→6 lines | ~70 |
+| 23:11 | Edited pcs-frontend/src/api/stream.ts | 2→2 lines | ~38 |
+| 23:11 | Edited pcs-frontend/src/mocks/domains/streams.ts | 1→5 lines | ~41 |
+| 23:12 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | CSS: approval_step, pending_obsolete_reason, approval_step | ~166 |
+| 23:12 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | CSS: approval_step | ~293 |
+| 23:12 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | 22→24 lines | ~334 |
+| 23:12 | Edited pcs-frontend/tests/pages/sim/StreamDetailObsolete.test.tsx | CSS: approval_step, pending_obsolete_reason, approval_step | ~96 |
+| 23:12 | Edited pcs-frontend/tests/pages/sim/StreamDetailObsolete.test.tsx | "点「弃用」⇒ 填原因 ⇒ POST obsolet" → "点「弃用」⇒ 填原因 ⇒ 提交作废校审 ⇒ 刷新后" | ~20 |
+| 23:12 | Edited pcs-frontend/tests/mocks/contract_debt_193.test.ts | 6→7 lines | ~73 |
+| 23:13 | Edited pcs-backend/alembic/versions/p10_042_stream_pending_obsolete.py | modified upgrade() | ~20 |
+| 23:13 | Edited pcs-backend/alembic/versions/p10_042_stream_pending_obsolete.py | modified downgrade() | ~19 |
+| 23:13 | Edited pcs-backend/alembic/versions/p10_042_stream_pending_obsolete.py | "添加待审作废原因与提交前状态列。" → "Add pending obsolete colu" | ~12 |
+| 23:13 | Edited pcs-backend/alembic/versions/p10_042_stream_pending_obsolete.py | "删除待审作废字段。" → "Drop pending obsolete col" | ~12 |

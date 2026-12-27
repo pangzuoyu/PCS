@@ -229,7 +229,15 @@ TRANSITION_ROLES: dict[StateTransition, set[str]] = {
     StateTransition.ABANDON_CHANGE: {"DESIGNER", "SYSTEM_ADMIN"},
     StateTransition.RESOLVE_STALE_NO_CHANGE: {"CHECKER", "SYSTEM_ADMIN"},
     StateTransition.RESOLVE_STALE_CHANGED: {"CHECKER", "DESIGNER", "SYSTEM_ADMIN"},
-    StateTransition.OBSOLETE: {"DESIGNER", "CHECKER", "APPROVER", "SYSTEM_ADMIN"},
+    # 默认两级校审（CHECKER → REVIEWER）的最终环节由 REVIEWER 批准；
+    # 非 DRAFT 物流作废需经校审 ⇒ 最终通过 OBSOLETE 时也需允许 REVIEWER。
+    StateTransition.OBSOLETE: {
+        "DESIGNER",
+        "CHECKER",
+        "REVIEWER",
+        "APPROVER",
+        "SYSTEM_ADMIN",
+    },
     # 批 2 Task 8 · TODO-301 ①②：`MARK_CHANGED` = **系统联动**置位 ⇒ ⇒ ⇒
     # 角色集与「人工发起变更」的 `INITIATE_CHANGE` 一致（DESIGNER / SYSTEM_ADMIN）
     # ⇒ ⇒ ⇒ 联动时以 `SYSTEM_ADMIN` 身份发（系统动作）。

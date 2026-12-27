@@ -69,8 +69,13 @@ const server = setupServer(
     }
     const id = String(params['stream_id']);
     obsoleteCalls.push({ id, reason: body.reason });
-    current = { ...current, sign_status: 'OBSOLETE' };
-    return HttpResponse.json({ stream_id: id, sign_status: 'OBSOLETE' });
+    current = {
+      ...current,
+      sign_status: 'IN_APPROVAL',
+      approval_step: 1,
+      pending_obsolete_reason: body.reason,
+    };
+    return HttpResponse.json({ stream_id: id, sign_status: 'IN_APPROVAL', approval_step: 1 });
   }),
 );
 
@@ -92,7 +97,7 @@ describe('StreamDetailRoute —— 弃用 ⇒ 作废', () => {
     obsoleteCalls = [];
   });
 
-  it('点「弃用」⇒ 填原因 ⇒ POST obsolete ⇒ 刷新后按钮禁用（状态变 OBSOLETE）', async () => {
+  it('点「弃用」⇒ 填原因 ⇒ 提交作废校审 ⇒ 刷新后按钮禁用（状态变 IN_APPROVAL）', async () => {
     renderDetail();
     await waitFor(() => expect(screen.getByTestId('stream-detail-page')).toBeTruthy());
 
