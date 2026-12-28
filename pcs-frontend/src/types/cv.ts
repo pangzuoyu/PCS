@@ -23,8 +23,8 @@ export type CvFluidPhase = 'LIQUID' | 'GAS' | 'TWO_PHASE';
 /** 设计阶段枚举。 */
 export type CvDesignStage = 'BASIC' | 'DETAIL';
 
-/** standard_profile_code 默认值常量（与后端 CvEngine 对齐；ADR-0028）。 */
-export const DEFAULT_STANDARD_PROFILE_CODE = 'API-60534' as const;
+/** standard_profile_code 默认值常量（与后端 CvEngine 对齐；C-07 裁决）。 */
+export const DEFAULT_STANDARD_PROFILE_CODE = 'IEC_60534' as const;
 
 /** 调节阀计算结果关键字段（21 键 SPEC §3.2.1.6 子集）。 */
 export interface CvCalculationOutput {

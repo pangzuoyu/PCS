@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-28T01:10:09.818Z",
+    "lastScanned": "2026-12-28T05:14:56.789Z",
     "fileCount": 2404,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "689fc7ab6a2c1530b9d74ab27e517912be76073443cd2c1fe364e701aaf3eecc",
-    "storeUpdatedAt": "2026-12-28T01:10:09.834Z",
-    "rootHash": "df74127ec28cdf35"
+    "renderedHash": "529762677ff902e729bfd1988b04d326e623d5da2c8d848c5e903eaeb7efab8e",
+    "storeUpdatedAt": "2026-12-28T05:14:56.805Z",
+    "rootHash": "c3b1206aead3e76b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -69129,11 +69129,11 @@
     },
     "pcs-backend/app/services/cv/cv_engine.py": {
       "description": "cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。",
-      "tokens": 7001,
-      "hash": "c37d37b08e7293b8",
-      "size": 30122,
-      "mtimeMs": 1797945650569.9644,
-      "updatedAt": "2026-12-22T13:20:50.662Z",
+      "tokens": 6999,
+      "hash": "ff77814193dd728f",
+      "size": 30175,
+      "mtimeMs": 1798434892742.4329,
+      "updatedAt": "2026-12-28T05:14:52.805Z",
       "source": "hook",
       "symbols": [
         {
@@ -69147,42 +69147,42 @@
           "name": "_compute_Cv_liquid",
           "kind": "fn",
           "startLine": 112,
-          "endLine": 235,
-          "tokens": 1094
+          "endLine": 233,
+          "tokens": 1092
         },
         {
           "name": "_compute_Cv_gas",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 355,
+          "startLine": 234,
+          "endLine": 353,
           "tokens": 977
         },
         {
           "name": "_compute_noise_sil",
           "kind": "fn",
-          "startLine": 356,
-          "endLine": 391,
+          "startLine": 354,
+          "endLine": 389,
           "tokens": 298
         },
         {
           "name": "_water_saturation_pressure_kpa",
           "kind": "fn",
-          "startLine": 392,
-          "endLine": 428,
+          "startLine": 390,
+          "endLine": 426,
           "tokens": 295
         },
         {
           "name": "_validate_flash_consistency",
           "kind": "fn",
-          "startLine": 429,
-          "endLine": 481,
+          "startLine": 427,
+          "endLine": 479,
           "tokens": 429
         },
         {
           "name": "CvEngine",
           "kind": "class",
-          "startLine": 482,
-          "endLine": 727,
+          "startLine": 480,
+          "endLine": 725,
           "tokens": 2917
         }
       ]
@@ -89355,11 +89355,11 @@
     },
     "pcs-backend/tests/services/cv/test_cv_engine.py": {
       "description": "P6-1 Task 8: cv_engine IEC 60534-2-1 Cv 计算核心测试。",
-      "tokens": 2348,
-      "hash": "91a02ece657e5739",
-      "size": 9334,
-      "mtimeMs": 1797945676169.164,
-      "updatedAt": "2026-12-22T13:21:16.269Z",
+      "tokens": 2501,
+      "hash": "e8dac7e016bfbdf4",
+      "size": 9947,
+      "mtimeMs": 1798434896730.4622,
+      "updatedAt": "2026-12-28T05:14:56.789Z",
       "source": "hook",
       "symbols": [
         {
@@ -89377,52 +89377,59 @@
           "tokens": 212
         },
         {
-          "name": "test_compute_Cv_liquid_cavitation_case",
+          "name": "test_compute_Cv_liquid_choked_flashing_case",
           "kind": "fn",
           "startLine": 67,
-          "endLine": 93,
+          "endLine": 82,
+          "tokens": 153
+        },
+        {
+          "name": "test_compute_Cv_liquid_cavitation_case",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 109,
           "tokens": 327
         },
         {
           "name": "test_compute_Cv_gas_with_Y_correction",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 118,
+          "startLine": 110,
+          "endLine": 134,
           "tokens": 246
         },
         {
           "name": "test_compute_Cv_gas_choked_case",
           "kind": "fn",
-          "startLine": 119,
-          "endLine": 146,
+          "startLine": 135,
+          "endLine": 162,
           "tokens": 302
         },
         {
           "name": "test_compute_noise_sil_basic",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 161,
+          "startLine": 163,
+          "endLine": 177,
           "tokens": 140
         },
         {
           "name": "test_CvEngine_calculate_liquid",
           "kind": "fn",
-          "startLine": 162,
-          "endLine": 179,
+          "startLine": 178,
+          "endLine": 195,
           "tokens": 170
         },
         {
           "name": "test_CvEngine_calculate_gas",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 192,
+          "startLine": 196,
+          "endLine": 208,
           "tokens": 122
         },
         {
           "name": "test_calculate_default_standard_profile_code_iec_60534",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 231,
+          "startLine": 209,
+          "endLine": 247,
           "tokens": 420
         }
       ]
@@ -90685,10 +90692,10 @@
     "pcs-frontend/src/types/cv.ts": {
       "description": "PCS 调节阀 Cv 计算模块类型（SPEC §3.2.1）。",
       "tokens": 414,
-      "hash": "120eabda8444242e",
-      "size": 1947,
-      "mtimeMs": 1798117259543.2422,
-      "updatedAt": "2026-12-24T13:00:59.598Z",
+      "hash": "6d23eb70ac1ee0b4",
+      "size": 1950,
+      "mtimeMs": 1798434800153.752,
+      "updatedAt": "2026-12-28T05:13:20.210Z",
       "source": "hook"
     },
     "pcs-frontend/tests/pages/sep_equip/SepEquipComputePage.test.tsx": {

@@ -64,6 +64,22 @@ def test_compute_Cv_liquid_choked_case():
     )
 
 
+def test_compute_Cv_liquid_choked_flashing_case():
+    """液体阻塞流与闪蒸可同时成立（WS-CA-PR-028 样表工况）。
+
+    Pv = P1 = 105 bara，P2 = 37.6 bara < Pv，既阻塞又闪蒸；
+    flashing 不应因 choked 提前返回被置 False。
+    """
+    Cv, choked, cavitation, flashing = cv_engine._compute_Cv_liquid(
+        Q_m3h=713.1658291457286, SG=0.597, dP_bar=67.4,
+        FL=0.85, FF=0.96, Pv=105.0e5, Pc=157.14e5, P1_pa=105.0e5,
+    )
+    assert choked is True
+    assert flashing is True
+    assert cavitation is False
+    assert Cv == pytest.approx(141.11531877465504, rel=1e-9)
+
+
 def test_compute_Cv_liquid_cavitation_case():
     """液体 cavitation：dP/P1 ≥ FL²/FF² 但未达阻塞。
 

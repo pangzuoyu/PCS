@@ -208,10 +208,8 @@ def _compute_Cv_liquid(
         if choked:
             Cv_calculated = Q_m3h * math.sqrt(SG / Pc_term_bar)
 
-    if choked:
-        return Cv_calculated, True, False, False
-
-    # 非阻塞：cavitation / flashing 判定（需 P1）
+    # cavitation / flashing 判定（需 P1）；阻塞流与闪蒸/空化可同时成立，
+    # 不能因 choked 提前返回而漏判 flashing（否则与闪蒸修正口径不一致）。
     cavitation = False
     flashing = False
     if P1_pa is not None and P1_pa > 0:
@@ -219,13 +217,13 @@ def _compute_Cv_liquid(
             # 闪蒸：入口流体已接近蒸汽压
             flashing = True
         else:
-            # cavitation：ΔP/P1 ≥ FL²/FF² 但未达阻塞
+            # cavitation：ΔP/P1 ≥ FL²/FF²
             dP_P1_ratio = dP_pa / P1_pa
             FL_over_FF_sq = (FL / FF) ** 2
             if dP_P1_ratio >= FL_over_FF_sq:
                 cavitation = True
 
-    return Cv_calculated, False, cavitation, flashing
+    return Cv_calculated, choked, cavitation, flashing
 
 
 # ============================================================================

@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T01:10:09.818Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T05:14:56.789Z
 > Files: 2404 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -2001,7 +2001,7 @@
 
 ## pcs-backend/app/services/cv/
 
-- `cv_engine.py` — cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。 (~7001 tok)
+- `cv_engine.py` — cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。 (~6999 tok)
 - `cv_persist.py` — cv_persist 调节阀 Cv 计算结果落库 + 出口物流（P6-1 Task 9 / ADR-0022 / P6-1.5 C-07）。 (~2508 tok)
 - `cv_phase_rules.py` — Cv 计算的**按相态必填参数**规则（TODO-274 · 清理计划 §1.4 · D8-A）。 (~582 tok)
 
@@ -2717,7 +2717,7 @@
 
 ## pcs-backend/tests/services/cv/
 
-- `test_cv_engine.py` — P6-1 Task 8: cv_engine IEC 60534-2-1 Cv 计算核心测试。 (~2348 tok)
+- `test_cv_engine.py` — P6-1 Task 8: cv_engine IEC 60534-2-1 Cv 计算核心测试。 (~2501 tok)
 - `test_flashing_correction.py` — P6-4 Task 5 (C-24): cv/flashing_correction 单元测试 + 黄金 fixture + 集成测试。 (~4876 tok)
 
 ## pcs-backend/tests/services/equip_list/
