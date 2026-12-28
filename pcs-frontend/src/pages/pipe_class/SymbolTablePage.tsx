@@ -58,6 +58,13 @@ interface SymbolFormValues {
 }
 
 const WRITE_ROLES = ['PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
+const REVIEW_ROLES = ['REVIEWER', 'SYSTEM_ADMIN'] as const;
+
+const IMPORT_ACTION_LABEL: Record<string, string> = {
+  CREATED: '新增',
+  UPDATED: '更新',
+  SKIPPED: '跳过',
+};
 
 const STATUS_LABEL: Record<string, string> = {
   DRAFT: '草稿',
@@ -85,6 +92,8 @@ type ModalState =
 export function SymbolTablePage({ projectId }: Props): JSX.Element {
   const role = useAuth((s) => s.role);
   const canWrite = role !== null && (WRITE_ROLES as readonly string[]).includes(role);
+  const canReview =
+    role !== null && (REVIEW_ROLES as readonly string[]).includes(role);
 
   const [rows, setRows] = useState<ProjectStreamSymbolRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -101,6 +110,7 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
   const [importFiles, setImportFiles] = useState<UploadFile[]>([]);
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
+  const [importPreview, setImportPreview] = useState<MediumCodeImportResponse | null>(null);
   const [importResult, setImportResult] = useState<MediumCodeImportResponse | null>(null);
   const [templateLoading, setTemplateLoading] = useState(false);
 
@@ -184,8 +194,15 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
 
   function openImport(): void {
     setImportFiles([]);
+    setImportPreview(null);
     setImportError(null);
     setImportOpen(true);
+  }
+
+  function closeImport(): void {
+    setImportOpen(false);
+    setImportPreview(null);
+    setImportError(null);
   }
 
   async function handleDownloadTemplate(): Promise<void> {
@@ -208,9 +225,31 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
     }
   }
 
-  async function handleImport(): Promise<void> {
+  function selectedImportFile(): File | null {
     const entry = importFiles[0];
-    const file = entry?.originFileObj ?? (entry instanceof File ? entry : null);
+    return entry?.originFileObj ?? (entry instanceof File ? entry : null);
+  }
+
+  async function handlePreviewImport(): Promise<void> {
+    const file = selectedImportFile();
+    if (!file) {
+      setImportError('请先选择要导入的 Excel 文件');
+      return;
+    }
+    setImporting(true);
+    setImportError(null);
+    try {
+      const res = await streamSymbolsApi.previewImport(projectId, file);
+      setImportPreview(res);
+    } catch (err) {
+      setImportError(describePcsError(err, '解析介质代码失败', '无权导入'));
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function handleSaveImport(): Promise<void> {
+    const file = selectedImportFile();
     if (!file) {
       setImportError('请先选择要导入的 Excel 文件');
       return;
@@ -220,12 +259,61 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
     try {
       const res = await streamSymbolsApi.importFile(projectId, file);
       setImportResult(res);
-      setImportOpen(false);
+      closeImport();
       await load();
     } catch (err) {
-      setImportError(describePcsError(err, '导入介质代码失败', '无权导入'));
+      setImportError(describePcsError(err, '保存介质代码草稿失败', '无权保存'));
     } finally {
       setImporting(false);
+    }
+  }
+
+  async function handleTransition(
+    row: ProjectStreamSymbolRow,
+    action: 'submit' | 'approve' | 'reject' | 'publish',
+  ): Promise<void> {
+    if (!row.project_symbol_id) return;
+    const labels = {
+      submit: '提交校审失败',
+      approve: '审核通过失败',
+      reject: '退回失败',
+      publish: '发布失败',
+    };
+    setActionError(null);
+    setBusyId(row.project_symbol_id);
+    try {
+      await streamSymbolsApi.transition(projectId, row.project_symbol_id, action);
+      await load();
+    } catch (err) {
+      setActionError(describePcsError(err, labels[action], '无权操作'));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleSubmitDrafts(): Promise<void> {
+    const drafts = rows.filter(
+      (row) =>
+        row.source === 'PROJECT' &&
+        row.project_symbol_id &&
+        row.status === 'DRAFT',
+    );
+    if (drafts.length === 0) return;
+    setActionError(null);
+    setBusyId('submit-all');
+    try {
+      for (const row of drafts) {
+        await streamSymbolsApi.transition(
+          projectId,
+          row.project_symbol_id!,
+          'submit',
+        );
+      }
+    } catch (err) {
+      setActionError(describePcsError(err, '提交校审失败', '无权提交'));
+    } finally {
+      setBusyId(null);
+      await load();
     }
   }
 
@@ -311,7 +399,7 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
     },
     {
       title: '操作',
-      width: 170,
+      width: 240,
       render: (_: unknown, row: ProjectStreamSymbolRow) => {
         if (row.source !== 'PROJECT' || !row.project_symbol_id) {
           if (!canWrite) {
@@ -333,12 +421,11 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
             </Space>
           );
         }
-        if (!canWrite) {
-          return <Typography.Text type="secondary">—</Typography.Text>;
-        }
-        return (
-          <Space size={4}>
+        const buttons: JSX.Element[] = [];
+        if (canWrite && row.status === 'DRAFT') {
+          buttons.push(
             <Button
+              key="edit"
               size="small"
               icon={<EditOutlined />}
               data-testid="symbol-edit"
@@ -346,8 +433,19 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
               onClick={() => openEdit(row)}
             >
               编辑
-            </Button>
+            </Button>,
+            <Button
+              key="submit"
+              size="small"
+              loading={busyId === row.project_symbol_id}
+              data-testid="symbol-submit"
+              data-symbol={row.symbol}
+              onClick={() => void handleTransition(row, 'submit')}
+            >
+              提交校审
+            </Button>,
             <Popconfirm
+              key="delete"
               title={`删除物流代码「${row.symbol}」？`}
               okText="删除"
               cancelText="取消"
@@ -367,9 +465,51 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
               >
                 删除
               </Button>
-            </Popconfirm>
-          </Space>
-        );
+            </Popconfirm>,
+          );
+        }
+        if (canReview && row.status === 'PENDING') {
+          buttons.push(
+            <Button
+              key="approve"
+              size="small"
+              loading={busyId === row.project_symbol_id}
+              data-testid="symbol-approve"
+              data-symbol={row.symbol}
+              onClick={() => void handleTransition(row, 'approve')}
+            >
+              通过
+            </Button>,
+            <Button
+              key="reject"
+              size="small"
+              loading={busyId === row.project_symbol_id}
+              data-testid="symbol-reject"
+              data-symbol={row.symbol}
+              onClick={() => void handleTransition(row, 'reject')}
+            >
+              退回
+            </Button>,
+          );
+        }
+        if (canWrite && row.status === 'APPROVED') {
+          buttons.push(
+            <Button
+              key="publish"
+              size="small"
+              loading={busyId === row.project_symbol_id}
+              data-testid="symbol-publish"
+              data-symbol={row.symbol}
+              onClick={() => void handleTransition(row, 'publish')}
+            >
+              发布
+            </Button>,
+          );
+        }
+        if (buttons.length === 0) {
+          return <Typography.Text type="secondary">—</Typography.Text>;
+        }
+        return <Space size={4}>{buttons}</Space>;
       },
     },
   ];
@@ -397,6 +537,12 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
               onClick={() => void load()}
             >
               刷新
+            </Button>
+            <Button
+              href="/pipe-class/code-format"
+              data-testid="symbol-code-format-link"
+            >
+              管道编号规则
             </Button>
             {canWrite && (
               <Button
@@ -426,6 +572,21 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
                 继承公司符号
               </Button>
             )}
+            {canWrite &&
+              rows.some(
+                (row) =>
+                  row.source === 'PROJECT' &&
+                  row.project_symbol_id &&
+                  row.status === 'DRAFT',
+              ) && (
+                <Button
+                  data-testid="symbol-submit-drafts"
+                  loading={busyId === 'submit-all'}
+                  onClick={() => void handleSubmitDrafts()}
+                >
+                  提交草稿校审
+                </Button>
+              )}
             {canWrite && (
               <Button
                 type="primary"
@@ -445,7 +606,7 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
           type={importResult.warnings.length > 0 || importResult.skipped > 0 ? 'warning' : 'success'}
           showIcon
           closable
-          message={`介质代码导入完成：新增 ${importResult.created}，更新 ${importResult.updated}，跳过 ${importResult.skipped}`}
+          message={`介质代码已保存为草稿：新增 ${importResult.created}，更新 ${importResult.updated}，跳过 ${importResult.skipped}`}
           description={
             importResult.warnings.length > 0 ? (
               <ul style={{ margin: 0, paddingLeft: 18 }}>
@@ -571,59 +732,115 @@ export function SymbolTablePage({ projectId }: Props): JSX.Element {
 
       <Modal
         open={importOpen}
-        title="导入介质代码"
-        okText="开始导入"
+        title={importPreview ? '确认保存介质代码草稿' : '导入介质代码'}
+        okText={importPreview ? '保存草稿' : '解析预览'}
         cancelText="取消"
         confirmLoading={importing}
-        okButtonProps={{ 'data-testid': 'symbol-import-confirm' }}
-        cancelButtonProps={{ 'data-testid': 'symbol-import-cancel' }}
-        onOk={() => void handleImport()}
-        onCancel={() => {
-          setImportOpen(false);
-          setImportError(null);
+        okButtonProps={{
+          'data-testid': importPreview ? 'symbol-import-save' : 'symbol-import-confirm',
         }}
+        cancelButtonProps={{ 'data-testid': 'symbol-import-cancel' }}
+        onOk={() =>
+          importPreview
+            ? void handleSaveImport()
+            : void handlePreviewImport()
+        }
+        onCancel={closeImport}
+        width={importPreview ? 720 : 520}
       >
         <Space direction="vertical" style={{ width: '100%' }} size={12}>
           <Alert
             type="info"
             showIcon
             message="支持 PPG 原始介质代码表及标准模板（.xls / .xlsx）"
-            description="自动识别 PROCESS / UTILITY 工作表与 Code / Medium 列，去除首尾空白；重复代码保留首次出现项。标准模板含 PROCESS / UTILITY / 说明 三个工作表。"
+            description="先解析预览（不写入数据库），确认无误后保存为草稿；保存后再到列表提交校审。标准模板含 PROCESS / UTILITY / 说明 三个工作表。"
           />
-          <Button
-            icon={<DownloadOutlined />}
-            data-testid="symbol-import-template-download"
-            loading={templateLoading}
-            onClick={() => void handleDownloadTemplate()}
-          >
-            下载标准模板
-          </Button>
-          <Upload
-            accept=".xls,.xlsx"
-            maxCount={1}
-            fileList={importFiles}
-            beforeUpload={(file) => {
-              if (!/\.(xls|xlsx)$/i.test(file.name)) {
-                setImportError('只支持 .xls / .xlsx 文件');
-                return Upload.LIST_IGNORE;
-              }
-              if (file.size > 10 * 1024 * 1024) {
-                setImportError('文件超过 10 MB 上限');
-                return Upload.LIST_IGNORE;
-              }
-              setImportError(null);
-              setImportFiles([file]);
-              return false;
-            }}
-            onRemove={() => {
-              setImportFiles([]);
-              return true;
-            }}
-          >
-            <Button icon={<UploadOutlined />} data-testid="symbol-import-select">
-              选择文件
-            </Button>
-          </Upload>
+          {!importPreview && (
+            <>
+              <Button
+                icon={<DownloadOutlined />}
+                data-testid="symbol-import-template-download"
+                loading={templateLoading}
+                onClick={() => void handleDownloadTemplate()}
+              >
+                下载标准模板
+              </Button>
+              <Upload
+                accept=".xls,.xlsx"
+                maxCount={1}
+                fileList={importFiles}
+                beforeUpload={(file) => {
+                  if (!/\.(xls|xlsx)$/i.test(file.name)) {
+                    setImportError('只支持 .xls / .xlsx 文件');
+                    return Upload.LIST_IGNORE;
+                  }
+                  if (file.size > 10 * 1024 * 1024) {
+                    setImportError('文件超过 10 MB 上限');
+                    return Upload.LIST_IGNORE;
+                  }
+                  setImportError(null);
+                  setImportPreview(null);
+                  setImportFiles([file]);
+                  return false;
+                }}
+                onRemove={() => {
+                  setImportFiles([]);
+                  setImportPreview(null);
+                  return true;
+                }}
+              >
+                <Button icon={<UploadOutlined />} data-testid="symbol-import-select">
+                  选择文件
+                </Button>
+              </Upload>
+            </>
+          )}
+          {importPreview && (
+            <>
+              <Alert
+                type={
+                  importPreview.warnings.length > 0 || importPreview.skipped > 0
+                    ? 'warning'
+                    : 'success'
+                }
+                showIcon
+                message={`解析完成：新增 ${importPreview.created}，更新 ${importPreview.updated}，跳过 ${importPreview.skipped}`}
+                description={
+                  importPreview.warnings.length > 0 ? (
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {importPreview.warnings.map((w, i) => (
+                        <li key={`${i}-${w}`}>{w}</li>
+                      ))}
+                    </ul>
+                  ) : undefined
+                }
+                data-testid="symbol-import-preview"
+              />
+              <Table
+                rowKey={(item) => item.code}
+                size="small"
+                pagination={{ pageSize: 8, hideOnSinglePage: true }}
+                dataSource={importPreview.items}
+                columns={[
+                  { title: '代码', dataIndex: 'code', width: 100 },
+                  { title: '描述', dataIndex: 'name' },
+                  { title: '分类', dataIndex: 'category', width: 100 },
+                  {
+                    title: '动作',
+                    dataIndex: 'action',
+                    width: 80,
+                    render: (value: string) =>
+                      IMPORT_ACTION_LABEL[value] ?? value,
+                  },
+                  {
+                    title: '说明',
+                    dataIndex: 'reason',
+                    render: (value: string | null) => value || '—',
+                  },
+                ]}
+              />
+            </>
+          )}
           {importError && (
             <Alert
               type="error"

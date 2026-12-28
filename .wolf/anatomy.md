@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-27T14:04:01.168Z
-> Files: 2400 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T01:10:09.818Z
+> Files: 2404 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1805,7 +1805,7 @@
 - `sim_imports_query.py` — P3.x SIM-27：sim_imports 9 类查询端点（spec §5.5）。 (~4812 tok)
 - `status.py` — `GET /status` —— **系统状态页**的数据源（P10-C · T1b · SPEC §7.22）。 (~3202 tok)
 - `stream_batch.py` — 批量「提交校对」的端点（P9B-3b）。 (~1082 tok)
-- `stream_symbols.py` — 物流符号表端点（SYM-3 / SUP-002 §8）。 (~4106 tok)
+- `stream_symbols.py` — 物流符号表端点（SYM-3 / SUP-002 §8）。 (~5636 tok)
 - `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~11373 tok)
 - `supplier.py` — 供应商实际数据录入 API (P7 Sprint 4 S4-1 / ADR-0025). (~2527 tok)
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
@@ -1955,7 +1955,7 @@
 - `outlet_stream.py` — P4-1-3 出口物流创建 helper（ADR-0022 集成点）。 (~1869 tok)
 - `phase_vocab.py` — 相态词表（**单一真源** · 批 L · TODO-263 · 裁决 L-D2「额外允许中文」）。 (~710 tok)
 - `pipe_class_service.py` — PipeClassService — 管道等级 CRUD + 项目分配（Task 1.9.1 / P2-STD-001）。 (~8622 tok)
-- `pipe_import.py` — 介质代码（XLS/XLSX）与管道编号规格（DOC/DOCX/XLSX）导入。 (~6539 tok)
+- `pipe_import.py` — 介质代码（XLS/XLSX）与管道编号规格（DOC/DOCX/XLSX）导入。 (~6573 tok)
 - `pms_service.py` — PMS 管道材料规格的数据访问（P10-H · T2 · TODO-195）。 (~1300 tok)
 - `pressure_unit.py` — 压力单位口径（**单一真源** · 批 K · K-1）。 (~724 tok)
 - `proii_composition.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~958 tok)
@@ -2358,7 +2358,7 @@
 - `test_openapi_error_envelope.py` — **全端点**的 422 契约形状必须与**运行时**一致（TODO-229 · 全局守卫）。 (~1963 tok)
 - `test_p9a_dlv_011_authorization.py` — P9A-DLV-011 新端点的**项目授权**测试（评审 I-6）。 (~2299 tok)
 - `test_payload_schema_clusters.py` — 载荷结构契约 · A2/A3/A4/A5/A7 簇（批 4a）与 A6 簇（批 4 收口 · `TODO-039`）。 (~2899 tok)
-- `test_pipe_import_api.py` — 介质代码 / 管道编号导入与标准模板下载 API 测试。 (~1435 tok)
+- `test_pipe_import_api.py` — 介质代码 / 管道编号导入与标准模板下载 API 测试。 (~1732 tok)
 - `test_pipe_line_list.py` — **管道一览表端点**（`GET /projects/{project_id}/pipe-line-list`）—— P10-C · T2。 (~1977 tok)
 - `test_pms_bedd_api.py` — PMS / BEDD 端点（P10-H · T2 · TODO-195）。 (~3304 tok)
 - `test_probe_stale_read.py` — 临时探针：验证 T3 引入的 identity map 陈旧读（C-1）。**不提交**。 (~604 tok)
@@ -2411,6 +2411,7 @@
 - `test_stream_project_guard.py` — 物流面**项目守卫** —— P9B-4 紧急批次 T2（10 个端点）。 (~7510 tok)
 - `test_stream_review_log.py` — `GET /streams/{id}/review-log` —— P9B-4 紧急批次 T6（TODO-112）。 (~3795 tok)
 - `test_stream_source.py` — `streams.source` 列（用户裁决 1a · P9B-3 · T2.5）。 (~2312 tok)
+- `test_stream_symbols.py` — StreamSymbol API 集成测试（SYM-3 / SUP-002 §8）。 (~2424 tok)
 - `test_stream_typed_responses.py` — 4 条端点的**具名**响应契约（P10-H · TODO-199）。 (~1783 tok)
 - `test_stream_workspace_ownership.py` — 物流创建的 **workspace 归属** —— P9B-4 T0-C（TODO-133）。 (~2016 tok)
 - `test_streams_api.py` — P3.2 SIM-6：物流手工表单 API 集成测试。 (~4674 tok)
@@ -2669,7 +2670,7 @@
 - `test_numbering_lock_guard.py` — `NumberingService` 的**行锁守卫**（TODO-119 · 站点 4）。 (~1977 tok)
 - `test_numbering_service.py` — NumberingService tests (Task 2.7). (~1930 tok)
 - `test_phase_vocab.py` — 批 L · TODO-263：**相态词表单一真源**（用户裁决 L-D2「额外允许中文」）。 (~2220 tok)
-- `test_pipe_import.py` — 介质代码 / 管道编号规格导入服务测试。 (~2694 tok)
+- `test_pipe_import.py` — 介质代码 / 管道编号规格导入服务测试。 (~2784 tok)
 - `test_pms_doc_parser.py` — PMS Word 模板解析测试（python-docx 生成迷你模板）。 (~1127 tok)
 - `test_pms_index.py` — PMS 实时索引推导测试（不落库）。 (~905 tok)
 - `test_pr_v_and_prx_v_rules.py` — TODO-035：PR-V01~V14 + PRX-V01~V08 共 22 条 PRO/II 校验规则。 (~4243 tok)
@@ -2974,7 +2975,7 @@
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~9034 tok)
 - `flash.ts` — MSW mock —— FLASH 计算/保存端点（P4-1-3 契约 + 只算不落库）。 (~1780 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2808 tok)
-- `streamSymbols.ts` — MSW mock —— **管道编号及物流代码**（项目作用域符号表，dev + 测试共用）。 (~2362 tok)
+- `streamSymbols.ts` — MSW mock —— **管道编号及物流代码**（项目作用域符号表，dev + 测试共用）。 (~3741 tok)
 
 ## pcs-frontend/src/mocks/seed/
 
@@ -3067,8 +3068,10 @@
 
 ## pcs-frontend/src/pages/pipe_class/
 
+- `codeFormat.ts` — 管道代码格式定义 —— 归一化、FMT 9 条规则校验、示例预览。 (~2671 tok)
+- `CodeFormatDesignerPage.tsx` — 代码格式设计器（SPEC §7.9.5 · 项目作用域）。 (~9350 tok)
 - `PipeClassListPage.tsx` — PipeClassListPage — PIPE_CLASS 等级列表（P45-3-2 / Task 29）。 (~1592 tok)
-- `SymbolTablePage.tsx` — 管道编号及物流代码（原「符号表」，SPEC §7.9.4）。 (~3431 tok)
+- `SymbolTablePage.tsx` — 管道编号及物流代码（原「符号表」，SPEC §7.9.4）。 (~5273 tok)
 
 ## pcs-frontend/src/pages/pipe_net/
 
@@ -3360,8 +3363,9 @@
 
 ## pcs-frontend/tests/pages/pipe_class/
 
+- `codeFormat.test.ts` — codeFormat 工具测试：FMT-V01..V09 校验、示例预览、保存归一化。 (~1383 tok)
 - `PipeClassListPage.test.tsx` — PipeClassListPage 测试（P45-3-2 / Task 29；2026-10-19 按契约重写）。 (~1893 tok)
-- `SymbolTablePage.test.tsx` — SymbolTablePage（管道编号及物流代码）测试。 (~2904 tok)
+- `SymbolTablePage.test.tsx` — SymbolTablePage（管道编号及物流代码）测试。 (~4196 tok)
 - `zz_probe_key.test.tsx` — 探针：PipeClassListPage 的 React key 警告到底来自哪儿？ (~202 tok)
 
 ## pcs-frontend/tests/pages/pipe_net/

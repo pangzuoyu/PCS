@@ -8440,13 +8440,83 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/stream-symbols/import/preview": {
+      "post": {
+        "tags": [
+          "stream-symbols"
+        ],
+        "summary": "Preview Project Symbol Import",
+        "description": "解析介质代码表并返回导入预览，不写入数据库。",
+        "operationId": "preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumCodeImportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/stream-symbols/import": {
       "post": {
         "tags": [
           "stream-symbols"
         ],
         "summary": "Import Project Symbols",
-        "description": "导入介质代码表（.xls/.xlsx），按项目内代码新增或更新。",
+        "description": "将介质代码表保存为项目草稿（.xls/.xlsx），不直接提交审批。",
         "operationId": "import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post",
         "parameters": [
           {
@@ -8574,7 +8644,7 @@
           "stream-symbols"
         ],
         "summary": "List Project Symbols",
-        "description": "GET 列出项目作用域流股符号（可含公司级一并）。\n\n步骤：\n1. ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN\n2. 转发到 StreamSymbolService.list_project\n3. include_company=True（默认）：合并公司级 StreamSymbol（fork 的源头）\n   + 项目级 ProjectStreamSymbol（项目内派生）；False 时仅项目级\n\n与 /stream-symbols（公司级 list_company_symbols）区别：本端点按项目\n隔离，含公司级需 include_company=True。",
+        "description": "GET 列出项目作用域流股符号（可含公司级一并）。\n\n步骤：\n1. ACL：DESIGNER / PROCESS_CONTROLLER / REVIEWER / SYSTEM_ADMIN\n2. 转发到 StreamSymbolService.list_project\n3. include_company=True（默认）：合并公司级 StreamSymbol（fork 的源头）\n   + 项目级 ProjectStreamSymbol（项目内派生）；False 时仅项目级\n\n与 /stream-symbols（公司级 list_company_symbols）区别：本端点按项目\n隔离，含公司级需 include_company=True。",
         "operationId": "list_project_symbols_api_v1_projects__project_id__stream_symbols_get",
         "parameters": [
           {
@@ -8827,6 +8897,278 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/stream-symbols/{project_symbol_id}/submit": {
+      "post": {
+        "tags": [
+          "stream-symbols"
+        ],
+        "summary": "Submit Project Symbol",
+        "description": "提交项目介质代码校审（DRAFT → PENDING）。",
+        "operationId": "submit_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__submit_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "project_symbol_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Symbol Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/stream-symbols/{project_symbol_id}/approve": {
+      "post": {
+        "tags": [
+          "stream-symbols"
+        ],
+        "summary": "Approve Project Symbol",
+        "description": "审核通过项目介质代码（PENDING → APPROVED）。",
+        "operationId": "approve_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__approve_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "project_symbol_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Symbol Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/stream-symbols/{project_symbol_id}/reject": {
+      "post": {
+        "tags": [
+          "stream-symbols"
+        ],
+        "summary": "Reject Project Symbol",
+        "description": "退回项目介质代码（PENDING → DRAFT）。",
+        "operationId": "reject_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__reject_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "project_symbol_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Symbol Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/stream-symbols/{project_symbol_id}/publish": {
+      "post": {
+        "tags": [
+          "stream-symbols"
+        ],
+        "summary": "Publish Project Symbol",
+        "description": "发布已批准的项目介质代码（APPROVED → PUBLISHED）。",
+        "operationId": "publish_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__publish_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "project_symbol_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Symbol Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
           },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
@@ -31385,6 +31727,20 @@
           "file_out"
         ],
         "title": "Body_preview_proii_api_v1_projects__project_id__imports_proii_preview_post"
+      },
+      "Body_preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post"
       },
       "Body_upload_template_api_v1_config_templates_upload_post": {
         "properties": {

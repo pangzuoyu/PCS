@@ -530,50 +530,55 @@ class StreamSymbolService:
     @classmethod
     async def submit_project_symbol(
         cls, db: AsyncSession, *, project_symbol_id: uuid.UUID, actor: Any,
+        project_id: uuid.UUID | None = None,
     ) -> ProjectStreamSymbol:
         """DRAFT → PENDING。"""
         return await cls._project_transition(
-            db, project_symbol_id, "submit", actor,
+            db, project_symbol_id, "submit", actor, project_id=project_id,
         )
 
     @classmethod
     async def approve_project_symbol(
         cls, db: AsyncSession, *, project_symbol_id: uuid.UUID, actor: Any,
         role: str = "REVIEWER",
+        project_id: uuid.UUID | None = None,
     ) -> ProjectStreamSymbol:
         """PENDING → APPROVED。"""
         return await cls._project_transition(
             db, project_symbol_id, "approve", actor,
-            role=role, record_approval=True,
+            role=role, record_approval=True, project_id=project_id,
         )
 
     @classmethod
     async def reject_project_symbol(
         cls, db: AsyncSession, *, project_symbol_id: uuid.UUID, actor: Any,
         role: str = "REVIEWER",
+        project_id: uuid.UUID | None = None,
     ) -> ProjectStreamSymbol:
         """PENDING → DRAFT。"""
         return await cls._project_transition(
             db, project_symbol_id, "reject", actor,
-            role=role, record_approval=True,
+            role=role, record_approval=True, project_id=project_id,
         )
 
     @classmethod
     async def publish_project_symbol(
         cls, db: AsyncSession, *, project_symbol_id: uuid.UUID, actor: Any,
+        project_id: uuid.UUID | None = None,
     ) -> ProjectStreamSymbol:
         """APPROVED → PUBLISHED。"""
         return await cls._project_transition(
-            db, project_symbol_id, "publish", actor,
+            db, project_symbol_id, "publish", actor, project_id=project_id,
         )
 
     @classmethod
     async def obsolete_project_symbol(
         cls, db: AsyncSession, *, project_symbol_id: uuid.UUID, actor: Any,
+        project_id: uuid.UUID | None = None,
     ) -> ProjectStreamSymbol:
         """→ OBSOLETE（DRAFT/APPROVED/PUBLISHED 都可）。"""
         return await cls._project_transition(
-            db, project_symbol_id, "obsolete", actor,
+            db, project_symbol_id, "obsolete", actor, project_id=project_id,
         )
 
     @classmethod
@@ -586,6 +591,7 @@ class StreamSymbolService:
         *,
         role: str | None = None,
         record_approval: bool = False,  # noqa: ARG003 — 预留；不写 ConfigApproval
+        project_id: uuid.UUID | None = None,
     ) -> ProjectStreamSymbol:
         """项目级符号状态转移公共实现（SIM-37 轻量 5 态机）。
 
@@ -594,7 +600,7 @@ class StreamSymbolService:
         是 V1.4 §五、#1 历史决议）。
         """
         pss = await db.get(ProjectStreamSymbol, project_symbol_id)
-        if pss is None:
+        if pss is None or (project_id is not None and pss.project_id != project_id):
             raise PcsError(
                 f"项目符号 {project_symbol_id} 不存在",
                 code="PROJECT_STREAM_SYMBOL_NOT_FOUND",

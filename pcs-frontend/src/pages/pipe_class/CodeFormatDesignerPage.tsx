@@ -607,7 +607,7 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
                 data-testid="code-format-import"
                 onClick={openImport}
               >
-                导入规格
+                导入管道编号规则
               </Button>
             )}
             {canWrite && (

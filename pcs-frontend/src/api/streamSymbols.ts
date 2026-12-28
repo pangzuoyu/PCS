@@ -5,10 +5,13 @@
  * - `GET /projects/{id}/stream-symbols?include_company=true` 合并返回项目符号
  *   与公司级已发布（PUBLISHED）符号；响应没有具名 response_model ⇒ 这里按
  *   后端 `StreamSymbolService.list_project` 的字段显式声明。
- * - `POST /projects/{id}/stream-symbols` 新增项目符号
+ * - `POST /projects/{id}/stream-symbols` 新增项目符号（DRAFT）
  * - `PUT /projects/{id}/stream-symbols/{project_symbol_id}` 修改项目符号
  * - `DELETE /projects/{id}/stream-symbols/{project_symbol_id}` 删除项目符号
  * - `POST /projects/{id}/stream-symbols/fork` 复制公司符号到项目
+ * - `POST /projects/{id}/stream-symbols/import/preview` 解析预览（不落库）
+ * - `POST /projects/{id}/stream-symbols/import` 保存导入草稿
+ * - `POST /projects/{id}/stream-symbols/{project_symbol_id}/{submit|approve|reject|publish}`
  */
 import { api } from './client';
 import type { components } from '../types/api';
@@ -38,6 +41,12 @@ export type UpdateProjectSymbolRequest = components['schemas']['ProjectSymbolUpd
 
 /** 复制公司符号到项目请求体（契约 `ForkProjectSymbolRequest`）。 */
 export type ForkProjectSymbolRequest = components['schemas']['ForkProjectSymbolRequest'];
+
+export type ProjectSymbolTransitionAction =
+  | 'submit'
+  | 'approve'
+  | 'reject'
+  | 'publish';
 
 export type MediumCodeImportResponse = {
   source_filename: string;
@@ -91,7 +100,22 @@ export const streamSymbolsApi = {
       .delete<void>(`/projects/${projectId}/stream-symbols/${projectSymbolId}`)
       .then(() => undefined),
 
-  /** 上传 .xls/.xlsx 介质代码表导入（新增或更新项目介质代码）。 */
+  /** 解析 .xls/.xlsx 介质代码表并返回导入预览（不写数据库）。 */
+  previewImport: (
+    projectId: string,
+    file: File,
+  ): Promise<MediumCodeImportResponse> => {
+    const form = new FormData();
+    form.append('file', file);
+    return api
+      .post<MediumCodeImportResponse>(
+        `/projects/${projectId}/stream-symbols/import/preview`,
+        form,
+      )
+      .then((r) => r.data);
+  },
+
+  /** 将已预览的介质代码表保存为项目草稿（新增/更新 DRAFT）。 */
   importFile: (projectId: string, file: File): Promise<MediumCodeImportResponse> => {
     const form = new FormData();
     form.append('file', file);
@@ -102,6 +126,18 @@ export const streamSymbolsApi = {
       )
       .then((r) => r.data);
   },
+
+  /** 项目级介质代码状态流转（提交校审 / 审核 / 退回 / 发布）。 */
+  transition: (
+    projectId: string,
+    projectSymbolId: string,
+    action: ProjectSymbolTransitionAction,
+  ): Promise<ProjectStreamSymbolRow> =>
+    api
+      .post<ProjectStreamSymbolRow>(
+        `/projects/${projectId}/stream-symbols/${projectSymbolId}/${action}`,
+      )
+      .then((r) => r.data),
 
   /** 下载介质代码标准导入模板。 */
   downloadTemplate: (projectId: string): Promise<Blob> =>

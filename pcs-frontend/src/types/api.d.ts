@@ -2842,6 +2842,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/stream-symbols/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Project Symbol Import
+         * @description 解析介质代码表并返回导入预览，不写入数据库。
+         */
+        post: operations["preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/stream-symbols/import": {
         parameters: {
             query?: never;
@@ -2853,7 +2873,7 @@ export interface paths {
         put?: never;
         /**
          * Import Project Symbols
-         * @description 导入介质代码表（.xls/.xlsx），按项目内代码新增或更新。
+         * @description 将介质代码表保存为项目草稿（.xls/.xlsx），不直接提交审批。
          */
         post: operations["import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post"];
         delete?: never;
@@ -2894,7 +2914,7 @@ export interface paths {
          * @description GET 列出项目作用域流股符号（可含公司级一并）。
          *
          *     步骤：
-         *     1. ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *     1. ACL：DESIGNER / PROCESS_CONTROLLER / REVIEWER / SYSTEM_ADMIN
          *     2. 转发到 StreamSymbolService.list_project
          *     3. include_company=True（默认）：合并公司级 StreamSymbol（fork 的源头）
          *        + 项目级 ProjectStreamSymbol（项目内派生）；False 时仅项目级
@@ -2964,6 +2984,86 @@ export interface paths {
          *     反向引用（STREAM_SYMBOL_IN_USE 409）。
          */
         delete: operations["delete_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/stream-symbols/{project_symbol_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Project Symbol
+         * @description 提交项目介质代码校审（DRAFT → PENDING）。
+         */
+        post: operations["submit_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/stream-symbols/{project_symbol_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Project Symbol
+         * @description 审核通过项目介质代码（PENDING → APPROVED）。
+         */
+        post: operations["approve_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/stream-symbols/{project_symbol_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Project Symbol
+         * @description 退回项目介质代码（PENDING → DRAFT）。
+         */
+        post: operations["reject_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/stream-symbols/{project_symbol_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish Project Symbol
+         * @description 发布已批准的项目介质代码（APPROVED → PUBLISHED）。
+         */
+        post: operations["publish_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__publish_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -9589,6 +9689,11 @@ export interface components {
              * @description PRO/II .out 输出文件
              */
             file_out: string;
+        };
+        /** Body_preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post */
+        Body_preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post: {
+            /** File */
+            file: string;
         };
         /** Body_upload_template_api_v1_config_templates_upload_post */
         Body_upload_template_api_v1_config_templates_upload_post: {
@@ -34705,6 +34810,43 @@ export interface operations {
             };
         };
     };
+    preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_project_symbol_import_api_v1_projects__project_id__stream_symbols_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediumCodeImportResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     import_project_symbols_api_v1_projects__project_id__stream_symbols_import_post: {
         parameters: {
             query?: never;
@@ -34905,6 +35047,142 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submit_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                project_symbol_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                project_symbol_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reject_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                project_symbol_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    publish_project_symbol_api_v1_projects__project_id__stream_symbols__project_symbol_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                project_symbol_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
             422: {

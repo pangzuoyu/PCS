@@ -205,15 +205,13 @@ def parse_medium_codes(data: bytes, filename: str) -> ParsedMediumCodes:
     return ParsedMediumCodes(rows=parsed, warnings=warnings)
 
 
-async def import_medium_codes(
+async def _plan_medium_codes(
     db: AsyncSession,
     *,
     project_id: uuid.UUID,
-    data: bytes,
-    filename: str,
-    actor: Any,
-) -> dict[str, Any]:
-    parsed = parse_medium_codes(data, filename)
+    parsed: ParsedMediumCodes,
+) -> tuple[dict[str, ProjectStreamSymbol], list[dict[str, Any]], int, int, int]:
+    """对比项目现有符号，生成介质代码导入计划（不落库）。"""
     existing_rows = list(
         (
             await db.execute(
@@ -236,15 +234,92 @@ async def import_medium_codes(
                     "category": item.category, "action": "SKIPPED",
                     "reason": "已存在且内容相同",
                 })
+            elif current.status != "DRAFT":
+                skipped += 1
+                items.append({
+                    "code": item.code, "name": item.name,
+                    "category": item.category, "action": "SKIPPED",
+                    "reason": f"当前状态为 {current.status}，仅草稿可更新",
+                })
             else:
-                current.name = item.name
-                current.category = item.category
                 updated += 1
                 items.append({
                     "code": item.code, "name": item.name,
                     "category": item.category, "action": "UPDATED",
                     "reason": None,
                 })
+            continue
+        created += 1
+        items.append({
+            "code": item.code, "name": item.name,
+            "category": item.category, "action": "CREATED", "reason": None,
+        })
+    return existing, items, created, updated, skipped
+
+
+def _medium_import_result(
+    *,
+    filename: str,
+    created: int,
+    updated: int,
+    skipped: int,
+    items: list[dict[str, Any]],
+    warnings: list[str],
+) -> dict[str, Any]:
+    return {
+        "source_filename": filename,
+        "created": created,
+        "updated": updated,
+        "skipped": skipped,
+        "items": items,
+        "warnings": warnings,
+    }
+
+
+async def preview_medium_codes(
+    db: AsyncSession,
+    *,
+    project_id: uuid.UUID,
+    data: bytes,
+    filename: str,
+) -> dict[str, Any]:
+    """解析并对比介质代码表，只返回预览，不写入数据库。"""
+    parsed = parse_medium_codes(data, filename)
+    _, items, created, updated, skipped = await _plan_medium_codes(
+        db, project_id=project_id, parsed=parsed,
+    )
+    return _medium_import_result(
+        filename=filename,
+        created=created,
+        updated=updated,
+        skipped=skipped,
+        items=items,
+        warnings=parsed.warnings,
+    )
+
+
+async def import_medium_codes(
+    db: AsyncSession,
+    *,
+    project_id: uuid.UUID,
+    data: bytes,
+    filename: str,
+    actor: Any,
+) -> dict[str, Any]:
+    """解析介质代码表并保存为项目草稿（不直接提交校审）。"""
+    parsed = parse_medium_codes(data, filename)
+    existing, items, created, updated, skipped = await _plan_medium_codes(
+        db, project_id=project_id, parsed=parsed,
+    )
+    action_by_code = {item["code"]: item["action"] for item in items}
+    for item in parsed.rows:
+        current = existing.get(item.code)
+        if current is not None:
+            if action_by_code.get(item.code) == "UPDATED":
+                current.name = item.name
+                current.category = item.category
+            continue
+        if action_by_code.get(item.code) != "CREATED":
             continue
         row = ProjectStreamSymbol(
             project_id=project_id,
@@ -260,20 +335,15 @@ async def import_medium_codes(
         )
         db.add(row)
         existing[item.code] = row
-        created += 1
-        items.append({
-            "code": item.code, "name": item.name,
-            "category": item.category, "action": "CREATED", "reason": None,
-        })
     await db.commit()
-    return {
-        "source_filename": filename,
-        "created": created,
-        "updated": updated,
-        "skipped": skipped,
-        "items": items,
-        "warnings": parsed.warnings,
-    }
+    return _medium_import_result(
+        filename=filename,
+        created=created,
+        updated=updated,
+        skipped=skipped,
+        items=items,
+        warnings=parsed.warnings,
+    )
 
 
 # ---------- 管道编号规格 ----------
@@ -495,7 +565,7 @@ def parse_pipe_format(
     data: bytes,
     filename: str,
     *,
-    symbol_key: str,
+    symbol_key: str | None,
 ) -> ParsedPipeFormat:
     suffix = Path(filename).suffix.lower()
     if suffix not in _SPEC_SUFFIXES:
@@ -540,25 +610,21 @@ def parse_pipe_format(
 
     # stream_symbol 段 key 必须是项目有效符号 key；生成器仍以输入的
     # input_segments["stream_symbol"] 取值，所以这里只对齐校验键。
+    # 项目还没有有效介质代码时保留解析出的占位 key（如 medium），不阻断导入。
     for seg in fmt["segments"]:
         if seg.get("type") == "stream_symbol":
-            if seg.get("key") != symbol_key:
+            if symbol_key and seg.get("key") != symbol_key:
                 seg["key"] = symbol_key
             seg["length"] = max(int(seg.get("length") or 1), 4)
     return ParsedPipeFormat(format_definition=fmt, warnings=warnings)
 
 
-async def _project_symbol_key(db: AsyncSession, project_id: uuid.UUID) -> str:
+async def _project_symbol_key(db: AsyncSession, project_id: uuid.UUID) -> str | None:
     symbols = await StreamSymbolService.list_project(
         db, project_id=project_id, include_company=True,
     )
     active = [s["symbol"] for s in symbols if s.get("is_active", True)]
-    if not active:
-        raise _err(
-            "PIPE_CODE_IMPORT_NO_SYMBOL",
-            "项目内还没有有效介质代码，请先导入介质代码表或新增介质代码",
-        )
-    return active[0]
+    return active[0] if active else None
 
 
 async def import_pipe_code_config(
@@ -578,12 +644,17 @@ async def import_pipe_code_config(
     symbol_keys = await _active_symbol_keys(db, project_id)
     issues = PipeCodeValidator.validate_format_definition(
         parsed.format_definition,
-        project_symbol_keys=symbol_keys,
+        project_symbol_keys=symbol_keys or None,
     )
     errors = [i.message for i in issues if i.severity == Severity.ERROR]
     if errors:
         raise _err("PIPE_CODE_IMPORT_INVALID", "；".join(errors))
     warnings = list(parsed.warnings)
+    if not symbol_keys:
+        warnings.append(
+            "项目内尚无有效介质代码，stream_symbol 段保留占位 key；"
+            "导入介质代码后请在设计器中将该段 key 对齐介质符号"
+        )
     warnings.extend(i.message for i in issues if i.severity == Severity.WARN)
     cfg = await PipeCodeTemplateService.create_project_config(
         db,

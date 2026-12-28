@@ -8,6 +8,7 @@ import pytest
 import pytest_asyncio
 from openpyxl import Workbook, load_workbook
 
+from app.models.pipe_code_template import ProjectPipeCodeConfig
 from app.models.project import Project, Workspace
 from app.models.stream_symbol import ProjectStreamSymbol
 from app.services.exceptions import PcsError
@@ -18,6 +19,7 @@ from app.services.pipe_import import (
     import_pipe_code_config,
     parse_medium_codes,
     parse_pipe_format,
+    preview_medium_codes,
 )
 
 pytestmark = pytest.mark.asyncio
@@ -166,6 +168,57 @@ class TestImportMediumCodes:
         ).one()
         assert row.name == "工艺水改"
 
+    async def test_preview_does_not_persist_and_protects_non_draft(
+        self, db, actor, make_project,
+    ):
+        proj = await make_project()
+        data = _workbook_bytes(
+            [("PROCESS", [["Code", "Medium", "Remark"], ["PP", "工艺水", None]])]
+        )
+        preview = await preview_medium_codes(
+            db, project_id=proj.project_id, data=data, filename="codes.xlsx",
+        )
+        assert (preview["created"], preview["updated"], preview["skipped"]) == (1, 0, 0)
+        rows = (
+            await db.execute(
+                ProjectStreamSymbol.__table__.select().where(
+                    ProjectStreamSymbol.project_id == proj.project_id,
+                )
+            )
+        ).all()
+        assert rows == []
+
+        first = await import_medium_codes(
+            db, project_id=proj.project_id, data=data,
+            filename="codes.xlsx", actor=actor,
+        )
+        assert first["created"] == 1
+        row = (
+            await db.execute(
+                ProjectStreamSymbol.__table__.select().where(
+                    ProjectStreamSymbol.project_id == proj.project_id,
+                    ProjectStreamSymbol.symbol == "PP",
+                )
+            )
+        ).one()
+        assert row.status == "DRAFT"
+        await db.execute(
+            ProjectStreamSymbol.__table__.update()
+            .where(ProjectStreamSymbol.project_id == proj.project_id)
+            .values(status="PENDING")
+        )
+        await db.commit()
+
+        changed = _workbook_bytes(
+            [("PROCESS", [["Code", "Medium", "Remark"], ["PP", "工艺水改", None]])]
+        )
+        blocked = await import_medium_codes(
+            db, project_id=proj.project_id, data=changed,
+            filename="codes.xlsx", actor=actor,
+        )
+        assert blocked["updated"] == 0 and blocked["skipped"] == 1
+        assert "仅草稿可更新" in blocked["items"][0]["reason"]
+
 
 class TestParsePipeFormat:
     async def test_doc_spec_text_parses_seven_segments_and_aligns_symbol(self):
@@ -215,16 +268,23 @@ class TestParsePipeFormat:
 
 
 class TestImportPipeCodeConfig:
-    async def test_no_symbol_raises_422(self, db, actor, make_project):
+    async def test_no_symbol_still_creates_draft_with_placeholder_key(
+        self, db, actor, make_project,
+    ):
         proj = await make_project()
         data = build_line_numbering_template()
-        with pytest.raises(PcsError) as exc:
-            await import_pipe_code_config(
-                db, project_id=proj.project_id, data=data,
-                filename="spec.xlsx", config_name="LINE", actor=actor,
-            )
-        assert exc.value.code == "PIPE_CODE_IMPORT_NO_SYMBOL"
-        assert exc.value.status == 422
+        result = await import_pipe_code_config(
+            db, project_id=proj.project_id, data=data,
+            filename="spec.xlsx", config_name="LINE", actor=actor,
+        )
+        assert result["status"] == "DRAFT"
+        assert any("尚无有效介质代码" in w for w in result["warnings"])
+        cfg = await db.get(ProjectPipeCodeConfig, result["config_id"])
+        medium = next(
+            s for s in cfg.format_definition_json["segments"]
+            if s["type"] == "stream_symbol"
+        )
+        assert medium["key"] == "medium"
 
     async def test_creates_draft_config_and_rejects_duplicate_name(
         self, db, actor, make_project,

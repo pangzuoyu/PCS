@@ -53,8 +53,10 @@ const createBodies: unknown[] = [];
 const updateBodies: Array<{ id: string; body: unknown }> = [];
 const deleteIds: string[] = [];
 let forkCalls = 0;
+let previewCalls = 0;
 let importCalls = 0;
 let templateCalls = 0;
+const transitionCalls: Array<{ id: string; action: string }> = [];
 const importResponse = {
   source_filename: 'codes.xlsx',
   created: 2,
@@ -138,6 +140,12 @@ const server = setupServer(
       headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
     });
   }),
+  http.post('/api/v1/projects/:project_id/stream-symbols/import/preview', async ({ request }) => {
+    previewCalls += 1;
+    const form = await request.formData();
+    expect(form.get('file')).toBeTruthy();
+    return HttpResponse.json(importResponse);
+  }),
   http.post('/api/v1/projects/:project_id/stream-symbols/import', async ({ request }) => {
     importCalls += 1;
     const form = await request.formData();
@@ -153,6 +161,26 @@ const server = setupServer(
     ];
     return HttpResponse.json(importResponse);
   }),
+  http.post(
+    '/api/v1/projects/:project_id/stream-symbols/:project_symbol_id/:action',
+    ({ params }) => {
+      const id = String(params['project_symbol_id']);
+      const action = String(params['action']);
+      transitionCalls.push({ id, action });
+      const nextStatus: Record<string, string> = {
+        submit: 'PENDING',
+        approve: 'APPROVED',
+        reject: 'DRAFT',
+        publish: 'PUBLISHED',
+      };
+      rows = rows.map((r) =>
+        r.project_symbol_id === id
+          ? { ...r, status: nextStatus[action] ?? r.status }
+          : r,
+      );
+      return HttpResponse.json(rows.find((r) => r.project_symbol_id === id));
+    },
+  ),
   http.post('/api/v1/projects/:project_id/stream-symbols/fork', () => {
     forkCalls += 1;
     rows = [
@@ -186,8 +214,10 @@ describe('SymbolTablePage — 管道编号及物流代码', () => {
     updateBodies.length = 0;
     deleteIds.length = 0;
     forkCalls = 0;
+    previewCalls = 0;
     importCalls = 0;
     templateCalls = 0;
+    transitionCalls.length = 0;
   });
 
   it('展示标题与项目 / 继承符号，继承行只读', async () => {
@@ -196,6 +226,8 @@ describe('SymbolTablePage — 管道编号及物流代码', () => {
       expect(document.querySelectorAll('[data-testid="symbol-row"]').length).toBe(2);
     });
     expect(document.body.textContent).toContain('管道编号及物流代码');
+    const ruleLink = screen.getByTestId('symbol-code-format-link');
+    expect(ruleLink.getAttribute('href')).toBe('/pipe-class/code-format');
     const rowEls = Array.from(
       document.querySelectorAll('[data-testid="symbol-row"]'),
     );
@@ -222,6 +254,7 @@ describe('SymbolTablePage — 管道编号及物流代码', () => {
     expect(screen.queryByTestId('symbol-fork')).toBeNull();
     expect(document.querySelector('[data-testid="symbol-edit"]')).toBeNull();
     expect(document.querySelector('[data-testid="symbol-delete"]')).toBeNull();
+    expect(document.querySelector('[data-testid="symbol-submit"]')).toBeNull();
     expect(document.querySelector('[data-testid="symbol-copy"]')).toBeNull();
   });
 
@@ -237,6 +270,7 @@ describe('SymbolTablePage — 管道编号及物流代码', () => {
     expect(screen.queryByTestId('symbol-fork')).toBeNull();
     expect(document.querySelector('[data-testid="symbol-edit"]')).toBeNull();
     expect(document.querySelector('[data-testid="symbol-delete"]')).toBeNull();
+    expect(document.querySelector('[data-testid="symbol-submit"]')).toBeNull();
     expect(document.querySelector('[data-testid="symbol-copy"]')).toBeNull();
   });
 
@@ -255,7 +289,7 @@ describe('SymbolTablePage — 管道编号及物流代码', () => {
     });
   });
 
-  it('导入介质代码：上传文件、展示结果与告警并刷新列表', async () => {
+  it('导入介质代码：先解析预览，不落库；确认保存草稿后刷新列表', async () => {
     renderPage();
     await waitFor(() => {
       expect(screen.getByTestId('symbol-import')).toBeTruthy();
@@ -270,14 +304,76 @@ describe('SymbolTablePage — 管道编号及物流代码', () => {
     fireEvent.click(screen.getByTestId('symbol-import-confirm'));
 
     await waitFor(() => {
+      expect(previewCalls).toBe(1);
+      expect(importCalls).toBe(0);
+      expect(screen.getByTestId('symbol-import-preview').textContent).toContain(
+        '新增 2，更新 0，跳过 0',
+      );
+      expect(screen.getByTestId('symbol-import-preview').textContent).toContain('第 3 行重复');
+    });
+    expect(document.querySelector('[data-symbol="PP"]')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('symbol-import-save'));
+    await waitFor(() => {
       expect(importCalls).toBe(1);
       expect(screen.getByTestId('symbol-import-result').textContent).toContain(
         '新增 2，更新 0，跳过 0',
       );
-      expect(screen.getByTestId('symbol-import-result').textContent).toContain('第 3 行重复');
     });
     await waitFor(() => {
       expect(document.querySelector('[data-symbol="PP"]')).not.toBeNull();
+    });
+  });
+
+  it('草稿介质代码提交校审，列表状态变为审批中', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(
+        document.querySelector('[data-testid="symbol-submit"][data-symbol="CW"]'),
+      ).not.toBeNull();
+    });
+    fireEvent.click(
+      document.querySelector('[data-testid="symbol-submit"][data-symbol="CW"]')!,
+    );
+    await waitFor(() => {
+      expect(transitionCalls).toEqual([{ id: PROJECT_SYMBOL_ID, action: 'submit' }]);
+    });
+    await waitFor(() => {
+      const row = document.querySelector('[data-symbol="CW"]');
+      expect(row?.textContent).toContain('审批中');
+      expect(row?.querySelector('[data-testid="symbol-edit"]')).toBeNull();
+    });
+  });
+
+  it('审核角色可对审批中的介质代码通过或退回', async () => {
+    useAuth.setState({ role: 'REVIEWER', accessToken: 'test-token' });
+    rows = [makeProjectRow({ status: 'PENDING' }), inheritedRow];
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('symbol-approve')).toBeTruthy();
+      expect(screen.getByTestId('symbol-reject')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('symbol-approve'));
+    await waitFor(() => {
+      expect(transitionCalls).toEqual([{ id: PROJECT_SYMBOL_ID, action: 'approve' }]);
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-symbol="CW"]')?.textContent).toContain(
+        '已批准',
+      );
+    });
+  });
+
+  it('提交草稿校审：一次提交全部项目草稿', async () => {
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('symbol-submit-drafts')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('symbol-submit-drafts'));
+    await waitFor(() => {
+      expect(transitionCalls).toEqual([
+        { id: PROJECT_SYMBOL_ID, action: 'submit' },
+      ]);
     });
   });
 

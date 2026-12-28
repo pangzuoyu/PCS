@@ -14,8 +14,9 @@ import { http, HttpResponse } from "msw";
 
 import { errorEnvelope, requireMockRole } from "../auth";
 
-const READ_ROLES = ["DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"] as const;
+const READ_ROLES = ["DESIGNER", "PROCESS_CONTROLLER", "REVIEWER", "SYSTEM_ADMIN"] as const;
 const WRITE_ROLES = ["PROCESS_CONTROLLER", "SYSTEM_ADMIN"] as const;
+const REVIEW_ROLES = ["REVIEWER", "SYSTEM_ADMIN"] as const;
 
 interface CompanySymbol {
   symbol_id: string;
@@ -115,6 +116,49 @@ function isDuplicate(projectId: string, symbol: string): boolean {
   );
 }
 
+const MEDIUM_IMPORT_SEEDS = [
+  { code: 'AB', name: 'Inhibitor', category: 'PROCESS' },
+  { code: 'N2', name: 'Nitrogen', category: 'UTILITY' },
+];
+
+function projectSymbolTransitionHandler(
+  action: "submit" | "approve" | "reject" | "publish",
+  allowedRoles: readonly string[],
+  allowedFrom: string,
+  nextStatus: string,
+) {
+  return http.post(
+    `/api/v1/projects/:project_id/stream-symbols/:project_symbol_id/${action}`,
+    ({ request, params }) => {
+      const denied = requireMockRole(request, allowedRoles);
+      if (denied) return denied;
+      const projectId = String(params.project_id);
+      const row = projectSymbols.find(
+        (item) =>
+          item.project_id === projectId &&
+          item.project_symbol_id === String(params.project_symbol_id),
+      );
+      if (!row) {
+        return HttpResponse.json(
+          errorEnvelope("PROJECT_STREAM_SYMBOL_NOT_FOUND", "项目符号不存在"),
+          { status: 404 },
+        );
+      }
+      if (row.status !== allowedFrom) {
+        return HttpResponse.json(
+          errorEnvelope(
+            "PROJECT_STREAM_SYMBOL_BAD_TRANSITION",
+            `状态 ${row.status} 不允许 ${action}`,
+          ),
+          { status: 409 },
+        );
+      }
+      row.status = nextStatus;
+      return HttpResponse.json(toRow(row));
+    },
+  );
+}
+
 export const streamSymbolHandlers = [
   http.get('/api/v1/projects/:project_id/stream-symbols/import-template', ({ request }) => {
     const denied = requireMockRole(request, WRITE_ROLES);
@@ -125,6 +169,52 @@ export const streamSymbolHandlers = [
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition': 'attachment; filename="medium-code-template.xlsx"',
       },
+    });
+  }),
+
+  http.post('/api/v1/projects/:project_id/stream-symbols/import/preview', async ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const projectId = String(params.project_id);
+    let filename = 'medium-code-template.xlsx';
+    try {
+      const form = await request.formData();
+      const file = form.get('file');
+      if (file && typeof file === 'object' && 'name' in file) {
+        filename = String(file.name);
+      }
+    } catch {
+      // ignore malformed form in mock
+    }
+    let created = 0;
+    let skipped = 0;
+    const items = MEDIUM_IMPORT_SEEDS.map((seed) => {
+      if (isDuplicate(projectId, seed.code)) {
+        skipped += 1;
+        return {
+          code: seed.code,
+          name: seed.name,
+          category: seed.category,
+          action: 'SKIPPED',
+          reason: '已存在且内容相同',
+        };
+      }
+      created += 1;
+      return {
+        code: seed.code,
+        name: seed.name,
+        category: seed.category,
+        action: 'CREATED',
+        reason: null,
+      };
+    });
+    return HttpResponse.json({
+      source_filename: filename,
+      created,
+      updated: 0,
+      skipped,
+      items,
+      warnings: [],
     });
   }),
 
@@ -142,12 +232,8 @@ export const streamSymbolHandlers = [
     } catch {
       // ignore malformed form in mock
     }
-    const seeds = [
-      { code: 'AB', name: 'Inhibitor', category: 'PROCESS' },
-      { code: 'N2', name: 'Nitrogen', category: 'UTILITY' },
-    ];
     const createdRows: StreamSymbolListRow[] = [];
-    for (const seed of seeds) {
+    for (const seed of MEDIUM_IMPORT_SEEDS) {
       if (isDuplicate(projectId, seed.code)) continue;
       const row: ProjectSymbol = {
         project_symbol_id: newProjectSymbolId(),
@@ -331,4 +417,9 @@ export const streamSymbolHandlers = [
       return new HttpResponse(null, { status: 204 });
     },
   ),
+
+  projectSymbolTransitionHandler("submit", WRITE_ROLES, "DRAFT", "PENDING"),
+  projectSymbolTransitionHandler("approve", REVIEW_ROLES, "PENDING", "APPROVED"),
+  projectSymbolTransitionHandler("reject", REVIEW_ROLES, "PENDING", "DRAFT"),
+  projectSymbolTransitionHandler("publish", WRITE_ROLES, "APPROVED", "PUBLISHED"),
 ];

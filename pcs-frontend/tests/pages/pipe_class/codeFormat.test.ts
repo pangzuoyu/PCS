@@ -56,6 +56,11 @@ describe('validateCodeFormat', () => {
     expect(rules).toContain('FMT-V08');
   });
 
+  it('项目尚无介质符号时不报 FMT-V07', () => {
+    const issues = validateCodeFormat(validFormat, { symbolKeys: [] });
+    expect(issues.map((i) => i.rule)).not.toContain('FMT-V07');
+  });
+
   it('总长度超过 50 报 FMT-V05', () => {
     const fmt: PipeCodeFormatDefinition = {
       separator: '-',

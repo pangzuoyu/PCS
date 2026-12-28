@@ -106,7 +106,47 @@ async def test_admin_imports_medium_codes_and_designer_forbidden(
     assert any(x["symbol"] == "PP" for x in r.json())
 
 
-async def test_pipe_import_requires_symbol_then_creates_config(
+async def test_preview_medium_codes_does_not_write_then_save_draft(
+    grant_actor_project, strict_client, pc_token, designer_token, sample_project,
+):
+    pid = sample_project.project_id
+    await grant_actor_project("test-pc", pid)
+    await grant_actor_project("test-d", pid)
+
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/import/preview",
+        files={"file": ("codes.xlsx", _medium_xlsx(), "application/octet-stream")},
+        headers=_auth(designer_token),
+    )
+    assert r.status_code == 403, r.text
+
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/import/preview",
+        files={"file": ("codes.xlsx", _medium_xlsx(), "application/octet-stream")},
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["created"] == 1
+
+    r = await strict_client.get(
+        f"/api/v1/projects/{pid}/stream-symbols", headers=_auth(pc_token),
+    )
+    assert not any(x["symbol"] == "PP" for x in r.json())
+
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/import",
+        files={"file": ("codes.xlsx", _medium_xlsx(), "application/octet-stream")},
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 200, r.text
+    r = await strict_client.get(
+        f"/api/v1/projects/{pid}/stream-symbols", headers=_auth(pc_token),
+    )
+    row = next(x for x in r.json() if x["symbol"] == "PP")
+    assert row["status"] == "DRAFT"
+
+
+async def test_pipe_import_without_symbols_then_aligns_after_symbol_import(
     grant_actor_project, strict_client, pc_token, designer_token, sample_project,
 ):
     pid = sample_project.project_id
@@ -128,8 +168,12 @@ async def test_pipe_import_requires_symbol_then_creates_config(
         data={"config_name": "LINE"},
         headers=_auth(pc_token),
     )
-    assert r.status_code == 422, r.text
-    assert r.json()["code"] == "PIPE_CODE_IMPORT_NO_SYMBOL"
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["config_name"] == "LINE"
+    assert body["status"] == "DRAFT"
+    assert body["segment_count"] == 7
+    assert any("尚无有效介质代码" in w for w in body["warnings"])
 
     r = await strict_client.post(
         f"/api/v1/projects/{pid}/stream-symbols/import",
@@ -141,19 +185,18 @@ async def test_pipe_import_requires_symbol_then_creates_config(
     r = await strict_client.post(
         f"/api/v1/projects/{pid}/pipe-code-configs/import",
         files={"file": ("spec.xlsx", template, "application/octet-stream")},
-        data={"config_name": "LINE"},
+        data={"config_name": "LINE2"},
         headers=_auth(pc_token),
     )
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["config_name"] == "LINE"
-    assert body["status"] == "DRAFT"
+    assert body["config_name"] == "LINE2"
     assert body["segment_count"] == 7
 
     r = await strict_client.post(
         f"/api/v1/projects/{pid}/pipe-code-configs/import",
         files={"file": ("spec.xlsx", template, "application/octet-stream")},
-        data={"config_name": "LINE"},
+        data={"config_name": "LINE2"},
         headers=_auth(pc_token),
     )
     assert r.status_code == 409, r.text

@@ -216,7 +216,7 @@ export function validateCodeFormat(
         severity: 'ERROR',
         message: 'stream_symbol 段 key 不能为空',
       });
-    } else if (!opts.symbolKeys.includes(symKey)) {
+    } else if (opts.symbolKeys.length > 0 && !opts.symbolKeys.includes(symKey)) {
       issues.push({
         rule: 'FMT-V07',
         severity: 'ERROR',

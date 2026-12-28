@@ -11013,6 +11013,23 @@
       "occurrences": 1,
       "last_seen": "2026-12-27",
       "fix_commit": "uncommitted"
+    },
+    {
+      "id": "bug-2423",
+      "timestamp": "2026-12-28T08:51:21+08:00",
+      "error_message": "管道编号规则导入报 PIPE_CODE_IMPORT_NO_SYMBOL：项目内还没有有效介质代码",
+      "file": "pcs-backend/app/services/pipe_import.py",
+      "root_cause": "导入管道编号规格时强制要求项目存在有效介质符号，并在缺失时抛 422，导致首次导入流程被阻断",
+      "fix": "无介质代码时保留 stream_symbol 段占位 key（medium）并生成 warning，跳过 FMT-V07；前端在 symbolKeys 为空时同样跳过 FMT-V07",
+      "tags": [
+        "pipe-class",
+        "pipe-import",
+        "medium-code",
+        "usability"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-28",
+      "fix_commit": "uncommitted"
     }
   ]
 }

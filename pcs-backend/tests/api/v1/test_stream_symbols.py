@@ -182,3 +182,70 @@ async def test_delete_project_symbol_204(grant_actor_project, strict_client, pc_
         headers=_auth(pc_token),
     )
     assert r.status_code == 204
+
+async def test_project_symbol_submit_approve_publish_roles(
+    grant_actor_project, strict_client, pc_token, reviewer_token, designer_token,
+    sample_project,
+):
+    pid = sample_project.project_id
+    await grant_actor_project("test-pc", pid)
+    await grant_actor_project("test-r", pid)
+    await grant_actor_project("test-d", pid)
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols",
+        json={"symbol": "WF", "name": "污水"},
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 201, r.text
+    sid = r.json()["project_symbol_id"]
+
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/{sid}/submit",
+        headers=_auth(designer_token),
+    )
+    assert r.status_code == 403, r.text
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/{sid}/submit",
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "PENDING"
+
+    r = await strict_client.get(
+        f"/api/v1/projects/{pid}/stream-symbols",
+        headers=_auth(reviewer_token),
+    )
+    assert r.status_code == 200, r.text
+    pending_row = next(x for x in r.json() if x["project_symbol_id"] == sid)
+    assert pending_row["status"] == "PENDING"
+
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/{sid}/approve",
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 403, r.text
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/{sid}/approve",
+        headers=_auth(reviewer_token),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "APPROVED"
+
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/{sid}/publish",
+        headers=_auth(reviewer_token),
+    )
+    assert r.status_code == 403, r.text
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/{sid}/publish",
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "PUBLISHED"
+
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/stream-symbols/{sid}/submit",
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 409, r.text
+    assert r.json()["code"] == "PROJECT_STREAM_SYMBOL_BAD_TRANSITION"

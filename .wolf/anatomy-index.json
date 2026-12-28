@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-27T14:04:01.168Z",
-    "fileCount": 2400,
+    "lastScanned": "2026-12-28T01:10:09.818Z",
+    "fileCount": 2404,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b88ae7e429d3aba59357f3fca240a48bcb06bb122b2024a56d97fa8244fc4281",
-    "storeUpdatedAt": "2026-12-27T14:04:01.184Z",
-    "rootHash": "ee87bcf7bbbc8db1"
+    "renderedHash": "689fc7ab6a2c1530b9d74ab27e517912be76073443cd2c1fe364e701aaf3eecc",
+    "storeUpdatedAt": "2026-12-28T01:10:09.834Z",
+    "rootHash": "df74127ec28cdf35"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -15488,145 +15488,194 @@
     },
     "pcs-backend/app/api/v1/stream_symbols.py": {
       "description": "物流符号表端点（SYM-3 / SUP-002 §8）。",
-      "tokens": 4106,
-      "hash": "9299a10db2904885",
-      "size": 17024,
-      "mtimeMs": 1797678505997.625,
-      "updatedAt": "2026-12-19T11:08:26.054Z",
+      "tokens": 5636,
+      "hash": "3f1083aa83612386",
+      "size": 22610,
+      "mtimeMs": 1798420208239.6597,
+      "updatedAt": "2026-12-28T01:10:08.294Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CreateSymbolRequest",
           "kind": "class",
-          "startLine": 19,
-          "endLine": 31,
+          "startLine": 26,
+          "endLine": 38,
           "tokens": 79
         },
         {
           "name": "UpdateSymbolRequest",
           "kind": "class",
-          "startLine": 32,
-          "endLine": 41,
+          "startLine": 39,
+          "endLine": 48,
           "tokens": 62
         },
         {
           "name": "ProjectSymbolRequest",
           "kind": "class",
-          "startLine": 42,
-          "endLine": 53,
+          "startLine": 49,
+          "endLine": 60,
           "tokens": 78
         },
         {
           "name": "ProjectSymbolUpdateRequest",
           "kind": "class",
-          "startLine": 54,
-          "endLine": 66,
+          "startLine": 61,
+          "endLine": 73,
           "tokens": 104
         },
         {
           "name": "ForkProjectSymbolRequest",
           "kind": "class",
-          "startLine": 67,
-          "endLine": 78,
+          "startLine": 74,
+          "endLine": 85,
           "tokens": 93
         },
         {
           "name": "list_company_symbols",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 98,
+          "startLine": 86,
+          "endLine": 105,
           "tokens": 193
         },
         {
           "name": "create_company_symbol",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 123,
+          "startLine": 106,
+          "endLine": 130,
           "tokens": 229
         },
         {
           "name": "get_company_symbol",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 143,
+          "startLine": 131,
+          "endLine": 150,
           "tokens": 181
         },
         {
           "name": "update_company_symbol",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 167,
+          "startLine": 151,
+          "endLine": 174,
           "tokens": 244
         },
         {
           "name": "delete_company_symbol",
           "kind": "fn",
-          "startLine": 168,
-          "endLine": 192,
+          "startLine": 175,
+          "endLine": 199,
           "tokens": 244
         },
         {
           "name": "submit_symbol",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 213,
+          "startLine": 200,
+          "endLine": 220,
           "tokens": 225
         },
         {
           "name": "approve_symbol",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 233,
+          "startLine": 221,
+          "endLine": 240,
           "tokens": 205
         },
         {
           "name": "publish_symbol",
           "kind": "fn",
-          "startLine": 234,
-          "endLine": 253,
+          "startLine": 241,
+          "endLine": 260,
           "tokens": 204
         },
         {
           "name": "obsolete_symbol",
           "kind": "fn",
-          "startLine": 254,
-          "endLine": 276,
+          "startLine": 261,
+          "endLine": 283,
           "tokens": 264
         },
         {
           "name": "fork_project_symbols",
           "kind": "fn",
-          "startLine": 277,
-          "endLine": 300,
-          "tokens": 242
+          "startLine": 284,
+          "endLine": 310,
+          "tokens": 261
+        },
+        {
+          "name": "preview_project_symbol_import",
+          "kind": "fn",
+          "startLine": 311,
+          "endLine": 334,
+          "tokens": 231
+        },
+        {
+          "name": "import_project_symbols",
+          "kind": "fn",
+          "startLine": 335,
+          "endLine": 355,
+          "tokens": 223
+        },
+        {
+          "name": "download_project_symbols_template",
+          "kind": "fn",
+          "startLine": 356,
+          "endLine": 376,
+          "tokens": 211
         },
         {
           "name": "list_project_symbols",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 330,
-          "tokens": 309
+          "startLine": 377,
+          "endLine": 406,
+          "tokens": 316
         },
         {
           "name": "add_project_symbol",
           "kind": "fn",
-          "startLine": 331,
-          "endLine": 365,
+          "startLine": 407,
+          "endLine": 441,
           "tokens": 340
         },
         {
           "name": "update_project_symbol",
           "kind": "fn",
-          "startLine": 366,
-          "endLine": 401,
+          "startLine": 442,
+          "endLine": 477,
           "tokens": 368
         },
         {
           "name": "delete_project_symbol",
           "kind": "fn",
-          "startLine": 402,
-          "endLine": 429,
-          "tokens": 295
+          "startLine": 478,
+          "endLine": 508,
+          "tokens": 319
+        },
+        {
+          "name": "submit_project_symbol",
+          "kind": "fn",
+          "startLine": 509,
+          "endLine": 526,
+          "tokens": 190
+        },
+        {
+          "name": "approve_project_symbol",
+          "kind": "fn",
+          "startLine": 527,
+          "endLine": 545,
+          "tokens": 195
+        },
+        {
+          "name": "reject_project_symbol",
+          "kind": "fn",
+          "startLine": 546,
+          "endLine": 564,
+          "tokens": 194
+        },
+        {
+          "name": "publish_project_symbol",
+          "kind": "fn",
+          "startLine": 565,
+          "endLine": 580,
+          "tokens": 169
         }
       ]
     },
@@ -91290,33 +91339,33 @@
     },
     "pcs-frontend/src/pages/pipe_class/SymbolTablePage.tsx": {
       "description": "管道编号及物流代码（原「符号表」，SPEC §7.9.4）。",
-      "tokens": 3431,
-      "hash": "3bd38d3a6127b38c",
-      "size": 12637,
-      "mtimeMs": 1798129388881.4985,
-      "updatedAt": "2026-12-24T16:23:08.944Z",
+      "tokens": 5273,
+      "hash": "2d593cb05e493b4d",
+      "size": 19442,
+      "mtimeMs": 1798415882974.208,
+      "updatedAt": "2026-12-27T23:58:03.032Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 42,
-          "endLine": 46,
+          "startLine": 48,
+          "endLine": 52,
           "tokens": 28
         },
         {
           "name": "SymbolFormValues",
           "kind": "section",
-          "startLine": 47,
-          "endLine": 78,
+          "startLine": 53,
+          "endLine": 84,
           "tokens": 178
         },
         {
           "name": "SymbolTablePage",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 443,
-          "tokens": 2974
+          "startLine": 85,
+          "endLine": 648,
+          "tokens": 4777
         }
       ]
     },
@@ -91331,79 +91380,86 @@
     },
     "pcs-frontend/src/mocks/domains/streamSymbols.ts": {
       "description": "MSW mock —— **管道编号及物流代码**（项目作用域符号表，dev + 测试共用）。",
-      "tokens": 2362,
-      "hash": "e9e7e8676f8b91eb",
-      "size": 8464,
-      "mtimeMs": 1798129388067.5496,
-      "updatedAt": "2026-12-24T16:23:08.123Z",
+      "tokens": 3741,
+      "hash": "4ca16f00fdfc9179",
+      "size": 13333,
+      "mtimeMs": 1798420208707.6416,
+      "updatedAt": "2026-12-28T01:10:08.767Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CompanySymbol",
           "kind": "section",
-          "startLine": 20,
-          "endLine": 28,
+          "startLine": 21,
+          "endLine": 29,
           "tokens": 43
         },
         {
           "name": "ProjectSymbol",
           "kind": "section",
-          "startLine": 29,
-          "endLine": 61,
+          "startLine": 30,
+          "endLine": 62,
           "tokens": 195
         },
         {
           "name": "newProjectSymbolId",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 89,
+          "startLine": 63,
+          "endLine": 90,
           "tokens": 184
         },
         {
           "name": "toRow",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 102,
+          "startLine": 91,
+          "endLine": 103,
           "tokens": 93
         },
         {
           "name": "readBody",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 111,
+          "startLine": 104,
+          "endLine": 112,
           "tokens": 70
         },
         {
           "name": "isDuplicate",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 273,
-          "tokens": 1575
+          "startLine": 113,
+          "endLine": 123,
+          "tokens": 92
+        },
+        {
+          "name": "projectSymbolTransitionHandler",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 426,
+          "tokens": 2842
         }
       ]
     },
     "pcs-frontend/tests/pages/pipe_class/SymbolTablePage.test.tsx": {
       "description": "SymbolTablePage（管道编号及物流代码）测试。",
-      "tokens": 2904,
-      "hash": "a6b07c83bfb40090",
-      "size": 10742,
-      "mtimeMs": 1798129390188.4172,
-      "updatedAt": "2026-12-24T16:23:10.245Z",
+      "tokens": 4196,
+      "hash": "c764e3fbf1cab62a",
+      "size": 15481,
+      "mtimeMs": 1798415919671.259,
+      "updatedAt": "2026-12-27T23:58:39.726Z",
       "source": "hook",
       "symbols": [
         {
           "name": "makeProjectRow",
           "kind": "fn",
           "startLine": 22,
-          "endLine": 137,
-          "tokens": 969
+          "endLine": 171,
+          "tokens": 1292
         },
         {
           "name": "renderPage",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 322,
-          "tokens": 1714
+          "startLine": 172,
+          "endLine": 442,
+          "tokens": 2680
         }
       ]
     },
@@ -95091,11 +95147,11 @@
     },
     "pcs-backend/app/services/pipe_import.py": {
       "description": "介质代码（XLS/XLSX）与管道编号规格（DOC/DOCX/XLSX）导入。",
-      "tokens": 6539,
-      "hash": "a0de2283d7024e82",
-      "size": 24266,
-      "mtimeMs": 1798380226903.0625,
-      "updatedAt": "2026-12-27T14:03:46.959Z",
+      "tokens": 6573,
+      "hash": "0dcfc43c3b55a08a",
+      "size": 24469,
+      "mtimeMs": 1798419008469.7615,
+      "updatedAt": "2026-12-28T00:50:08.562Z",
       "source": "hook",
       "symbols": [
         {
@@ -95228,106 +95284,106 @@
           "name": "parse_pipe_format",
           "kind": "fn",
           "startLine": 494,
-          "endLine": 550,
-          "tokens": 594
+          "endLine": 551,
+          "tokens": 614
         },
         {
           "name": "_project_symbol_key",
           "kind": "fn",
-          "startLine": 551,
-          "endLine": 563,
-          "tokens": 122
+          "startLine": 552,
+          "endLine": 559,
+          "tokens": 91
         },
         {
           "name": "import_pipe_code_config",
           "kind": "fn",
-          "startLine": 564,
-          "endLine": 604,
-          "tokens": 402
+          "startLine": 560,
+          "endLine": 605,
+          "tokens": 448
         },
         {
           "name": "_active_symbol_keys",
           "kind": "fn",
-          "startLine": 605,
-          "endLine": 614,
+          "startLine": 606,
+          "endLine": 615,
           "tokens": 87
         },
         {
           "name": "build_medium_code_template",
           "kind": "fn",
-          "startLine": 615,
-          "endLine": 632,
+          "startLine": 616,
+          "endLine": 633,
           "tokens": 173
         },
         {
           "name": "build_line_numbering_template",
           "kind": "fn",
-          "startLine": 633,
-          "endLine": 668,
+          "startLine": 634,
+          "endLine": 669,
           "tokens": 416
         }
       ]
     },
     "pcs-backend/tests/services/test_pipe_import.py": {
       "description": "介质代码 / 管道编号规格导入服务测试。",
-      "tokens": 2694,
-      "hash": "f3f23fd993933c09",
-      "size": 9589,
-      "mtimeMs": 1798380214970.3657,
-      "updatedAt": "2026-12-27T14:03:35.029Z",
+      "tokens": 2784,
+      "hash": "2ff38fa52d465523",
+      "size": 9919,
+      "mtimeMs": 1798419024066.7612,
+      "updatedAt": "2026-12-28T00:50:24.122Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_workbook_bytes",
           "kind": "fn",
-          "startLine": 26,
-          "endLine": 38,
+          "startLine": 27,
+          "endLine": 39,
           "tokens": 96
         },
         {
           "name": "make_project",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 60,
+          "startLine": 40,
+          "endLine": 61,
           "tokens": 168
         },
         {
           "name": "TestParseMediumCodes",
           "kind": "class",
-          "startLine": 61,
-          "endLine": 123,
+          "startLine": 62,
+          "endLine": 124,
           "tokens": 710
         },
         {
           "name": "TestImportMediumCodes",
           "kind": "class",
-          "startLine": 124,
-          "endLine": 169,
+          "startLine": 125,
+          "endLine": 170,
           "tokens": 468
         },
         {
           "name": "TestParsePipeFormat",
           "kind": "class",
-          "startLine": 170,
-          "endLine": 216,
+          "startLine": 171,
+          "endLine": 217,
           "tokens": 583
         },
         {
           "name": "TestImportPipeCodeConfig",
           "kind": "class",
-          "startLine": 217,
-          "endLine": 263,
-          "tokens": 508
+          "startLine": 218,
+          "endLine": 271,
+          "tokens": 580
         }
       ]
     },
     "pcs-backend/tests/api/v1/test_pipe_import_api.py": {
       "description": "介质代码 / 管道编号导入与标准模板下载 API 测试。",
-      "tokens": 1435,
-      "hash": "03eaac1d18cd3203",
-      "size": 5091,
-      "mtimeMs": 1798380241107.707,
-      "updatedAt": "2026-12-27T14:04:01.168Z",
+      "tokens": 1732,
+      "hash": "b9854b67484347f5",
+      "size": 6147,
+      "mtimeMs": 1798419017317.7617,
+      "updatedAt": "2026-12-28T00:50:17.385Z",
       "source": "hook",
       "symbols": [
         {
@@ -95349,42 +95405,343 @@
           "kind": "fn",
           "startLine": 32,
           "endLine": 36,
+          "tokens": 32
+        },
+        {
+          "name": "pc_token",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 36
+        },
+        {
+          "name": "sample_project",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 60,
+          "tokens": 139
+        },
+        {
+          "name": "test_admin_downloads_templates_and_designer_forbidden",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 79,
+          "tokens": 237
+        },
+        {
+          "name": "test_admin_imports_medium_codes_and_designer_forbidden",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 108,
+          "tokens": 305
+        },
+        {
+          "name": "test_pipe_import_without_symbols_then_aligns_after_symbol_import",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 165,
+          "tokens": 604
+        },
+        {
+          "name": "test_import_rejects_unsupported_file_and_ungranted_project",
+          "kind": "fn",
+          "startLine": 166,
+          "endLine": 184,
+          "tokens": 188
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx": {
+      "description": "代码格式设计器（SPEC §7.9.5 · 项目作用域）。",
+      "tokens": 9350,
+      "hash": "ecbb035aacb6676e",
+      "size": 33891,
+      "mtimeMs": 1798415887780.215,
+      "updatedAt": "2026-12-27T23:58:07.840Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 67,
+          "endLine": 71,
+          "tokens": 28
+        },
+        {
+          "name": "SymbolOption",
+          "kind": "section",
+          "startLine": 72,
+          "endLine": 96,
+          "tokens": 172
+        },
+        {
+          "name": "hasRole",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 100,
+          "tokens": 37
+        },
+        {
+          "name": "updateAt",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 108,
+          "tokens": 63
+        },
+        {
+          "name": "reorder",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 120,
+          "tokens": 102
+        },
+        {
+          "name": "removed",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 126,
+          "tokens": 57
+        },
+        {
+          "name": "withNewType",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 153,
+          "tokens": 245
+        },
+        {
+          "name": "CodeFormatDesignerPage",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 1021,
+          "tokens": 8210
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/pipe_class/codeFormat.ts": {
+      "description": "管道代码格式定义 —— 归一化、FMT 9 条规则校验、示例预览。",
+      "tokens": 2671,
+      "hash": "bb80d5126741fb19",
+      "size": 9964,
+      "mtimeMs": 1798419010969.7615,
+      "updatedAt": "2026-12-28T00:50:11.029Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "isSegmentType",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 43,
+          "tokens": 38
+        },
+        {
+          "name": "normalizeSegment",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 63,
+          "tokens": 227
+        },
+        {
+          "name": "normalizeFormat",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 84,
+          "tokens": 202
+        },
+        {
+          "name": "defaultFormat",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 96,
+          "tokens": 103
+        },
+        {
+          "name": "newSegment",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 115,
+          "tokens": 109
+        },
+        {
+          "name": "hasAdjacentSeparator",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 124,
+          "tokens": 75
+        },
+        {
+          "name": "totalLength",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 132,
+          "tokens": 94
+        },
+        {
+          "name": "ValidateOptions",
+          "kind": "section",
+          "startLine": 133,
+          "endLine": 141,
+          "tokens": 67
+        },
+        {
+          "name": "validateCodeFormat",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 258,
+          "tokens": 857
+        },
+        {
+          "name": "segmentPiece",
+          "kind": "fn",
+          "startLine": 259,
+          "endLine": 286,
+          "tokens": 210
+        },
+        {
+          "name": "previewCodeFormat",
+          "kind": "fn",
+          "startLine": 287,
+          "endLine": 307,
+          "tokens": 167
+        },
+        {
+          "name": "formatForSave",
+          "kind": "fn",
+          "startLine": 308,
+          "endLine": 340,
+          "tokens": 291
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/pipe_class/codeFormat.test.ts": {
+      "description": "codeFormat 工具测试：FMT-V01..V09 校验、示例预览、保存归一化。",
+      "tokens": 1383,
+      "hash": "d1727f3ec241ffe3",
+      "size": 5058,
+      "mtimeMs": 1798419026834.7612,
+      "updatedAt": "2026-12-28T00:50:26.888Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_stream_symbols.py": {
+      "description": "StreamSymbol API 集成测试（SYM-3 / SUP-002 §8）。",
+      "tokens": 2424,
+      "hash": "e51e3f26432b66c9",
+      "size": 8554,
+      "mtimeMs": 1798420209761.601,
+      "updatedAt": "2026-12-28T01:10:09.818Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_auth",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 15,
+          "tokens": 23
+        },
+        {
+          "name": "pc_token",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 20,
+          "tokens": 34
+        },
+        {
+          "name": "reviewer_token",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 25,
+          "tokens": 32
+        },
+        {
+          "name": "approver_token",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 32
+        },
+        {
+          "name": "designer_token",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 35,
           "tokens": 35
         },
         {
           "name": "sample_project",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 55,
+          "startLine": 36,
+          "endLine": 54,
           "tokens": 139
         },
         {
-          "name": "test_designer_downloads_templates",
+          "name": "test_create_company_symbol_201",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 71,
-          "tokens": 190
+          "startLine": 55,
+          "endLine": 65,
+          "tokens": 106
         },
         {
-          "name": "test_designer_imports_medium_codes",
+          "name": "test_create_company_symbol_403_for_designer",
           "kind": "fn",
-          "startLine": 72,
+          "startLine": 66,
+          "endLine": 74,
+          "tokens": 80
+        },
+        {
+          "name": "test_list_company_symbols_designer_allowed",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 85,
+          "tokens": 121
+        },
+        {
+          "name": "test_get_unknown_404",
+          "kind": "fn",
+          "startLine": 86,
           "endLine": 92,
-          "tokens": 210
+          "tokens": 59
         },
         {
-          "name": "test_pipe_import_requires_symbol_then_creates_config",
+          "name": "test_fork_all_returns_list",
           "kind": "fn",
           "startLine": 93,
-          "endLine": 137,
-          "tokens": 478
+          "endLine": 124,
+          "tokens": 328
         },
         {
-          "name": "test_import_rejects_non_pdf_like_and_ungranted_project",
+          "name": "test_add_project_symbol_201",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 156,
-          "tokens": 192
+          "startLine": 125,
+          "endLine": 135,
+          "tokens": 127
+        },
+        {
+          "name": "test_list_project_symbols",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 153,
+          "tokens": 207
+        },
+        {
+          "name": "test_update_project_symbol",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 171,
+          "tokens": 208
+        },
+        {
+          "name": "test_delete_project_symbol_204",
+          "kind": "fn",
+          "startLine": 172,
+          "endLine": 185,
+          "tokens": 168
+        },
+        {
+          "name": "test_project_symbol_submit_approve_publish_roles",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 252,
+          "tokens": 668
         }
       ]
     }

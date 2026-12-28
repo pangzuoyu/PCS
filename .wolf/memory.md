@@ -9493,3 +9493,20 @@
 | 22:03 | Created pcs-backend/tests/services/test_pipe_import.py | — | ~2694 |
 | 22:03 | Edited pcs-backend/app/services/pipe_import.py | reduced (-6 lines) | ~57 |
 | 22:04 | Created pcs-backend/tests/api/v1/test_pipe_import_api.py | — | ~1435 |
+| 07:58 | Edited pcs-frontend/src/pages/pipe_class/SymbolTablePage.tsx | expanded (+6 lines) | ~103 |
+| 07:58 | Edited pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx | 2→2 lines | ~14 |
+| 07:58 | Edited pcs-frontend/tests/pages/pipe_class/SymbolTablePage.test.tsx | 1→3 lines | ~59 |
+| 08:50 | Edited pcs-backend/app/services/pipe_import.py | 3→3 lines | ~17 |
+| 08:50 | Edited pcs-backend/app/services/pipe_import.py | modified _project_symbol_key() | ~223 |
+| 08:50 | Edited pcs-backend/app/services/pipe_import.py | 10→15 lines | ~180 |
+| 08:50 | Edited pcs-frontend/src/pages/pipe_class/codeFormat.ts | inline fix | ~24 |
+| 08:50 | Edited pcs-backend/tests/api/v1/test_pipe_import_api.py | modified test_pipe_import_without_symbols_then_aligns_after_symbol_import() | ~603 |
+| 08:50 | Edited pcs-backend/tests/services/test_pipe_import.py | modified test_no_symbol_still_creates_draft_with_placeholder_key() | ~262 |
+| 08:50 | Edited pcs-backend/tests/services/test_pipe_import.py | added 1 import(s) | ~33 |
+| 08:50 | Edited pcs-backend/tests/services/test_pipe_import.py | 6→1 lines | ~20 |
+| 08:50 | Edited pcs-frontend/tests/pages/pipe_class/codeFormat.test.ts | 1→6 lines | ~61 |
+| 09:03 | Edited pcs-frontend/src/mocks/domains/streamSymbols.ts | added 3 condition(s) | ~371 |
+| 09:03 | Edited pcs-frontend/src/mocks/domains/streamSymbols.ts | reduced (-35 lines) | ~92 |
+| 09:10 | Edited pcs-backend/app/api/v1/stream_symbols.py | 10→10 lines | ~120 |
+| 09:10 | Edited pcs-frontend/src/mocks/domains/streamSymbols.ts | inline fix | ~26 |
+| 09:10 | Edited pcs-backend/tests/api/v1/test_stream_symbols.py | expanded (+8 lines) | ~136 |

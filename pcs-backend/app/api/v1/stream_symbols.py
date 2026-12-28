@@ -16,6 +16,7 @@ from app.services.pipe_import import (
     MAX_IMPORT_BYTES,
     build_medium_code_template,
     import_medium_codes,
+    preview_medium_codes,
 )
 from app.services.stream_symbol_service import StreamSymbolService
 
@@ -304,6 +305,30 @@ async def fork_project_symbols(
 
 
 @router.post(
+    "/projects/{project_id}/stream-symbols/import/preview",
+    response_model=MediumCodeImportResponse,
+)
+async def preview_project_symbol_import(
+    project_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    file: UploadFile = File(...),
+):
+    """解析介质代码表并返回导入预览，不写入数据库。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    data = await file.read(MAX_IMPORT_BYTES + 1)
+    result = await preview_medium_codes(
+        db, project_id=project_id, data=data,
+        filename=file.filename or "medium-codes.xlsx",
+    )
+    return MediumCodeImportResponse.model_validate(result)
+
+
+@router.post(
     "/projects/{project_id}/stream-symbols/import",
     response_model=MediumCodeImportResponse,
 )
@@ -313,7 +338,7 @@ async def import_project_symbols(
     db: Annotated[AsyncSession, Depends(get_db)],
     file: UploadFile = File(...),
 ):
-    """导入介质代码表（.xls/.xlsx），按项目内代码新增或更新。"""
+    """将介质代码表保存为项目草稿（.xls/.xlsx），不直接提交审批。"""
     require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=project_id,
@@ -358,7 +383,7 @@ async def list_project_symbols(
     """GET 列出项目作用域流股符号（可含公司级一并）。
 
     步骤：
-    1. ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    1. ACL：DESIGNER / PROCESS_CONTROLLER / REVIEWER / SYSTEM_ADMIN
     2. 转发到 StreamSymbolService.list_project
     3. include_company=True（默认）：合并公司级 StreamSymbol（fork 的源头）
        + 项目级 ProjectStreamSymbol（项目内派生）；False 时仅项目级
@@ -366,7 +391,7 @@ async def list_project_symbols(
     与 /stream-symbols（公司级 list_company_symbols）区别：本端点按项目
     隔离，含公司级需 include_company=True。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "REVIEWER", "SYSTEM_ADMIN")
     # BLOCKER-3 P7-7+: project_id 守卫（SYSTEM_ADMIN bypass via actor_roles 双写兼容）
     actor_roles_list = list(user.roles)
     await check_project_access_or_404(
@@ -477,4 +502,78 @@ async def delete_project_symbol(
     )
     await StreamSymbolService.delete_project_symbol(
         db, project_symbol_id=project_symbol_id, actor=user,
+    )
+
+
+@router.post("/projects/{project_id}/stream-symbols/{project_symbol_id}/submit")
+async def submit_project_symbol(
+    project_id: UUID,
+    project_symbol_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """提交项目介质代码校审（DRAFT → PENDING）。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    return await StreamSymbolService.submit_project_symbol(
+        db, project_symbol_id=project_symbol_id, project_id=project_id, actor=user,
+    )
+
+
+@router.post("/projects/{project_id}/stream-symbols/{project_symbol_id}/approve")
+async def approve_project_symbol(
+    project_id: UUID,
+    project_symbol_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """审核通过项目介质代码（PENDING → APPROVED）。"""
+    require_roles(user, "REVIEWER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    return await StreamSymbolService.approve_project_symbol(
+        db, project_symbol_id=project_symbol_id, project_id=project_id, actor=user,
+        role=user.role,
+    )
+
+
+@router.post("/projects/{project_id}/stream-symbols/{project_symbol_id}/reject")
+async def reject_project_symbol(
+    project_id: UUID,
+    project_symbol_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """退回项目介质代码（PENDING → DRAFT）。"""
+    require_roles(user, "REVIEWER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    return await StreamSymbolService.reject_project_symbol(
+        db, project_symbol_id=project_symbol_id, project_id=project_id, actor=user,
+        role=user.role,
+    )
+
+
+@router.post("/projects/{project_id}/stream-symbols/{project_symbol_id}/publish")
+async def publish_project_symbol(
+    project_id: UUID,
+    project_symbol_id: UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """发布已批准的项目介质代码（APPROVED → PUBLISHED）。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    return await StreamSymbolService.publish_project_symbol(
+        db, project_symbol_id=project_symbol_id, project_id=project_id, actor=user,
     )
