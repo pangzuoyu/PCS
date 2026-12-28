@@ -84,7 +84,7 @@ graph LR
 | `api.v1.open_channel` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.open_channel` · `app.services.edit_guard` · `app.services.open_channel` |
 | `api.v1.pipe` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.config_domain` · `app.models.project` · `app.schemas.calc_results` · `app.services.atmosphere` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pressure_unit` |
 | `api.v1.pipe_classes` | `app.api.v1` · `app.db.session` · `app.schemas.pipe_class` · `app.services.pipe_class_service` |
-| `api.v1.pipe_codes` | `app.api.v1` · `app.db.session` · `app.services.pipe_code_generator` · `app.services.pipe_code_template_service` |
+| `api.v1.pipe_codes` | `app.api.v1` · `app.db.session` · `app.schemas.pipe_import` · `app.services.pipe_code_generator` · `app.services.pipe_code_template_service` · `app.services.pipe_import` |
 | `api.v1.pipe_line_list` | `app.api.v1` · `app.db.session` · `app.models.calc` · `app.schemas.pipe_line_list` |
 | `api.v1.pipe_net` | `app.api.v1` · `app.db.session` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pipe_net` |
 | `api.v1.pms` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.pms` · `app.services.exceptions` · `app.services.pms_doc_parser` · `app.services.pms_index` · `app.services.pms_service` |
@@ -105,7 +105,7 @@ graph LR
 | `api.v1.sim_imports_query` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.sim_import` |
 | `api.v1.status` | `app.api.v1` · `app.core.config` · `app.db.session` |
 | `api.v1.stream_batch` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.schemas.stream_batch` · `app.services.stream_batch_service` |
-| `api.v1.stream_symbols` | `app.api.v1` · `app.db.session` · `app.services.stream_symbol_service` |
+| `api.v1.stream_symbols` | `app.api.v1` · `app.db.session` · `app.schemas.pipe_import` · `app.services.pipe_import` · `app.services.stream_symbol_service` |
 | `api.v1.streams` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.property` · `app.schemas.stream` · `app.schemas.stream_review_log` · `app.services.atmosphere` · `app.services.component_cas` · `app.services.component_name_resolver` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.property_auto_complete` · `app.services.stream_review_log_service` · `app.services.stream_service` · `app.services.user_project_service` |
 | `api.v1.supplier` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.schemas.supplier` · `app.services.supplier` |
 | `api.v1.system_settings` | `app.api.v1` · `app.core.commit_or_rollback` · `app.db.session` · `app.schemas.system_settings` · `app.services.system_setting_service` |
@@ -314,6 +314,7 @@ graph LR
 | `services.pipe_class_validator` | `app.models.calc` · `app.models.config_domain` |
 | `services.pipe_code_generator` | `app.models.pipe_code_template` · `app.services.exceptions` · `app.services.stream_symbol_service` |
 | `services.pipe_code_template_service` | `app.core.enums` · `app.models.config_domain` · `app.models.pipe_code_template` · `app.services.audit_service` · `app.services.cia_engine` · `app.services.config_state_machine` · `app.services.exceptions` |
+| `services.pipe_import` | `app.models.stream_symbol` · `app.services.exceptions` · `app.services.pipe_code_template_service` · `app.services.pipe_code_validator` · `app.services.stream_symbol_service` |
 | `services.pipe_net` | `app.services.pipe_net` |
 | `services.pipe_net.pipe_net_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pipe_net` |
 | `services.pipe_net.solver_service` | `app.services.exceptions` · `app.services.pipe` · `app.services.pipe_net` |
