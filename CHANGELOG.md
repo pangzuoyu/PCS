@@ -4,6 +4,30 @@
 
 ---
 
+## [管道扩展计算接 API / 落库 / 前端] — 批 B · 2026-12-30
+
+- `pcs-backend`：新增 `app/api/v1/pipe_calc.py`（12 入口 × 计算 POST / 结果 POST 201 / 列表 GET，共 36 端点，前缀 `/api/v1/pipe/<prefix>`）、`app/schemas/pipe_calc.py`、`app/services/pipe/pipe_calc_persist.py`（经 `finalize_calc_record` 落库，位号 `(project_id, tag_number)` 唯一，撞号 409 `PIPE_TAG_CONFLICT`；串联管线每段一行，`tag_number = 用户位号-01/-02…`）、迁移 `p10_044_pipe_calc_results.py`（12 张平铺 typed 列结果表）；`RECORD_TYPE_REGISTRY` 增 12 个入口。
+- `pcs-frontend`：新增 `src/api/pipeCalc.ts` + `pipeCalcTypes.ts`；`src/pages/pipe/PipeExtraPanel.tsx`（6 组 Tab 扩展计算面板）挂入 `PipeComputePage.tsx` 的「扩展计算」页签；`PipeExtraEntry.tsx` / `pipeExtraConfig.ts` 为通用单入口面板与配置；`records.ts` `RecordActionModule` 与 `PendingApprovalsPage` 补 12 个记录类型；mock `src/mocks/domains/pipeCalc.ts` 覆盖 36 端点；类型由 `npm run api:gen` 重新生成。
+- 文档：README 管道行、用户手册 §3.3 同步「扩展计算」说明；`scripts/check_vocab_consistency.py` 登记 12 个 `PIPE_*` 计算类型；`docs/architecture/module-dependencies.md` 重新生成。
+
+---
+
+## [火炬扩散/噪声保存] — 结果持久化与校审 · 2026-12-28
+
+- `pcs-frontend/src/pages/flare/FlareComputePage.tsx`：扩散、噪声页签支持保存结果与提交校审，`calc_type` 分别为 `DISPERSION` / `NOISE`，请求与响应完整保存到 `input_json` / `output_json`。
+- `pcs-backend/app/schemas/flare.py`：`FlareResultCreateRequest.calc_type` 说明补充 `DISPERSION` / `NOISE`；无需数据库迁移。
+- 文档：README 移除“扩散/噪声暂不支持保存”限制并同步功能表。
+
+---
+
+## [CV 口径修正] — 标准 profile 默认值与阻塞流闪蒸判定 · 2026-12-28
+
+- `pcs-backend/app/services/cv/cv_engine.py`：液体阻塞流不再提前返回，继续判定 `cavitation/flashing`，`choked=true` 与 `flashing=true` 可同时成立；新增 `WS-CA-PR-028` 液体工况回归测试。
+- `pcs-frontend/src/types/cv.ts`：`DEFAULT_STANDARD_PROFILE_CODE` 改为 `IEC_60534`，与后端 `CvCalculateRequest` 默认值（C-07 裁决）一致。
+- 文档：README、用户手册 §3.8、FAQ 补充 IEC 60534 与 Masonelian 样表 `WS-CA-PR-028.xls` 的口径差异（液体 `Cf≈FL`、气体 `Cf≠xT`）及阻塞流/闪蒸同时成立的说明。
+
+---
+
 ## [批 A1] — **TODO 裁决批**：落地批 T1 标出的 **10 条「待人裁」** · 2026-12-11
 
 ### 范围

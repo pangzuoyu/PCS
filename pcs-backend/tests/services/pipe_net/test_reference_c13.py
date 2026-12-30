@@ -20,9 +20,10 @@ SPEC §5 分级：C-13 强公式 0.1%（rel≤1e-3）；P6-6B T3 起 PCS service
 与 XLS L24 E=207 GPa 差 ≈ 0.076%，恢复 SPEC §5 强公式 1e-3 标准档（不再放宽）。
 
 处置结论：P6-6A 阶段通过，root_cause_notes 登记 1 项工程化圆整差异闭环
-（E modulus 207 vs X65 206.8428 → 闭环至 P6-6B T3 pipe_e_modulus 表）+ v 派生口径 +
-out_of_scope 5 项（XLS 慢关阀 d/25 check / Table 1 流体物性 / Table 2 材料物性 /
-imperial 显示 / config 1/3 锚固选项）。
+（E modulus 207 vs X65 206.8428 → 闭环至 P6-6B T3 pipe_e_modulus 表）+ v 派生口径；
+批 7（014 对账补齐）恢复 AF18/AF26/A36 公式文本，实现 config_option 1/2/3、
+薄壁/厚壁 B 系数、is_slow_closing + warning、Table 1/2 可选参考查表；
+out_of_scope 仅保留 xls_imperial_unit_display（XLS 无 imperial 显示）。
 """
 from __future__ import annotations
 
@@ -107,6 +108,53 @@ def test_reference_c13_case_reconciliation(case_id: str) -> None:
         f"{case_id}: imperial_units=False 时 imperial_conversion 应为 None，"
         f"实际={result.imperial_conversion!r}"
     )
+
+    # 批 7：XLS AF18 薄壁判据 / AF26 B 系数 / A36 慢关阀
+    assert result.anchor_coefficient_b == pytest.approx(
+        expected["anchor_coefficient_b"],
+        rel=per_field["anchor_coefficient_b"]["rel"],
+    )
+    assert result.is_thin_walled is expected["is_thin_walled"]
+    assert result.is_slow_closing is expected["is_slow_closing"]
+    assert result.warning == expected["warning"]
+
+
+@pytest.mark.parametrize(
+    "option_case_id",
+    [c["id"] for c in REFERENCE["cases"][0]["config_option_cases"]],
+)
+def test_reference_c13_config_option_cases(option_case_id: str) -> None:
+    """批 7：XLS AF25 config 1/3（薄壁）系数与波速/浪涌压力对账。"""
+    case = REFERENCE["cases"][0]
+    option_case = next(
+        c for c in case["config_option_cases"] if c["id"] == option_case_id
+    )
+    inputs = dict(case["service_inputs"])
+    inputs["config_option"] = option_case["xls_af25"]
+    result = calc_water_hammer_surge(SurgePressureInput(**inputs))
+    assert result.anchor_coefficient_b == pytest.approx(option_case["expected_b"], rel=1e-12)
+    assert result.wave_speed_m_s == pytest.approx(
+        option_case["expected_wave_speed_m_s"], rel=1e-5
+    )
+    assert result.surge_pressure_pa == pytest.approx(
+        option_case["expected_surge_pressure_pa"], rel=1e-5
+    )
+    assert result.critical_close_time_s == pytest.approx(
+        option_case["expected_critical_close_time_s"], rel=1e-5
+    )
+    assert result.is_thin_walled is True
+
+
+def test_reference_c13_slow_closing_warning() -> None:
+    """批 7：XLS A36 ts >= tc → is_slow_closing True + 警告文案；Joukowsky 不适用。"""
+    case = REFERENCE["cases"][0]
+    slow = case["slow_closing_case"]
+    inputs = dict(case["service_inputs"])
+    inputs["valve_close_time_s"] = slow["valve_close_time_s"]
+    result = calc_water_hammer_surge(SurgePressureInput(**inputs))
+    assert result.is_slow_closing is slow["expected_is_slow_closing"]
+    assert result.is_joukowsky_applicable is slow["expected_is_joukowsky_applicable"]
+    assert result.warning == slow["expected_warning"]
 
 
 # ---------------------------------------------------------------------------
@@ -242,18 +290,13 @@ def test_reference_c13_case_coverage_and_out_of_scope_ledger() -> None:
     """fixture 必须覆盖 XLS 全部 1 sheet（PIPELINE SURGE PRESSURE），且超范围量登记齐全。
 
     - 工况 sheet：PIPELINE SURGE PRESSURE（1 sheet aggregate）须覆盖；
-    - 5 项超范围量（slow_closure_moc_check / table_1_liquid_properties /
-      table_2_material_properties / imperial_unit_display / config_options_1_3）
-      必须登记 out_of_scope，防后续 fixture 演进时静默丢失。
+    - 批 7 已实现对账 AF18/AF26/A36 与 Table 1/2 参考表，out_of_scope 仅保留
+      xls_imperial_unit_display（XLS 无 imperial 显示）。
     """
     assert {c["sheet"] for c in REFERENCE["cases"]} == {"PIPELINE SURGE PRESSURE"}
     registered = {o["id"] for o in REFERENCE["out_of_scope"]}
     expected_ids = {
-        "xls_slow_closure_moc_check",
-        "xls_table_1_liquid_properties",
-        "xls_table_2_material_properties",
         "xls_imperial_unit_display",
-        "xls_config_options_1_3",
     }
     assert registered == expected_ids, (
         f"out_of_scope 集合不符：已登记 {registered}，预期 {expected_ids}"
@@ -276,6 +319,7 @@ def test_reference_c13_root_cause_notes_registered() -> None:
     expected_ids = {
         "E_modulus_x65_xls_match",
         "xls_v_derivation",
+        "formula_recovery_batch_07",
     }
     assert registered == expected_ids, (
         f"root_cause_notes 集合不符：已登记 {registered}，预期 {expected_ids}"

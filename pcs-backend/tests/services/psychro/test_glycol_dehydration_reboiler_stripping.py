@@ -2,7 +2,7 @@
 
 覆盖黄金 fixture `golden_c16_reboiler_stripping.json` 3 算例：
 
-  * c16_reboiler_xls_e80_full_calc        — Reboiler Duty 完整焓（XLS E80 +216% 偏差文档化）
+  * c16_reboiler_xls_e80_full_calc        — Reboiler Duty 对齐 XLS E80（精确）
   * c16_stripping_gas_xls_e32             — Stripping Gas vs XLS E32=0.4220 scf/gal（< 5%）
   * c16_stripping_gas_high_reboiler_t     — Stripping Gas @ 380°F 低闪蒸工况（< 10%）
 
@@ -101,13 +101,17 @@ def test_warning_absent_when_non_default_circulation() -> None:
     assert result.warnings == []
 
 
-def test_design_margin_applied_to_q_total() -> None:
-    """Q_total 必须含 +10% 设计裕度（= (Q_evap+Q_cond+Q_TEG) × 1.10）。"""
+def test_q_total_is_sum_of_three_xls_components_no_margin() -> None:
+    """Q_total = Q_sensible(E77) + Q_vap,TEG(E78) + Q_vap,H2O(E79)，无 +10% 裕度。"""
     inp = ReboilerStrippingInput(water_removal_rate_lb_hr=2377.0)
     result = calc_reboiler_stripping(inp)
 
-    raw = result.q_evap_btu_hr + result.q_cond_btu_hr + result.q_teg_btu_hr
-    assert abs(result.q_total_btu_hr / raw - 1.10) < 1e-9
+    raw = (
+        result.q_sensible_btu_hr
+        + result.q_vap_teg_btu_hr
+        + result.q_vap_h2o_btu_hr
+    )
+    assert abs(result.q_total_btu_hr / raw - 1.0) < 1e-12
 
 
 def test_antoine_v5_plan_constants() -> None:

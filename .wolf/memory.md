@@ -9513,3 +9513,341 @@
 | 13:13 | Edited pcs-frontend/src/types/cv.ts | 2→2 lines | ~37 |
 | 13:14 | Edited pcs-backend/app/services/cv/cv_engine.py | 18→16 lines | ~156 |
 | 13:14 | Edited pcs-backend/tests/services/cv/test_cv_engine.py | modified test_compute_Cv_liquid_choked_flashing_case() | ~179 |
+| 16:22 | Edited README.md | inline fix | ~27 |
+| 16:22 | Edited README.md | inline fix | ~88 |
+| 16:22 | Edited README.md | 1→2 lines | ~50 |
+| 16:22 | Edited docs/manual/user-guide.md | 8→13 lines | ~366 |
+| 16:22 | Edited docs/manual/faq.md | 3→7 lines | ~117 |
+| 16:22 | Edited pcs-backend/CHANGELOG.md | 3→8 lines | ~164 |
+| 16:22 | Edited CHANGELOG.md | expanded (+8 lines) | ~138 |
+| 16:22 | Edited README.md | inline fix | ~22 |
+| 16:22 | Created docs/solutions/domain-data/cv-choked-must-not-mask-flashing.md | — | ~489 |
+| 16:28 | Edited README.md | 14→16 lines | ~377 |
+| 16:28 | Edited README.md | expanded (+8 lines) | ~1577 |
+| 16:28 | Edited README.md | 1→4 lines | ~115 |
+| 16:28 | Edited README.md | inline fix | ~8 |
+| 16:45 | Created docs/reports/worley-standard-calculation-comparison-2026-12-28.md | — | ~6719 |
+| 17:47 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | 3→5 lines | ~60 |
+| 17:47 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | modified not() | ~80 |
+| 17:47 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | 4→7 lines | ~73 |
+| 17:47 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | 2→7 lines | ~90 |
+| 17:47 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | expanded (+25 lines) | ~369 |
+| 17:47 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | modified _resolve_cd_y_cr() | ~86 |
+| 17:48 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | modified _solve_drain_orifice_size_for_family() | ~885 |
+| 17:48 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | reduced (-36 lines) | ~885 |
+| 17:48 | Edited pcs-backend/app/services/restriction/drain_orifice_service.py | 4→5 lines | ~48 |
+| 17:48 | Edited pcs-backend/app/schemas/restriction.py | modified DrainOrificeFamilySolution() | ~839 |
+| 17:48 | Edited pcs-backend/app/api/v1/restriction.py | added 1 import(s) | ~28 |
+| 17:48 | Edited pcs-backend/app/api/v1/restriction.py | 3→3 lines | ~42 |
+| 17:49 | Edited pcs-backend/tests/services/restriction/test_drain_orifice_size.py | modified test_dual_ftp_family_results_and_iso5167_branch() | ~817 |
+| 17:49 | Edited pcs-backend/tests/api/v1/test_restriction_api.py | modified test_drain_orifice_size_post_margin_returns_dual_results() | ~243 |
+| 17:49 | Edited pcs-backend/tests/api/v1/test_restriction_api.py | 3→3 lines | ~42 |
+| 17:49 | Edited pcs-backend/tests/api/v1/test_restriction_api.py | 3→3 lines | ~37 |
+| 17:49 | Edited pcs-backend/tests/services/restriction/test_drain_orifice_size.py | 6→7 lines | ~74 |
+| 17:56 | Edited pcs-backend/app/services/vessel/vessel_service.py | modified _head_partial_wetted_area_horizontal() | ~573 |
+| 20:50 | Edited pcs-backend/tests/services/flare/test_exact_calculations.py | modified test_header_exact_matches_sample_ws_ca_pr_002_english() | ~524 |
+| 20:50 | Created pcs-backend/tests/services/vessel/fixtures/reference_c13_vessel_geometry.json | — | ~1412 |
+| 20:50 | Created pcs-backend/tests/services/vessel/test_reference_c13.py | — | ~1206 |
+| 20:51 | Created pcs-backend/tests/services/vessel/fixtures/reference_c10_two_phase_separator.json | — | ~2961 |
+| 20:52 | Edited pcs-backend/tests/services/vessel/fixtures/reference_c10_two_phase_separator.json | 2.5046900494077327 → 2.5446900494077327 | ~13 |
+| 20:52 | Created pcs-backend/tests/services/vessel/test_reference_c10.py | — | ~2398 |
+| 20:52 | Edited pcs-backend/tests/services/vessel/test_reference_c10.py | 6→4 lines | ~74 |
+| 20:52 | Edited pcs-backend/tests/services/vessel/test_reference_c10.py | 11→12 lines | ~167 |
+| 21:00 | Edited pcs-backend/app/services/psychro/_glycol_dehydration/reboilers.py | 3→1 lines | ~8 |
+| 21:00 | Edited pcs-backend/app/services/psychro/_glycol_dehydration/reboilers.py | removed 8 lines | ~10 |
+| 21:11 | Created pcs-backend/app/services/pump/pump_sizing_service.py | — | ~3505 |
+| 21:12 | Created pcs-backend/tests/services/pump/fixtures/reference_c14_pump_sizing.json | — | ~3665 |
+| 21:12 | Edited pcs-backend/app/services/pump/__init__.py | expanded (+6 lines) | ~77 |
+| 21:12 | Edited pcs-backend/app/services/pump/__init__.py | 2→6 lines | ~41 |
+| 21:12 | Created pcs-backend/tests/services/pump/test_reference_c14.py | — | ~1516 |
+| 21:12 | Edited pcs-backend/tests/services/pump/test_reference_c14.py | "discharge_vessel_pressure" → "discharge_liquid_level_m" | ~13 |
+| 21:12 | Edited pcs-backend/app/api/v1/pump.py | inline fix | ~14 |
+| 21:12 | Edited pcs-backend/app/api/v1/pump.py | 4→8 lines | ~56 |
+| 21:13 | Edited pcs-backend/app/api/v1/pump.py | modified PumpSizingSummaryRequest() | ~711 |
+| 21:13 | Edited pcs-backend/app/api/v1/pump.py | added error handling | ~191 |
+| 21:13 | Edited pcs-backend/tests/api/v1/test_pump.py | 4→3 lines | ~22 |
+| 21:17 | Created pcs-backend/app/services/vessel/vertical_two_phase_separator_service.py | — | ~4904 |
+| 21:17 | Edited pcs-backend/app/services/vessel/vertical_two_phase_separator_service.py | 5→5 lines | ~34 |
+| 21:17 | Edited pcs-backend/app/api/v1/vessel.py | added 1 import(s) | ~44 |
+| 21:17 | Edited pcs-backend/app/api/v1/vessel.py | 3→7 lines | ~72 |
+| 21:17 | Edited pcs-backend/app/api/v1/vessel.py | modified CalculateResultResponse() | ~881 |
+| 21:17 | Edited pcs-backend/app/api/v1/vessel.py | added error handling | ~215 |
+| 21:18 | Created pcs-backend/tests/services/vessel/test_reference_c08.py | — | ~1419 |
+| 21:20 | Created pcs-backend/app/services/pipe/eaton_cunliffe_service.py | — | ~3334 |
+| 21:21 | Created pcs-backend/tests/services/pipe/fixtures/reference_c15_eaton_cunliffe.json | — | ~1343 |
+| 21:21 | Edited pcs-backend/tests/services/pipe/test_reference_c15.py | expanded (+11 lines) | ~180 |
+| 21:21 | Edited pcs-backend/tests/services/pipe/test_reference_c15.py | modified test_reference_c15_case_coverage_and_out_of_scope_ledger() | ~188 |
+| 21:21 | Edited pcs-backend/tests/services/pipe/fixtures/reference_c15_holdup.json | removed 27 lines | ~87 |
+| 21:22 | Edited pcs-backend/app/services/pipe/eaton_cunliffe_service.py | modified _validate_cunliffe() | ~170 |
+| 21:24 | Created pcs-backend/app/services/psychro/natural_gas_water_content_service.py | — | ~2226 |
+| 21:25 | Edited pcs-backend/app/schemas/psychro.py | modified NaturalGasWaterContentRequest() | ~562 |
+| 21:25 | Edited pcs-backend/app/schemas/psychro.py | 2→4 lines | ~43 |
+| 21:25 | Created pcs-backend/tests/services/psychro/fixtures/reference_c19_natural_gas_water_content.json | — | ~1921 |
+| 21:26 | Edited pcs-backend/tests/services/psychro/fixtures/reference_c19_natural_gas_water_content.json | inline fix | ~9 |
+| 21:26 | Created pcs-backend/tests/services/psychro/test_reference_c19_natural_gas_water_content.py | — | ~1561 |
+| 21:26 | Created pcs-backend/tests/api/v1/test_psychro_natural_gas_water_content_api.py | — | ~464 |
+| 21:29 | Edited pcs-backend/app/services/psychro/hydrate_inhibition_service.py | added 1 condition(s) | ~1757 |
+| 21:30 | Edited pcs-backend/app/services/psychro/hydrate_inhibition_service.py | added 1 import(s) | ~11 |
+| 21:30 | Edited pcs-backend/app/services/psychro/__init__.py | 8→12 lines | ~107 |
+| 21:30 | Edited pcs-backend/app/services/psychro/__init__.py | 7→11 lines | ~118 |
+| 21:30 | Edited pcs-backend/app/schemas/psychro.py | modified HydrateInhibitionInverseRequest() | ~630 |
+| 21:30 | Edited pcs-backend/app/schemas/psychro.py | 4→6 lines | ~48 |
+| 21:30 | Edited pcs-backend/app/api/v1/psychro.py | 3→5 lines | ~47 |
+| 21:30 | Edited pcs-backend/app/api/v1/psychro.py | 6→8 lines | ~76 |
+| 21:30 | Edited pcs-backend/app/api/v1/psychro.py | added error handling | ~668 |
+| 21:30 | Created pcs-backend/tests/services/psychro/fixtures/reference_c20_hydrate_inhibitor_inverse.json | — | ~1196 |
+| 21:30 | Created pcs-backend/tests/services/psychro/test_reference_c20_hydrate_inhibitor_inverse.py | — | ~1141 |
+| 21:30 | Created pcs-backend/tests/api/v1/test_psychro_hydrate_inhibition_inverse_api.py | — | ~471 |
+| 21:40 | Created pcs-backend/tests/services/psv/fixtures/reference_c21_ws_ca_pr_025.json | — | ~1736 |
+| 21:40 | Created pcs-backend/tests/services/psv/test_ws_ca_pr_025.py | — | ~1624 |
+| 21:41 | Created pcs-backend/app/services/psv/as1210_as1797_service.py | — | ~8327 |
+| 21:41 | Edited pcs-backend/tests/services/psv/fixtures/reference_c21_ws_ca_pr_025.json | 0.0 → 102.062099425873 | ~18 |
+| 21:41 | Edited pcs-backend/tests/services/psv/test_ws_ca_pr_025.py | 4→4 lines | ~50 |
+| 21:41 | Edited pcs-backend/tests/services/psv/test_ws_ca_pr_025.py | 10→9 lines | ~112 |
+| 21:41 | Edited pcs-backend/tests/services/psv/fixtures/reference_c21_ws_ca_pr_025.json | inline fix | ~15 |
+| 21:42 | Created pcs-backend/app/schemas/as1210_as1797.py | — | ~2904 |
+| 21:43 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+12 lines) | ~168 |
+| 21:43 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+10 lines) | ~106 |
+| 21:43 | Edited pcs-backend/app/api/v1/psv.py | expanded (+18 lines) | ~175 |
+| 21:43 | Edited pcs-backend/app/api/v1/psv.py | added error handling | ~461 |
+| 21:43 | Created pcs-backend/tests/api/v1/test_psv_as1210_as1797_api.py | — | ~906 |
+| 21:43 | Edited pcs-backend/tests/api/v1/test_psv_as1210_as1797_api.py | modified _body() | ~50 |
+| 21:48 | Edited pcs-backend/app/api/v1/pump.py | modified PumpSizingResultResponse() | ~333 |
+| 21:48 | Edited pcs-backend/app/api/v1/pump.py | inline fix | ~12 |
+| 21:48 | Edited pcs-backend/app/api/v1/vessel.py | modified VerticalTwoPhaseSeparatorResultResponse() | ~494 |
+| 22:23 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 6→10 lines | ~95 |
+| 22:23 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | expanded (+16 lines) | ~247 |
+| 22:23 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | 3→6 lines | ~68 |
+| 22:23 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | expanded (+6 lines) | ~106 |
+| 22:23 | Edited pcs-backend/app/api/v1/records_actions.py | 5→6 lines | ~45 |
+| 22:23 | Edited pcs-backend/tests/guard_matrix_s2o_specs.py | inline fix | ~13 |
+| 22:24 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified _init_path_param_overrides() | ~431 |
+| 22:24 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 10→13 lines | ~181 |
+| 22:30 | Edited pcs-backend/tests/guard_matrix_s2o_specs.py | 2→2 lines | ~18 |
+| 23:07 | Edited pcs-backend/tests/e2e_flows/helpers.py | modified psv_body() | ~237 |
+| 23:16 | Edited pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py | modified _on_done() | ~173 |
+| 23:17 | Edited pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py | expanded (+8 lines) | ~148 |
+| 23:18 | Edited pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py | expanded (+9 lines) | ~148 |
+| 23:22 | Edited pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py | 6→1 lines | ~18 |
+| 23:22 | Edited pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py | removed 23 lines | ~57 |
+| 23:22 | Edited pcs-backend/scripts/pytest_e2e.sh | expanded (+16 lines) | ~171 |
+| 23:25 | Edited pcs-backend/scripts/pytest_e2e.sh | 7→9 lines | ~108 |
+| 23:25 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | expanded (+31 lines) | ~545 |
+| 00:01 | Edited pcs-backend/scripts/lane_lock_holder.sh | 2→3 lines | ~51 |
+| 00:29 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | inline fix | ~120 |
+| 07:52 | Edited pcs-backend/tests/services/vessel/fixtures/reference_c10_two_phase_separator.json | 7→8 lines | ~112 |
+| 07:52 | Edited pcs-backend/tests/services/vessel/fixtures/reference_c10_two_phase_separator.json | 2→2 lines | ~22 |
+| 07:52 | Edited pcs-backend/tests/services/vessel/fixtures/reference_c10_two_phase_separator.json | 3→3 lines | ~136 |
+| 07:52 | Edited pcs-backend/tests/services/vessel/fixtures/reference_c10_two_phase_separator.json | 3→3 lines | ~151 |
+| 07:52 | Edited pcs-backend/tests/services/vessel/test_reference_c10.py | 2→3 lines | ~44 |
+| 07:52 | Edited pcs-backend/tests/services/vessel/test_reference_c10.py | 1→3 lines | ~72 |
+| 07:53 | Edited pcs-backend/tests/services/vessel/test_reference_c10.py | getattr() → abs() | ~564 |
+| 07:53 | Edited pcs-backend/tests/services/vessel/test_reference_c10.py | 4→4 lines | ~56 |
+| 07:53 | Edited pcs-backend/tests/services/vessel/test_two_phase_separator_sizing.py | modified test_nozzle_momentum_inverse_relation() | ~54 |
+| 07:53 | Edited pcs-backend/tests/services/vessel/test_two_phase_separator_sizing.py | 11→11 lines | ~161 |
+| 07:53 | Edited pcs-backend/tests/services/vessel/test_two_phase_separator_sizing.py | modified test_result_is_frozen_dataclass_with_15_fields() | ~138 |
+| 07:53 | Edited pcs-backend/app/services/vessel/vessel_persist.py | 3→7 lines | ~109 |
+| 07:56 | Created pcs-backend/app/services/psv/api2000_normal_venting_service.py | — | ~4564 |
+| 07:57 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+9 lines) | ~97 |
+| 07:57 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+7 lines) | ~74 |
+| 07:57 | Edited pcs-backend/tests/services/psv/fixtures/reference_c20_api2000.json | 2→4 lines | ~91 |
+| 07:57 | Edited pcs-backend/tests/services/psv/fixtures/reference_c20_api2000.json | expanded (+85 lines) | ~1172 |
+| 07:57 | Edited pcs-backend/tests/services/psv/fixtures/reference_c20_api2000.json | 5→5 lines | ~63 |
+| 07:57 | Edited pcs-backend/tests/services/psv/fixtures/reference_c20_api2000.json | reduced (-32 lines) | ~252 |
+| 07:57 | Edited pcs-backend/tests/services/psv/test_reference_c20.py | expanded (+17 lines) | ~370 |
+| 07:57 | Edited pcs-backend/tests/services/psv/test_reference_c20.py | modified test_reference_c20_out_of_scope_ledger_complete() | ~128 |
+| 07:57 | Edited pcs-backend/tests/services/psv/test_reference_c20.py | modified in() | ~93 |
+| 08:00 | Created pcs-backend/data/deg_constants_provenance.json | — | ~987 |
+| 08:00 | Edited pcs-backend/app/services/psychro/glycol_dehydration_service.py | 5→5 lines | ~43 |
+| 08:00 | Edited pcs-backend/app/services/psychro/glycol_dehydration_service.py | expanded (+7 lines) | ~161 |
+| 08:00 | Edited pcs-backend/app/services/psychro/glycol_dehydration_service.py | 2→6 lines | ~62 |
+| 08:00 | Edited pcs-backend/app/services/psychro/glycol_dehydration_service.py | GlycolDehydrationError() → _calc_deg_partial_result() | ~214 |
+| 08:00 | Edited pcs-backend/app/services/psychro/glycol_dehydration_service.py | modified _calc_deg_partial_result() | ~1423 |
+| 08:01 | Edited pcs-backend/app/services/psychro/glycol_dehydration_service.py | 2→5 lines | ~73 |
+| 08:01 | Edited pcs-backend/app/schemas/psychro.py | 3→3 lines | ~35 |
+| 08:01 | Edited pcs-backend/app/schemas/psychro.py | 20→21 lines | ~196 |
+| 08:01 | Edited pcs-backend/app/schemas/psychro.py | expanded (+7 lines) | ~154 |
+| 08:01 | Edited pcs-backend/app/api/v1/psychro.py | reduced (-6 lines) | ~157 |
+| 08:01 | Edited pcs-backend/app/api/v1/psychro.py | expanded (+10 lines) | ~195 |
+| 08:01 | Edited pcs-backend/tests/services/psychro/test_glycol_dehydration.py | modified test_deg_partial_coverage_returns_generic_steps_and_reasons() | ~899 |
+| 08:01 | Edited pcs-backend/tests/services/psychro/test_glycol_dehydration_api.py | 12→12 lines | ~148 |
+| 08:01 | Edited pcs-backend/tests/services/psychro/test_glycol_dehydration_api.py | modified test_deg_partial_200_with_reasons() | ~432 |
+| 08:01 | Edited pcs-backend/tests/services/psychro/test_glycol_dehydration.py | 149.0 → 14.9 | ~25 |
+| 08:11 | Edited pcs-backend/app/services/common_service.py | modified calculate_gas_heating_value() | ~357 |
+| 08:11 | Edited pcs-backend/app/services/common_service.py | modified items() | ~1638 |
+| 08:11 | Edited pcs-backend/app/services/common_service.py | expanded (+18 lines) | ~1321 |
+| 08:12 | Edited pcs-backend/app/services/common_service.py | expanded (+26 lines) | ~231 |
+| 08:12 | Edited pcs-backend/app/services/common_service.py | expanded (+10 lines) | ~468 |
+| 08:12 | Edited pcs-backend/app/services/common_service.py | 8→8 lines | ~93 |
+| 08:12 | Edited pcs-backend/app/schemas/common.py | modified FlueGasComposition() | ~1105 |
+| 08:12 | Edited pcs-backend/app/schemas/common.py | 4→7 lines | ~66 |
+| 08:13 | Created pcs-backend/tests/services/common/test_reference_c06.py | — | ~2831 |
+| 08:14 | Edited pcs-backend/tests/services/common/test_reference_c06.py | 3→4 lines | ~42 |
+| 08:38 | Created pcs-backend/data/surge_reference_tables.json | — | ~673 |
+| 08:38 | Edited pcs-backend/app/services/pipe_net/surge_pressure.py | modified _load_pipe_E_modulus_table() | ~900 |
+| 08:38 | Edited pcs-backend/app/services/pipe_net/surge_pressure.py | modified _validate_input() | ~1602 |
+| 08:38 | Edited pcs-backend/app/services/pipe_net/__init__.py | 6→9 lines | ~76 |
+| 08:38 | Edited pcs-backend/app/services/pipe_net/__init__.py | 2→5 lines | ~51 |
+| 08:38 | Edited pcs-backend/tests/services/pipe_net/fixtures/reference_c13_surge_pressure.json | 2→2 lines | ~161 |
+| 08:38 | Edited pcs-backend/tests/services/pipe_net/fixtures/reference_c13_surge_pressure.json | inline fix | ~41 |
+| 08:38 | Edited pcs-backend/tests/services/pipe_net/fixtures/reference_c13_surge_pressure.json | 2→3 lines | ~123 |
+| 08:38 | Edited pcs-backend/tests/services/pipe_net/fixtures/reference_c13_surge_pressure.json | 2→6 lines | ~75 |
+| 08:38 | Edited pcs-backend/tests/services/pipe_net/fixtures/reference_c13_surge_pressure.json | expanded (+20 lines) | ~226 |
+| 08:38 | Edited pcs-backend/tests/services/pipe_net/fixtures/reference_c13_surge_pressure.json | expanded (+26 lines) | ~396 |
+| 08:38 | Edited pcs-backend/tests/services/pipe_net/fixtures/reference_c13_surge_pressure.json | reduced (-15 lines) | ~330 |
+| 08:38 | Edited pcs-backend/tests/services/pipe_net/fixtures/reference_c13_surge_pressure.json | 6→6 lines | ~165 |
+| 08:39 | Edited pcs-backend/tests/services/pipe_net/test_reference_c13.py | 5→6 lines | ~87 |
+| 08:39 | Edited pcs-backend/tests/services/pipe_net/test_reference_c13.py | modified test_reference_c13_config_option_cases() | ~641 |
+| 08:39 | Edited pcs-backend/tests/services/pipe_net/test_reference_c13.py | 16→11 lines | ~133 |
+| 08:39 | Edited pcs-backend/tests/services/pipe_net/test_reference_c13.py | 5→6 lines | ~55 |
+| 08:39 | Edited pcs-backend/tests/services/pipe_net/test_surge_pressure.py | modified test_wave_speed_wall_correction_reduces_velocity() | ~1658 |
+| 08:39 | Edited pcs-backend/tests/services/pipe_net/test_surge_pressure.py | 5→8 lines | ~69 |
+| 08:52 | Created pcs-backend/app/services/pipe/_line_sizing/tables.py | — | ~2526 |
+| 08:52 | Created pcs-backend/app/services/pipe/_line_sizing/line_sizing.py | — | ~5394 |
+| 08:52 | Created pcs-backend/app/services/pipe/_line_sizing/__init__.py | — | ~288 |
+| 08:52 | Edited pcs-backend/app/services/pipe/pressure_drop_service.py | 8→11 lines | ~90 |
+| 08:52 | Edited pcs-backend/app/services/pipe/__init__.py | expanded (+11 lines) | ~98 |
+| 08:52 | Edited pcs-backend/app/services/pipe/__init__.py | expanded (+9 lines) | ~255 |
+| 08:53 | Edited pcs-backend/app/services/pipe/_line_sizing/line_sizing.py | expanded (+13 lines) | ~195 |
+| 16:28 | Created pcs-backend/tests/services/pipe/fixtures/reference_c01_line_sizing.json | — | ~5410 |
+| 16:29 | Created pcs-backend/tests/services/pipe/test_reference_c01.py | — | ~3636 |
+| 16:29 | Edited pcs-backend/tests/services/pipe/test_reference_c01.py | modified isinstance() | ~52 |
+| 16:29 | Edited pcs-backend/app/services/pipe/_line_sizing/line_sizing.py | inline fix | ~22 |
+| 16:29 | Edited pcs-backend/tests/services/pipe/test_reference_c01.py | modified isinstance() | ~42 |
+| 16:31 | Created docs/solutions/domain-data/worley-16-3-reconciliation-scope-must-be-explicit.md | — | ~844 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 9→8 lines | ~203 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | inline fix | ~115 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | inline fix | ~112 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | inline fix | ~111 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | inline fix | ~123 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | inline fix | ~118 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | inline fix | ~105 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | inline fix | ~156 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 8→11 lines | ~489 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 3→6 lines | ~163 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 3→3 lines | ~152 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 6→6 lines | ~196 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 3→8 lines | ~230 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 3→7 lines | ~190 |
+| 16:32 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 3→5 lines | ~135 |
+| 16:33 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | 3→5 lines | ~210 |
+| 16:33 | Edited docs/reports/worley-standard-calculation-comparison-2026-12-28.md | expanded (+7 lines) | ~544 |
+| 17:37 | Edited pcs-frontend/src/mocks/domains/calc.ts | expanded (+12 lines) | ~132 |
+| 17:37 | Edited pcs-frontend/tests/pages/common/HeatingValuePage.test.tsx | expanded (+12 lines) | ~109 |
+| 00:25 | Edited pcs-backend/app/services/psv/breathing_valve_service.py | 1→6 lines | ~59 |
+| 00:25 | Edited pcs-backend/app/services/psv/breathing_valve_service.py | expanded (+11 lines) | ~156 |
+| 00:25 | Edited pcs-backend/app/services/psv/breathing_valve_service.py | modified calc_breathing_valve_from_normal_venting() | ~462 |
+| 00:25 | Edited pcs-backend/app/services/psv/breathing_valve_service.py | 5→7 lines | ~61 |
+| 00:25 | Edited pcs-backend/app/services/psv/api2000_emergency_service.py | 6→11 lines | ~96 |
+| 00:25 | Edited pcs-backend/app/services/psv/api2000_emergency_service.py | 2→2 lines | ~34 |
+| 00:25 | Edited pcs-backend/app/services/psv/api2000_emergency_service.py | modified calc_api2000_emergency_with_wetted_area() | ~279 |
+| 00:25 | Edited pcs-backend/app/services/psv/api2000_emergency_service.py | 7→9 lines | ~66 |
+| 00:26 | Edited pcs-backend/app/services/psv/as1210_overpressure_service.py | 2→2 lines | ~22 |
+| 00:26 | Edited pcs-backend/app/services/psv/as1210_overpressure_service.py | 1→2 lines | ~35 |
+| 00:26 | Edited pcs-backend/app/services/psv/as1210_overpressure_service.py | 2→2 lines | ~34 |
+| 00:26 | Edited pcs-backend/app/services/psv/as1210_overpressure_service.py | modified calc_as1210_overpressure() | ~405 |
+| 00:26 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+8 lines) | ~88 |
+| 00:26 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+11 lines) | ~148 |
+| 00:26 | Edited pcs-backend/app/services/psv/__init__.py | expanded (+15 lines) | ~198 |
+| 00:27 | Created pcs-backend/tests/services/psv/test_breathing_valve_selection.py | — | ~1117 |
+| 00:27 | Created pcs-backend/tests/services/psv/test_api2000_emergency_with_area.py | — | ~688 |
+| 00:27 | Created pcs-backend/tests/services/psv/test_as1210_overpressure_composite.py | — | ~763 |
+| 00:28 | Edited pcs-backend/tests/services/psv/test_breathing_valve_selection.py | 8→8 lines | ~69 |
+| 00:28 | Edited pcs-backend/app/services/psv/api2000_normal_venting_service.py | 3→7 lines | ~96 |
+| 00:28 | Edited pcs-backend/app/services/psv/api2000_normal_venting_service.py | 2→2 lines | ~22 |
+| 00:28 | Edited pcs-backend/app/services/psv/breathing_valve_service.py | 2→7 lines | ~86 |
+| 00:28 | Edited pcs-backend/app/services/psv/as1210_overpressure_service.py | 3→6 lines | ~77 |
+| 07:35 | Created pcs-backend/alembic/versions/p10_043_psv_calc_results.py | — | ~4430 |
+| 07:41 | Created pcs-backend/app/schemas/psv_calc.py | — | ~6850 |
+| 07:42 | Created pcs-backend/app/services/psv/psv_calc_persist.py | — | ~6134 |
+| 07:43 | Edited pcs-backend/app/api/v1/psv.py | expanded (+10 lines) | ~228 |
+| 07:43 | Edited pcs-backend/app/api/v1/psv.py | expanded (+52 lines) | ~589 |
+| 07:44 | Edited pcs-backend/app/api/v1/psv.py | added error handling | ~6674 |
+| 07:44 | Edited pcs-backend/app/api/v1/psv.py | 2→3 lines | ~27 |
+| 07:45 | Created pcs-backend/tests/api/v1/test_psv_calc_api.py | — | ~3676 |
+| 07:53 | Created pcs-frontend/src/types/psvCalc.ts | — | ~720 |
+| 07:53 | Created pcs-frontend/src/api/psvCalc.ts | — | ~1528 |
+| 07:53 | Created pcs-frontend/src/pages/psv/psvCalcShared.tsx | — | ~1602 |
+| 07:54 | Created pcs-frontend/src/pages/psv/BreathingValvePage.tsx | — | ~4820 |
+| 07:54 | Created pcs-frontend/src/pages/psv/Api2000NormalVentingPage.tsx | — | ~7711 |
+| 07:55 | Edited pcs-frontend/src/pages/psv/Api2000NormalVentingPage.tsx | inline fix | ~20 |
+| 07:55 | Created pcs-frontend/src/pages/psv/Api2000EmergencyPage.tsx | — | ~6169 |
+| 07:56 | Created pcs-frontend/src/pages/psv/As1210OverpressurePage.tsx | — | ~6814 |
+| 07:56 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added 4 import(s) | ~98 |
+| 07:56 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified PsvRoute() | ~154 |
+| 07:56 | Edited pcs-frontend/src/api/records.ts | 2→7 lines | ~58 |
+| 07:56 | Edited pcs-frontend/src/pages/records/PendingApprovalsPage.tsx | 2→7 lines | ~69 |
+| 07:56 | Edited pcs-frontend/src/App.tsx | 2→6 lines | ~41 |
+| 07:56 | Edited pcs-frontend/src/App.tsx | 2→6 lines | ~126 |
+| 07:56 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 1→5 lines | ~90 |
+| 07:57 | Created pcs-frontend/src/mocks/domains/psvCalc.ts | — | ~6655 |
+| 07:57 | Edited pcs-frontend/src/mocks/handlers.ts | added 1 import(s) | ~32 |
+| 07:57 | Edited pcs-frontend/src/mocks/handlers.ts | 3→5 lines | ~45 |
+| 07:58 | Created pcs-frontend/src/pages/psv/psvCalcUtils.ts | — | ~972 |
+| 07:58 | Created pcs-frontend/src/pages/psv/psvCalcShared.tsx | — | ~677 |
+| 07:59 | Created pcs-frontend/tests/pages/psv/BreathingValvePage.test.tsx | — | ~1648 |
+| 07:59 | Created pcs-frontend/tests/pages/psv/Api2000NormalVentingPage.test.tsx | — | ~1361 |
+| 07:59 | Created pcs-frontend/tests/pages/psv/Api2000EmergencyPage.test.tsx | — | ~1327 |
+| 07:59 | Created pcs-frontend/tests/pages/psv/As1210OverpressurePage.test.tsx | — | ~1095 |
+| 08:00 | Edited pcs-frontend/e2e/real_backend_route_sweep.spec.ts | 1→5 lines | ~106 |
+| 08:16 | Edited scripts/check_vocab_consistency.py | 1→6 lines | ~100 |
+| 08:16 | Edited docs/manual/user-guide.md | 1→6 lines | ~166 |
+| 10:10 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | inline fix | ~20 |
+| 10:21 | Edited pcs-frontend/src/pages/psv/Api2000NormalVentingPage.tsx | inline fix | ~7 |
+| 10:25 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchA.md | — | ~687 |
+| 10:34 | Created pcs-frontend/src/pages/psv/BreathingValveHubPage.tsx | — | ~600 |
+| 10:58 | Created pcs-backend/app/schemas/pipe_calc.py | — | ~10715 |
+| 10:59 | Edited pcs-backend/app/schemas/pipe_calc.py | 2→3 lines | ~63 |
+| 11:00 | Created pcs-backend/alembic/versions/p10_044_pipe_calc_results.py | — | ~7929 |
+| 11:00 | Edited pcs-backend/app/schemas/pipe_calc.py | "表面张力 N/m" → "表面张力 N/m（默认水-气 0.02）" | ~23 |
+| 11:01 | Created pcs-backend/app/services/pipe/pipe_calc_persist.py | — | ~7282 |
+| 11:02 | Created pcs-backend/app/api/v1/pipe_calc.py | — | ~12256 |
+| 11:05 | Created pcs-backend/tests/api/v1/test_pipe_calc_api.py | — | ~3973 |
+| 11:09 | Created pcs-frontend/src/api/pipeCalcTypes.ts | — | ~1329 |
+| 11:09 | Created pcs-frontend/src/api/pipeCalc.ts | — | ~1354 |
+| 11:12 | Created pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | — | ~8717 |
+| 11:12 | Created pcs-frontend/src/pages/pipe/PipeExtraEntry.tsx | — | ~2748 |
+| 11:13 | Created pcs-frontend/src/pages/pipe/PipeExtraPanel.tsx | — | ~6618 |
+| 11:13 | Edited pcs-frontend/src/pages/pipe/PipeExtraPanel.tsx | modified async() | ~316 |
+| 11:13 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added 1 import(s) | ~45 |
+| 11:13 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: key, label, children | ~129 |
+| 11:13 | Edited pcs-frontend/src/api/records.ts | expanded (+12 lines) | ~109 |
+| 11:13 | Edited pcs-frontend/src/pages/records/PendingApprovalsPage.tsx | expanded (+12 lines) | ~152 |
+| 11:14 | Created pcs-frontend/src/mocks/domains/pipeCalc.ts | — | ~5493 |
+| 11:14 | Edited pcs-frontend/src/mocks/handlers.ts | added 1 import(s) | ~31 |
+| 11:14 | Edited pcs-frontend/src/mocks/handlers.ts | 2→4 lines | ~32 |
+| 11:15 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 20→23 lines | ~247 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 17→17 lines | ~218 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 11→12 lines | ~115 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 10→11 lines | ~106 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 3→4 lines | ~53 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 3→4 lines | ~35 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 3→3 lines | ~18 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 3→4 lines | ~40 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/pipeExtraConfig.ts | 3→4 lines | ~30 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/PipeExtraEntry.tsx | CSS: next | ~80 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/PipeExtraPanel.tsx | 5→4 lines | ~23 |
+| 11:16 | Edited pcs-frontend/src/pages/pipe/PipeExtraPanel.tsx | expanded (+6 lines) | ~153 |
+| 11:22 | Created pcs-frontend/tests/pages/pipe/PipeExtraPanel.test.tsx | — | ~2849 |
+| 11:23 | Edited scripts/check_vocab_consistency.py | expanded (+12 lines) | ~224 |
+| 16:56 | Edited docs/manual/user-guide.md | inline fix | ~94 |
+| 16:56 | Edited CHANGELOG.md | expanded (+8 lines) | ~264 |
+| 16:57 | Edited README.md | inline fix | ~48 |
+| 16:57 | Edited pcs-backend/CHANGELOG.md | 3→4 lines | ~185 |
+| 17:38 | Edited pcs-backend/tests/services/test_calc_lineage.py | 3→4 lines | ~59 |
+| 17:38 | Edited pcs-backend/tests/services/test_calc_lineage.py | expanded (+13 lines) | ~143 |
+| 17:38 | Edited pcs-backend/tests/alembic/test_p9_006_cost_est_record_hash.py | 2→3 lines | ~62 |
+| 17:39 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+14 lines) | ~264 |
+| 18:16 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | inline fix | ~19 |
+| 18:18 | Edited TODOS.md | 1→2 lines | ~104 |
+| 18:19 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchB.md | — | ~1361 |
+| 18:20 | Edited TODOS.md | 2→1 lines | ~44 |
+| 18:20 | Edited TODOS.md | expanded (+8 lines) | ~175 |
+| 18:40 | Created pcs-frontend/src/mocks/domains/approvalStore.ts | — | ~1183 |
+| 18:42 | Created pcs-frontend/e2e/approval_flow.spec.ts | — | ~2418 |
+| 18:42 | Edited pcs-frontend/src/mocks/domains/approvalStore.ts | 2→2 lines | ~17 |
+| 18:42 | Edited pcs-frontend/src/mocks/domains/approvalStore.ts | modified if() | ~124 |
+| 18:44 | Edited pcs-frontend/playwright.config.ts | 1→2 lines | ~41 |
+| 18:44 | Edited pcs-frontend/playwright.config.ts | "VITE_ENABLE_MOCK=false np" → "VITE_ENABLE_MOCK=false np" | ~26 |
+| 18:49 | Created pcs-frontend/.pw-qa.config.ts | — | ~157 |
+| 18:51 | Edited pcs-frontend/e2e/approval_flow.spec.ts | inline fix | ~18 |

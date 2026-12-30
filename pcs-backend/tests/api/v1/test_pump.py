@@ -381,3 +381,53 @@ async def test_api_calc_pump_chain_system_input(
         system["discharge_velocity_m_s"], rel=1e-3
     )
     assert system["discharge_non_valve_dp_kpa"] < system["control_valve_dp_kpa"] * 3
+
+
+@pytest.mark.asyncio
+async def test_api_pump_sizing_summary_ws015(strict_client, sample_designer_token):
+    """POST /pump/sizing-summary：WS-CA-PR-015 Pump-SI 工况汇总。"""
+    body = {
+        "fluid_density_kg_m3": 1007.0,
+        "fluid_viscosity_cp": 0.8904,
+        "vapor_pressure_kpa": 7.294,
+        "flow_m3_h": 23.0,
+        "design_flow_margin_pct": 10.0,
+        "fluid_temperature_c": 25.0,
+        "suction_vessel_pressure_kpa": 101.325,
+        "suction_liquid_level_m": 8.0,
+        "pump_centre_elevation_m": 0.609599980492801,
+        "suction_line_dp_kpa": 2.8,
+        "npsh_design_margin_m": 1.0,
+        "npsh_required_m": 0.698471617523855,
+        "discharge_vessel_pressure_kpa": 101.325,
+        "discharge_liquid_level_m": 12.0,
+        "discharge_line_dp_kpa": 18.9,
+        "pump_speed_rpm": 1500.0,
+        "pump_efficiency": 0.711965383556201,
+        "number_of_stages": 1,
+        "impeller_diameter_mm": 161.562211378531,
+    }
+    r = await strict_client.post(
+        "/api/v1/pump/sizing-summary",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 200, r.text
+    result = r.json()["result"]
+    assert result["design_flow_m3_h"] == pytest.approx(25.3)
+    assert result["differential_head_m"] == pytest.approx(
+        6.196651978454593, rel=1e-9
+    )
+    assert result["estimated_power_kw"] == pytest.approx(
+        0.6042473099309309, rel=1e-9
+    )
+    assert result["specific_speed_class"] == "RADIAL"
+
+    # 未知字段 strict 拒绝
+    bad = dict(body, unexpected_field=1.0)
+    r_bad = await strict_client.post(
+        "/api/v1/pump/sizing-summary",
+        json=bad,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r_bad.status_code == 422

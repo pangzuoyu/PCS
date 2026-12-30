@@ -41,15 +41,29 @@ from sqlalchemy.orm.base import LoaderCallableStatus
 from app.core.enums import RecordSignStatus9
 from app.models.bedd import BeddRevision
 from app.models.calc import (
+    Api14eErosionResult,
+    Api14ePipeChainResult,
+    Api14ePipeSizeResult,
+    Api14ePressureDropResult,
+    Api2000EmergencyResult,
+    Api2000NormalVentingResult,
+    Api2000WettedAreaResult,
+    As1210OverpressureResult,
+    BeggsBrillHoldupResult,
+    BreathingValveResult,
     ColumnSizingResult,
     CoolingTowerResult,
     CostEstResult,
+    CunliffeSlugCatcherResult,
     CvResult,
+    EatonHoldupResult,
     FiltrationResult,
     FlareSystemResult,
     FlashResult,
     HeatResult,
     HeatingValueResult,
+    LineSizingResult,
+    LinkedLineSizingResult,
     MixerResult,
     OpenChannelResult,
     PipeNetworkResult,
@@ -59,10 +73,13 @@ from app.models.calc import (
     PumpResult,
     ReliefResult,
     RestrictionResult,
+    SalamaVenkateshErosionResult,
     SepEquipResult,
     ThermosiphonCirculationResult,
     TwoPhaseResult,
     VesselResult,
+    WallThicknessSeamlessResult,
+    WallThicknessWeldedResult,
 )
 from app.models.pms import PmsItem
 from app.models.psv_standards import ProjectCalculationStandardProfile
@@ -186,6 +203,25 @@ RECORD_TYPE_REGISTRY: dict[str, type] = {
     # 公用工程校审批：冷却水 / 综合能耗记录接入通用 9 态工作流
     "UtilityHeatExchange": UtilityHeatExchange,
     "UtilityEnergySummary": UtilityEnergySummary,
+    # 批 A · PSV 四个服务（5 个入口 · 5 张结果表）
+    "BreathingValveResult": BreathingValveResult,
+    "Api2000NormalVentingResult": Api2000NormalVentingResult,
+    "Api2000WettedAreaResult": Api2000WettedAreaResult,
+    "Api2000EmergencyResult": Api2000EmergencyResult,
+    "As1210OverpressureResult": As1210OverpressureResult,
+    # 批 B · pipe 六个模块（12 入口 · 12 张结果表）
+    "LineSizingResult": LineSizingResult,
+    "LinkedLineSizingResult": LinkedLineSizingResult,
+    "EatonHoldupResult": EatonHoldupResult,
+    "CunliffeSlugCatcherResult": CunliffeSlugCatcherResult,
+    "Api14eErosionResult": Api14eErosionResult,
+    "Api14ePressureDropResult": Api14ePressureDropResult,
+    "SalamaVenkateshErosionResult": SalamaVenkateshErosionResult,
+    "Api14ePipeSizeResult": Api14ePipeSizeResult,
+    "Api14ePipeChainResult": Api14ePipeChainResult,
+    "BeggsBrillHoldupResult": BeggsBrillHoldupResult,
+    "WallThicknessSeamlessResult": WallThicknessSeamlessResult,
+    "WallThicknessWeldedResult": WallThicknessWeldedResult,
 }
 
 # record_hash 截断长度（16 hex = 64 bit，与 cia_engine._CONTENT_HASH_PREFIX 一致）

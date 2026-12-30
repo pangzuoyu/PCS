@@ -294,6 +294,7 @@ def _record_identifier(record: Any) -> str | None:
 @router.get(
     "/records/pending-approvals",
     response_model=PendingApprovalListResponse,
+    responses=WORKFLOW_ERRORS,
     summary="列出当前用户可审批的在途记录",
 )
 async def list_pending_approvals(

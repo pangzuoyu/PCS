@@ -27,6 +27,7 @@ from app.api.v1.meta import router as meta_router
 from app.api.v1.notifications import router as notifications_router  # P9A-NOT-001/005
 from app.api.v1.open_channel import router as open_channel_router  # P6-3 Task 32
 from app.api.v1.pipe import router as pipe_router
+from app.api.v1.pipe_calc import router as pipe_calc_router
 from app.api.v1.pipe_classes import router as pipe_classes_router
 from app.api.v1.pipe_codes import router as pipe_codes_router
 from app.api.v1.pipe_line_list import router as pipe_line_list_router  # P10-C · T2（TODO-159）
@@ -84,6 +85,7 @@ api_router.include_router(change_impact_router)
 api_router.include_router(config_router)
 api_router.include_router(pipe_classes_router)
 api_router.include_router(pipe_router)
+api_router.include_router(pipe_calc_router)  # 批 B · 管道扩展计算 36 端点
 api_router.include_router(pipe_net_router)
 api_router.include_router(pump_router)
 api_router.include_router(stream_symbols_router)

@@ -63,6 +63,8 @@ const ROUTES: RouteCase[] = [
   { path: '/sep-equip', testId: 'sep-equip-compute-page' },
   { path: '/psv', testId: 'psv-compute-page' },
   { path: '/psv/standard-profile', testId: 'psv-standard-profile-page' },
+  { path: '/psv/breathing-valve', testId: 'breathing-valve-hub-page' },
+  { path: '/psv/as1210-overpressure', testId: 'as1210-overpressure-page' },
   { path: '/heat', testId: 'heat-compute-page' },
   { path: '/report/definitions' },
   { path: '/report/styles' },

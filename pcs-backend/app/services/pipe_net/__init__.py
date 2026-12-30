@@ -21,6 +21,9 @@ from app.services.pipe_net.surge_pressure import (
     SurgePressureInputError,
     SurgePressureResult,
     calc_water_hammer_surge,
+    load_surge_reference_tables,
+    lookup_surge_liquid_reference,
+    lookup_surge_material_reference,
 )
 from app.services.pipe_net.topology_service import (
     EdgeInput,
@@ -51,6 +54,9 @@ __all__ = [
     "TopologyUnconnectedError",
     "TopologyValidation",
     "calc_water_hammer_surge",
+    "load_surge_reference_tables",
+    "lookup_surge_liquid_reference",
+    "lookup_surge_material_reference",
     "persist_pipe_network_result",
     "solve_network",
     "validate_topology",

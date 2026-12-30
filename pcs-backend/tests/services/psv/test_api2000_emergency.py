@@ -311,3 +311,82 @@ def test_golden_fixture_matches_implementation():
                 f"Fixture drift: case={case['id']}, A={a_m2}, "
                 f"expected={expected_q}, actual={actual_q}"
             )
+
+# ============================================================================
+# Air-equivalent (Worley REF-PR-024 F24)
+# ============================================================================
+
+
+def test_api2000_air_equivalent_computed_when_properties_given():
+    inp = Api2000ReliefInput(
+        tank_volume_m3=100.0, wetted_area_m2=50.0,
+        design_pressure_kpa=20.0, vacuum_pressure_kpa=0.5,
+        fire_heat_input_w=None, environment_factor=1.0,
+        scenario="FIRE",
+        latent_heat_kj_kg=334.9,
+        relieving_temp_c=15.6,
+        molecular_weight_g_mol=86.17,
+    )
+    result = calc_api2000_relief_capacity(inp)
+    expected = (
+        881.55 * result.required_relief_rate_w * 1.0
+        / (1000.0 * 334.9) * math.sqrt((15.6 + 273.15) / 86.17)
+    )
+    assert math.isclose(result.air_equivalent_nm3_h, expected, rel_tol=1e-12)
+    # legacy 字段保留旧口径
+    assert math.isclose(
+        result.required_relief_rate_m3_h,
+        result.required_relief_rate_w * 0.86,
+        rel_tol=1e-12,
+    )
+
+
+def test_api2000_air_equivalent_none_without_properties():
+    inp = Api2000ReliefInput(
+        tank_volume_m3=100.0, wetted_area_m2=50.0,
+        design_pressure_kpa=20.0, vacuum_pressure_kpa=0.5,
+        fire_heat_input_w=None, environment_factor=1.0,
+        scenario="FIRE",
+    )
+    result = calc_api2000_relief_capacity(inp)
+    assert result.air_equivalent_nm3_h is None
+
+
+def test_api2000_air_equivalent_emergency_scales_with_heat_input():
+    kw = dict(
+        tank_volume_m3=100.0, wetted_area_m2=50.0,
+        design_pressure_kpa=20.0, vacuum_pressure_kpa=0.5,
+        fire_heat_input_w=None, environment_factor=1.0,
+        latent_heat_kj_kg=334.9,
+        relieving_temp_c=15.6,
+        molecular_weight_g_mol=86.17,
+    )
+    fire = calc_api2000_relief_capacity(Api2000ReliefInput(scenario="FIRE", **kw))
+    emergency = calc_api2000_relief_capacity(
+        Api2000ReliefInput(scenario="EMERGENCY", **kw)
+    )
+    assert math.isclose(
+        emergency.air_equivalent_nm3_h, 1.5 * fire.air_equivalent_nm3_h, rel_tol=1e-12
+    )
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("latent_heat_kj_kg", 0.0),
+        ("latent_heat_kj_kg", -1.0),
+        ("relieving_temp_c", -273.15),
+        ("molecular_weight_g_mol", 0.0),
+        ("molecular_weight_g_mol", -5.0),
+    ],
+)
+def test_api2000_air_equivalent_invalid_properties_raise(field, value):
+    kwargs = dict(
+        tank_volume_m3=100.0, wetted_area_m2=50.0,
+        design_pressure_kpa=20.0, vacuum_pressure_kpa=0.5,
+        fire_heat_input_w=None, environment_factor=1.0,
+        scenario="FIRE",
+    )
+    kwargs[field] = value
+    with pytest.raises(Api2000InputError):
+        calc_api2000_relief_capacity(Api2000ReliefInput(**kwargs))

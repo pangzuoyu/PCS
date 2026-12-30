@@ -13,7 +13,10 @@ fixture：tests/services/pipe/fixtures/reference_c05_sizing.json
 2. 两 sheet 各自独立分解链（SI sheet E 列为舍入换算值自成链；Schedule 列索引
    互不相同：Imp→Sch 100 / SI→Sch 80），速度对账各按各 sheet 的 E40。
 
-超出模块契约的 XLS 输出（E47 压降、Turner 校核无 XLS 基准、选型/MAWP/管表区）
+批 6 扩展（extended_cases）：calc_api14e_pipe_chain 复现
+「最小 ID → 按管表选径 → 实际流速 → 压降」链（E32/E34/E35/E38–E47），
+选径经 pipe_selection_service.resolve_nps_pipe 复用公制管表 / NPS 数据表。
+剩余超出模块契约的 XLS 输出（Turner 校核无 XLS 基准）
 登记于 fixture out_of_scope，test_out_of_scope_registered 守卫登记不漂移。
 
 SPEC §5 分级：C-05 经验拟合级 rel≤1e-2；本批两 case 在门槛内收紧至 2e-3
@@ -29,8 +32,11 @@ from pathlib import Path
 
 import pytest
 
+from app.services.pipe.pipe_selection_service import resolve_nps_pipe
 from app.services.pipe.two_phase_sizing import (
+    Api14ePipeChainInput,
     Api14ePipeSizingInput,
+    calc_api14e_pipe_chain,
     calc_api14e_pipe_size,
 )
 
@@ -118,6 +124,67 @@ def _assert_chain_quantities(case: dict, rel: float) -> None:
 
 
 # ---------------------------------------------------------------------------
+# 1b) 批 6 扩展：选径链（最小 ID → 管表选径 → 实际流速 → 压降）+ NPS 解析
+# ---------------------------------------------------------------------------
+
+_EXT_CHAIN_IMPERIAL_MAP = {
+    "v_e_ft_s": "v_e_ft_s",
+    "d_min_in": "d_min_in",
+    "v_inlet_ft_s": "v_inlet_ft_s",
+    "v_outlet_ft_s": "v_outlet_ft_s",
+    "pressure_drop_total_psi": "pressure_drop_psi",
+}
+
+
+def _extended_chain_ids() -> list[str]:
+    return [c["id"] for c in REFERENCE["extended_cases"]]
+
+
+@pytest.mark.parametrize("case_id", _extended_chain_ids())
+def test_reference_c05_extended_selection_chain(case_id: str) -> None:
+    """005 选径链对账：ρ_mix/V_e/d_min/选管/速度/压降/MAWP。"""
+    case = next(c for c in REFERENCE["extended_cases"] if c["id"] == case_id)
+    rel = case["tolerance"]["rel"]
+    result = calc_api14e_pipe_chain(Api14ePipeChainInput(**case["service_inputs"]))
+    for key, expected in case["expected"].items():
+        if key in _EXT_CHAIN_IMPERIAL_MAP:
+            assert result.imperial_conversion is not None
+            actual = result.imperial_conversion[_EXT_CHAIN_IMPERIAL_MAP[key]]
+        else:
+            actual = getattr(result, key)
+        if isinstance(expected, str) or isinstance(expected, bool):
+            assert actual == expected, f"{case_id}.{key}: PCS={actual!r} vs XLS={expected!r}"
+        else:
+            assert actual == pytest.approx(expected, rel=rel), (
+                f"{case_id}.{key}: PCS={actual!r} vs XLS={expected!r}（rel 门槛 {rel}）"
+            )
+
+
+@pytest.mark.parametrize(
+    "case_id", [c["id"] for c in REFERENCE["pipe_selection_cases"]]
+)
+def test_reference_c05_nps_pipe_selection(case_id: str) -> None:
+    """NPS × schedule 选管：复用公制管表，匹配 XLS 管表区 J41/J42/J43。"""
+    case = next(c for c in REFERENCE["pipe_selection_cases"] if c["id"] == case_id)
+    resolved = resolve_nps_pipe(case["nominal_size_in"], case["schedule"])
+    for key, expected in case["expected"].items():
+        actual = getattr(resolved, key)
+        if isinstance(expected, str):
+            assert actual == expected
+        else:
+            assert actual == pytest.approx(expected, rel=1e-12)
+
+
+def test_reference_c05_chain_rejects_unknown_schedule() -> None:
+    from app.services.pipe.two_phase_sizing import Api14ePipeSizingInputError
+
+    case = REFERENCE["extended_cases"][0]
+    bad = dict(case["service_inputs"], schedule="SCH999")
+    with pytest.raises(Api14ePipeSizingInputError):
+        calc_api14e_pipe_chain(Api14ePipeChainInput(**bad))
+
+
+# ---------------------------------------------------------------------------
 # 2) 对账范围守卫：双 sheet 全覆盖 + 超范围量登记不漂移
 # ---------------------------------------------------------------------------
 
@@ -132,9 +199,9 @@ def test_reference_c05_case_coverage_and_out_of_scope_ledger() -> None:
       out_of_scope，防后续 fixture 演进时静默丢失。
     """
     assert {c["sheet"] for c in REFERENCE["cases"]} == {"API14E_Imp", "API14E_SI"}
-    registered = {o["id"] for o in REFERENCE["out_of_scope"]}
-    assert registered == {
-        "pressure_drop",
-        "turner_critical_velocity",
-        "selection_mawp_and_pipe_table",
+    assert {c["sheet"] for c in REFERENCE["extended_cases"]} == {
+        "API14E_SI",
+        "API14E_Imp",
     }
+    registered = {o["id"] for o in REFERENCE["out_of_scope"]}
+    assert registered == {"turner_critical_velocity"}

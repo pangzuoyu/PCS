@@ -34,10 +34,26 @@
       "line_label": "Example",
       "description": "SI 制 Example 工况：两相混合物 61705.022 kg/h、ρ_mix=357.209 kg/m³、ID 97.282 mm、C=122（SI 连续 service）。XLS 输出面积/体积流量/实际流速/冲蚀速度全精度值。",
       "xls_inputs": {
-        "L12": {"label": "Mixture Mass Flow Rate", "value": 61705.022, "unit": "kg/h"},
-        "L13": {"label": "Actual Mixture Density", "value": 357.209, "unit": "kg/m3"},
-        "L14": {"label": "Pipe Internal Diameter", "value": 97.282, "unit": "mm"},
-        "L16": {"label": "C-Factor (in SI units)", "value": 122.0, "unit": "SI"}
+        "L12": {
+          "label": "Mixture Mass Flow Rate",
+          "value": 61705.022,
+          "unit": "kg/h"
+        },
+        "L13": {
+          "label": "Actual Mixture Density",
+          "value": 357.209,
+          "unit": "kg/m3"
+        },
+        "L14": {
+          "label": "Pipe Internal Diameter",
+          "value": 97.282,
+          "unit": "mm"
+        },
+        "L16": {
+          "label": "C-Factor (in SI units)",
+          "value": 122.0,
+          "unit": "SI"
+        }
       },
       "conversion_chain": [
         "mass_flow_kg_s = 61705.022 / 3600 = 17.140283888888888（SI 原值，仅时间基准换算）",
@@ -82,10 +98,26 @@
       "line_label": "Example",
       "description": "同一物理工况的英制版：136036 lb/h、ρ=22.3 lb/ft³、ID 3.83 in、C=100（英制连续 service）。经换算链转 SI 调 service，imperial_units=True 对账 ft/s 输出。",
       "xls_inputs": {
-        "L12": {"label": "Mixture Mass Flow Rate", "value": 136036.0, "unit": "lb/h"},
-        "L13": {"label": "Actual Mixture Density", "value": 22.3, "unit": "lb/ft3"},
-        "L14": {"label": "Pipe Internal Diameter", "value": 3.83, "unit": "in"},
-        "L16": {"label": "C-Factor (label says SI, value is English-units constant)", "value": 100.0, "unit": "English"}
+        "L12": {
+          "label": "Mixture Mass Flow Rate",
+          "value": 136036.0,
+          "unit": "lb/h"
+        },
+        "L13": {
+          "label": "Actual Mixture Density",
+          "value": 22.3,
+          "unit": "lb/ft3"
+        },
+        "L14": {
+          "label": "Pipe Internal Diameter",
+          "value": 3.83,
+          "unit": "in"
+        },
+        "L16": {
+          "label": "C-Factor (label says SI, value is English-units constant)",
+          "value": 100.0,
+          "unit": "English"
+        }
       },
       "conversion_chain": [
         "mass_flow_kg_s = 136036 × 0.45359237 / 3600 = 17.140247679255555",
@@ -129,10 +161,26 @@
       "line_label": "STD_calc_009 flowline (Reference JV, validated 1999-08-26)",
       "description": "GT 格式流量管线算例（API RP14E flowline sizing）：油 80480 bbl/d + 气 19.59688 MMscfd（GOR 243.5），入口 12 barg/92°C，ρ_mix=9.58497 lb/ft³（XLS 内部 PVT 链产物，直接作 service 输入），C=100（英制），选定管 19in ID=333.34 mm。对账冲蚀速度 + 入口实际流速。",
       "xls_inputs": {
-        "E31": {"label": "Mixture Density", "value": 9.584974934355172, "unit": "lb/cu.ft"},
-        "E32": {"label": "Erosional Velocity Constant", "value": 100.0, "unit": "English"},
-        "E39": {"label": "Selected Pipe ID", "value": 333.34, "unit": "mm"},
-        "E42": {"label": "Total Fluid Flowrate", "value": 430548.988854088, "unit": "kg/h"}
+        "E31": {
+          "label": "Mixture Density",
+          "value": 9.584974934355172,
+          "unit": "lb/cu.ft"
+        },
+        "E32": {
+          "label": "Erosional Velocity Constant",
+          "value": 100.0,
+          "unit": "English"
+        },
+        "E39": {
+          "label": "Selected Pipe ID",
+          "value": 333.34,
+          "unit": "mm"
+        },
+        "E42": {
+          "label": "Total Fluid Flowrate",
+          "value": 430548.988854088,
+          "unit": "kg/h"
+        }
       },
       "conversion_chain": [
         "rho_mix_kg_m3 = 9.584974934355172 × 16.018463373960138 = 153.5365699262943",
@@ -158,7 +206,7 @@
       "expected_chain": {},
       "observed_rel_dev": {
         "v_e_ft_s": 7.93e-05,
-        "actual_v_ft_s": 2.9e-03
+        "actual_v_ft_s": 0.0029
       },
       "tolerance": {
         "rel": 0.01,
@@ -172,10 +220,22 @@
     "xls_si_sheet": {
       "sheet": "API14E (SI)",
       "cells": {
-        "Z31": {"label": "continuous service", "value": 122.0},
-        "Z32": {"label": "intermittent service", "value": 152.5},
-        "Z33": {"label": "inhibition / CRA / no corrosion; continuous service", "value": "183 - 244"},
-        "Z34": {"label": "inhibition / CRA / no corrosion; intermittent service", "value": "up to 305"}
+        "Z31": {
+          "label": "continuous service",
+          "value": 122.0
+        },
+        "Z32": {
+          "label": "intermittent service",
+          "value": 152.5
+        },
+        "Z33": {
+          "label": "inhibition / CRA / no corrosion; continuous service",
+          "value": "183 - 244"
+        },
+        "Z34": {
+          "label": "inhibition / CRA / no corrosion; intermittent service",
+          "value": "up to 305"
+        }
       }
     },
     "xls_english_sheet": {
@@ -189,10 +249,29 @@
       "note": "英制表 ×1.22 与 SI 表逐项吻合（100→122 / 125→152.5 / 150-200→183-244 / 250→305）"
     },
     "services": [
-      {"service_type": "CONTINUOUS", "mode": "exact", "xls_si_value": 122.0},
-      {"service_type": "INTERMITTENT", "mode": "exact", "xls_si_value": 152.5},
-      {"service_type": "CORROSIVE_CONTINUOUS", "mode": "in_range", "xls_si_range": [183.0, 244.0]},
-      {"service_type": "CORROSIVE_INTERMITTENT", "mode": "upper_bound", "xls_si_value": 305.0}
+      {
+        "service_type": "CONTINUOUS",
+        "mode": "exact",
+        "xls_si_value": 122.0
+      },
+      {
+        "service_type": "INTERMITTENT",
+        "mode": "exact",
+        "xls_si_value": 152.5
+      },
+      {
+        "service_type": "CORROSIVE_CONTINUOUS",
+        "mode": "in_range",
+        "xls_si_range": [
+          183.0,
+          244.0
+        ]
+      },
+      {
+        "service_type": "CORROSIVE_INTERMITTENT",
+        "mode": "upper_bound",
+        "xls_si_value": 305.0
+      }
     ],
     "resolve_note": "测试经公共 API 反解默认 C（ρ=100 → v_e=C/10），不 import 私有 _C_FACTOR_BY_SERVICE"
   },
@@ -215,16 +294,6 @@
   ],
   "out_of_scope": [
     {
-      "id": "pressure_drop",
-      "xls_refs": "API14E 两 sheet L21/L22（kPa/m、kPa；psi/100ft、psi）+ 假设 Moody f=0.015 + 输入 Equivalent Length",
-      "reason": "two_phase_erosion 模块不计算压降（无该输出量）；压降属 C-05 pipe/two_phase_sizing 对账范围（Task 2）"
-    },
-    {
-      "id": "salama_venkatesh",
-      "xls_refs": "Sal&Vent (SI)/(English) 两 sheet（h=10 mpy、P=1055000 kPa、Ws、K=0.071、b=0.75、A=374507623 等）",
-      "reason": "Salama & Venkatesh（OTC 4485）另一冲蚀模型，PCS 未实现该算法，无对应 service，不参与对账；如后续立项按变体算法另行登记"
-    },
-    {
       "id": "gt_min_pipe_id",
       "xls_refs": "GT E34 = 317.67890309954663 mm（12.50704342911601 in）",
       "reason": "最小管径为选型导出量，非 service 输出契约；旁证复算（入口 Q/v_e）得 12.5108 in，差 0.03%，与 GT 链路舍入一致"
@@ -238,6 +307,86 @@
       "id": "empty_sheets",
       "xls_refs": "Units / Open / C Value 三 sheet 0 非空 cell",
       "reason": "空 sheet，无算例"
+    },
+    {
+      "id": "salama_venkatesh_english_constants",
+      "xls_refs": "Sal&Vent (English) L13–L28（MF lb/h、ID in、P psi、Ws bbl/month、A=1.36e8、g=32.2）",
+      "reason": "service 实现 Salama & Venkatesh SI 公式（imperial_units=True 只做输出换算）；English sheet 使用另一套单位制经验常数，非 SI 输入的等价换算，不单独断言（模型公式已由 SI sheet 锚点覆盖）"
+    }
+  ],
+  "extended_cases": [
+    {
+      "id": "api14e_si_pressure_drop",
+      "function": "calc_api14e_pressure_drop",
+      "sheet": "API14E (SI)",
+      "service_inputs": {
+        "mass_flow_kg_s": 17.140283888888888,
+        "rho_mix_kg_m3": 357.209,
+        "pipe_diameter_m": 0.097282,
+        "equivalent_length_m": 30.48,
+        "imperial_units": false
+      },
+      "expected": {
+        "pressure_drop_per_length_kpa_m": 1.13886751025236,
+        "pressure_drop_total_kpa": 34.7126817124918
+      },
+      "tolerance": {
+        "rel": 1e-06,
+        "reason": "XLS L21/L22 公式已从原表恢复：930.93·MF²/(ID⁵·ρ)，输入同单位制直算"
+      },
+      "xls_refs": "API14E (SI) L21=1.13886751025236 kPa/m、L22=34.7126817124918 kPa"
+    },
+    {
+      "id": "api14e_english_pressure_drop",
+      "function": "calc_api14e_pressure_drop",
+      "sheet": "API14E (English)",
+      "service_inputs": {
+        "mass_flow_kg_s": 17.140247679255555,
+        "rho_mix_kg_m3": 357.2117332393111,
+        "pipe_diameter_m": 0.097282,
+        "equivalent_length_m": 30.48,
+        "imperial_units": true
+      },
+      "expected": {
+        "pressure_drop_per_length_kpa_m": 1.1388931965547646,
+        "pressure_drop_total_kpa": 34.71346463098923,
+        "pressure_drop_psi_per_100ft": 5.03476237885631
+      },
+      "tolerance": {
+        "rel": 0.0001,
+        "reason": "English 表用 0.000005 英制常数（与 SI 930.93 换算差 2.3e-5）；换算后与 XLS L21/L22 对账"
+      },
+      "xls_refs": "API14E (English) L21=5.03476237885631 psi/100ft、L22=5.03476237885631 psi"
+    },
+    {
+      "id": "salama_venkatesh_si",
+      "function": "calc_salama_venkatesh_erosion_velocity",
+      "sheet": "Sal&Vent (SI)",
+      "service_inputs": {
+        "mass_flow_kg_s": 17.14027777777778,
+        "rho_mix_kg_m3": 357.209,
+        "pipe_diameter_m": 0.1016,
+        "equivalent_length_m": 30.5,
+        "erosion_rate_mpy": 10.0,
+        "material_hardness_kpa": 1055000.0,
+        "sand_flow_rate": 0.005224,
+        "erosive_wear_coefficient": 0.071,
+        "impingement_angle_coefficient": 0.75,
+        "dimensional_correction_factor": 374507623.0,
+        "imperial_units": false
+      },
+      "expected": {
+        "v_e_m_s": 3.5182769620337204,
+        "actual_v_m_s": 5.91857493396032,
+        "is_erosion_safe": false,
+        "pressure_drop_per_length_kpa_m": 0.9165724664705269,
+        "pressure_drop_total_kpa": 27.95546022735107
+      },
+      "tolerance": {
+        "rel": 1e-05,
+        "reason": "XLS 面积格用 0.0000007854·ID²（π/4 近似，与精确 π/4 差 1.2e-6）"
+      },
+      "xls_refs": "Sal&Vent (SI) L25=5.91857493396032 m/s、L26=3.51827696203372 m/s、L27=0.916572466470527 kPa/m、L28=27.9554602273511 kPa"
     }
   ]
 }

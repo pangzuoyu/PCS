@@ -84,6 +84,8 @@ class DrainOrificeInput:
     imperial_units: bool = False
     discharge_coefficient: float = 1.0
     expansion_factor: float = 1.0
+    ftp_family: Literal["GBT308", "ISO5167"] = "GBT308"
+    specific_heat_ratio: float = _GAMMA_DEFAULT
 
 
 @dataclass(frozen=True)
@@ -123,6 +125,10 @@ def _validate_input(inp: DrainOrificeInput) -> None:
         raise DrainOrificeInputError(
             f"Y_cr^0.5={inp.expansion_factor} 越界 (0, 1]（Ruling 12）"
         )
+    if inp.specific_heat_ratio <= 1.0:
+        raise DrainOrificeInputError(f"k={inp.specific_heat_ratio} 必须 > 1")
+    if inp.ftp_family not in ("GBT308", "ISO5167"):
+        raise DrainOrificeInputError(f"未知 Ftp family: {inp.ftp_family}")
 
 
 def _resolve_cd_y_cr(fluid: str) -> tuple[float, float]:
@@ -197,8 +203,11 @@ def calc_drain_orifice(
         y_cr_sqrt_used = inp.expansion_factor
 
     a_orifice = math.pi * inp.orifice_diameter_m**2 / 4.0
-    # GB/T 308 Eq.2.2 Ftp = 1 - 0.0245·β^4.4（标 SYNTHETIC_TEST_DATA）
-    ftp = 1.0 - 0.0245 * inp.beta_ratio**4.4
+    ftp = _ftp_factor(
+        inp.beta_ratio,
+        inp.specific_heat_ratio,
+        inp.ftp_family,
+    )
     r_c = (2.0 / (_GAMMA_DEFAULT + 1.0)) ** (_GAMMA_DEFAULT / (_GAMMA_DEFAULT - 1.0))
     p_ratio = inp.outlet_pressure_kpa / inp.inlet_pressure_kpa
     is_choked = p_ratio <= r_c
@@ -235,7 +244,12 @@ def calc_drain_orifice(
         is_capacity_ok=is_ok,
         imperial_conversion=imperial,
         formula_ref={
-            "ftp_correction": ("Ftp = 1 - 0.0245·β^4.4 [GB/T 308 Eq.2.2; SYNTHETIC_TEST_DATA]"),
+            "ftp_family": inp.ftp_family,
+            "ftp_correction": (
+                "Ftp = 1 - 0.0245·β^4.4 [GB/T 308 Eq.2.2; SYNTHETIC_TEST_DATA]"
+                if inp.ftp_family == "GBT308"
+                else "Ftp = 1 + (k/2)·(2/(k+1))^((k+1)/(k-1))·β^4 [ISO 5167]"
+            ),
             "critical_pressure_ratio": ("r_c = (2/(γ+1))^(γ/(γ-1))"),
             "drain_type": (f"{inp.drain_type}（CONTINUOUS=连续排污/INTERMITTENT=间歇排污）"),
             "discharge_coefficient": (
@@ -258,6 +272,7 @@ __all__ = [
     "calc_drain_orifice",
     # OPEN-P6-6A-7 sizing (inverse problem)
     "DrainOrificeSizeInput",
+    "DrainOrificeSizingSolution",
     "DrainOrificeSizeResult",
     "DrainOrificeSizingNotConvergedError",
     "calc_drain_orifice_size",
@@ -292,6 +307,27 @@ class DrainOrificeSizeInput:
     tol: float = 1e-6  # 收敛判据
     max_iter: int = 50  # Newton/bisection 最大迭代
     imperial_units: bool = False
+    safety_margin_pct: float = 0.0
+    target_mass_flow_kg_s: float | None = None
+
+
+@dataclass(frozen=True)
+class DrainOrificeSizingSolution:
+    """单一 Ftp family 的 sizing 解。"""
+
+    ftp_family: str
+    orifice_diameter_m: float
+    orifice_area_m2: float
+    beta_ratio: float
+    ftp_factor: float
+    y_cr_sqrt: float
+    critical_pressure_ratio: float
+    actual_pressure_ratio: float
+    is_choked: bool
+    iterations: int
+    converged: bool
+    residual_kg_s: float
+    formula_ref: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -299,6 +335,8 @@ class DrainOrificeSizeResult:
     """排污孔板 sizing 结果。
 
     OPEN-P6-6A-7：求解得到的 orifice diameter + 迭代元数据 + 流动状态。
+    顶层字段保持 GBT308 兼容结果；``results_by_family`` 同时给出
+    GBT308 与 ISO5167 两组解。
     """
 
     orifice_diameter_m: float
@@ -313,6 +351,8 @@ class DrainOrificeSizeResult:
     converged: bool
     residual_kg_s: float  # |m_max - W|
     formula_ref: dict[str, str]
+    ftp_family: str = "GBT308"
+    results_by_family: dict[str, DrainOrificeSizingSolution] | None = None
 
 
 def _y_cr_sqrt(k: float, p_ratio: float, beta: float) -> float:
@@ -350,6 +390,102 @@ def _ftp_factor(beta: float, k: float, family: str = "GBT308") -> float:
         term = (2.0 / (k + 1.0)) ** ((k + 1.0) / (k - 1.0))
         return 1.0 + (k / 2.0) * term * beta**4
     raise ValueError(f"Unknown Ftp family: {family}")
+
+
+def _solve_drain_orifice_size_for_family(
+    *,
+    inp: DrainOrificeSizeInput,
+    design_mass_flow_kg_s: float,
+    ftp_family: Literal["GBT308", "ISO5167"],
+    rho: float,
+    v_max: float,
+    r_c: float,
+    p_ratio: float,
+    cd_used: float,
+) -> DrainOrificeSizingSolution:
+    """对单一 Ftp family 做孔径迭代求解。"""
+    d = inp.initial_d_m
+    converged = False
+    iterations = 0
+    residual = 0.0
+    m_max = 0.0
+    beta = 0.0
+    ftp = 0.0
+    y_cr_sq = 0.0
+
+    for i in range(1, inp.max_iter + 1):
+        iterations = i
+        beta = d / inp.pipe_diameter_m
+        if not (0.0 < beta < 1.0):
+            d = inp.pipe_diameter_m * 0.5
+            continue
+        ftp = _ftp_factor(beta, inp.specific_heat_ratio, ftp_family)
+        y_cr_sq = _y_cr_sqrt(inp.specific_heat_ratio, r_c, beta)
+        a_orifice = math.pi * d**2 / 4.0
+        m_max = (
+            a_orifice
+            * cd_used
+            * y_cr_sq
+            * ftp
+            * rho
+            * v_max
+        )
+        residual = m_max - design_mass_flow_kg_s
+
+        if abs(residual) < inp.tol * design_mass_flow_kg_s:
+            converged = True
+            break
+
+        d_new = (
+            d * math.sqrt(design_mass_flow_kg_s / m_max)
+            if m_max > 0
+            else d * 0.5
+        )
+        if not (0.0 < d_new < inp.pipe_diameter_m):
+            d_new = (d + inp.pipe_diameter_m) / 2.0
+        d = d_new
+
+    if not converged:
+        raise DrainOrificeSizingNotConvergedError(
+            f"d 迭代 {inp.max_iter} 次未收敛；family={ftp_family}; "
+            f"residual={residual:.4g} kg/s"
+        )
+
+    ftp_formula = (
+        "Ftp = 1 - 0.0245·β^4.4 [GB/T 308 Eq.2.2; SYNTHETIC_TEST_DATA]"
+        if ftp_family == "GBT308"
+        else "Ftp = 1 + (k/2)·(2/(k+1))^((k+1)/(k-1))·β^4 [ISO 5167]"
+    )
+    return DrainOrificeSizingSolution(
+        ftp_family=ftp_family,
+        orifice_diameter_m=d,
+        orifice_area_m2=math.pi * d**2 / 4.0,
+        beta_ratio=beta,
+        ftp_factor=ftp,
+        y_cr_sqrt=y_cr_sq,
+        critical_pressure_ratio=r_c,
+        actual_pressure_ratio=p_ratio,
+        is_choked=True,
+        iterations=iterations,
+        converged=converged,
+        residual_kg_s=residual,
+        formula_ref={
+            "ftp_family": ftp_family,
+            "fluid_density": "ρ = MW × P / (z × R × T)（理想气体）",
+            "y_cr": "Y_cr = sqrt((k/(k-1)) × r^(2/k) × (1-r^((k-1)/k))/(1-r))（ISO 5167 经验式）",
+            "ftp": ftp_formula,
+            "critical_pressure_ratio": "r_c = (2/(k+1))^(k/(k-1))",
+            "mass_flow_capacity": (
+                "m_max = A × Cd × Y_cr^0.5 × Ftp × ρ × v_max"
+                "（Ruling 12；OPEN-P6-6A-7 sizing）"
+            ),
+            "iteration": (
+                "d_new = d × sqrt(W_design/m_max)（Newton 简化；"
+                "β 越界退 bisection）"
+            ),
+            "algorithm_source": "REF-CA-PR-023（双 Ftp family 兼容）",
+        },
+    )
 
 
 def calc_drain_orifice_size(
@@ -410,6 +546,20 @@ def calc_drain_orifice_size(
         raise DrainOrificeInputError("initial_d_m 必须 > 0")
     if inp.max_iter <= 0:
         raise DrainOrificeInputError("max_iter 必须 > 0")
+    if inp.safety_margin_pct < 0:
+        raise DrainOrificeInputError("safety_margin_pct 不能为负")
+    if inp.target_mass_flow_kg_s is not None:
+        if inp.target_mass_flow_kg_s <= 0:
+            raise DrainOrificeInputError("target_mass_flow_kg_s 必须 > 0")
+        if inp.safety_margin_pct != 0:
+            raise DrainOrificeInputError(
+                "target_mass_flow_kg_s 与 safety_margin_pct 不能同时指定"
+            )
+        design_mass_flow_kg_s = inp.target_mass_flow_kg_s
+    else:
+        design_mass_flow_kg_s = inp.relief_flow_kg_s * (
+            1.0 + inp.safety_margin_pct / 100.0
+        )
 
     # P6-9-PICKUP-2 T6：feature flag 接入。优先级：
     #   1. ``_resolved_cd_y_cr`` 显式 override（legacy，最高）
@@ -437,8 +587,7 @@ def calc_drain_orifice_size(
         inp.specific_heat_ratio / (inp.specific_heat_ratio - 1.0)
     )
     p_ratio = inp.outlet_pressure_kpa / inp.inlet_pressure_kpa
-    is_choked = p_ratio <= r_c
-    if not is_choked:
+    if p_ratio > r_c:
         # 非阻塞流：sizing 仅适用于临界流场景（SPEC §3.7.2）
         raise DrainOrificeInputError(
             f"非阻塞流（P2/P1={p_ratio:.4f} > r_c={r_c:.4f}）；sizing 仅适用于临界流"
@@ -448,83 +597,34 @@ def calc_drain_orifice_size(
     delta_p_pa = (inp.inlet_pressure_kpa - inp.outlet_pressure_kpa) * 1000.0
     v_max = math.sqrt(2.0 * delta_p_pa / rho)
 
-    # 5. d 迭代（Newton 简化版 + β 越界 bisection fallback）
-    d = inp.initial_d_m
-    converged = False
-    iterations = 0
-    residual = 0.0
-    m_max = 0.0
-    beta = 0.0
-    ftp = 0.0
-    y_cr_sq = 0.0
-
-    for i in range(1, inp.max_iter + 1):
-        iterations = i
-        beta = d / inp.pipe_diameter_m
-        if not (0.0 < beta < 1.0):
-            # β 越界 → 退回 bisection 重新初始化
-            d = inp.pipe_diameter_m * 0.5
-            continue
-        ftp = _ftp_factor(beta, inp.specific_heat_ratio, "GBT308")
-        # OPEN-P6-6A-7 Ruling 13 fix: Y_cr must use CRITICAL pressure ratio r_c,
-        # not actual p_ratio. By definition (ISO 5167) Y_cr is evaluated at r_c.
-        # At p_ratio=0.127 (choked) this would give Y_cr=0.2477 (artificially low);
-        # at r_c=0.568 (k=1.18) it gives Y_cr=0.687 — matches XLS REF-PR-023.
-        y_cr_sq = _y_cr_sqrt(inp.specific_heat_ratio, r_c, beta)
-        a_orifice = math.pi * d**2 / 4.0
-        m_max = (
-            a_orifice
-            * cd_used
-            * y_cr_sq
-            * ftp
-            * rho
-            * v_max
+    # 5. 两组 Ftp family 分别求解（顶层 GBT308 保持兼容）
+    solutions = {
+        family: _solve_drain_orifice_size_for_family(
+            inp=inp,
+            design_mass_flow_kg_s=design_mass_flow_kg_s,
+            ftp_family=family,
+            rho=rho,
+            v_max=v_max,
+            r_c=r_c,
+            p_ratio=p_ratio,
+            cd_used=cd_used,
         )
-        residual = m_max - inp.relief_flow_kg_s
-
-        if abs(residual) < inp.tol * inp.relief_flow_kg_s:
-            converged = True
-            break
-
-        # Newton 简化：dm/dd = 2·(m_max)/d（忽略 Cd/Y_cr/Ftp 对 d 的导数）
-        # → d_new = d × sqrt(W / m_max)
-        d_new = (
-            d * math.sqrt(inp.relief_flow_kg_s / m_max) if m_max > 0 else d * 0.5
-        )
-        # 边界保护（防 d_new ≥ D 退 β ≥ 1）
-        if not (0.0 < d_new < inp.pipe_diameter_m):
-            d_new = (d + inp.pipe_diameter_m) / 2.0  # bisection fallback
-        d = d_new
-
-    if not converged:
-        raise DrainOrificeSizingNotConvergedError(
-            f"d 迭代 {inp.max_iter} 次未收敛；residual={residual:.4g} kg/s"
-        )
-
-    # 6. 返回
-    orifice_area = math.pi * d**2 / 4.0
+        for family in ("GBT308", "ISO5167")
+    }
+    primary = solutions["GBT308"]
     return DrainOrificeSizeResult(
-        orifice_diameter_m=d,
-        orifice_area_m2=orifice_area,
-        beta_ratio=beta,
-        ftp_factor=ftp,
-        y_cr_sqrt=y_cr_sq,
+        orifice_diameter_m=primary.orifice_diameter_m,
+        orifice_area_m2=primary.orifice_area_m2,
+        beta_ratio=primary.beta_ratio,
+        ftp_factor=primary.ftp_factor,
+        y_cr_sqrt=primary.y_cr_sqrt,
         critical_pressure_ratio=r_c,
         actual_pressure_ratio=p_ratio,
-        is_choked=is_choked,
-        iterations=iterations,
-        converged=converged,
-        residual_kg_s=residual,
-        formula_ref={
-            "fluid_density": "ρ = MW × P / (z × R × T)（理想气体）",
-            "y_cr": "Y_cr = sqrt((k/(k-1)) × r^(2/k) × (1-r^((k-1)/k))/(1-r))（ISO 5167 经验式）",
-            "ftp": "Ftp = 1 - 0.0245·β^4.4 [GB/T 308 Eq.2.2; SYNTHETIC_TEST_DATA]",
-            "critical_pressure_ratio": "r_c = (2/(k+1))^(k/(k-1))",
-            "mass_flow_capacity": (
-                "m_max = A × Cd × Y_cr^0.5 × Ftp × ρ × v_max"
-                "（Ruling 12；OPEN-P6-6A-7 sizing）"
-            ),
-            "iteration": "d_new = d × sqrt(W/m_max)（Newton 简化；β 越界退 bisection）",
-            "algorithm_source": "REF-CA-PR-023（Ruling 7 family mismatch 0.2% 容差内）",
-        },
+        is_choked=True,
+        iterations=primary.iterations,
+        converged=primary.converged,
+        residual_kg_s=primary.residual_kg_s,
+        formula_ref=primary.formula_ref,
+        ftp_family="GBT308",
+        results_by_family=solutions,
     )

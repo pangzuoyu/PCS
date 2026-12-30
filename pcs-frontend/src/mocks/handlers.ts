@@ -49,6 +49,8 @@ import { configTemplateMockHandlers } from "./configTemplates";
 import { pipeCodeHandlers } from "./domains/pipeCodes";
 import { flashHandlers } from "./domains/flash";
 import { calcModuleHandlers } from "./domains/calcModules";
+import { psvCalcHandlers } from "./domains/psvCalc";
+import { pipeCalcHandlers } from "./domains/pipeCalc";
 
 import { authHandlers } from "./domains/auth";
 import { streamHandlers } from "./domains/streams";
@@ -115,6 +117,10 @@ export const handlers = [
   ...flashHandlers,
   // 火炬 / 过滤 / 明渠 / 成本估算计算端点（均在契约里）⇒ 放契约组。
   ...calcModuleHandlers,
+  // PSV 批 A 五入口（calculate / results POST / results GET）均在契约里。
+  ...psvCalcHandlers,
+  // PIPE 批 B 十二入口（calculate / results POST / results GET）均在契约里。
+  ...pipeCalcHandlers,
 ];
 
 /** 契约端点（参与 OpenAPI drift 校验）：meta 5 端点 + 签署矩阵 + 变更单。 */

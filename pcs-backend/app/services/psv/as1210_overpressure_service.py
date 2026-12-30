@@ -20,11 +20,14 @@
     m' = m·Y_p + m'_p, Y_p = 10000 / (C_w·t·T_o)（10,000 W/m² pool fire）
   - FIRE_CASE Jet fire（NEW T8 OPEN-P6-6A-10）：
     m' = m·Y_t + m'_p, Y_t = 110000 / (C_w·t·T_r)（110,000 W/m² jet fire）
+
+组合入口：calc_as1210_overpressure 同时跑 sizing 与 fire_case，按 capacity_basis
+（"relief_sizing" / "fire_case" / "max"）给出 selected_capacity_kg_s；两公式不互相喂数据。
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Final, Literal
+from typing import Final, Literal
 
 from app.services._compound_config_cache import (
     get_api521_thresholds_table,
@@ -65,6 +68,7 @@ CvFailureMode = Literal["AIR_FAIL", "SIGNAL_FAIL", "POWER_FAIL"]
 # T8 OPEN-P6-6A-10: 增加 "Jet fire" 标准（path (b) gas/vapor 仍用 "AS_1210" 标准
 # 标识，通过 m_gas_stored_kg > 0 在 calc_fire_case 内分支 path (a)/(b)）。
 FireCaseStandard = Literal["API_521", "AS_1210", "Jet fire"]
+CapacityBasis = Literal["relief_sizing", "fire_case", "max"]
 # Jet fire 热通量（AS 1210 §4.4 jet fire 路径 vs pool fire 10,000 W/m²）
 _JET_FIRE_HEAT_FLUX_W_M2: Final[float] = 110_000.0
 # AS 1210 §4.4 pool fire 热通量（path (b) gas/vapor 默认）
@@ -353,7 +357,7 @@ class FireCaseResult:
     """
 
     required_mass_flow_kg_s: float
-    formula_ref: dict[str, Any] = field(default_factory=dict)
+    formula_ref: dict[str, str | float | bool | None] = field(default_factory=dict)
 
 
 def _path_b_gas_vapor(
@@ -523,8 +527,52 @@ def calc_fire_case(inp: FireCaseInput) -> FireCaseResult:
     )
 
 
+@dataclass(frozen=True)
+class As1210OverpressureResult:
+    """AS 1210 超压组合结果：sizing + fire_case + 用户所选容量依据。"""
+
+    relief: As1210ReliefResult
+    fire_case: FireCaseResult
+    capacity_basis: CapacityBasis
+    selected_capacity_kg_s: float
+
+
+def calc_as1210_overpressure(
+    relief_input: As1210ReliefInput,
+    fire_input: FireCaseInput,
+    capacity_basis: CapacityBasis = "max",
+) -> As1210OverpressureResult:
+    """AS 1210 超压聚合入口（同模块聚合，两公式不互相喂数据）。
+
+    capacity_basis: relief_sizing 取 sizing 容量 / fire_case 取火况质量流量 /
+    max 取两者较大值。
+    """
+    if capacity_basis not in ("relief_sizing", "fire_case", "max"):
+        raise As1210InputError(f"未知 capacity_basis: {capacity_basis!r}")
+    relief = calc_as1210_relief_sizing(relief_input)
+    fire_case = calc_fire_case(fire_input)
+    if capacity_basis == "relief_sizing":
+        selected = relief.required_relief_capacity_kg_s
+    elif capacity_basis == "fire_case":
+        selected = fire_case.required_mass_flow_kg_s
+    else:
+        selected = max(
+            relief.required_relief_capacity_kg_s,
+            fire_case.required_mass_flow_kg_s,
+        )
+    return As1210OverpressureResult(
+        relief=relief,
+        fire_case=fire_case,
+        capacity_basis=capacity_basis,
+        selected_capacity_kg_s=selected,
+    )
+
+
 __all__ = [
     "As1210ReliefInput",
+    "As1210OverpressureResult",
+    "CapacityBasis",
+    "calc_as1210_overpressure",
     "As1210ReliefResult",
     "As1210InputError",
     "calc_as1210_relief_sizing",

@@ -166,15 +166,21 @@ describe('FlareComputePage', () => {
   });
 
   it('扩散页签调用 /flare/dispersion 并展示精确结果', async () => {
-    apiMocks.post.mockResolvedValueOnce({
-      data: {
-        project_id: 'proj-1',
-        standard_profile_code: 'API_521',
-        calculation_mode: 'exact',
-        formula_ref: 'WS-CA-PR-026 Rev.1 / API 931 Ch.6',
-        exact: { concentration_g_m3: 17.382344, plume_rise_m: 9.842614 },
-      },
-    });
+    const dispersionResponse = {
+      project_id: 'proj-1',
+      standard_profile_code: 'API_521',
+      calculation_mode: 'exact',
+      formula_ref: 'WS-CA-PR-026 Rev.1 / API 931 Ch.6',
+      exact: { concentration_g_m3: 17.382344, plume_rise_m: 9.842614 },
+    };
+    apiMocks.post
+      .mockResolvedValueOnce({ data: dispersionResponse })
+      .mockResolvedValueOnce({
+        data: { ...savedResponse, calc_type: 'DISPERSION', id: 'flare-disp-1' },
+      })
+      .mockResolvedValueOnce({
+        data: { record_type: 'FlareSystemResult', record_id: 'flare-disp-1' },
+      });
     render(<FlareComputePage projectId="proj-1" workspaceId="ws-1" />);
     fireEvent.click(screen.getByRole('tab', { name: '扩散' }));
     fireEvent.click(screen.getByTestId('flare-calculate'));
@@ -190,20 +196,48 @@ describe('FlareComputePage', () => {
       exact_stack_diameter_m: 0.254,
       exact_stability_class: 'D',
     });
-    expect(screen.getByTestId('flare-save')).toBeDisabled();
+    expect(screen.getByTestId('flare-save')).not.toBeDisabled();
+    fireEvent.click(screen.getByTestId('flare-save'));
+    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(2));
+    const [saveUrl, saveBody] = apiMocks.post.mock.calls[1] as [
+      string,
+      Record<string, unknown>,
+    ];
+    expect(saveUrl).toBe('/flare/results');
+    expect(saveBody).toMatchObject({
+      project_id: 'proj-1',
+      workspace_id: 'ws-1',
+      tag_number: 'FLARE-01',
+      standard_profile_code: 'API_521',
+      calc_type: 'DISPERSION',
+      sign_status: 'DRAFT',
+      input_json: body,
+      output_json: dispersionResponse,
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('flare-save-status').textContent).toContain('已保存'),
+    );
+    fireEvent.click(screen.getByTestId('flare-submit-review'));
+    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(3));
+    expect(apiMocks.post.mock.calls[2][0]).toBe(
+      '/records/FlareSystemResult/flare-disp-1/submit-approval',
+    );
   });
 
   it('噪声页签调用 /flare/noise 并展示精确结果', async () => {
-    apiMocks.post.mockResolvedValueOnce({
-      data: {
-        project_id: 'proj-1',
-        standard_profile_code: 'API_521',
-        calculation_mode: 'exact',
-        formula_ref: 'WS-CA-PR-033 (Flare Noise Prediction)',
-        sound_pressure_level_dbA: 97.8554054,
-        exact: { sound_power_total_db: 148.7057219 },
-      },
-    });
+    const noiseResponse = {
+      project_id: 'proj-1',
+      standard_profile_code: 'API_521',
+      calculation_mode: 'exact',
+      formula_ref: 'WS-CA-PR-033 (Flare Noise Prediction)',
+      sound_pressure_level_dbA: 97.8554054,
+      exact: { sound_power_total_db: 148.7057219 },
+    };
+    apiMocks.post
+      .mockResolvedValueOnce({ data: noiseResponse })
+      .mockResolvedValueOnce({
+        data: { ...savedResponse, calc_type: 'NOISE', id: 'flare-noise-1' },
+      });
     render(<FlareComputePage projectId="proj-1" workspaceId="ws-1" />);
     fireEvent.click(screen.getByRole('tab', { name: '噪声' }));
     fireEvent.click(screen.getByTestId('flare-calculate'));
@@ -219,6 +253,19 @@ describe('FlareComputePage', () => {
       exact_flare_gas_mass_lbm_h: 208400,
       exact_lhv_btu_lbm: 12153,
     });
-    expect(screen.getByTestId('flare-save')).toBeDisabled();
+    expect(screen.getByTestId('flare-save')).not.toBeDisabled();
+    fireEvent.click(screen.getByTestId('flare-save'));
+    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(2));
+    const [saveUrl, saveBody] = apiMocks.post.mock.calls[1] as [
+      string,
+      Record<string, unknown>,
+    ];
+    expect(saveUrl).toBe('/flare/results');
+    expect(saveBody).toMatchObject({
+      tag_number: 'FLARE-01',
+      calc_type: 'NOISE',
+      input_json: body,
+      output_json: noiseResponse,
+    });
   });
 });

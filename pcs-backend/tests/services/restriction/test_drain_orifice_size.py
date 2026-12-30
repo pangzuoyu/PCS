@@ -173,6 +173,87 @@ def test_resolved_cd_y_cr_override_shrinks_orifice_diameter():
     )
 
 
+@pytest.mark.unit
+def test_dual_ftp_family_results_and_iso5167_branch():
+    """顶层保留 GBT308，同时输出 GBT308/ISO5167 两组解。"""
+    inp = _build_input()
+    result = calc_drain_orifice_size(inp)
+
+    assert result.ftp_family == "GBT308"
+    assert set(result.results_by_family or {}) == {"GBT308", "ISO5167"}
+    gbt = result.results_by_family["GBT308"]
+    iso = result.results_by_family["ISO5167"]
+    assert gbt.orifice_diameter_m == pytest.approx(result.orifice_diameter_m)
+    assert iso.ftp_family == "ISO5167"
+    assert iso.ftp_factor > gbt.ftp_factor
+    assert iso.orifice_diameter_m < gbt.orifice_diameter_m
+
+
+@pytest.mark.unit
+def test_safety_margin_and_target_capacity_inputs():
+    """安全裕量/目标容量可复现 XLS 约 15.1-15.2 mm 的放大口径。"""
+    inp = _build_input()
+    base = calc_drain_orifice_size(inp)
+    margin = calc_drain_orifice_size(
+        DrainOrificeSizeInput(**{**inp.__dict__, "safety_margin_pct": 40.0})
+    )
+    target = calc_drain_orifice_size(
+        DrainOrificeSizeInput(
+            **{
+                **inp.__dict__,
+                "target_mass_flow_kg_s": inp.relief_flow_kg_s * 1.4,
+            }
+        )
+    )
+
+    assert margin.orifice_diameter_m > base.orifice_diameter_m
+    assert margin.orifice_diameter_m == pytest.approx(
+        target.orifice_diameter_m, rel=1e-9
+    )
+    assert margin.orifice_diameter_m == pytest.approx(0.015204160997555617, rel=1e-2)
+    assert margin.beta_ratio == pytest.approx(0.309, rel=1e-2)
+
+
+@pytest.mark.unit
+def test_target_and_margin_conflict_raises():
+    inp = _build_input()
+    bad = DrainOrificeSizeInput(
+        **{
+            **inp.__dict__,
+            "safety_margin_pct": 10.0,
+            "target_mass_flow_kg_s": 2.0,
+        }
+    )
+    with pytest.raises(DrainOrificeInputError, match="不能同时"):
+        calc_drain_orifice_size(bad)
+
+
+@pytest.mark.unit
+def test_forward_iso5167_family_uses_ftp_factor():
+    inp = _build_input()
+    size = calc_drain_orifice_size(inp)
+    iso = size.results_by_family["ISO5167"]
+    fwd = calc_drain_orifice(
+        DrainOrificeInput(
+            orifice_diameter_m=iso.orifice_diameter_m,
+            beta_ratio=iso.beta_ratio,
+            inlet_pressure_kpa=inp.inlet_pressure_kpa,
+            outlet_pressure_kpa=inp.outlet_pressure_kpa,
+            fluid_density_kg_m3=_compute_rho(inp),
+            mass_flow_kg_s=inp.relief_flow_kg_s,
+            drain_type="CONTINUOUS",
+            discharge_coefficient=inp.discharge_coefficient,
+            expansion_factor=size.y_cr_sqrt,
+            ftp_family="ISO5167",
+            specific_heat_ratio=inp.specific_heat_ratio,
+        )
+    )
+    assert fwd.ftp_factor == pytest.approx(
+        size.results_by_family["ISO5167"].ftp_factor
+    )
+    assert fwd.formula_ref["ftp_family"] == "ISO5167"
+
+
 # ─────────────────────────────────────────────────────────────
 # helper
 # ─────────────────────────────────────────────────────────────

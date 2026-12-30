@@ -28,6 +28,9 @@ from app.services.pipe_net.surge_pressure import (
     SurgePressureInput,
     SurgePressureInputError,
     calc_water_hammer_surge,
+    load_surge_reference_tables,
+    lookup_surge_liquid_reference,
+    lookup_surge_material_reference,
 )
 
 # ---------------------------------------------------------------------------
@@ -247,12 +250,11 @@ def test_surge_pressure_unknown_material_raises():
 
 
 def test_wave_speed_wall_correction_reduces_velocity():
-    """壁厚 e=5mm + API 5L X65 → a < 纯流体声速（管壁弹性修正生效）。
+    """薄壁（e < D/25）+ API 5L X65 → a < 纯流体声速（管壁弹性修正生效）。
 
     P6-6B T3 起 pipe_material 走 pipe_e_modulus CONFIG 表（API 5L X65=30e6 psi
-    = 206.8428 GPa 工程圆整值）。
-    K=2.2e9, ρ=999, D=0.1m, E=206.8428e9, e=0.005, C₁=0.91
-    correction ≈ 0.1936 → a ≈ a_f / √1.1936 ≈ 1358 m/s
+    = 206.8428 GPa 工程圆整值）。批 7 起 B 按 XLS AF18/AF26：D=0.1, e=0.002
+    < D/25=0.004 → 薄壁；config 2 → B = 1-μ² = 0.91。
     """
     inp = SurgePressureInput(
         fluid_density_kg_m3=999.0,
@@ -260,7 +262,7 @@ def test_wave_speed_wall_correction_reduces_velocity():
         pipe_diameter_m=0.1,
         flow_velocity_m_s=2.0,
         valve_close_time_s=0.0,
-        wall_thickness_m=0.005,
+        wall_thickness_m=0.002,
         pipe_material="X65",
     )
     result = calc_water_hammer_surge(inp)
@@ -268,11 +270,149 @@ def test_wave_speed_wall_correction_reduces_velocity():
     # 修正项（用 X65=30e6 psi=206.8428e9 工程圆整值）
     E = 30_000_000 * 6894.76
     c1 = 0.91
-    correction = (2.2e9 * 0.1) / (E * 0.005) * c1
+    correction = (2.2e9 * 0.1) / (E * 0.002) * c1
     expected_a = a_fluid / math.sqrt(1.0 + correction)
     assert math.isclose(result.wave_speed_m_s, expected_a, rel_tol=1e-3)
+    assert result.is_thin_walled is True
+    assert result.anchor_coefficient_b == pytest.approx(c1, rel=1e-12)
     # 修正后声速严格小于纯流体声速
     assert result.wave_speed_m_s < a_fluid
+
+
+def test_wave_speed_thick_wall_uses_xls_af26_formula():
+    """批 7：厚壁（e >= D/25）走 XLS AF26 厚壁分支 B=2t(1+μ)/d + d(1-μ²)/(d+t)。"""
+    d, e, mu = 0.1, 0.006, 0.3
+    inp = SurgePressureInput(
+        fluid_density_kg_m3=999.0,
+        fluid_bulk_modulus_pa=2.2e9,
+        pipe_diameter_m=d,
+        flow_velocity_m_s=2.0,
+        valve_close_time_s=0.0,
+        wall_thickness_m=e,
+        pipe_material="X65",
+        config_option=2,
+        poisson_ratio=mu,
+    )
+    result = calc_water_hammer_surge(inp)
+    expected_b = 2.0 * e * (1.0 + mu) / d + d * (1.0 - mu**2) / (d + e)
+    assert result.is_thin_walled is False
+    assert result.anchor_coefficient_b == pytest.approx(expected_b, rel=1e-12)
+    E = 30_000_000 * 6894.76
+    a_fluid = math.sqrt(2.2e9 / 999.0)
+    expected_a = a_fluid / math.sqrt(1.0 + (2.2e9 * d) / (E * e) * expected_b)
+    assert result.wave_speed_m_s == pytest.approx(expected_a, rel=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("config_option", "expected_b"),
+    [(1, 0.85), (2, 0.91), (3, 1.0)],
+)
+def test_config_option_thin_wall_coefficients(config_option: int, expected_b: float):
+    """批 7：薄壁 config 1/2/3 → B = 1-μ/2 / 1-μ² / 1（XLS AF26）。"""
+    inp = SurgePressureInput(
+        fluid_density_kg_m3=999.0,
+        fluid_bulk_modulus_pa=2.2e9,
+        pipe_diameter_m=0.1,
+        flow_velocity_m_s=2.0,
+        valve_close_time_s=0.0,
+        wall_thickness_m=0.002,
+        pipe_material="X65",
+        config_option=config_option,  # type: ignore[arg-type]
+    )
+    result = calc_water_hammer_surge(inp)
+    assert result.anchor_coefficient_b == pytest.approx(expected_b, rel=1e-12)
+
+
+def test_slow_closing_flag_and_warning():
+    """批 7：XLS A36 ts >= tc → is_slow_closing True + 警告；ts < tc 无警告。"""
+    fast = SurgePressureInput(
+        fluid_density_kg_m3=999.0,
+        fluid_bulk_modulus_pa=2.2e9,
+        pipe_diameter_m=0.1,
+        flow_velocity_m_s=2.0,
+        valve_close_time_s=0.0,
+        pipe_length_m=100.0,
+    )
+    fast_result = calc_water_hammer_surge(fast)
+    assert fast_result.is_slow_closing is False
+    assert fast_result.warning is None
+
+    slow = SurgePressureInput(
+        fluid_density_kg_m3=999.0,
+        fluid_bulk_modulus_pa=2.2e9,
+        pipe_diameter_m=0.1,
+        flow_velocity_m_s=2.0,
+        valve_close_time_s=10.0,
+        pipe_length_m=1000.0,
+    )
+    slow_result = calc_water_hammer_surge(slow)
+    assert slow_result.is_slow_closing is True
+    assert slow_result.is_joukowsky_applicable is False
+    assert slow_result.warning == (
+        "Spreadsheet will overestimate Surge Pressure for Valve closure time "
+        "(ts) > Pipe Period (tc)"
+    )
+
+
+def test_invalid_config_option_raises():
+    inp = SurgePressureInput(
+        fluid_density_kg_m3=999.0,
+        fluid_bulk_modulus_pa=2.2e9,
+        pipe_diameter_m=0.1,
+        flow_velocity_m_s=2.0,
+        valve_close_time_s=0.0,
+        config_option=4,  # type: ignore[arg-type]
+    )
+    with pytest.raises(SurgePressureInputError):
+        calc_water_hammer_surge(inp)
+
+
+def test_invalid_poisson_ratio_raises():
+    inp = SurgePressureInput(
+        fluid_density_kg_m3=999.0,
+        fluid_bulk_modulus_pa=2.2e9,
+        pipe_diameter_m=0.1,
+        flow_velocity_m_s=2.0,
+        valve_close_time_s=0.0,
+        poisson_ratio=0.6,
+    )
+    with pytest.raises(SurgePressureInputError):
+        calc_water_hammer_surge(inp)
+
+
+def test_surge_reference_tables_lookup():
+    """批 7：Table 1/2 可选参考查表（data/surge_reference_tables.json）。"""
+    tables = load_surge_reference_tables()
+    assert len(tables["table_1_liquids"]) == 6
+    assert len(tables["table_2_materials"]) == 8
+
+    water = lookup_surge_liquid_reference("water")
+    assert water is not None
+    assert water["bulk_modulus_mn_m2"] == [2193.0, 2193.0]
+    assert water["density_kg_m3"] == [998.0, 998.0]
+    assert water["sonic_velocity_m_s"] == [1482.0, 1482.0]
+    assert lookup_surge_liquid_reference("Mercury") is None
+
+    steel = lookup_surge_material_reference("Steel")
+    assert steel is not None
+    assert steel["youngs_modulus_gn_m2"] == [200.0, 210.0]
+    assert lookup_surge_material_reference("Unobtainium") is None
+
+
+def test_reference_table_material_does_not_bypass_pipe_material_contract():
+    """Table 2 的 'Steel' 不能作为 pipe_material 入参（仍须 pipe_e_modulus 等级）。"""
+    assert lookup_surge_material_reference("Steel") is not None
+    inp = SurgePressureInput(
+        fluid_density_kg_m3=999.0,
+        fluid_bulk_modulus_pa=2.2e9,
+        pipe_diameter_m=0.1,
+        flow_velocity_m_s=2.0,
+        valve_close_time_s=0.0,
+        wall_thickness_m=0.002,
+        pipe_material="Steel",
+    )
+    with pytest.raises(SurgePressureInputError):
+        calc_water_hammer_surge(inp)
 
 
 def test_wave_speed_zero_wall_thickness_pure_fluid():

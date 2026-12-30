@@ -1,0 +1,59 @@
+{
+  "_comment": "管材绝对粗糙度表。XLS 公式 W90=VLOOKUP(E11,T152:U157,2) 取 U 列（ft），W91=(W90*304.8)/(C17*3.7) ⇒ 实际计算路径把 ft×304.8 转成 mm；本表 roughness_mm_formula 即该公式口径（ft×304.8）。W 列显示值（roughness_mm_display）仅作对照：Commercial Steel 一致（0.04572 mm），Stainless Steel 显示 0.0406 mm 与 U 列 0.00015 ft（=0.04572 mm）不一致，属 XLS 内部不一致，PCS 按公式路径采用 U 列、不猜改。",
+  "_source": "WS-CA-PR-001.xls / Final / T152:W157 (Rev.0)",
+  "_units": {
+    "roughness_ft": "ft",
+    "roughness_mm_formula": "mm",
+    "roughness_mm_display": "mm"
+  },
+  "materials": [
+    {
+      "code": 1,
+      "key": "commercial_steel",
+      "name": "Commercial Steel",
+      "roughness_ft": 0.00015,
+      "roughness_mm_formula": 0.04572,
+      "roughness_mm_display": 0.04572
+    },
+    {
+      "code": 2,
+      "key": "stainless_steel",
+      "name": "Stainless Steel",
+      "roughness_ft": 0.00015,
+      "roughness_mm_formula": 0.04572,
+      "roughness_mm_display": 0.0406
+    },
+    {
+      "code": 3,
+      "key": "cast_iron",
+      "name": "Cast Iron",
+      "roughness_ft": 0.00085,
+      "roughness_mm_formula": 0.25908,
+      "roughness_mm_display": 0.25908
+    },
+    {
+      "code": 4,
+      "key": "asphalted_cast_iron",
+      "name": "Asphalted Cast Iron",
+      "roughness_ft": 0.0004,
+      "roughness_mm_formula": 0.12192,
+      "roughness_mm_display": 0.12192
+    },
+    {
+      "code": 5,
+      "key": "concrete",
+      "name": "Concrete",
+      "roughness_ft": 0.0055,
+      "roughness_mm_formula": 1.6764,
+      "roughness_mm_display": 1.6764
+    },
+    {
+      "code": 6,
+      "key": "drawn_tubing",
+      "name": "Drawn Tubing",
+      "roughness_ft": 5e-06,
+      "roughness_mm_formula": 0.001524,
+      "roughness_mm_display": 0.001524
+    }
+  ]
+}

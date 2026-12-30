@@ -491,17 +491,12 @@ def test_mass_h2o_removed_xls_pr018_e43_0p3297_lb_s_within_1pct():
     assert m == pytest.approx(0.3297, rel=1e-2)
 
 
-def test_reboiler_duty_placeholder_documented_residual_against_xls_e80():
-    """Q_reboiler = (m_TEG·Cp·ΔT + m_H2O·Cp·ΔT + m_H2O·ΔH_vap) / 24 [BTU/hr] (GPSA §20.4)。
+def test_reboiler_duty_positive_and_water_latent_dominant():
+    """Reboiler Duty 主项检查（水蒸发潜热 + 显热 + TEG 损失；正值）。
 
-    XLS REF-PR-018 E80=1454 kW (P6-6B 接管真值)。本 placeholder 实现使用简式
-    常数 (Cp_TEG=0.55, Cp_water=1.0, ΔT=30°F, ΔH_vap=1000 BTU/lb),
-    给出 ~546 kW — 与 XLS 1454 kW 残差 ~62% (rel=0.624), 反映 placeholder
-    constants 与 XLS 工艺实际值差距。
-
-    Open-P6-6A-9.4 quest: P6-6B 工艺工程师接管真 TEG 物性 + XLS E80 残差根因。
-    本测试验证 service 公式自洽 (m_water × ΔH_vap 主导, rel=1e-4)，
-    placeholder 残差 ~62% 已记录在 OPEN-P6-6A-9.4 quest。
+    XLS REF-PR-018 E80=4,961,599.65 BTU/hr；本测试只验证主项量级与正值，
+    精确对账见 tests/services/psychro/test_reference_c16.py
+    ``test_reboiler_duty_btu_hr_exact_matches_xls_e80``。
     """
     inp = _xls_pr018_full_input()
     r = calc_glycol_dehydration(inp)
@@ -509,7 +504,7 @@ def test_reboiler_duty_placeholder_documented_residual_against_xls_e80():
     assert q is not None
     # 公式自洽：m_water × ΔH_vap 是主要分量
     m_water_lb_d = (103.91 - 5.0) * 288.0
-    expected_dominant = m_water_lb_d * 1000.0 / 24.0  # 1,186,920 BTU/hr
+    expected_dominant = m_water_lb_d * 845.0 / 24.0  # 水蒸发潜热主项
     assert q >= expected_dominant * 0.9  # sensible + latent 都贡献
 
 
@@ -549,19 +544,76 @@ def test_adjusted_dewpoint_diff_method_xls_e25_13p44_within_1pct():
 
 
 # ---------------------------------------------------------------------------
-# Ruling 5 OUT_OF_SCOPE 闭环 (DEG → 422; 边界拒绝)
+# R5 2b — DEG partial 路径（无来源子步 None + 原因；不猜值）
 # ---------------------------------------------------------------------------
 
 
-def test_deg_raises_full_system_not_supported():
-    """FULL glycol dehydration system 仅支持 TEG；DEG 抛 GlycolDehydrationError (Ruling 5)。
+def test_deg_partial_coverage_returns_generic_steps_and_reasons():
+    """DEG 不再抛错；通用子步可算，无来源子步 None + *_unavailable_reason。"""
+    inp = _baseline_input(glycol_type="DEG", hetp_ft=2.0, co2_mol_pct=2.0)
+    r = calc_glycol_dehydration(inp)
 
-    P6-6A-6 v5.1 Ruling 5 闭环: DEG 仅有 partial coverage (contact-tower-only)，
-    FULL system (reboiler / stripping / dewpoint) 不支持。
-    """
-    inp = _xls_pr018_full_input(glycol_type="DEG")
-    with pytest.raises(GlycolDehydrationError):
-        calc_glycol_dehydration(inp)
+    # 通用子步（自洽）
+    assert r.dehydration_efficiency == pytest.approx(1.0 - 0.1 / 15.0, rel=1e-12)
+    assert r.n_tray_minimum == 5  # α=2.8 → ceil(ln(150)/ln(2.8)) = 5
+    assert r.is_tray_count_ok is True
+    assert r.number_of_transfer_units == pytest.approx((150.0 - 1.0) / 1.8, rel=1e-12)
+    assert r.column_height_ft == pytest.approx(r.number_of_transfer_units * 2.0, rel=1e-12)
+    assert r.mass_h2o_removed_lb_s == pytest.approx(14.9 * 10.0 / 86400.0, rel=1e-12)
+
+    # 无来源子步 → None + reason
+    assert r.teg_loss_gpd is None
+    assert r.teg_loss_unavailable_reason
+    assert r.column_diameter_full_in is None
+    assert r.column_diameter_full_unavailable_reason
+    assert r.column_csa_ft2 is None
+    assert r.reboiler_duty_btu_hr is None
+    assert r.reboiler_duty_kw is None
+    assert r.reboiler_duty_unavailable_reason
+    assert r.stripping_gas_scf_per_gal_teg is None
+    assert r.stripping_gas_rate_scf_gal is None
+    assert r.stripping_gas_unavailable_reason
+    assert r.lean_glycol_concentration_wt_pct is None
+    assert r.lean_glycol_concentration_unavailable_reason
+    assert r.water_dewpoint_f is None
+    assert r.adjusted_dewpoint_f is None
+    assert r.dewpoint_unavailable_reason and "DEG" in r.dewpoint_unavailable_reason
+    assert r.acid_gas_corrected is False
+
+    # unverified 标记 + warning
+    assert r.deg_parameters_unverified is True
+    assert any(w.startswith("DEG_PARAMETERS_UNVERIFIED") for w in r.warnings)
+    assert any("DEG_ACID_GAS_CORRECTION_UNAVAILABLE" in w for w in r.warnings)
+    assert r.formula_ref["reboiler_duty"].startswith("UNAVAILABLE (DEG)")
+
+
+def test_deg_provenance_manifest_covers_missing_steps():
+    """DEG 常数来源清单：有来源项与缺来源项分列，缺项 last step 均映射 reason。"""
+    manifest = json.loads(
+        (_BACKEND_ROOT / "data" / "deg_constants_provenance.json").read_text()
+    )
+    entries = manifest["entries"]
+    assert entries["relative_volatility_deg_h2o"]["status"] == "available"
+    assert entries["relative_volatility_deg_h2o"]["value"] == 2.8
+    assert entries["relative_volatility_deg_h2o"]["source"]
+
+    missing = [e for e in entries.values() if e["status"] == "missing"]
+    assert len(missing) >= 6
+    for e in missing:
+        assert e["value"] is None
+        assert e["source"] is None
+        assert e["reason"]
+    # 缺来源清单覆盖所有返回 None 的子步
+    steps = {e["step"] for e in missing}
+    for required in (
+        "teg_loss_gpd",
+        "column_diameter_full_in / column_csa_ft2",
+        "reboiler_duty / stripping_gas",
+        "stripping_gas_rate_scf_gal / stripping_gas_scf_per_gal_teg",
+        "lean_glycol_concentration_wt_pct",
+        "water_dewpoint_f / adjusted_dewpoint_f",
+    ):
+        assert required in steps
 
 
 def test_default_back_compat_zero_regression():

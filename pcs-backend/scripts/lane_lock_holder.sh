@@ -65,7 +65,8 @@ if [ -z "$(echo "$pids" | tr -d ' \n')" ]; then
   if [ -z "$pids" ] && command -v lsof >/dev/null 2>&1; then
     pids="$(lsof -t "$ABS_LOCK" 2>/dev/null | grep -E '^[0-9]+$' || true)"
   fi
-  if [ -z "$pids" ]; then
+  # ④ 只在 fuser / lsof 都没装时兜底；两者都在且已返回空 ⇒ 已确认没人打开锁文件
+  if [ -z "$pids" ] && ! command -v fuser >/dev/null 2>&1 && ! command -v lsof >/dev/null 2>&1; then
     for fd in /proc/[0-9]*/fd/*; do
       [ -e "$fd" ] || continue
       target="$(readlink "$fd" 2>/dev/null || true)"

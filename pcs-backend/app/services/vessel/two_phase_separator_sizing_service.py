@@ -20,6 +20,16 @@ V1.2 关键修正（与 V1.0/V1.1 区别）：
   two_phase_separator_sizing_service
     → calc_partial_volume（V1.2 接口冻结的 C-12 公共服务，T3 交付）
     → T3 result.total_volume_m3 × n_vessels 算多容器 total
+
+覆盖范围（Worley 16.3 WS-CA-PR-010 对照）：
+- 已覆盖：5 段主流程（三相体积流量、混合密度、Souders-Brown Vmax、CSA 校核、
+  喷嘴最小 ID + 控制高度/停留时间）；`gas_vol_rate_std_mmscfd` 按 XLS P26
+  标准条件口径（15.6°C、101.325 kPa）；喷嘴 ID 已按 XLS/量纲原地修正；
+  `gas_vol_rate_mmscfd` 保留为工况体积 legacy 字段。
+- 未覆盖：XLS 6 段液位仪表表（定义名 #REF!）、油/水出口喷嘴、slug 计算
+  （out_of_scope）；历史落库行 `nozzle_min_id_m` 不回填（无迁移）。
+- 算法族差异：Vmax 用混合液密度（PCS 口径比 XLS +2.03%）、CSA 0.85 裕量与
+  csa_actual 全截面为 PCS 更保守口径，不改。
 """
 from __future__ import annotations
 
@@ -39,6 +49,9 @@ _WATER_DENSITY_KG_M3: Final[float] = 999.0  # 水密度基准（SG 反推用）
 _AIR_DENSITY_KG_M3: Final[float] = 1.225    # 空气密度基准（15°C, 1 atm，SG 反推用）
 _BARREL_TO_M3: Final[float] = 0.1589873     # 1 bbl (oil) = 0.1589873 m³
 _MMSCF_TO_M3: Final[float] = 28316.85       # 1 MMscf = 28316.85 m³（60°F, 14.7 psia）
+# 标准摩尔体积：WS-CA-PR-010 Separator!P26 用 15.6°C (288.75 K) + 101.325 kPa
+_STD_MOLAR_VOLUME_M3_PER_KMOL: Final[float] = 8.314 * (15.6 + 273.0) / 101.325
+_FT3_PER_M3: Final[float] = 35.315
 # CSA 安全系数（0.85 = 保留 15% 余量，REF-CA-PR-010 Rev A §4.3 工程惯例）
 _CSA_UTILIZATION_FACTOR: Final[float] = 0.85
 # kg/d → kg/s 换算
@@ -108,7 +121,9 @@ class TwoPhaseSeparatorSizingResult:
     字段按 REF-CA-PR-010 Rev A §3~§5 + SPEC §3.4.2：
       - oil_vol_rate_bbl_d: 油体积流量（bbl/d）
       - water_vol_rate_bbl_d: 水体积流量（bbl/d）
-      - gas_vol_rate_mmscfd: 气体积流量（MMscfd）
+      - gas_vol_rate_mmscfd: 气体积流量（工况密度口径，legacy，非标准体积；MMscfd）
+      - gas_vol_rate_std_mmscfd: 气标准体积流量（WS-CA-PR-010 P26：质量流量/MW ×
+        V_m(15.6°C, 101.325 kPa) × 35.315 × 24 / 1e6；MMscfd）
       - mixed_density_kg_m3: 混合相密度（体积加权平均）
       - vmax_m_s: Vmax = K × √((ρL - ρV) / ρV)
       - csa_min_m2: 最小所需气相 CSA（85% 利用率）
@@ -125,6 +140,7 @@ class TwoPhaseSeparatorSizingResult:
     oil_vol_rate_bbl_d: float
     water_vol_rate_bbl_d: float
     gas_vol_rate_mmscfd: float
+    gas_vol_rate_std_mmscfd: float
     mixed_density_kg_m3: float
     vmax_m_s: float
     csa_min_m2: float
@@ -234,12 +250,13 @@ def _validate_input(inp: TwoPhaseSeparatorSizingInput) -> None:
 
 def _stage1_volumetric_flows(
     inp: TwoPhaseSeparatorSizingInput,
-) -> tuple[float, float, float, float, float, float]:
-    """阶段 1：油/水/气 体积流量（m³/d + bbl/d + MMscfd）。
+) -> tuple[float, float, float, float, float, float, float]:
+    """阶段 1：油/水/气 体积流量（m³/d + bbl/d + 两种 MMscfd 口径）。
 
     Returns:
         (oil_vol_rate_bbl_d, water_vol_rate_bbl_d, gas_vol_rate_mmscfd,
-         oil_vol_rate_m3_d, water_vol_rate_m3_d, gas_vol_rate_m3_d)
+         gas_vol_rate_std_mmscfd, oil_vol_rate_m3_d, water_vol_rate_m3_d,
+         gas_vol_rate_m3_d)
     """
     oil_vol_m3_d = inp.oil_mass_rate_kg_d / inp.oil_density_kg_m3
     water_vol_m3_d = inp.water_mass_rate_kg_d / inp.water_density_kg_m3
@@ -247,10 +264,17 @@ def _stage1_volumetric_flows(
     oil_vol_bbl_d = oil_vol_m3_d / _BARREL_TO_M3
     water_vol_bbl_d = water_vol_m3_d / _BARREL_TO_M3
     gas_vol_mmscfd = gas_vol_m3_d / _MMSCF_TO_M3
+    gas_vol_std_mmscfd = (
+        inp.gas_mass_rate_kg_d / inp.gas_mw_kg_kmol
+        * _STD_MOLAR_VOLUME_M3_PER_KMOL
+        * _FT3_PER_M3
+        / 1_000_000.0
+    )
     return (
         oil_vol_bbl_d,
         water_vol_bbl_d,
         gas_vol_mmscfd,
+        gas_vol_std_mmscfd,
         oil_vol_m3_d,
         water_vol_m3_d,
         gas_vol_m3_d,
@@ -309,28 +333,32 @@ def _stage5_nozzle_control_residence(
 ) -> tuple[float, float, float, float, float, float]:
     """阶段 5：喷嘴动量 + 仪表控制高度 + 停留时间。
 
+    喷嘴按 WS-CA-PR-010 Separator §5.1（与 008 同范式）：
+      v = √(N / ρ); ID = √(4·Q / (π·v))
+    入口用总工况体积流量 Q_total 与混合密度 ρ_mix；出口用气相体积流量 Q_gas
+    与气相密度 ρ_gas。
+
     Returns:
         (nozzle_inlet_min_id_m, nozzle_outlet_min_id_m, control_height_m,
          control_volume_m3, residence_time_s, total_vol_m3_per_vessel)
     """
-    # 5a. 喷嘴动量校核（入口/出口对称计算）
-    m_total_kg_s = (
-        inp.oil_mass_rate_kg_d + inp.water_mass_rate_kg_d + inp.gas_mass_rate_kg_d
-    ) / _SECONDS_PER_DAY
-    if m_total_kg_s <= 0:
+    # 5a. 喷嘴动量校核
+    q_total_m3_s = (oil_vol_m3_d + water_vol_m3_d + gas_vol_m3_d) / _SECONDS_PER_DAY
+    q_gas_m3_s = gas_vol_m3_d / _SECONDS_PER_DAY
+    if q_total_m3_s <= 0:
         raise TwoPhaseSeparatorSizingError(
             "总质量流量为 0（无法计算喷嘴尺寸）"
         )
-    # ID_min = √(4m² / (π × N × ρ_mix))
-    nozzle_inlet_id = math.sqrt(
-        4.0 * m_total_kg_s**2 / (math.pi * inp.nozzle_inlet_momentum_limit_kg_m_s2 * rho_mix_kg_m3)
+    v_inlet = math.sqrt(
+        inp.nozzle_inlet_momentum_limit_kg_m_s2 / rho_mix_kg_m3
     )
-    nozzle_outlet_id = math.sqrt(
-        4.0 * m_total_kg_s**2 / (math.pi * inp.nozzle_outlet_momentum_limit_kg_m_s2 * rho_mix_kg_m3)
+    v_outlet = math.sqrt(
+        inp.nozzle_outlet_momentum_limit_kg_m_s2 / inp.gas_density_kg_m3
     )
+    nozzle_inlet_id = math.sqrt(4.0 * q_total_m3_s / (math.pi * v_inlet))
+    nozzle_outlet_id = math.sqrt(4.0 * q_gas_m3_s / (math.pi * v_outlet))
 
     # 5b. 仪表控制高度 H_c = t_c × Q_total_volumetric_m3_h / (3600 × CSA)
-    q_total_m3_s = (oil_vol_m3_d + water_vol_m3_d + gas_vol_m3_d) / _SECONDS_PER_DAY
     q_total_m3_h = q_total_m3_s * 3600.0
     h_c = inp.instrument_response_time_s * q_total_m3_h / (3600.0 * csa_actual_m2)
 
@@ -409,6 +437,7 @@ def calc_two_phase_separator_sizing(
         oil_vol_bbl_d,
         water_vol_bbl_d,
         gas_vol_mmscfd,
+        gas_vol_std_mmscfd,
         oil_vol_m3_d,
         water_vol_m3_d,
         gas_vol_m3_d,
@@ -461,7 +490,9 @@ def calc_two_phase_separator_sizing(
     sizing_formula_ref = {
         "stage1_volumetric": (
             f"oil_vol_bbl = m_oil / (ρ_oil × {_BARREL_TO_M3}); "
-            f"gas_vol_mmscfd = m_gas / (ρ_gas × {_MMSCF_TO_M3})"
+            f"gas_vol_mmscfd = m_gas / (ρ_gas × {_MMSCF_TO_M3}) [operating, legacy]; "
+            f"gas_vol_rate_std_mmscfd = (m_gas / MW) × {_STD_MOLAR_VOLUME_M3_PER_KMOL} "
+            f"× {_FT3_PER_M3} / 1e6 [WS-CA-PR-010 P26]"
         ),
         "stage2_mixed_density": "ρ_mix = (Σ Q_i × ρ_i) / (Σ Q_i)",
         "stage3_souders_brown": (
@@ -472,7 +503,8 @@ def calc_two_phase_separator_sizing(
             "A_actual = π·D²/4 [REF-CA-PR-010 §4.3]"
         ),
         "stage5_nozzle": (
-            "ID = √(4m² / (π × N × ρ_mix)) [REF-CA-PR-010 §5.1]"
+            "v = √(N / ρ); ID = √(4·Q / (π·v)); 入口 Q_total+ρ_mix，"
+            "出口 Q_gas+ρ_gas [WS-CA-PR-010 Separator L47/L48/AB47/AB48]"
         ),
         "stage5_control": (
             "H_c = t_c × Q_total_volumetric_m3_h / (3600 × CSA) "
@@ -499,6 +531,7 @@ def calc_two_phase_separator_sizing(
         oil_vol_rate_bbl_d=oil_vol_bbl_d,
         water_vol_rate_bbl_d=water_vol_bbl_d,
         gas_vol_rate_mmscfd=gas_vol_mmscfd,
+        gas_vol_rate_std_mmscfd=gas_vol_std_mmscfd,
         mixed_density_kg_m3=rho_mix,
         vmax_m_s=vmax,
         csa_min_m2=csa_min,

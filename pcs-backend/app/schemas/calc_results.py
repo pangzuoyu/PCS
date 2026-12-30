@@ -343,6 +343,7 @@ class TwoPhaseSeparatorSizingPayload(PayloadBase):
     oil_vol_rate_bbl_d: float
     water_vol_rate_bbl_d: float
     gas_vol_rate_mmscfd: float
+    gas_vol_rate_std_mmscfd: float
     mixed_density_kg_m3: float
     vmax_m_s: float
     csa_min_m2: float

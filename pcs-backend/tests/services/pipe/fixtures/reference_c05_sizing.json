@@ -42,25 +42,101 @@
       "line_label": "1 of 2（Two Phase Line Sizing, Rev.0, validated 27-Jul-03）",
       "description": "英制 sheet 主工况：油 80480 bbl/d（SG 0.755）+ 气 19.59688 MMscfd（GOR 243.5，SG 1.018），入口 12 psig/92°F，Z=0.9。XLS 内部 PVT 链给 ρ_mix=2.122466 lb/ft³、ṁ=948894.2 lb/h；选定 24in NB Sch 100（ID 19.2575 in，E39=10 为查表列索引）。对账冲蚀速度 + 最小管径 + 选定管内混合物流速（进/出口）。",
       "xls_inputs": {
-        "E20": {"label": "Oil Flow", "value": 80480.0, "unit": "bbl/d"},
-        "E21": {"label": "Gas/Oil Ratio", "value": 243.5, "unit": "scf/bbl"},
-        "E22": {"label": "Gas Flow", "value": 19.59688, "unit": "MMscfd"},
-        "E23": {"label": "Oil Specific Gravity (Water=1)", "value": 0.755, "unit": "-"},
-        "E24": {"label": "Gas Specific Gravity (Air=1)", "value": 1.018, "unit": "-"},
-        "E25": {"label": "Water (Preliminary)", "value": "NIL", "unit": "(Assumed)"},
-        "E26": {"label": "Pipeline Inlet Pressure", "value": 12.0, "unit": "psig"},
-        "E27": {"label": "Pipeline Inlet Temp.", "value": 92.0, "unit": "deg F"},
-        "E28": {"label": "Gas Compressibility Factor (inlet)", "value": 0.9, "unit": "-"},
-        "E29": {"label": "Gas Volumetric Flow @ Inlet T,P", "value": 429496.8751944684, "unit": "acf/h（XLS 内部 PVT 链产物）"},
-        "E30": {"label": "Oil Volumetric Flow", "value": 18825.61333333333, "unit": "cu.ft/h"},
-        "E31": {"label": "Gas Volumetric Flow @ Outlet T,P", "value": 432089.02146697836, "unit": "acf/h（XLS 内部 PVT 链产物）"},
-        "E32": {"label": "Mixture Density @ Inlet T,P", "value": 2.122466034306257, "unit": "lb/cu.ft"},
-        "E33": {"label": "Erosional Velocity Constant", "value": 100.0, "unit": "English"},
-        "E38": {"label": "Selected Pipe Size (NB)", "value": 24.0, "unit": "inches"},
-        "E39": {"label": "Schedule（AB38:AC49 查表列索引，10→Sch 100）", "value": 10.0, "unit": "index"},
-        "E40": {"label": "Selected Pipe ID", "value": 19.25748031496063, "unit": "inches"},
-        "E43": {"label": "Total Fluid Flowrate", "value": 948894.2131621836, "unit": "lb/h"},
-        "E44": {"label": "Pipeline Length（仅 E47 压降用，out_of_scope）", "value": 20.0, "unit": "ft"}
+        "E20": {
+          "label": "Oil Flow",
+          "value": 80480.0,
+          "unit": "bbl/d"
+        },
+        "E21": {
+          "label": "Gas/Oil Ratio",
+          "value": 243.5,
+          "unit": "scf/bbl"
+        },
+        "E22": {
+          "label": "Gas Flow",
+          "value": 19.59688,
+          "unit": "MMscfd"
+        },
+        "E23": {
+          "label": "Oil Specific Gravity (Water=1)",
+          "value": 0.755,
+          "unit": "-"
+        },
+        "E24": {
+          "label": "Gas Specific Gravity (Air=1)",
+          "value": 1.018,
+          "unit": "-"
+        },
+        "E25": {
+          "label": "Water (Preliminary)",
+          "value": "NIL",
+          "unit": "(Assumed)"
+        },
+        "E26": {
+          "label": "Pipeline Inlet Pressure",
+          "value": 12.0,
+          "unit": "psig"
+        },
+        "E27": {
+          "label": "Pipeline Inlet Temp.",
+          "value": 92.0,
+          "unit": "deg F"
+        },
+        "E28": {
+          "label": "Gas Compressibility Factor (inlet)",
+          "value": 0.9,
+          "unit": "-"
+        },
+        "E29": {
+          "label": "Gas Volumetric Flow @ Inlet T,P",
+          "value": 429496.8751944684,
+          "unit": "acf/h（XLS 内部 PVT 链产物）"
+        },
+        "E30": {
+          "label": "Oil Volumetric Flow",
+          "value": 18825.61333333333,
+          "unit": "cu.ft/h"
+        },
+        "E31": {
+          "label": "Gas Volumetric Flow @ Outlet T,P",
+          "value": 432089.02146697836,
+          "unit": "acf/h（XLS 内部 PVT 链产物）"
+        },
+        "E32": {
+          "label": "Mixture Density @ Inlet T,P",
+          "value": 2.122466034306257,
+          "unit": "lb/cu.ft"
+        },
+        "E33": {
+          "label": "Erosional Velocity Constant",
+          "value": 100.0,
+          "unit": "English"
+        },
+        "E38": {
+          "label": "Selected Pipe Size (NB)",
+          "value": 24.0,
+          "unit": "inches"
+        },
+        "E39": {
+          "label": "Schedule（AB38:AC49 查表列索引，10→Sch 100）",
+          "value": 10.0,
+          "unit": "index"
+        },
+        "E40": {
+          "label": "Selected Pipe ID",
+          "value": 19.25748031496063,
+          "unit": "inches"
+        },
+        "E43": {
+          "label": "Total Fluid Flowrate",
+          "value": 948894.2131621836,
+          "unit": "lb/h"
+        },
+        "E44": {
+          "label": "Pipeline Length（仅 E47 压降用，out_of_scope）",
+          "value": 20.0,
+          "unit": "ft"
+        }
       },
       "conversion_chain": [
         "mass_flow_kg_s = 948894.2131621836 × 0.45359237 / 3600 = 119.55865972986669",
@@ -96,11 +172,11 @@
         "v_outlet_ft_s": 61.956337989902075
       },
       "observed_rel_dev": {
-        "v_e_ft_s": 4.97e-04,
-        "d_min_in": 6.38e-04,
-        "rho_mix_kg_m3": 8.34e-04,
-        "v_inlet_ft_s": 5.07e-04,
-        "v_outlet_ft_s": 5.07e-04
+        "v_e_ft_s": 0.000497,
+        "d_min_in": 0.000638,
+        "rho_mix_kg_m3": 0.000834,
+        "v_inlet_ft_s": 0.000507,
+        "v_outlet_ft_s": 0.000507
       },
       "tolerance": {
         "rel": 0.002,
@@ -114,24 +190,96 @@
       "line_label": "2 of 2（同一物理工况 SI 版：E 列输入为舍入换算值，自成独立链）",
       "description": "SI sheet 同工况独立复算：油 12795.3 m³/d + 气 0.5549320588 MMsm³/d，入口 0.827 barg/33.33°C，Z=0.9，C=122（SI 原值）。选定 24in NB Sch 80（ID 501.84 mm，E39=9 为查表列索引——与 Imp sheet 的 Sch 100 不同，Reference 双 sheet 各自选型）。对账冲蚀速度 + 最小管径 + 选定管内混合物流速（进/出口）。",
       "xls_inputs": {
-        "E20": {"label": "Oil Flow", "value": 12795.3, "unit": "m3/d（≈80480.013 bbl/d，H20）"},
-        "E21": {"label": "Gas/Oil Ratio", "value": 43.37, "unit": "Sm3/m3（≈243.504 scf/bbl）"},
-        "E22": {"label": "Gas Flow", "value": 0.5549320588324347, "unit": "MMsm3/d（≈19.597 MMscfd）"},
-        "E23": {"label": "Oil Specific Gravity (Water=1)", "value": 0.755, "unit": "-"},
-        "E24": {"label": "Gas Specific Gravity (Air=1)", "value": 1.018, "unit": "-"},
-        "E26": {"label": "Pipeline Inlet Pressure", "value": 0.827, "unit": "barg"},
-        "E27": {"label": "Pipeline Inlet Temp.", "value": 33.33, "unit": "deg C"},
-        "E28": {"label": "Gas Compressibility Factor (inlet)", "value": 0.9, "unit": "-"},
-        "E29": {"label": "Gas Volumetric Flow @ Inlet T,P", "value": 12164.540927940609, "unit": "am3/h（XLS 内部 PVT 链产物）"},
-        "E30": {"label": "Oil Volumetric Flow", "value": 533.0820425947733, "unit": "m3/h"},
-        "E31": {"label": "Gas Volumetric Flow @ Outlet T,P", "value": 12229.105712739456, "unit": "am3/h（XLS 内部 PVT 链产物）"},
-        "E32": {"label": "Mixture Density @ Inlet T,P", "value": 33.99187011763077, "unit": "kg/m3"},
-        "E33": {"label": "Erosional Velocity Constant", "value": 122.0, "unit": "SI"},
-        "E38": {"label": "Selected Pipe Size (NB)", "value": 24.0, "unit": "inches"},
-        "E39": {"label": "Schedule（AB38:AC49 查表列索引，9→Sch 80）", "value": 9.0, "unit": "index"},
-        "E40": {"label": "Selected Pipe ID", "value": 501.84, "unit": "mm"},
-        "E43": {"label": "Total Fluid Flowrate", "value": 430411.80139972124, "unit": "kg/h"},
-        "E44": {"label": "Pipeline Length（仅 E47 压降用，out_of_scope）", "value": 6.096, "unit": "m"}
+        "E20": {
+          "label": "Oil Flow",
+          "value": 12795.3,
+          "unit": "m3/d（≈80480.013 bbl/d，H20）"
+        },
+        "E21": {
+          "label": "Gas/Oil Ratio",
+          "value": 43.37,
+          "unit": "Sm3/m3（≈243.504 scf/bbl）"
+        },
+        "E22": {
+          "label": "Gas Flow",
+          "value": 0.5549320588324347,
+          "unit": "MMsm3/d（≈19.597 MMscfd）"
+        },
+        "E23": {
+          "label": "Oil Specific Gravity (Water=1)",
+          "value": 0.755,
+          "unit": "-"
+        },
+        "E24": {
+          "label": "Gas Specific Gravity (Air=1)",
+          "value": 1.018,
+          "unit": "-"
+        },
+        "E26": {
+          "label": "Pipeline Inlet Pressure",
+          "value": 0.827,
+          "unit": "barg"
+        },
+        "E27": {
+          "label": "Pipeline Inlet Temp.",
+          "value": 33.33,
+          "unit": "deg C"
+        },
+        "E28": {
+          "label": "Gas Compressibility Factor (inlet)",
+          "value": 0.9,
+          "unit": "-"
+        },
+        "E29": {
+          "label": "Gas Volumetric Flow @ Inlet T,P",
+          "value": 12164.540927940609,
+          "unit": "am3/h（XLS 内部 PVT 链产物）"
+        },
+        "E30": {
+          "label": "Oil Volumetric Flow",
+          "value": 533.0820425947733,
+          "unit": "m3/h"
+        },
+        "E31": {
+          "label": "Gas Volumetric Flow @ Outlet T,P",
+          "value": 12229.105712739456,
+          "unit": "am3/h（XLS 内部 PVT 链产物）"
+        },
+        "E32": {
+          "label": "Mixture Density @ Inlet T,P",
+          "value": 33.99187011763077,
+          "unit": "kg/m3"
+        },
+        "E33": {
+          "label": "Erosional Velocity Constant",
+          "value": 122.0,
+          "unit": "SI"
+        },
+        "E38": {
+          "label": "Selected Pipe Size (NB)",
+          "value": 24.0,
+          "unit": "inches"
+        },
+        "E39": {
+          "label": "Schedule（AB38:AC49 查表列索引，9→Sch 80）",
+          "value": 9.0,
+          "unit": "index"
+        },
+        "E40": {
+          "label": "Selected Pipe ID",
+          "value": 501.84,
+          "unit": "mm"
+        },
+        "E43": {
+          "label": "Total Fluid Flowrate",
+          "value": 430411.80139972124,
+          "unit": "kg/h"
+        },
+        "E44": {
+          "label": "Pipeline Length（仅 E47 压降用，out_of_scope）",
+          "value": 6.096,
+          "unit": "m"
+        }
       },
       "conversion_chain": [
         "mass_flow_kg_s = 430411.80139972124 / 3600 = 119.55883372214478（XLS 已给 SI kg/h；与 Imp sheet 948894.213 lb/h×0.45359237 差 1.4e-6，双 sheet 互证）",
@@ -167,11 +315,11 @@
         "v_outlet_m_s": 17.93174124433928
       },
       "observed_rel_dev": {
-        "v_e_m_s": 4.17e-04,
-        "d_min_m": 5.98e-04,
-        "rho_mix_kg_m3": 8.34e-04,
-        "v_inlet_m_s": 5.07e-04,
-        "v_outlet_m_s": 5.07e-04
+        "v_e_m_s": 0.000417,
+        "d_min_m": 0.000598,
+        "rho_mix_kg_m3": 0.000834,
+        "v_inlet_m_s": 0.000507,
+        "v_outlet_m_s": 0.000507
       },
       "tolerance": {
         "rel": 0.002,
@@ -195,23 +343,134 @@
       "id": "schedule_index_not_value",
       "finding": "E39 Schedule 值（Imp 10.0 / SI 9.0）是 AB38:AC49 查表列索引（1=Standard…9=Sch 80/10=Sch 100…12=Sch 160）非 schedule 数值——Task 1 台账教训的再次验证。Imp 索引 10→Sch 100（壁厚 X49=34.93 mm → ID=(559−2×34.93)/25.4=19.25748031496063 in 逐位重现 E40）；SI 索引 9→Sch 80（W49=28.58 → 501.84 mm 重现 E40）。两 sheet 实选不同 schedule（Sch 100 vs Sch 80），故 E45/E46 速度各按各 sheet 的 E40 对账，互不混用",
       "ruling": "1(c) XLS 模板复制产物——转录登记，防后人误读 E39 为 schedule 数"
+    },
+    {
+      "id": "formula_recovery_batch_06",
+      "finding": "批 0 从原表恢复全部公式：H29–H47（PVT/流速/压降）、J41/J42/J43（VLOOKUP 管表选径）、E36 MAWP=29/14.5。旧注记为『公式不可恢复』的 PVT 常数链实为 H32/H43 的固定换算常数（12409、2.7、198.7、62.3、35.31、0.15899、0.076288 等）；新链函数 calc_api14e_pipe_chain 逐格复现 E32–E47，解除了原 2e-3 经验容差依赖",
+      "ruling": "已实现并逐格对账（extended_cases）；旧 cases 的 decomposition 容差保留不变"
     }
   ],
   "out_of_scope": [
     {
-      "id": "pressure_drop",
-      "xls_refs": "E47 Total Pressure Drop（Imp 0.16017603 psi / SI 0.0097172568 bar）+ E44 Pipeline Length（20 ft / 6.096 m）",
-      "reason": "two_phase_sizing 模块无压降输出量。两相压降已落地模块为 pipe/two_phase_service（P4-2-4 Lockhart-Martinelli-Baker 族）与该 XLS 的简化混合 Darcy 链非同族（dump 无公式，Darcy 反解隐含 f≈4.6e-4 非物理）。更正 Task 1 台账措辞：压降并不属 C-05 对账范围"
-    },
-    {
       "id": "turner_critical_velocity",
       "xls_refs": "（无对应 XLS cell）",
       "reason": "service 的 Turner 1966 临界携液校核（v_turner≈12.37 m/s、is_liquid_unloading_safe=True，σ 默认 0.02 N/m）在 XLS 中无对应输出（1980s 模板无该检查项），无对账基准，不参与断言"
+    }
+  ],
+  "extended_cases": [
+    {
+      "id": "api14e_si_selection_chain",
+      "function": "calc_api14e_pipe_chain",
+      "sheet": "API14E_SI",
+      "service_inputs": {
+        "oil_flow_m3_d": 12795.3,
+        "gas_oil_ratio_m3_m3": 43.37,
+        "oil_specific_gravity": 0.755,
+        "gas_specific_gravity": 1.018,
+        "inlet_pressure_barg": 0.827,
+        "inlet_temperature_c": 33.33,
+        "gas_compressibility": 0.9,
+        "c_factor": 122.0,
+        "nominal_size_in": "22",
+        "schedule": "SCH80",
+        "equivalent_length_m": 6.096,
+        "imperial_units": false
+      },
+      "expected": {
+        "rho_mix_kg_m3": 33.99187011763077,
+        "v_e_m_s": 20.925323586369977,
+        "d_min_mm": 462.99102020569194,
+        "selected_pipe_table_index": 24,
+        "selected_nominal_size_in": "22",
+        "selected_od_mm": 559.0,
+        "selected_wall_thickness_mm": 28.58,
+        "selected_id_mm": 501.84,
+        "selected_schedule": "SCH80",
+        "total_mass_flow_kg_h": 430411.80139972124,
+        "v_inlet_m_s": 17.841023333217382,
+        "v_outlet_m_s": 17.93174124433928,
+        "is_erosion_safe": true,
+        "pressure_drop_per_length_bar_per_m": 0.0015940381890965744,
+        "pressure_drop_total_bar": 0.009717256800732718,
+        "mawp_barg": 2.0
+      },
+      "tolerance": {
+        "rel": 1e-06,
+        "reason": "XLS L20–L47 公式已从原表恢复；服务按同常数链逐格复现"
+      },
+      "xls_refs": "API14E_SI E32/E34/E35/E38–E47"
     },
     {
-      "id": "selection_mawp_and_pipe_table",
-      "xls_refs": "E36 Maximum Allowable Working Pressure（29 psig / 2.0 barg，B37 '(assumed)' 输入假设）+ E38/E39/E40/E41 选型组 + 管表查询区 M25:Z57 + 索引表 AB38:AC49 + J41/J43 辅助 cell",
-      "reason": "选型查表量与假设输入非模块契约（service 只输出最小管径；不接收/返回选定管、MAWP）；管表区为查询数据非算例"
+      "id": "api14e_imp_selection_chain",
+      "function": "calc_api14e_pipe_chain",
+      "sheet": "API14E_Imp",
+      "service_inputs": {
+        "oil_flow_m3_d": 12795.297904,
+        "gas_oil_ratio_m3_m3": 43.36920480114018,
+        "oil_specific_gravity": 0.755,
+        "gas_specific_gravity": 1.018,
+        "inlet_pressure_barg": 0.8273710904130444,
+        "inlet_temperature_c": 33.333333333333336,
+        "gas_compressibility": 0.9,
+        "c_factor": 122.0,
+        "nominal_size_in": "22",
+        "schedule": "SCH100",
+        "equivalent_length_m": 6.096,
+        "imperial_units": true
+      },
+      "service_inputs_derivation": "由 Imp sheet E20/E21/E26/E27/E33/E39/E44 经 SI 换算常数转成 SI 输入（E39 索引 10→Sch100）",
+      "expected": {
+        "rho_mix_kg_m3": 33.998644433009204,
+        "v_e_ft_s": 68.6403715226936,
+        "d_min_in": 18.2277944119377,
+        "selected_pipe_table_index": 24,
+        "selected_nominal_size_in": "22",
+        "selected_od_mm": 559.0,
+        "selected_wall_thickness_mm": 34.93,
+        "selected_id_mm": 489.14,
+        "selected_schedule": "SCH100",
+        "total_mass_flow_kg_h": 430411.20349434647,
+        "v_inlet_ft_s": 61.6001732567481,
+        "v_outlet_ft_s": 61.9563379899021,
+        "is_erosion_safe": true,
+        "pressure_drop_total_psi": 0.160176033265177,
+        "mawp_barg": 2.0
+      },
+      "tolerance": {
+        "rel": 0.0002,
+        "reason": "English C=122≈121.99 取整（7.9e-5）+ Imp E 列显示舍入，均在 2e-4 内"
+      },
+      "xls_refs": "API14E_Imp E32/E34/E35/E40/E41/E43/E45/E46/E47"
+    }
+  ],
+  "pipe_selection_cases": [
+    {
+      "id": "si_sch80",
+      "nominal_size_in": "22",
+      "schedule": "SCH80",
+      "expected": {
+        "table_index": 24,
+        "nominal_size_in": "22",
+        "od_mm": 559.0,
+        "wall_thickness_mm": 28.58,
+        "inner_diameter_mm": 501.84,
+        "schedule_label": "SCH80",
+        "wall_source": "pipe_selection_service"
+      }
+    },
+    {
+      "id": "imp_sch100",
+      "nominal_size_in": "22",
+      "schedule": "SCH100",
+      "expected": {
+        "table_index": 24,
+        "nominal_size_in": "22",
+        "od_mm": 559.0,
+        "wall_thickness_mm": 34.93,
+        "inner_diameter_mm": 489.14,
+        "schedule_label": "SCH100",
+        "wall_source": "pipe_selection_service"
+      }
     }
   ]
 }

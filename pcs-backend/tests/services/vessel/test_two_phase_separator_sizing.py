@@ -171,9 +171,9 @@ def test_golden_two_phase_separator_sizing(fixture_name, case):
 
 
 def test_nozzle_momentum_inverse_relation():
-    """入口动量限值 N_inlet 越小 → 入口喷嘴 ID 越大（ID = √(4m²/(π·N·ρ_mix))）。
+    """入口动量限值 N_inlet 越小 → 入口喷嘴 ID 越大（v=√(N/ρ)，ID=√(4Q/(πv)) ⇒ ID ∝ N^-1/4）。
 
-    物理意义：动量 F = m·v 限值越紧（越小），需要的流通面积越大 → ID 越大。
+    物理意义：动量 F = m·v 限值越紧（越小），允许速度越小 → 需要的流通面积越大 → ID 越大。
     """
     base_kwargs = dict(
         vessel_shape="HORIZONTAL",
@@ -213,16 +213,16 @@ def test_nozzle_momentum_inverse_relation():
     r_loose = calc_two_phase_separator_sizing(inp_loose)
     r_tight = calc_two_phase_separator_sizing(inp_tight)
 
-    # 入口限值 500 → 50（缩小 10×）→ ID 放大 √10 ≈ 3.162 倍
+    # 入口限值 500 → 50（缩小 10×）→ ID 放大 10^(1/4) ≈ 1.778 倍
     ratio_inlet = r_tight.nozzle_inlet_min_id_m / r_loose.nozzle_inlet_min_id_m
-    assert math.isclose(ratio_inlet, math.sqrt(10.0), rel_tol=0.01), (
-        f"入口 ID 比例: {ratio_inlet:.4f} 期望 √10≈3.162"
+    assert math.isclose(ratio_inlet, 10.0 ** 0.25, rel_tol=0.01), (
+        f"入口 ID 比例: {ratio_inlet:.4f} 期望 10^(1/4)≈1.778"
     )
 
-    # 出口限值 500 → 30（缩小 ~16.67×）→ ID 放大 √16.67 ≈ 4.083 倍
+    # 出口限值 500 → 30（缩小 ~16.67×）→ ID 放大 (500/30)^(1/4) ≈ 2.021 倍
     ratio_outlet = r_tight.nozzle_outlet_min_id_m / r_loose.nozzle_outlet_min_id_m
-    assert math.isclose(ratio_outlet, math.sqrt(500.0 / 30.0), rel_tol=0.01), (
-        f"出口 ID 比例: {ratio_outlet:.4f} 期望 √(500/30)≈4.083"
+    assert math.isclose(ratio_outlet, (500.0 / 30.0) ** 0.25, rel_tol=0.01), (
+        f"出口 ID 比例: {ratio_outlet:.4f} 期望 (500/30)^(1/4)≈2.021"
     )
 
     # 喷嘴 ID 必须 > 0（不能为负或 0）
@@ -546,7 +546,7 @@ def test_calc_partial_volume_integration_via_formula_ref():
 def test_result_is_frozen_dataclass_with_15_fields():
     """TwoPhaseSeparatorSizingResult 必须是 frozen dataclass。
 
-    14 字段：12 数值 + imperial_conversion + formula_ref。
+    15 字段：13 数值 + imperial_conversion + formula_ref。
     """
     from dataclasses import FrozenInstanceError, fields
 
@@ -555,6 +555,7 @@ def test_result_is_frozen_dataclass_with_15_fields():
         "oil_vol_rate_bbl_d",
         "water_vol_rate_bbl_d",
         "gas_vol_rate_mmscfd",
+        "gas_vol_rate_std_mmscfd",
         "mixed_density_kg_m3",
         "vmax_m_s",
         "csa_min_m2",

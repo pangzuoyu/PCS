@@ -365,3 +365,47 @@ async def test_calculate_vessel_sizing_spec_sg_mismatch_422(
     )
     assert r.status_code == 422, r.text
     assert r.json()["code"] == "TWO_PHASE_SEPARATOR_SIZING_INPUT_ERROR"
+
+# ============================================================================
+# 6) POST /vessel/vertical-two-phase-separator/sizing（WS-CA-PR-008 纯计算）
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_api_vertical_two_phase_separator_ws008(
+    strict_client, sample_designer_token
+):
+    """POST /vessel/vertical-two-phase-separator/sizing：008 SI 工况逐项返回。"""
+    body = {
+        "oil_mass_flow_kg_h": 15001.0,
+        "vapour_standard_flow_m3_h": 198791.0,
+        "water_mass_flow_kg_h": 600.0,
+        "vapour_molecular_weight_kg_kmol": 22.0,
+        "oil_density_kg_m3": 730.0,
+        "vapour_density_kg_m3": 55.0,
+        "water_density_kg_m3": 996.0,
+    }
+    r = await strict_client.post(
+        "/api/v1/vessel/vertical-two-phase-separator/sizing",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 200, r.text
+    result = r.json()["result"]
+    assert result["diameter_used_mm"] == pytest.approx(1070.0)
+    assert result["total_tan_tan_height_mm"] == pytest.approx(4141.0)
+    assert result["l_over_d_ratio"] == pytest.approx(3.9)
+    assert result["slug_volume_pct_control"] == pytest.approx(
+        94.5660483622996, rel=1e-9
+    )
+    assert result["inlet_nozzle_min_id_mm"] == pytest.approx(
+        487.406937253635, rel=1e-9
+    )
+
+    bad = dict(body, unexpected_field=1.0)
+    r_bad = await strict_client.post(
+        "/api/v1/vessel/vertical-two-phase-separator/sizing",
+        json=bad,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r_bad.status_code == 422

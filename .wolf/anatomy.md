@@ -1,22 +1,22 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T05:14:56.789Z
-> Files: 2404 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T10:51:34.027Z
+> Files: 2506 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~19012 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~19447 tok)
 - `CLAUDE.md` — OpenWolf (~3095 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `NOTICE` (~156 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~6308 tok)
+- `README.md` — Project documentation (~7171 tok)
 - `THIRD_PARTY_NOTICES.md` — 第三方依赖声明 (~829 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~52888 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~46215 tok)
 
 ## .claude/rules/
 
@@ -261,6 +261,8 @@
 - `qa-report-pcs-backend-2026-12-20-batch8.md` — QA 报告 —— 「完全清理」批 8（发布与签署矩阵 · 6 条） (~1919 tok)
 - `qa-report-pcs-backend-2026-12-20-batch9.md` — QA 报告 · 后端 · 2026-12-20 · 完全清理批 9（TODO-353 预览计数后端化） (~1799 tok)
 - `qa-report-pcs-backend-2026-12-24-bedd-import.md` — QA 报告 · 后端 · 2026-12-24 · BEDD 多格式导入 + 字段扩展 + 版本审批（按项目流程补跑） (~1725 tok)
+- `qa-report-pcs-backend-2026-12-30-backend-only-calc-batchA.md` — QA 报告 —— 后端-only 计算接 API 批 A（PSV 4 服务 · 2026-12-30） (~644 tok)
+- `qa-report-pcs-backend-2026-12-30-backend-only-calc-batchB.md` — QA 报告 —— 后端-only 计算接 API 批 B（PIPE 6 模块 · 2026-12-30） (~1276 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -763,8 +765,8 @@
 ## docs/manual/
 
 - `admin-guide.md` — PCS 管理员手册 (~2524 tok)
-- `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
-- `user-guide.md` — PCS 用户手册 (~6290 tok)
+- `faq.md` — PCS 常见问题（FAQ） (~2173 tok)
+- `user-guide.md` — PCS 用户手册 (~6700 tok)
 
 ## docs/p6-gate-reports/
 
@@ -775,6 +777,10 @@
 - `gate-05-filtration-media-library-confirmation.md` — G-05 过滤介质物性数据确认（占位；工艺室签字待补） (~877 tok)
 - `gate-06-flare-radiation-limits-confirmation.md` — G-06 火炬地面辐射热通量 BEDD 限值数据确认（占位；工艺室签字待补） (~771 tok)
 - `p6-open-001-decision.md` — P6-OPEN-001 裁决：OPEN_CHANNEL 模块自研兜底（fluids.open_channel API 缺失） (~620 tok)
+
+## docs/reports/
+
+- `worley-standard-calculation-comparison-2026-12-28.md` — Worley 16.3 Standard Calculation 与 PCS 计算逐项对比报告 (~11557 tok)
 
 ## docs/solutions/database-issues/
 
@@ -792,7 +798,9 @@
 ## docs/solutions/domain-data/
 
 - `cas-numbers-must-be-verified-not-recalled.md` — CAS 号不能凭记忆填 —— 用「三关」自证（bug-2197） (~603 tok)
+- `cv-choked-must-not-mask-flashing.md` — 液体阻塞流不能提前返回 `flashing=False` (~459 tok)
 - `dedup-must-happen-before-render-pointer-row-keeps-contract-id.md` — 1. 症状：两个形状，**同一个根因的两半** (~854 tok)
+- `worley-16-3-reconciliation-scope-must-be-explicit.md` — 对账样例的「口径边界」必须固化进服务 docstring + fixture，不能只写在报告里 (~791 tok)
 
 ## docs/solutions/framework-integration-issues/
 
@@ -1620,6 +1628,7 @@
 
 - `.dockerignore` — ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1） (~782 tok)
 - `.tmp_probe_write.txt` (~2 tok)
+- `CHANGELOG.md` — PCS Backend Changelog (~551 tok)
 - `Dockerfile` — Docker container definition (~3042 tok)
 - `Dockerfile.worker` — PCS **worker 镜像**（ARQ worker · 异步报表 + 3 个 cron）—— TODO-221 (~593 tok)
 - `pyproject.toml` — ", "**/migrations/**"] (~1683 tok)
@@ -1704,6 +1713,8 @@
 - `p10_039_bedd_revisions.py` — p10_039: create bedd_revisions table (BEDD import/manual revision approval). (~1648 tok)
 - `p10_041_utility_record_workflow.py` — p10_041: add RecordMixin columns to utility_heat_exchange / utility_energy_summary. (~1569 tok)
 - `p10_042_stream_pending_obsolete.py` — p10_042：streams 增补待审作废字段. (~286 tok)
+- `p10_043_psv_calc_results.py` — p10_043: create PSV calculation result tables (batch A). (~4430 tok)
+- `p10_044_pipe_calc_results.py` — p10_044: create PIPE calculation result tables (batch B). (~7929 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1782,6 +1793,7 @@
 - `mock_auth.py` — Mock 登录：仅 env != production 时挂载。固定 4 个角色账号，无 LDAP 依赖。 (~816 tok)
 - `notifications.py` — 通知读 / 标已读 API（SPEC P9A-NOT-001/005 / ADR-0049 §① + §⑤ 约束 1）。 (~654 tok)
 - `open_channel.py` — P6-3 OPEN_CHANNEL API（SPEC §3.2.6 + Task 32）。 (~5114 tok)
+- `pipe_calc.py` — PIPE 批 B 计算 API：12 入口 × (calculate / results / GET results) = 36 端点。 (~12256 tok)
 - `pipe_classes.py` — 管道等级端点（Task 1.9.2 / P2-STD-001）。 (~5962 tok)
 - `pipe_codes.py` — 管道代码 API（FMT-4 / SUP-002 §11.5/§12）。 (~7325 tok)
 - `pipe_line_list.py` — 管道一览表（**项目作用域**）—— P10-C · T2（TODO-159）。 (~1377 tok)
@@ -1791,15 +1803,15 @@
 - `project_templates.py` — 项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。 (~2664 tok)
 - `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5358 tok)
 - `psv_standard_profiles.py` — P5-3-6 PSV 项目标准配置 API。 (~2584 tok)
-- `psv.py` — P5-3-6 PSV API：POST /calculate 端点契约。 (~4499 tok)
-- `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~8134 tok)
-- `pump.py` — P4-4-4 PUMP 链 API。 (~3257 tok)
+- `psv.py` — P5-3-6 PSV API：POST /calculate 端点契约。 (~12322 tok)
+- `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~9474 tok)
+- `pump.py` — P4-4-4 PUMP 链 API。 (~5522 tok)
 - `record_edits.py` — 记录编辑审计读端点（TODO-066 · P9B-2 · T1）。 (~1053 tok)
-- `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11768 tok)
+- `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11783 tok)
 - `records.py` — Records API（Sprint 2）。 (~3916 tok)
 - `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~7058 tok)
 - `report.py` — `/api/v1/report` 路由。 (~6722 tok)
-- `restriction.py` — P6-1 Task 14 + P6-2 S-01 限制装置计算 API + (~2328 tok)
+- `restriction.py` — P6-1 Task 14 + P6-2 S-01 限制装置计算 API + (~2402 tok)
 - `sep_equip.py` — P5-2-4 SEP_EQUIP API：POST /calculate 端点契约。 (~1768 tok)
 - `signature_matrices.py` — 签署矩阵管理端点（TODO-070 · P9A-DLV-011 T3）。 (~4527 tok)
 - `sim_imports_query.py` — P3.x SIM-27：sim_imports 9 类查询端点（spec §5.5）。 (~4812 tok)
@@ -1811,7 +1823,7 @@
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
 - `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1358 tok)
 - `util.py` — S1-5b UTIL API endpoints。 (~11049 tok)
-- `vessel.py` — P5-1-4 VESSEL API：POST /calculate 端点契约。 (~3553 tok)
+- `vessel.py` — P5-1-4 VESSEL API：POST /calculate 端点契约。 (~5082 tok)
 - `workspaces.py` — Workspace API（Sprint 1）。 (~2234 tok)
 - `ws.py` — WebSocket 实时推送端点（ADR-0049 §⑤ / P9-OPEN-006 关键路径）。 (~2689 tok)
 
@@ -1873,9 +1885,11 @@
 ## pcs-backend/app/schemas/
 
 - `ai.py` — AI 预留接口的请求/响应 schema（P10-A · Task T9）。 (~928 tok)
+- `as1210_as1797.py` — AS 1210 / AS 1797（WS-CA-PR-025）请求/响应模型。 (~2904 tok)
 - `audit.py` — Audit Query Pydantic schemas (F-P2-009 Sprint 3 / Issue 5). (~782 tok)
 - `bedd.py` — BEDD 文档结构（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~3544 tok)
 - `calc_results.py` — A6 计算链结果载荷 schema（`TODO-039` / `TODO-355`）。 (~2788 tok)
+- `common.py` — COMMON API schemas（Pydantic v2；P3.3 / spec §3.2.3）。 (~2853 tok)
 - `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1194 tok)
 - `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~4669 tok)
 - `cost_est.py` — COST_EST Pydantic 请求/响应模型（SPEC §3.2.8 P6-3 Task 36）。 (~3384 tok)
@@ -1895,6 +1909,7 @@
 - `notification.py` — 通知读 / 标已读 API 的响应 schema（SPEC P9A-NOT-001/005）。 (~1072 tok)
 - `open_channel.py` — OPEN_CHANNEL Pydantic 请求/响应模型（SPEC §3.2.6 P6-3 Task 32）。 (~3706 tok)
 - `payload_base.py` — 载荷 schema 的公共基座（批 4a · `TODO-039`）。 (~324 tok)
+- `pipe_calc.py` — PIPE 批 B 计算结果 Pydantic 请求/响应模型（12 入口）。 (~10737 tok)
 - `pipe_class.py` — PipeClass API schemas（Pydantic v2；Task 1.9.1 / P2-STD-001）。 (~1561 tok)
 - `pipe_import.py` — 管道编号规格与介质代码导入的响应模型。 (~177 tok)
 - `pipe_line_list.py` — 管道一览表响应 schema（P10-C · T2 · TODO-159）。 (~1068 tok)
@@ -1902,12 +1917,14 @@
 - `project_template.py` — Pydantic: ApprovalStep (~2934 tok)
 - `project.py` — 项目 schema —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~1513 tok)
 - `property.py` — 物性相关的**具名**契约（P10-H · TODO-199）。 (~1124 tok)
-- `psychro.py` — PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。 (~9270 tok)
+- `psv_calc.py` — PSV 批 A 计算结果 Pydantic 请求/响应模型。 (~6850 tok)
+- `psychro.py` — PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。 (~10672 tok)
 - `record_edits.py` — 编辑审计读端点的响应（TODO-066 · P9B-2 · T1）。 (~336 tok)
 - `records_actions.py` — records 写端点的请求/响应 schema（P9A B4）。 (~2161 tok)
 - `report_builder.py` — `/api/v1/report-builder` 的请求/响应模型（Phase 2）。 (~2072 tok)
 - `report_style.py` — 报表**样式模型**（ADR-P8-001：样式驱动生成，替代 .dotx/.xltx 模板）。 (~1098 tok)
 - `report.py` — `/api/v1/report` 的请求/响应模型。 (~1867 tok)
+- `restriction.py` — 限制装置计算 Pydantic schema（P6-1 Task 14 / SPEC §3.2.2 + P6-2 S-01 闪蒸联动 + (~3151 tok)
 - `signature_matrix.py` — 签署矩阵管理面的 schema（TODO-070 · P9A-DLV-011 T3）。 (~1556 tok)
 - `stream_batch.py` — 批量「提交校对」的请求/响应契约（P9B-3b · D1~D6）。 (~814 tok)
 - `stream_review_log.py` — 物流「校核记录」的响应契约（TODO-112 · P9B-4 紧急批次 T6）。 (~194 tok)
@@ -1932,6 +1949,7 @@
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12830 tok)
 - `chedl_wrapper.py` — ChEDL 包装层（F-13-2 落地 + V1.9 GSTACK P0 修正）。 (~14227 tok)
 - `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~11216 tok)
+- `common_service.py` — CommonService — 物性查询 + 许用应力插值 + 介质安全数据 + 气体热值（P3.3 + P6-4 / spec §3.2.3）。 (~11385 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1393 tok)
 - `component_name_resolver.py` — 组分名 → 规范名 + CAS（Excel / .out 导入共用）。 (~620 tok)
 - `config_contract.py` — 配置 / 模板治理面 —— **跨语言契约快照**（裁决实施批 G · `TODO-326`）。 (~1390 tok)
@@ -2061,17 +2079,37 @@
 
 ## pcs-backend/app/services/pipe/
 
+- `__init__.py` — Pipe 计算服务包（P4-2+）。 (~772 tok)
+- `eaton_cunliffe_service.py` — WS-CA-PR-016 湿气管线持液率与 slug catcher sizing（Eaton 1967 + Cunliffe 1978）。 (~3327 tok)
+- `pipe_calc_persist.py` — PIPE 批 B 计算结果落库 service（12 张表）。 (~7282 tok)
 - `pipe_chain_persist.py` — P4-2-5：链式管道压降落库 helper + 出口物流（piping_results + outlet_stream）。 (~3050 tok)
 - `pipe_chain_service.py` — P4-2-5：链式管道压降服务（串/并联管段汇总 + 高程修正 + 单/两相路由）。 (~4545 tok)
-- `pressure_drop_service.py` — P4-2-3：单相压降服务（Darcy-Weisbach + Colebrook + fittings K 值表 + 路由）。 (~6227 tok)
+- `pressure_drop_service.py` — P4-2-3：单相压降服务（Darcy-Weisbach + Colebrook + fittings K 值表 + 路由）。 (~6371 tok)
 - `two_phase_persist.py` — P4-2-4：两相压降落库 helper（two_phase_results 表）。 (~800 tok)
+
+## pcs-backend/app/services/pipe/_line_sizing/
+
+- `__init__.py` — WS-CA-PR-001 单相管线水力计算子包（001 口径扩展）。 (~288 tok)
+- `line_sizing.py` — Worley WS-CA-PR-001 单相管线水力计算（SI 口径）。 (~5529 tok)
+- `tables.py` — Worley WS-CA-PR-001 单相管线参考表查表（管表 / 当量长度 / 粗糙度）。 (~2526 tok)
+
+## pcs-backend/app/services/pipe_net/
+
+- `__init__.py` — P4-3+ 管网计算服务包。 (~492 tok)
+- `surge_pressure.py` — PIPE_NET 浪涌压力计算（SPEC §3.2.3 V1.8）。 (~2796 tok)
 
 ## pcs-backend/app/services/psv/
 
-- `__init__.py` — P5-3 PSV 安全阀模块。 (~1302 tok)
+- `__init__.py` — P5-3 PSV 安全阀模块。 (~1989 tok)
+- `api2000_emergency_service.py` — API 2000 7th Ed 储罐通风（emergency/fire/vacuum）工况（SPEC §3.5.1 V1.4）。 (~2635 tok)
+- `api2000_normal_venting_service.py` — API 2000 储罐正常呼吸 / 热呼吸 + 润湿面积（Worley WS-CA-PR-024 对账补齐）。 (~4665 tok)
+- `as1210_as1797_service.py` — WS-CA-PR-025 AS 1210 / AS 1797 主路径计算。 (~8327 tok)
+- `as1210_overpressure_service.py` — AS 1210/1797 + 管破裂 + 控制阀失效工况（SPEC §3.7.2 V1.4）。 (~5970 tok)
+- `breathing_valve_service.py` — P5-3-5 PSV 呼吸阀（API 2000 Venting Atmospheric and Low-Pressure Storage Tanks）。 (~1980 tok)
 - `fire_case_service.py` — PSV 外部火灾工况泄放量计算。 (~3380 tok)
 - `hg20570_cases_service.py` — HG/T 20570.2-95 §7 事故工况泄放量计算（除外部火灾外）。 (~6397 tok)
 - `other_cases_service.py` — PSV 其他有标准闭式解的泄放工况。 (~1428 tok)
+- `psv_calc_persist.py` — PSV 批 A 计算结果落库 service（5 张表）。 (~6134 tok)
 - `psv_persist.py` — P5-3-6 PSV 计算落库 + outlet 流（service 层）。 (~9105 tok)
 - `relief_aggregator_service.py` — P5-3-3 PSV 多工况叠加聚合。 (~1240 tok)
 - `relief_area_service.py` — P5-3-4 PSV 泄放面积（API 520 + GB/T 12241 双路径 + ω 法两相流）。 (~6322 tok)
@@ -2081,11 +2119,21 @@
 
 ## pcs-backend/app/services/psychro/
 
+- `__init__.py` — PSYCHRO 湿空气计算 service（§3.2.5 P6-PSY-001）。 (~1237 tok)
+- `glycol_dehydration_service.py` — TEG/DEG 甘醇脱水 service 主入口（P6-5 C-16 / P6-6A-6 / SPEC §3.9.1 V1.1）。 (~10543 tok)
+- `hydrate_inhibition_service.py` — 水合物抑制（SPEC §3.9.4 V1.8）。 (~6013 tok)
+- `natural_gas_water_content_service.py` — 天然气饱和水含量 service（对齐 WS-CA-PR-019）。 (~2226 tok)
 - `psychro_persist_service.py` — PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。 (~3458 tok)
+
+## pcs-backend/app/services/psychro/_glycol_dehydration/
+
+- `reboilers.py` — 再沸器负荷 + 汽提气率 + 贫甘醇浓度子模块（P6-8 T1 / T4）。 (~4133 tok)
 
 ## pcs-backend/app/services/pump/
 
+- `__init__.py` — P4-4-1 泵选型服务包 + P4-4-2 NPSHa 计算 + P4-4-3 泵曲线插值 + P4-4-4 PUMP 链。 (~353 tok)
 - `pump_chain_service.py` — P4-4-4：PUMP 链核心算法（select_pump + calc_npsha + interpolate_curve 串联）。 (~2677 tok)
+- `pump_sizing_service.py` — WS-CA-PR-015 泵选型汇总（设计流量 → 吸/排压力与压头 → NPSH → 功率 → 选型）。 (~3505 tok)
 - `pump_system_service.py` — 泵排出口系统计算：管径选型、压降汇总、调节阀压降与净扬程。 (~2570 tok)
 
 ## pcs-backend/app/services/report/
@@ -2108,6 +2156,10 @@
 - `style.py` — 报表样式的**行为**部分 —— ADR-P8-001：样式驱动生成，替代 .dotx/.xltx 模板。 (~1130 tok)
 - `watermark.py` — 导出水印与格式分发（P8b b8）。 (~1326 tok)
 
+## pcs-backend/app/services/restriction/
+
+- `drain_orifice_service.py` — 排污孔板（drain orifice）计算（SPEC §3.6.2 + §3.7.2 V1.1）。 (~6219 tok)
+
 ## pcs-backend/app/services/sep_equip/
 
 - `sep_equip_persist.py` — P5-2-4 sep_equip 计算落库 + outlet 流（service 层）。 (~1838 tok)
@@ -2124,7 +2176,9 @@
 
 ## pcs-backend/app/services/vessel/
 
-- `vessel_persist.py` — P5-1-4 vessel 计算落库 + outlet 流（service 层）。 (~2670 tok)
+- `vertical_two_phase_separator_service.py` — WS-CA-PR-008 立式两相分离器 sizing（纯计算）。 (~4899 tok)
+- `vessel_persist.py` — P5-1-4 vessel 计算落库 + outlet 流（service 层）。 (~2810 tok)
+- `vessel_service.py` — P5-1 vessel_service（Souders-Brown + 流体力学）。 (~14096 tok)
 
 ## pcs-backend/app/workers/
 
@@ -2136,6 +2190,11 @@
 - `report_builder_tasks.py` — ARQ：自定义报表定义执行任务（b7）。 (~2890 tok)
 - `report_tasks.py` — ARQ 报表异步生成任务。 (~4341 tok)
 - `worker.py` — ARQ WorkerSettings（Sprint 1 + Sprint 3）。 (~3112 tok)
+
+## pcs-backend/data/
+
+- `deg_constants_provenance.json` (~987 tok)
+- `surge_reference_tables.json` (~673 tok)
 
 ## pcs-backend/docs/audit/
 
@@ -2171,15 +2230,15 @@
 - `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
-- `default_lane_skip_baseline.txt` (~1011 tok)
+- `default_lane_skip_baseline.txt` (~1822 tok)
 - `docker_apt_security_upgrade.sh` — 把 **Debian 的安全更新**吸收进镜像层（TODO-221）。 (~572 tok)
 - `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
 - `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1971 tok)
-- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~5281 tok)
+- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~5611 tok)
 - `lane_db.py` — 真库车道的**库管理**（建库 · 删库 · 跑 alembic）—— 一处真相源。 (~827 tok)
-- `lane_lock_holder.sh` — 打印**持锁者**（PID + 命令行）⇒ 锁冲突时**一眼看出是谁占着**（TODO-237）。 (~829 tok)
+- `lane_lock_holder.sh` — 打印**持锁者**（PID + 命令行）⇒ 锁冲突时**一眼看出是谁占着**（TODO-237）。 (~863 tok)
 - `migrate_legacy_user_ids.py` — 迁移「遗留账号」（`user_id` ≠ 派生值）⇒ ⇒ 授权与审计都转到派生 id。 (~4854 tok)
 - `p6_6_extract_reference.py` — P6-6A Task 0：Reference 24 XLS（OLE2 .xls）全量提取 → JSON dump。 (~1729 tok)
 - `p7_open_009_t0_seed_energy_conversion_factors.py` — t**) GB 30251-2024 附录A 序号4 — " (~3764 tok)
@@ -2187,7 +2246,7 @@
 - `p7_open_016_config_conformance_audit.py` — PCS 折标系数 vs GB 30251-2024 附录A 表A.1 一致性审计. (~3146 tok)
 - `p7_s3_003_backfill_config_audit.py` — F-P0-001 R1 audit backfill (P7 Sprint 3 / Issue 6). (~1249 tok)
 - `pytest_default.sh` — **默认车道**的唯一入口（TODO-319 · 裁决实施批 F · Task 5）。 (~1331 tok)
-- `pytest_e2e.sh` — E2E 车道（隔离 schema · 真 PG）的唯一入口 —— P10-B。 (~246 tok)
+- `pytest_e2e.sh` — E2E 车道（隔离 schema · 真 PG）的唯一入口 —— P10-B。 (~422 tok)
 - `pytest_pcs_test.sh` — 真库专属车道（库名 `pcs_test`）的唯一入口。 (~327 tok)
 - `pytest_pg.sh` — 唯一的 PG 车道入口（TODO-099 · 委员会 2026-11-02 裁决 4）。 (~1574 tok)
 - `report_config_asset_garbage.py` — 配置资产**疑似垃圾**判定报告（`TODO-316` · 裁决实施批 I · T8 · 口径修于批 J）。 (~2541 tok)
@@ -2272,7 +2331,7 @@
 - `test_p9_002_workflow_progress.py` — P9A 迁移基座的 schema 断言 —— workflow_progress（SPEC P9A-OBS-001 + ADR-0047）。 (~1500 tok)
 - `test_p9_005_notifications.py` — P9A C0 迁移基座的 schema 断言 —— notifications（ADR-0049 §①/§③）。 (~2183 tok)
 - `test_p9_006_backfill_schema_drift.py` — p9_006 的回填必须在「ORM 比迁移先加了列」的 schema 上也能跑。 (~1530 tok)
-- `test_p9_006_cost_est_record_hash.py` — P9A-4 D0 迁移基座的 schema 断言 —— cost_est_results.record_hash（ADR-0048 §⑥）。 (~1608 tok)
+- `test_p9_006_cost_est_record_hash.py` — P9A-4 D0 迁移基座的 schema 断言 —— cost_est_results.record_hash（ADR-0048 §⑥）。 (~1700 tok)
 - `test_p9_007_cost_est_project_id.py` — `p9_007`（cost_est_results 补 project_id）的迁移形状断言 —— P9A-5 Task B。 (~981 tok)
 - `test_p9_008_project_matrix_binding_unique.py` — P9A-DLV-011 T2 迁移基座的 schema 断言 —— (project_id, module) 唯一约束。 (~1072 tok)
 - `test_p9_013_bind_default_record_matrix.py` — `p9_013`（存量项目回填默认 RECORD 矩阵）的迁移形状断言 —— P9B-2 · Batch F。 (~3809 tok)
@@ -2339,7 +2398,7 @@
 - `test_guard_code_unification.py` — **守卫码统一**（TODO-192 #9）+ **守卫参数形状修复**（D12-C） (~1812 tok)
 - `test_guard_gaps_s2h.py` — 批 S2h —— TODO-129 后半：**4 条真缺口**的手写守卫断言（`strict_client`）。 (~3994 tok)
 - `test_guard_matrix_s2.py` — 批 S2 —— **记录级**（record-scoped）守卫矩阵。 (~4589 tok)
-- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~11485 tok)
+- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~11991 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
 - `test_heat_import_excel.py` — `POST /heat/import-htri` 接受 HTRI 的 **Excel 版**报表。 (~1281 tok)
 - `test_imports_api.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API 测试。 (~6248 tok)
@@ -2358,6 +2417,7 @@
 - `test_openapi_error_envelope.py` — **全端点**的 422 契约形状必须与**运行时**一致（TODO-229 · 全局守卫）。 (~1963 tok)
 - `test_p9a_dlv_011_authorization.py` — P9A-DLV-011 新端点的**项目授权**测试（评审 I-6）。 (~2299 tok)
 - `test_payload_schema_clusters.py` — 载荷结构契约 · A2/A3/A4/A5/A7 簇（批 4a）与 A6 簇（批 4 收口 · `TODO-039`）。 (~2899 tok)
+- `test_pipe_calc_api.py` — PIPE 批 B：12 个入口 × calculate / results / GET results 端点契约测试。 (~3973 tok)
 - `test_pipe_import_api.py` — 介质代码 / 管道编号导入与标准模板下载 API 测试。 (~1732 tok)
 - `test_pipe_line_list.py` — **管道一览表端点**（`GET /projects/{project_id}/pipe-line-list`）—— P10-C · T2。 (~1977 tok)
 - `test_pms_bedd_api.py` — PMS / BEDD 端点（P10-H · T2 · TODO-195）。 (~3304 tok)
@@ -2371,9 +2431,13 @@
 - `test_project_template_governance_api.py` — 模板**治理面**端点测试（裁决实施批 E · TODO-206 · E2/E3）。 (~3011 tok)
 - `test_project_wizard_api.py` — 项目向导的后端面（P10-K · W-2b/W-2d/W-3/W-3d/W-8）。 (~4096 tok)
 - `test_psv_api.py` — P5-3-6 PSV API + 落库 + outlet_stream + 标准 profile 集成测试。 (~10206 tok)
+- `test_psv_as1210_as1797_api.py` — WS-CA-PR-025 AS 1210 / AS 1797 API 端点测试。 (~920 tok)
+- `test_psv_calc_api.py` — PSV 批 A：5 个入口 × calculate / results / GET results 端点契约测试。 (~3676 tok)
 - `test_psychro_api.py` — P6-2 Task 26 PSYCHRO API 端点契约测试。 (~6873 tok)
+- `test_psychro_hydrate_inhibition_inverse_api.py` — WS-CA-PR-020 水合物抑制剂反算 API 端点测试。 (~471 tok)
+- `test_psychro_natural_gas_water_content_api.py` — WS-CA-PR-019 天然气饱和水含量 API 端点测试。 (~464 tok)
 - `test_psychro_saturation_project_basis.py` — POST /psychro/saturation-water-content/calculate 的**基准大气压**（批 O · TODO-268）。 (~2318 tok)
-- `test_pump.py` — P4-4-4 PUMP 链 API 测试（in-memory SQLite + httpx async client）。 (~2944 tok)
+- `test_pump.py` — P4-4-4 PUMP 链 API 测试（in-memory SQLite + httpx async client）。 (~4319 tok)
 - `test_record_approval_chain.py` — 记录级送审批准链**从项目矩阵推导**（TODO-054 · P9B-2 · T2 · R-17）。 (~9033 tok)
 - `test_record_edits_endpoint.py` — 记录编辑审计读端点（`GET /records/{module}/{record_id}/edits`）—— P9B-2 · T1。 (~3528 tok)
 - `test_record_edits_responses.py` — `GET /records/{module}/{record_id}/edits` 的**契约声明**与**读角色**（TODO-291 #6/#13）。 (~716 tok)
@@ -2393,6 +2457,7 @@
 - `test_report_styles_project_filter.py` — `GET /report/styles` 的 `project_id` **不再是死参数**（TODO-184）。 (~948 tok)
 - `test_report_styles_write.py` — c6：样式写入端点契约。 (~2536 tok)
 - `test_report.py` — `/api/v1/report` 路由契约。 (~7412 tok)
+- `test_restriction_api.py` — P6-1 Task 14 + P6-2 S-01: restriction_api POST /api/v1/restriction/calculate 端点契约测试。 (~5832 tok)
 - `test_reviewer_visibility.py` — 校对/审核视角可见性测试。 (~2646 tok)
 - `test_sep_equip.py` — P5-2-4 SEP_EQUIP API 集成测试。 (~2901 tok)
 - `test_signature_matrix_api.py` — 签署矩阵管理面端点测试（TODO-070 · P9A-DLV-011 T3）。 (~2526 tok)
@@ -2494,9 +2559,9 @@
 ## pcs-backend/tests/e2e_flows/
 
 - `conftest.py` — E2E 车道（隔离 schema · 真 PG）的 fixture —— P10-B · T1。 (~4904 tok)
-- `helpers.py` — E2E 场景共用的调用 helper —— P10-B（T3）。 (~5417 tok)
+- `helpers.py` — E2E 场景共用的调用 helper —— P10-B（T3）。 (~5411 tok)
 - `test_e2e_ai_audit.py` — E2E-017：AI 端点 501 + 审计行落库（P10-B · T6）。 (~961 tok)
-- `test_e2e_arq_worker.py` — TODO-155：**真 Redis + 真 ARQ worker** 的端到端覆盖（AI 审计 + 报表生成）。 (~2683 tok)
+- `test_e2e_arq_worker.py` — TODO-155：**真 Redis + 真 ARQ worker** 的端到端覆盖（AI 审计 + 报表生成）。 (~2703 tok)
 - `test_e2e_calc_chains.py` — E2E-003~006：计算链（管道 / 泵 / 安全阀 / 容器）—— P10-B · T3。 (~1115 tok)
 - `test_e2e_change_impact.py` — WF-PATH-01C + E2E-013：上游变更 ⇒ 下游 STALE ⇒ 确认重算（P10-B · T5 补做）。 (~1901 tok)
 - `test_e2e_deliverable_rev.py` — WF-PATH-02/03 + E2E-011/012：交付物 Rev 与代录客户批准（P10-B · T5）。 (~1850 tok)
@@ -2550,7 +2615,7 @@
 
 - `lane_script_body.py` — 脚本「可执行部分」的**一处真相源**（P10-F · 评审 #27）。 (~419 tok)
 - `test_audit_equip_list_publish_readiness.py` — **发布就绪度盘点脚本**的四个盘点口径（批 2 · Task 1）。 (~2035 tok)
-- `test_audit_guard_candidates.py` — TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸的**棘轮测试**。 (~1853 tok)
+- `test_audit_guard_candidates.py` — TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸的**棘轮测试**。 (~2132 tok)
 - `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~9797 tok)
 - `test_backfill_data_sheet_json_record_hash.py` — 批 4b 回填脚本（`TODO-026`）· 加列后把过期的哈希 / 血缘基线刷回来。 (~3388 tok)
 - `test_backfill_report_file_sha256.py` — `scripts/backfill_report_file_sha256.py` 的单测（`TODO-297` · 裁决实施批 I · T8）。 (~1285 tok)
@@ -2617,7 +2682,7 @@
 - `test_bedd_import.py` — BEDD/BOD 多格式导入解析测试（xlsx / docx / pdf 文本层 / OCR 回退）。 (~2828 tok)
 - `test_bedd_version_service.py` — BEDD 版本服务测试：展平 / 差异 / 导入合并 / 创建送审 / 批准发布。 (~4098 tok)
 - `test_broadcaster.py` — P9A C2：Redis pub/sub 推送（ADR-0049 §⑤ 的四条约束）。 (~2647 tok)
-- `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~2738 tok)
+- `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~3057 tok)
 - `test_calc_results_atmosphere_pa.py` — 批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。 (~3186 tok)
 - `test_calc_results_atmosphere_source.py` — 批 S2j —— TODO-271：`atmosphere_source` 的**回填口径**（幂等 + 哈希兜底）。 (~1528 tok)
 - `test_change_notice_cancel_status_codes.py` — 作废变更单的**报错口径**（批 F · 用户裁决「统一成 409」）。 (~1774 tok)
@@ -2707,6 +2772,10 @@
 - `test_ai_audit_task_pg.py` — AI 审计写库的**真 PG** 幂等（PG 车道 · P10-A · T10 的补充）。 (~2295 tok)
 - `test_ai_audit_task.py` — AI 审计的**入队**与**幂等写库**（P10-A · Task T10 · Review Focus #3）。 (~2154 tok)
 
+## pcs-backend/tests/services/common/
+
+- `test_reference_c06.py` — 批 4：C-06 气体热值 vs Worley 16.3 WS-CA-PR-006 全 64 化合物对账测试。 (~2845 tok)
+
 ## pcs-backend/tests/services/cool_tower/
 
 - `test_cool_tower_persist_service.py` — P6-2 Task 25 COOL_TOWER cool_tower_persist_service 测试 (~4921 tok)
@@ -2743,7 +2812,7 @@
 ## pcs-backend/tests/services/flare/
 
 - `test_auto_fill.py` — 火炬输入自动取值服务测试（BEDD / 物流 / 热值 / 安全数据）。 (~1834 tok)
-- `test_exact_calculations.py` — WS-CA-PR-002 / 004 / 012 / 026 / 033 样表精确计算回归测试。 (~2414 tok)
+- `test_exact_calculations.py` — WS-CA-PR-002 / 004 / 012 / 026 / 033 样表精确计算回归测试。 (~2922 tok)
 - `test_flare_persist_service.py` — P6-2 Task 23 FLARE_SYS flare_persist_service 测试（SPEC §3.2.3 P6-FLR-004）。 (~4885 tok)
 
 ## pcs-backend/tests/services/heat/
@@ -2758,24 +2827,65 @@
 ## pcs-backend/tests/services/pipe/
 
 - `test_pipe_chain.py` — P4-2-5 PipeChainService 单元测试 + 落库 + API 集成。 (~11430 tok)
+- `test_reference_c01.py` — WS-CA-PR-001 单相管线（SI 口径）参考对账测试。 (~3635 tok)
+- `test_reference_c15.py` — P6-6A Task 7：C-15 PIPE 持液率 vs Reference 真实算例 REF-CA-PR-016 对账测试。 (~3401 tok)
+
+## pcs-backend/tests/services/pipe/fixtures/
+
+- `reference_c01_line_sizing.json` (~5410 tok)
+- `reference_c15_eaton_cunliffe.json` (~1343 tok)
+- `reference_c15_holdup.json` (~4147 tok)
+
+## pcs-backend/tests/services/pipe_net/
+
+- `test_reference_c13.py` — P6-6A Task 6 + P6-6B T3：C-13 PIPE_NET 浪涌压力 vs Reference 真实算例 REF-CA-PR-014 对账测试。 (~3976 tok)
+- `test_surge_pressure.py` — P6-5+C-13 PIPE_NET 浪涌压力（水锤 + 段塞）单元测试。 (~4511 tok)
+
+## pcs-backend/tests/services/pipe_net/fixtures/
+
+- `reference_c13_surge_pressure.json` (~4240 tok)
 
 ## pcs-backend/tests/services/psv/
 
+- `test_api2000_emergency_with_area.py` — 批 A 服务层：024 润湿面积 → API 2000 紧急泄放组合入口。 (~688 tok)
+- `test_as1210_overpressure_composite.py` — 批 A 服务层：AS 1210 超压聚合（sizing / fire_case / max 三选一）。 (~763 tok)
+- `test_breathing_valve_selection.py` — 批 A 服务层：024 normal/thermal 通风量 → 呼吸阀选型组合入口。 (~1117 tok)
 - `test_fire_case.py` — PSV 外部火灾工况测试（API 521 / GB/T 150.1 / HG/T 20570.2）。 (~3098 tok)
 - `test_hg20570_cases.py` — HG/T 20570.2-95 §7 事故工况泄放量公式单元测试。 (~3242 tok)
 - `test_other_cases.py` — PSV 其他工况测试：仅保留有标准闭式解的液体热膨胀工况。 (~1008 tok)
 - `test_psv_persist.py` — P5-3-6 PSV 落库 service dispatcher + helpers 单元测试。 (~3305 tok)
+- `test_reference_c20.py` — P6-6A Task 12 + 2026-12-28 Worley 024 修订: C-20 PSV API 2000 7th 储罐通风 vs REF-CA-PR-024 对账。 (~4808 tok)
 - `test_relief_aggregator.py` — PSV 多工况叠加聚合测试（仅支持有标准公式的工况）。 (~1167 tok)
 - `test_relief_area.py` — PSV 泄放面积测试（API 520 / HG/T 20570.2-95 / 两相流）。 (~3813 tok)
 - `test_valve_selection_rules.py` — HG/T 20570.2 资料 3.1–3.8 选型规则建议 / 校验测试。 (~1996 tok)
+- `test_ws_ca_pr_025.py` — WS-CA-PR-025 AS 1210 / AS 1797 主路径逐格对账测试。 (~1626 tok)
+
+## pcs-backend/tests/services/psv/fixtures/
+
+- `reference_c20_api2000.json` — Declares areas (~9917 tok)
+- `reference_c21_ws_ca_pr_025.json` (~1740 tok)
 
 ## pcs-backend/tests/services/psychro/
 
+- `test_glycol_dehydration_api.py` — P6-6A-6 (Ruling 5 closure, v4) FULL 甘醇脱水系统 API 集成测试。 (~3691 tok)
+- `test_glycol_dehydration.py` — P6-5 Task C1 (C-16 PSYCHRO 甘醇脱水) glycol_dehydration_service 单元测试。 (~9916 tok)
 - `test_psychro_persist_service.py` — P6-2 Task 26 PSYCHRO psychro_persist_service + coolprop_version 测试 (~5963 tok)
+- `test_reference_c19_natural_gas_water_content.py` — WS-CA-PR-019 天然气饱和水含量（Behr/Kazim + GPSA 酸气项）逐格对账测试。 (~1561 tok)
+- `test_reference_c20_hydrate_inhibitor_inverse.py` — WS-CA-PR-020 水合物抑制剂反算逐格对账测试。 (~1141 tok)
+
+## pcs-backend/tests/services/psychro/fixtures/
+
+- `reference_c19_natural_gas_water_content.json` (~1924 tok)
+- `reference_c20_hydrate_inhibitor_inverse.json` (~1196 tok)
 
 ## pcs-backend/tests/services/pump/
 
 - `test_pump_system.py` — 泵排出口系统计算单测：DN 选型 / 调节阀压降派生 / 净扬程。 (~851 tok)
+- `test_reference_c14.py` — WS-CA-PR-015 泵选型汇总对账测试（Case 1 / Pump-SI / Pump-English）。 (~1515 tok)
+
+## pcs-backend/tests/services/pump/fixtures/
+
+- `reference_c14_pump_sizing.json` (~3665 tok)
 
 ## pcs-backend/tests/services/report/
 
@@ -2797,6 +2907,10 @@
 - `test_verify_secret_strength.py` — `REPORT_VERIFY_SECRET` 必须有长度下限（评审 #29）。 (~990 tok)
 - `test_zz_debug_scope.py` — test_debug_collect (~386 tok)
 
+## pcs-backend/tests/services/restriction/
+
+- `test_drain_orifice_size.py` — P6-6A-7 SPEC §3.7.2 C-19 排污孔板 sizing inverse problem tests. (~2744 tok)
+
 ## pcs-backend/tests/services/util/
 
 - `test_electricity_value_type_policy.py` — 电折标口径按项目产品类别强制 (用户裁决 2026-10-05「按 project 产品类型强制」). (~2934 tok)
@@ -2804,6 +2918,18 @@
 - `test_gas_media_and_low_temp_heat.py` — 工艺气体 / 低温热子表聚合 (P7-6B 收尾). (~2512 tok)
 - `test_gb30251_config_conformance.py` — GB 30251-2024 附录A 表A.1 折标系数一致性回归 (2026-10-05). (~1427 tok)
 - `test_utility_energy_summary.py` — P7 Sprint 2 T5: utility_energy_summary service 测试. (~9819 tok)
+
+## pcs-backend/tests/services/vessel/
+
+- `test_reference_c08.py` — WS-CA-PR-008 立式两相分离器 sizing 逐格对账测试（2026-12-28 批 7）。 (~1419 tok)
+- `test_reference_c10.py` — WS-CA-PR-010 Rev A 两相分离器 sizing 逐格对账测试（2026-12-28 批 3）。 (~2545 tok)
+- `test_reference_c13.py` — 2026-12-28 Worley 013 逐格对账测试：WS-CA-PR-013 容器部分容积 / 润湿面积。 (~1206 tok)
+- `test_two_phase_separator_sizing.py` — P6-4 T2 C-08 两相分离器 sizing 单元测试（SPEC §3.4.2 V1.2）。 (~6511 tok)
+
+## pcs-backend/tests/services/vessel/fixtures/
+
+- `reference_c10_two_phase_separator.json` (~3012 tok)
+- `reference_c13_vessel_geometry.json` (~1412 tok)
 
 ## pcs-backend/tests/workers/
 
@@ -2814,8 +2940,9 @@
 
 ## pcs-frontend/
 
+- `.pw-qa.config.ts` (~157 tok)
 - `package.json` — Node.js package manifest (~536 tok)
-- `playwright.config.ts` — Playwright E2E 配置 (P7-6B frontend / R1 §7 闭环). (~964 tok)
+- `playwright.config.ts` — Playwright E2E 配置 (P7-6B frontend / R1 §7 闭环). (~994 tok)
 - `tsconfig.json` — TypeScript configuration (~191 tok)
 - `vite.config.ts` — `/api` 代理目标 —— **可用 env 覆盖**（`VITE_API_PROXY_TARGET`）。 (~329 tok)
 - `vitest.config.ts` (~356 tok)
@@ -2830,6 +2957,7 @@
 
 ## pcs-frontend/e2e/
 
+- `approval_flow.spec.ts` — 批 A 审批流转 UI 自动化（mock 通道）。 (~2419 tok)
 - `audit_log.spec.ts` — AuditLogPage e2e (F-P2-009 Sprint 3 / Issue 7). (~864 tok)
 - `channel-config.ts` — 真后端通道的**共享常量** —— P10-B 评审 #23。 (~353 tok)
 - `cooling_water.spec.ts` — P7-6B CoolingWaterPage 端到端测试 (Playwright / R1 §7.2 9 类水). (~966 tok)
@@ -2838,7 +2966,7 @@
 - `fixtures.ts` — Playwright e2e fixtures (F-P2-009 Sprint 3 / Issue 7). (~1031 tok)
 - `global-setup.ts` — Playwright `globalSetup` —— 真后端通道的 **fail-fast**（P10-B 评审 #23）。 (~369 tok)
 - `real_backend_flows.spec.ts` — 真后端通道的 **5 条 UI 流**（P10-B · Task T7）。 (~1733 tok)
-- `real_backend_route_sweep.spec.ts` — 真后端通道的**路由可达性扫描**（P10-B · T8 QA · 可重复跑的 QA 工具）。 (~2526 tok)
+- `real_backend_route_sweep.spec.ts` — 真后端通道的**路由可达性扫描**（P10-B · T8 QA · 可重复跑的 QA 工具）。 (~2783 tok)
 - `real_backend_smoke.spec.ts` — 真后端通道的**冒烟**（P10-A · Task T3 · 评审 #8 改过）。 (~540 tok)
 - `record_actions.spec.ts` — 记录操作栏（Playwright e2e · P9B-2 · T10）。 (~658 tok)
 - `result_edit_conflict.spec.ts` — 编辑冲突 409 分流（Playwright e2e · P9B-1 T7）。 (~518 tok)
@@ -2854,7 +2982,7 @@
 
 ## pcs-frontend/src/
 
-- `App.tsx` — 治理页的**允许角色**（照后端 `require_roles`）。 (~2290 tok)
+- `App.tsx` — 治理页的**允许角色**（照后端 `require_roles`）。 (~2540 tok)
 - `main.tsx` — Dev 环境挂载 MSW worker；prod 构建时本 if 块被 tree-shake 移除 (~280 tok)
 - `vite-env.d.ts` — 是否挂 MSW（评审 #23 · 2026-11-12）。 (~196 tok)
 
@@ -2878,12 +3006,15 @@
 - `locks.ts` — 编辑锁**操作**客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~941 tok)
 - `meta.ts` — Meta API 客户端（状态机 + 权限矩阵）—— P9B-2 · T4 的数据源。 (~590 tok)
 - `notifications.ts` — 通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。 (~662 tok)
+- `pipeCalc.ts` — PIPE 批 B 计算 API 客户端（12 个入口 × 3 端点）。 (~1354 tok)
+- `pipeCalcTypes.ts` — PIPE 批 B 前端类型 —— 全部取自生成的 OpenAPI schema（`src/types/api.d.ts`）。 (~1329 tok)
 - `pms.ts` — PMS / BEDD API 客户端（P10-H · T2 · TODO-195）。 (~644 tok)
 - `projects.ts` — 项目 API 客户端（P9B-2 · 延后的 minor · Batch F）。 (~2349 tok)
 - `projectTemplates.ts` — 项目模板**治理**客户端（裁决实施批 F · TODO-314）。 (~476 tok)
+- `psvCalc.ts` — PSV 批 A 计算 API 客户端（5 个入口 × 3 端点）。 (~1528 tok)
 - `psychro.ts` — PSYCHRO 计算 API 客户端（P6-5 前端补课 / 3 计算页）。 (~334 tok)
 - `recordActions.ts` — 记录级写面客户端（9 态动作 + 批注）—— P9B-2 · SPEC §6.3 / §7.19.1。 (~1178 tok)
-- `records.ts` — 记录域 API 客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~1320 tok)
+- `records.ts` — 记录域 API 客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~1462 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 前端客户端（b10–b12 + c6）。 (~2374 tok)
 - `signatureMatrices.ts` — 签署矩阵管理 API 客户端（TODO-070 · P9A-DLV-011 T3 的前端面）。 (~1648 tok)
 - `status.ts` — 系统状态客户端（P10-C · T1b · SPEC §10.4）。 (~356 tok)
@@ -2940,7 +3071,7 @@
 
 ## pcs-frontend/src/layouts/
 
-- `MainLayout.tsx` — 设计/计算模块的后端 ACL 白名单（各计算 / 配置端点同口径）。 (~4190 tok)
+- `MainLayout.tsx` — 设计/计算模块的后端 ACL 白名单（各计算 / 配置端点同口径）。 (~4536 tok)
 
 ## pcs-frontend/src/lib/
 
@@ -2954,7 +3085,7 @@
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
 - `configAssets.ts` — MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。 (~2903 tok)
 - `fixtures.ts` — MSW mock 的**共享 fixture / helper**（TODO-098 拆分产物）。 (~7661 tok)
-- `handlers.ts` — MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16） (~1346 tok)
+- `handlers.ts` — MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16） (~1514 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1463 tok)
 - `imports.ts` — SIM 导入 MSW handlers（Excel 模板 / 预览 / 提交）· TODO-243。 (~634 tok)
 - `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
@@ -2968,12 +3099,15 @@
 
 ## pcs-frontend/src/mocks/domains/
 
+- `approvalStore.ts` — MSW mock —— 计算类记录的批准链内存态（dev / e2e 用）。 (~1208 tok)
 - `auth.ts` — MSW mock —— **认证**（dev-only）。 (~509 tok)
-- `calc.ts` — MSW mock —— **计算类端点**（dev-only）。 (~2784 tok)
+- `calc.ts` — MSW mock —— **计算类端点**（dev-only）。 (~4561 tok)
 - `calcModules.ts` — MSW mock —— FLARE / FILTRATION / OPEN_CHANNEL / COST_EST 计算端点。 (~7163 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~9034 tok)
 - `flash.ts` — MSW mock —— FLASH 计算/保存端点（P4-1-3 契约 + 只算不落库）。 (~1780 tok)
+- `pipeCalc.ts` — MSW mock —— PIPE 批 B 十二个入口（每入口 calculate / results POST / results GET）。 (~5493 tok)
+- `psvCalc.ts` — MSW mock —— PSV 批 A 五个入口（每入口 calculate / results POST / results GET）。 (~6655 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2808 tok)
 - `streamSymbols.ts` — MSW mock —— **管道编号及物流代码**（项目作用域符号表，dev + 测试共用）。 (~3741 tok)
 
@@ -2997,7 +3131,7 @@
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
 - `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
 - `NotFoundPage.tsx` — 未知路由的 404 页（TODO-352）—— 替换 React Router 的默认开发者错误页。 (~150 tok)
-- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~14320 tok)
+- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~14520 tok)
 
 ## pcs-frontend/src/pages/admin/
 
@@ -3063,7 +3197,10 @@
 
 ## pcs-frontend/src/pages/pipe/
 
-- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~17162 tok)
+- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~17115 tok)
+- `pipeExtraConfig.ts` — PIPE 批 B 扩展计算面板的入口配置（纯数据 + 请求构造，无 JSX）。 (~8777 tok)
+- `PipeExtraEntry.tsx` — PIPE 批 B 通用入口面板：输入 Form + 计算 / 保存 / 提交校审 + 结果 + 历史记录。 (~2799 tok)
+- `PipeExtraPanel.tsx` — PIPE 批 B 扩展计算面板（挂在 PipeComputePage「扩展计算」Tab）。 (~6611 tok)
 - `PipeLineListPage.tsx` — PipeLineListPage — 管道一览表（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2121 tok)
 
 ## pcs-frontend/src/pages/pipe_class/
@@ -3087,6 +3224,13 @@
 
 ## pcs-frontend/src/pages/psv/
 
+- `Api2000EmergencyPage.tsx` — PSV API 2000 紧急泄放页。 (~6169 tok)
+- `Api2000NormalVentingPage.tsx` — PSV API 2000 正常/热呼吸 + 润湿面积页（两个 Tab，各自独立的计算/保存/记录）。 (~7724 tok)
+- `As1210OverpressurePage.tsx` — PSV AS 1210/1797 超压页（sizing + 火灾工况 + 容量口径三选一）。 (~6814 tok)
+- `BreathingValveHubPage.tsx` — PSV 呼吸阀选型（API 2000）合并页 —— 同一页面按工况分 4 个 Tab： (~600 tok)
+- `BreathingValvePage.tsx` — PSV 呼吸阀选型页（024 normal/thermal → API 2000 选型）。 (~4820 tok)
+- `psvCalcShared.tsx` — PSV 批 A 计算页共用组件：记录表格 / 公式溯源标签 / 键值表。 (~677 tok)
+- `psvCalcUtils.ts` — PSV 批 A 计算页共用工具（纯函数 + hook，与组件文件分开以过 react-refresh 规则）。 (~972 tok)
 - `PsvComputePage.tsx` — PsvComputePage — PSV 安全阀计算界面（V1.2 SPEC §7.11.5）。 (~35144 tok)
 
 ## pcs-frontend/src/pages/psychro/
@@ -3099,7 +3243,7 @@
 
 ## pcs-frontend/src/pages/records/
 
-- `PendingApprovalsPage.tsx` — PendingApprovalsPage —— 计算类记录的「待审核」汇总队列。 (~1730 tok)
+- `PendingApprovalsPage.tsx` — PendingApprovalsPage —— 计算类记录的「待审核」汇总队列。 (~1928 tok)
 
 ## pcs-frontend/src/pages/report/
 
@@ -3184,6 +3328,7 @@
 - `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~1168 tok)
 - `pipeClass.ts` — PIPE_CLASS 模块类型（P45-3-2 / Task 29）。 (~444 tok)
 - `psv.ts` — PSV 模块类型（P5-3 frontend / Task 1）。 (~5152 tok)
+- `psvCalc.ts` — PSV 批 A 前端类型 —— 全部取自生成的 OpenAPI schema（`src/types/api.d.ts`）， (~720 tok)
 - `psychro.ts` — PSYCHRO 模块类型（P6-2 frontend / Task 27）。 (~2021 tok)
 - `pump.ts` — PUMP 模块类型（P45-3-7 / Task 34，按详细计算表补充输入项）。 (~1882 tok)
 - `stream.ts` — Stream 类型定义（P45-3-1 / Task 28）。 (~1025 tok)
@@ -3315,7 +3460,7 @@
 ## pcs-frontend/tests/pages/common/
 
 - `AllowableStressPage.test.tsx` — AllowableStressPage 测试（P45-3-3 / Task 30 · **P10-C · T1 改：查询驱动**）。 (~929 tok)
-- `HeatingValuePage.test.tsx` — HeatingValuePage 测试（P6-5 前端补课 / 3 计算页之一）。 (~857 tok)
+- `HeatingValuePage.test.tsx` — HeatingValuePage 测试（P6-5 前端补课 / 3 计算页之一）。 (~945 tok)
 - `PropertySearchPage.test.tsx` — PropertySearchPage 测试（P45-3-3 / Task 30 · **P10-C · T1 改：查询驱动**）。 (~1150 tok)
 - `ToxicityExplosivityPage.test.tsx` — ToxicityExplosivityPage 测试（P45-3-3 / Task 30 · **P10-C · T1 改：查询驱动**）。 (~1085 tok)
 
@@ -3359,6 +3504,7 @@
 
 - `PipeComputePage.backend.test.tsx` — PipeComputePage — 后端计算只算不落库，保存/提交校审链路回归测试。 (~1194 tok)
 - `PipeComputePage.test.tsx` — PipeComputePage 测试（P45-3-5 / Task 32）。 (~4159 tok)
+- `PipeExtraPanel.test.tsx` — PipeExtraPanel（批 B 扩展计算）—— 6 组 Tab 可达 / 计算 / 保存 / 提交校审 / (~2849 tok)
 - `PipeLineListPage.test.tsx` — PipeLineListPage 测试（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2142 tok)
 
 ## pcs-frontend/tests/pages/pipe_class/
@@ -3378,6 +3524,10 @@
 
 ## pcs-frontend/tests/pages/psv/
 
+- `Api2000EmergencyPage.test.tsx` — Api2000EmergencyPage — 手填润湿面积 / 几何块二选一、计算/保存/提交校审。 (~1327 tok)
+- `Api2000NormalVentingPage.test.tsx` — Api2000NormalVentingPage — 两个 Tab：正常/热呼吸 与 润湿面积。 (~1361 tok)
+- `As1210OverpressurePage.test.tsx` — As1210OverpressurePage — 容量口径三选一 + 显示两个原始值与所选值。 (~1095 tok)
+- `BreathingValvePage.test.tsx` — BreathingValvePage — 计算 / 12" 回落能力不足 / 保存 / 提交校审 / 错误。 (~1648 tok)
 - `PsvComputePage.test.tsx` — PsvComputePage 测试（P5-3-6 + 多工况 P5-3-7，对齐 V1.2 SPEC §7.11.5）。 (~9061 tok)
 
 ## pcs-frontend/tests/pages/psychro/
@@ -3479,7 +3629,7 @@
 - `check_route_doc_coverage.py` — 前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。 (~2608 tok)
 - `check_sast.py` — class: key, find_bandit, run_bandit, normalize_path + 4 more (~2616 tok)
 - `check_todo_ledger.py` — ParseProblem: parse_ledger, check (~3035 tok)
-- `check_vocab_consistency.py` — ` 的 `default` / `server_default` **裸串词表**逐条登记 | 新增一个裸串而**没登记** ⇒ 词表静默膨胀 | (~3089 tok)
+- `check_vocab_consistency.py` — ` 的 `default` / `server_default` **裸串词表**逐条登记 | 新增一个裸串而**没登记** ⇒ 词表静默膨胀 | (~3382 tok)
 - `sast_exemptions.json` (~232 tok)
 - `scan_image_vulns.py` — python_packages, debian_packages, debian_release, osv_query (~4255 tok)
 - `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~4601 tok)

@@ -73,12 +73,39 @@ class DrainOrificeSizeRequest(BaseModel):
     imperial_units: bool = Field(
         default=False, description="是否返回英制单位（目前保留字段，service 未输出）"
     )
+    safety_margin_pct: float = Field(
+        default=0.0, ge=0, description="安全裕量（%，设计流量=W×(1+margin/100)）"
+    )
+    target_mass_flow_kg_s: float | None = Field(
+        default=None, gt=0, description="目标容量/目标质量流量（kg/s）；与安全裕量互斥"
+    )
+
+
+class DrainOrificeFamilySolution(BaseModel):
+    """单一 Ftp family 的 sizing 解。"""
+
+    model_config = ConfigDict(protected_namespaces=())
+
+    ftp_family: str = Field(..., description="Ftp 公式族（GBT308 / ISO5167）")
+    orifice_diameter_m: float = Field(..., description="求解得到的孔径 d（m）")
+    orifice_area_m2: float = Field(..., description="孔径截面积 A（m²）")
+    beta_ratio: float = Field(..., description="直径比 β = d/D")
+    ftp_factor: float = Field(..., description="Ftp 修正系数")
+    y_cr_sqrt: float = Field(..., description="Y_cr^0.5")
+    critical_pressure_ratio: float = Field(..., description="临界压力比 r_c")
+    actual_pressure_ratio: float = Field(..., description="实际压力比 P₂/P₁")
+    is_choked: bool = Field(..., description="是否阻塞流")
+    iterations: int = Field(..., description="实际迭代次数")
+    converged: bool = Field(..., description="是否收敛")
+    residual_kg_s: float = Field(..., description="残差 |m_max - W_design|（kg/s）")
+    formula_ref: dict[str, str] = Field(..., description="公式溯源 dict")
 
 
 class DrainOrificeSizeResponse(BaseModel):
     """排污孔板 sizing 响应（POST /api/v1/restriction/drain-orifice/size 200）。
 
     字段对齐 service 层 DrainOrificeSizeResult（frozen dataclass）。
+    顶层字段为 GBT308 兼容结果；``results_by_family`` 同时返回两族解。
     """
 
     model_config = ConfigDict(protected_namespaces=())
@@ -86,7 +113,7 @@ class DrainOrificeSizeResponse(BaseModel):
     orifice_diameter_m: float = Field(..., description="求解得到的孔径 d（m）")
     orifice_area_m2: float = Field(..., description="孔径截面积 A（m²）")
     beta_ratio: float = Field(..., description="直径比 β = d/D")
-    ftp_factor: float = Field(..., description="Ftp 修正系数（GB/T 308 Eq.2.2 经验式）")
+    ftp_factor: float = Field(..., description="Ftp 修正系数（顶层默认 GBT308）")
     y_cr_sqrt: float = Field(..., description="Y_cr^0.5（Ruling 12 一致）")
     critical_pressure_ratio: float = Field(..., description="临界压力比 r_c")
     actual_pressure_ratio: float = Field(..., description="实际压力比 P₂/P₁")
@@ -95,6 +122,11 @@ class DrainOrificeSizeResponse(BaseModel):
     converged: bool = Field(..., description="是否收敛（未收敛 → 422）")
     residual_kg_s: float = Field(..., description="残差 |m_max - W|（kg/s）")
     formula_ref: dict[str, str] = Field(..., description="公式溯源 dict")
+    ftp_family: str = Field(default="GBT308", description="顶层兼容结果所用 Ftp 公式族")
+    results_by_family: dict[str, DrainOrificeFamilySolution] = Field(
+        default_factory=dict,
+        description="同时输出 GBT308 与 ISO5167 两组 sizing 解",
+    )
     imperial_conversion: dict[str, float] | None = Field(
         default=None,
         description="英制换算（imperial_units=True 时填充；当前 sizing 未启用）",

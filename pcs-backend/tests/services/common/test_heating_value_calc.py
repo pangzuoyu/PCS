@@ -68,13 +68,15 @@ def test_unit_01_single_methane_vs_gpsa():
         "stoichiometric_air_sm3_per_sm3",
         "flue_gas_sm3_per_sm3",
         "flue_gas_mw_kg_per_kmol",
+        "combustion_products_sm3_per_sm3",
+        "combustion_products_mw_kg_per_kmol",
     ]
     _approx_dict(result.__dict__, fx["expected"], fields, rel=1e-3)
     # 烟气组成（dict-to-dict 比对）
     for key, val in fx["expected"]["flue_gas_composition"].items():
         assert result.flue_gas_composition[key] == pytest.approx(val, rel=1e-3)
-    # formula_ref 应包含甲烷 GPSA 标记
-    assert result.formula_ref["74-82-8"] == "GPSA_23-2"
+    # formula_ref 应为 WORLEY WS-CA-PR-006 表来源（批 4 起）
+    assert result.formula_ref["74-82-8"] == "WORLEY_WS_CA_PR_006"
 
 
 def test_unit_02_multi_component_weighted_natural_gas():
@@ -94,6 +96,8 @@ def test_unit_02_multi_component_weighted_natural_gas():
         "stoichiometric_air_sm3_per_sm3",
         "flue_gas_sm3_per_sm3",
         "flue_gas_mw_kg_per_kmol",
+        "combustion_products_sm3_per_sm3",
+        "combustion_products_mw_kg_per_kmol",
     ]
     _approx_dict(result.__dict__, fx["expected"], fields, rel=1e-3)
     for key, val in fx["expected"]["flue_gas_composition"].items():
@@ -130,7 +134,9 @@ def test_unit_03_acidic_gas_with_h2s():
     assert total == pytest.approx(1.0, rel=1e-3)
     # formula_ref 三个 CAS 都应出现
     assert set(result.formula_ref.keys()) == {"106-97-8", "74-98-6", "7783-06-4"}
-    assert result.formula_ref["7783-06-4"] == "API_5B6"
+    assert result.formula_ref["7783-06-4"] == "WORLEY_WS_CA_PR_006"
+    # 燃烧产物口径含 SO2（H2S 燃烧）
+    assert result.combustion_products_composition["SO2"] > 0
 
 
 def test_unit_04_inert_n2_flue_gas():
@@ -148,12 +154,12 @@ def test_unit_04_inert_n2_flue_gas():
     )
     # N₂ 不可燃 → HHV 降低
     assert with_n2.hhv_mj_per_sm3 < methane_only.hhv_mj_per_sm3
-    # 进料分子量：0.8×16.043 + 0.2×28.014 = 18.4372；纯甲烷 = 16.043
+    # 进料分子量：0.8×16.043 + 0.2×28.0134 = 18.4371；纯甲烷 = 16.043
     assert with_n2.feed_mw_kg_per_kmol == pytest.approx(18.437, rel=1e-3)
     # 烟气 N₂ 分量增加（N₂ 燃料侧 + 空气侧）
     assert with_n2.flue_gas_composition["N2"] > methane_only.flue_gas_composition["N2"]
-    # formula_ref 应包含 N2（GPSA_23-2 来源）
-    assert with_n2.formula_ref["7727-37-9"] == "GPSA_23-2"
+    # formula_ref 应为 WORLEY WS-CA-PR-006 表来源
+    assert with_n2.formula_ref["7727-37-9"] == "WORLEY_WS_CA_PR_006"
 
 
 def test_unit_05_empty_compositions_422():
@@ -192,9 +198,41 @@ def test_unit_07_mendeleev_fallback_200():
     # 烟气 CO2 / H2O 分量 > 0
     assert result.flue_gas_composition["CO2"] > 0
     assert result.flue_gas_composition["H2O"] > 0
-    # formula_ref 应标记 fallback 来源
-    assert result.formula_ref["98-82-8"] == "MENDELEEV_FALLBACK"
+    # cumene 已在批 4 纳入 WORLEY 表；phenol 仍走 fallback
+    assert result.formula_ref["98-82-8"] == "WORLEY_WS_CA_PR_006"
     assert result.formula_ref["108-95-2"] == "MENDELEEV_FALLBACK"
+
+
+def test_unit_08_inert_passthrough_products():
+    """惰性组分直通燃烧产物口径（批 4 新增 18 化合物中的 Cl2 / He / HCl / Air）。
+
+    - 100% HCl → 产物 HCl = 1.0，热值 0，source = WORLEY；
+    - 100% He → 产物 He = 1.0；
+    - 100% Cl2 → 产物 Cl2 = 1.0；
+    - Air（伪 CAS "AIR"）→ 热值 0，不进入产物（无燃料碳氢硫氮）。
+    """
+    hcl = CommonService.calculate_gas_heating_value(
+        [{"cas": "7647-01-0", "mol_frac": 1.0}],
+    )
+    assert hcl.hhv_mj_per_sm3 == 0.0
+    assert hcl.combustion_products_composition["HCl"] == pytest.approx(1.0)
+    assert hcl.formula_ref["7647-01-0"] == "WORLEY_WS_CA_PR_006"
+
+    he = CommonService.calculate_gas_heating_value(
+        [{"cas": "7440-59-7", "mol_frac": 1.0}],
+    )
+    assert he.combustion_products_composition["He"] == pytest.approx(1.0)
+
+    cl2 = CommonService.calculate_gas_heating_value(
+        [{"cas": "7782-50-5", "mol_frac": 1.0}],
+    )
+    assert cl2.combustion_products_composition["Cl2"] == pytest.approx(1.0)
+
+    air = CommonService.calculate_gas_heating_value(
+        [{"cas": "AIR", "mol_frac": 1.0}],
+    )
+    assert air.hhv_mj_per_sm3 == 0.0
+    assert air.feed_mw_kg_per_kmol == pytest.approx(28.9625, rel=1e-3)
 
 
 # ============================================================================
@@ -366,7 +404,13 @@ async def test_api_designer_smoke_ok(strict_client, sample_user_token):
         "flue_gas_sm3_per_sm3",
         "flue_gas_composition",
         "flue_gas_mw_kg_per_kmol",
+        "combustion_products_sm3_per_sm3",
+        "combustion_products_mw_kg_per_kmol",
+        "combustion_products_composition",
         "formula_ref",
     }
-    # 100% CH4 → HHV ≈ 37.6 MJ/sm3（GPSA FIG. 23-2）
-    assert body["hhv_mj_per_sm3"] == pytest.approx(37.61, rel=1e-3)
+    # 100% CH4 → HHV ≈ 37.64 MJ/sm3（WORLEY WS-CA-PR-006）
+    assert body["hhv_mj_per_sm3"] == pytest.approx(37.64, rel=1e-3)
+    assert set(body["combustion_products_composition"].keys()) == {
+        "CO2", "H2O", "SO2", "N2", "Cl2", "He", "HCl", "Ar",
+    }

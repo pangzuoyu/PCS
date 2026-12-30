@@ -34,6 +34,7 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { api } from '../../api/client';
+import { PipeExtraPanel } from './PipeExtraPanel';
 import { errorText } from '../../api/errors';
 import { recordActionsApi } from '../../api/recordActions';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
@@ -190,7 +191,6 @@ function NumField({
   step,
   min,
   max,
-  addonAfter,
 }: {
   label: string;
   testId?: string;
@@ -199,7 +199,6 @@ function NumField({
   step?: number;
   min?: number;
   max?: number;
-  addonAfter?: string;
 }): JSX.Element {
   return (
     <Form.Item label={label}>
@@ -209,7 +208,6 @@ function NumField({
         step={step ?? 1}
         min={min}
         max={max}
-        addonAfter={addonAfter}
         style={{ width: '100%' }}
         onChange={(v) => onChange(v ?? 0)}
       />
@@ -244,7 +242,7 @@ function FittingRows({
             value={row.quantity}
             data-testid={`pipe-fitting-qty-${idx}`}
             onChange={(v) => update(idx, { quantity: Math.max(1, v ?? 1) })}
-            addonAfter="个"
+            suffix="个"
           />
           <Input
             style={{ width: 110 }}
@@ -1360,6 +1358,16 @@ export function PipeComputePage({
                         />
                       </Form.Item>
                     </Form>
+                  ),
+                },
+                {
+                  key: 'extra',
+                  label: <span data-testid="pipe-input-tab-extra">扩展计算</span>,
+                  children: (
+                    <PipeExtraPanel
+                      projectId={projectId}
+                      workspaceId={workspaceId}
+                    />
                   ),
                 },
               ]}

@@ -1,0 +1,101 @@
+{
+  "_comment": "018 DEG 路径常数来源清单（R5 gate）。逐条记录值/单位/出处/状态；status=missing 的子步在 service 中返回 None + *_unavailable_reason，不猜值。",
+  "_source": "Worley WS-CA-PR-018 对照（docs/reports/worley-standard-calculation-comparison-2026-12-28.md §4）：XLS 仅 TEG 基准，无 DEG 基准。",
+  "_schema": "每条 {value, unit, source, status, step}；status ∈ available | missing。",
+  "entries": {
+    "relative_volatility_deg_h2o": {
+      "value": 2.8,
+      "unit": "dimensionless",
+      "source": "GPSA Engineering Data Book §20.4 typical DEG/H2O relative volatility (existing _DEG_RELATIVE_VOLATILITY_DEFAULT)",
+      "status": "available",
+      "step": "n_tray_minimum / number_of_transfer_units"
+    },
+    "hetp_default": {
+      "value": 4.0,
+      "unit": "ft",
+      "source": "GPSA §20.4 typical structured packing HETP (existing _HETP_DEFAULT_FT; not DEG-specific, caller may override hetp_ft)",
+      "status": "available",
+      "step": "column_height"
+    },
+    "glycol_loss_factor": {
+      "value": null,
+      "unit": "gal/gal-glycol per MMscf",
+      "source": null,
+      "status": "missing",
+      "step": "teg_loss_gpd",
+      "reason": "0.5 gal/MMscf 是 TEG 经验值（GPSA §20.4），仓库内无 DEG 损失系数来源"
+    },
+    "full_column_diameter_k": {
+      "value": null,
+      "unit": "in/sqrt(MMscfd)",
+      "source": null,
+      "status": "missing",
+      "step": "column_diameter_full_in / column_csa_ft2",
+      "reason": "K=7.1187 是 WS-CA-PR-018 TEG 单点标定（ADR-0045 Rev A），DEG 无标定"
+    },
+    "glycol_density": {
+      "value": null,
+      "unit": "lb/gal",
+      "source": null,
+      "status": "missing",
+      "step": "reboiler_duty",
+      "reason": "9.3876 lb/gal 为 TEG 专属（XLS REF-PR-018 E60），仓库内无 DEG 密度引用"
+    },
+    "glycol_specific_heat": {
+      "value": null,
+      "unit": "Btu/(lb·°F)",
+      "source": null,
+      "status": "missing",
+      "step": "reboiler_duty",
+      "reason": "XLS VBA UDF 仅给 TEG 比热，仓库内无 DEG 比热引用"
+    },
+    "glycol_vapor_pressure_antoine": {
+      "value": null,
+      "unit": "psia",
+      "source": null,
+      "status": "missing",
+      "step": "stripping_gas_rate_scf_gal",
+      "reason": "Antoine A=15.30/B=8500 为 TEG 专属，仓库内无 DEG 蒸气压常数"
+    },
+    "glycol_heat_of_vaporization": {
+      "value": null,
+      "unit": "Btu/lb",
+      "source": null,
+      "status": "missing",
+      "step": "reboiler_duty / stripping_gas",
+      "reason": "238 Btu/lb 为 TEG 专属（XLS），仓库内无 DEG 汽化潜热引用"
+    },
+    "reboiler_temperature_range": {
+      "value": null,
+      "unit": "°F",
+      "source": null,
+      "status": "missing",
+      "step": "reboiler_duty / lean_glycol_concentration",
+      "reason": "DEG 热稳定性上限与再沸器温度范围无仓库内可引用来源"
+    },
+    "stripping_gas_k_strip": {
+      "value": null,
+      "unit": "dimensionless",
+      "source": null,
+      "status": "missing",
+      "step": "stripping_gas_rate_scf_gal / stripping_gas_scf_per_gal_teg",
+      "reason": "k_strip=6.5（Antoine 版）与 1.5（占位版）均为 TEG 口径，DEG 无来源"
+    },
+    "lean_glycol_concentration_relation": {
+      "value": null,
+      "unit": "wt% vs reboiler T / stripping gas",
+      "source": null,
+      "status": "missing",
+      "step": "lean_glycol_concentration_wt_pct",
+      "reason": "GPSA Fig 20-4 为 TEG 专属曲线，DEG 需另源"
+    },
+    "water_dewpoint_behr_table": {
+      "value": null,
+      "unit": "lb/MMscf vs T/P",
+      "source": null,
+      "status": "missing",
+      "step": "water_dewpoint_f / adjusted_dewpoint_f",
+      "reason": "Behr 含水量表与酸气修正均为 TEG 口径，无 DEG 基准"
+    }
+  }
+}

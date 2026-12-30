@@ -53,7 +53,13 @@ from scripts.guard_candidate_verdicts import (
 #: `POST /config/assets/{asset_id}/reject`、`GET /config/templates`、
 #: `POST /config/templates/upload` ⇒ ⇒ 全局配置/模板面 ⇒ 判 `NO_GUARD_NEEDED`
 #: ⇒ ⇒ ⇒ 判定表 121 → **125**。
-VERDICT_BASELINE = 125
+#:
+#: ⚠️ **Worley 16.3 补齐批的 +5**：`POST /psv/as1210-as1797/calculate`、
+#: `POST /psychro/natural-gas-water-content/calculate`、
+#: `POST /psychro/hydrate-inhibition/inverse/calculate`、
+#: `POST /pump/sizing-summary`、`POST /vessel/vertical-two-phase-separator/sizing`
+#: ⇒ 纯计算不落库 ⇒ 判成 `NO_GUARD_NEEDED` ⇒ 判定表 125 → **130**。
+VERDICT_BASELINE = 130
 
 #: **真缺口**条数的棘轮上限（**批 S2i 实测 = 0** · 批 S2h 是 3 ⇒ 全是 `locks`
 #: ⇒ ⇒ ⇒ 批 S2i 修完 ⇒ ⇒ ⇒ **归零** ⇒ ⇒ ⇒ 将来涨 1 条就是**新缺口**）。
@@ -87,7 +93,10 @@ REAL_GAP_MAX = 0
 #:
 #: ⚠️ **模板/配置资产批的 +2**：候选 112 → **114**（全局配置资产详情/驳回 +
 #: 全局模板列表/上传 · 均为 `NO_GUARD_NEEDED`，不是守卫被删）。
-CANDIDATE_MAX = 114
+#:
+#: ⚠️ **Worley 16.3 补齐批的 +5**：5 个纯计算新端点（见 VERDICT_BASELINE 注释）
+#: ⇒ 候选 114 → **119**（均为 `NO_GUARD_NEEDED`，不是守卫被删）。
+CANDIDATE_MAX = 119
 
 
 def test_candidates_and_verdicts_are_in_sync() -> None:

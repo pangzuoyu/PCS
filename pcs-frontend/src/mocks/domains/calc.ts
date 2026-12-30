@@ -275,6 +275,18 @@ export const calcHandlers = [
       flue_gas_sm3_per_sm3: 10.6,
       flue_gas_composition: { CO2: 0.087, H2O: 0.173, SO2: 0.0, N2: 0.73, O2: 0.0 },
       flue_gas_mw_kg_per_kmol: 27.6,
+      combustion_products_sm3_per_sm3: 9.1998,
+      combustion_products_mw_kg_per_kmol: 31.111,
+      combustion_products_composition: {
+        CO2: 0.492535539,
+        H2O: 0.4950831366,
+        N2: 0.00388933236,
+        SO2: 0.003396796821,
+        Cl2: 0.00169839841,
+        He: 0.00169839841,
+        HCl: 0.00169839841,
+        Ar: 0,
+      },
       // ⚠️ formula_ref 契约是 {[key: string]: string} —— 原来塞的 mock: true
       // 是 boolean，真后端下同一个键是字符串。
       formula_ref: { "74-82-8": "GPSA_23-2", mock: "true" },

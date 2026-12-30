@@ -445,7 +445,11 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "**创建者作用域**（创建即自动授权创建者 · ADR-0046）",
     ),
-    # ---- psv / psychro / thermosiphon / vessel（11）· 纯计算 -------------
+    # ---- psv / psychro / thermosiphon / vessel（16）· 纯计算 -------------
+    "POST /psv/as1210-as1797/calculate": (
+        NO_GUARD_NEEDED,
+        "纯计算 · **不落库**（WS-CA-PR-025 火灾/管破裂/控制阀失效）",
+    ),
     "POST /psv/calculate": (
         RESOLVED,
         "拆分 calculate/results 时补上源流项目访问守卫"
@@ -479,6 +483,18 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "纯计算 · **不落库**",
     ),
+    "POST /psychro/hydrate-inhibition/inverse/calculate": (
+        NO_GUARD_NEEDED,
+        "纯计算 · **不落库**（WS-CA-PR-020 反算）",
+    ),
+    "POST /psychro/natural-gas-water-content/calculate": (
+        NO_GUARD_NEEDED,
+        "纯计算 · **不落库**（WS-CA-PR-019 Behr/Kazim）",
+    ),
+    "POST /pump/sizing-summary": (
+        NO_GUARD_NEEDED,
+        "纯计算 · **不落库**（WS-CA-PR-015 泵选型汇总）",
+    ),
     "POST /thermosiphon/calculate": (
         NO_GUARD_NEEDED,
         "纯计算 · **不落库**",
@@ -487,6 +503,10 @@ VERDICTS: dict[str, tuple[str, str]] = {
         RESOLVED,
         "拆分 calculate/results 时补上源流项目访问守卫"
         "（原仅角色闸，审计工具判 role_only）",
+    ),
+    "POST /vessel/vertical-two-phase-separator/sizing": (
+        NO_GUARD_NEEDED,
+        "纯计算 · **不落库**（WS-CA-PR-008 立式两相分离器）",
     ),
     # ---- report（6）------------------------------------------------------
     "GET /report/verify/{report_file_id}": (

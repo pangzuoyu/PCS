@@ -69,14 +69,15 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   webServer: [
     {
-      command: `npm run dev -- --port ${MOCK_PORT}`,
+      // ⚠️ vite 8 的 command-lock 会拦住同项目第二个 dev server（5173 + 5174 并存）⇒ 显式放行
+      command: `npm run dev -- --port ${MOCK_PORT} --bypass-lock`,
       url: `http://localhost:${MOCK_PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
       // ⚠️ **显式**关 MSW ⇒ 这个 server 一定是真后端通道。
-      command: `VITE_ENABLE_MOCK=false npm run dev -- --port ${REAL_PORT}`,
+      command: `VITE_ENABLE_MOCK=false npm run dev -- --port ${REAL_PORT} --bypass-lock`,
       url: `http://localhost:${REAL_PORT}`,
       // ⚠️ **不复用** ⇒ 复用别人起的 server = 复用错配置（评审 H-3 的根因）。
       reuseExistingServer: false,

@@ -1,4 +1,51 @@
-404
+469
+# 469（2026-12-30 · 后端-only 计算接 API 批 B · PIPE 6 模块）：**+36 = 新增的 36 个受守卫端点**
+#    ⇒ ⇒ ⇒ **全部是「加覆盖」** ⇒ ⇒ ⇒ **不是**「有用例从跑过变成跳过」的退化。
+#    批 B 新增 12 个入口 × 3 端点（POST calculate / POST results / GET results）：
+#      /pipe/line-sizing · /pipe/line-sizing/chain · /pipe/eaton-holdup
+#      · /pipe/cunliffe-slug-catcher · /pipe/api14e-erosion-velocity
+#      · /pipe/api14e-pressure-drop · /pipe/salama-venkatesh-erosion
+#      · /pipe/api14e-pipe-size · /pipe/api14e-pipe-chain · /pipe/beggs-brill
+#      · /pipe/wall-thickness-seamless · /pipe/wall-thickness-welded
+#    重新生成 `docs/openapi.json` 后，`test_guard_matrix_strict.py::_build_cases()`
+#    的 S1 矩阵自动纳入这 36 个端点 ⇒ 它们还没进 `POSITIVE_CASES`
+#    ⇒ ⇒ ⇒ 「有权 ⇒ 非 404」那条按设计 skip（「暂未纳入正向对照：未登记」）
+#    ⇒ ⇒ ⇒ 实测「未登记」分组合计 **76**（其中本批 36 条 ⇒ 批前 40）；⚠️ 「无权 ⇒ 404」那条**没有 skip**
+#    ⇒ ⇒ ⇒ 它们**真跑了**（守卫已被验证）⇒ 缺的是正向对照种子。
+#    实测：**9051 passed / 469 skipped / 0 failed**（2026-12-30 · 默认车道复跑）。
+# 433（2026-12-30 · 后端-only 计算接 API 批 A · PSV 4 服务）：**+15 = 新增的 15 个受守卫端点**
+#    ⇒ ⇒ ⇒ **全部是「加覆盖」** ⇒ ⇒ ⇒ **不是**「有用例从跑过变成跳过」的退化。
+#    批 A 新增 5 个入口 × 3 端点（POST calculate / POST results / GET results）：
+#      /psv/breathing-valve · /psv/api2000-normal-venting · /psv/api2000-wetted-area
+#      · /psv/api2000-emergency · /psv/as1210-overpressure
+#    重新生成 `docs/openapi.json` 后，`test_guard_matrix_strict.py::_build_cases()`
+#    的 S1 矩阵自动纳入这 15 个端点 ⇒ 它们还没进 `POSITIVE_CASES`
+#    ⇒ ⇒ ⇒ 「有权 ⇒ 非 404」那条按设计 skip（「暂未纳入正向对照：未登记」）
+#    ⇒ ⇒ ⇒ 实测「未登记」分组合计 **40**（其中本批 15 条 ⇒ 批前 25）；⚠️ 「无权 ⇒ 404」那条**没有 skip**
+#    ⇒ ⇒ ⇒ 它们**真跑了**（守卫已被验证）⇒ 缺的是正向对照种子。
+#    实测：**8961 passed / 433 skipped / 0 failed**（2026-12-30 · 默认车道复跑）。
+# 418（2026-12-28 · Worley 16.3 补齐批收口）：**+14 = 新增进 S1 守卫矩阵的端点**
+#    ⇒ ⇒ ⇒ **全部是「加覆盖」** ⇒ ⇒ ⇒ **不是**「有用例从跑过变成跳过」的退化。
+#    重新生成 `docs/openapi.json` 后，`test_guard_matrix_strict.py::_build_cases()`
+#    的 S1 格子 127 → **141**（+14）⇒ ⇒ ⇒ 这 14 个端点还没有进 `POSITIVE_CASES`
+#    ⇒ ⇒ ⇒ 「有权 ⇒ 非 404」那条按设计 skip（「暂未纳入正向对照：未登记」）；
+#    ⚠️ 「无权 ⇒ 404」那条**没有 skip** ⇒ ⇒ ⇒ 它们**真跑了** ⇒ ⇒ ⇒ 守卫已被验证
+#    ⇒ ⇒ ⇒ 缺的是正向对照种子。
+#    +14 端点（全部为 2026-12-26 之后提交、但 openapi.json 未同步的端点）：
+#      GET  /projects/{project_id}/pipe-code-configs/import-template
+#      GET  /projects/{project_id}/stream-symbols/import-template
+#      GET  /records/pending-approvals
+#      POST /flare/auto-fill · /flare/dispersion · /flare/noise
+#      POST /pipe/sizing
+#      POST /projects/{project_id}/pipe-code-configs/import
+#      POST /projects/{project_id}/stream-symbols/import
+#      POST /projects/{project_id}/stream-symbols/import/preview
+#      POST /projects/{project_id}/stream-symbols/{project_symbol_id}/approve
+#      POST /projects/{project_id}/stream-symbols/{project_symbol_id}/publish
+#      POST /projects/{project_id}/stream-symbols/{project_symbol_id}/reject
+#      POST /projects/{project_id}/stream-symbols/{project_symbol_id}/submit
+#    实测：**8758 passed / 418 skipped / 0 failed**（2026-12-28 · 默认车道复跑）。
+#    差额已定位：旧 `openapi.json`（c5f19958）→ 新 `openapi.json` 的 S1 增量恰为 14。
 # 404（2026-12-25 · 最终实测）：**+3 = 上一批已存在但 395 基线漏记的 skip**
 #    （HEAD 实测 S2_SPECS 117；395 基线未含其新增的 3 条互斥断言 skip）。
 #    本批 +6 = S2_SPECS 117 → 123（+2 sep-equip +4 S2O）⇒ 395 + 6 + 3 = 404。

@@ -68,6 +68,8 @@ import { FlareComputePage } from './flare/FlareComputePage';
 import { FiltrationComputePage } from './filtration/FiltrationComputePage';
 import { OpenChannelComputePage } from './open_channel/OpenChannelComputePage';
 import { CostEstComputePage } from './cost_est/CostEstComputePage';
+import { BreathingValveHubPage } from './psv/BreathingValveHubPage';
+import { As1210OverpressurePage } from './psv/As1210OverpressurePage';
 import { ApprovalPanelPage, type PendingApproval } from './config/ApprovalPanelPage';
 import { AssetListPage } from './config/AssetListPage';
 import { CoefficientTableEditorPage, type CoefficientRow } from './config/CoefficientTableEditorPage';
@@ -1370,6 +1372,14 @@ export function SepEquipRoute(): JSX.Element {
 // === P5-3 PSV ===
 export function PsvRoute(): JSX.Element {
   return <PsvComputePage projectStandard="API" />;
+}
+
+// === PSV 批 A：呼吸阀选型（4 Tab 合并页）+ AS 1210 ===
+export function BreathingValveRoute(): JSX.Element {
+  return <BreathingValveHubPage />;
+}
+export function As1210OverpressureRoute(): JSX.Element {
+  return <As1210OverpressurePage />;
 }
 
 // === P5-4 HEAT ===

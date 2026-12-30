@@ -27,9 +27,10 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import asdict
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,11 +38,92 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import RecordSignStatus9
+from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
+from app.models.calc import (
+    Api2000EmergencyResult,
+    Api2000NormalVentingResult,
+    Api2000WettedAreaResult,
+    As1210OverpressureResult,
+    BreathingValveResult,
+)
 from app.models.project import Stream
+from app.schemas.as1210_as1797 import (
+    As1210As1797Request,
+    As1210As1797Response,
+    CvFailureRequest,
+    CvFailureResponse,
+    FireReliefRequest,
+    FireReliefResponse,
+    TubeRuptureRequest,
+    TubeRuptureResponse,
+)
 from app.schemas.calc_results import PsvCalculateResultPayload
+from app.schemas.psv_calc import (
+    Api2000EmergencyCalcResponse,
+    Api2000EmergencyRequest,
+    Api2000EmergencyResultListResponse,
+    Api2000EmergencyResultResponse,
+    Api2000NormalVentingCalcResponse,
+    Api2000NormalVentingRequest,
+    Api2000NormalVentingResultListResponse,
+    Api2000NormalVentingResultResponse,
+    Api2000WettedAreaBlock,
+    Api2000WettedAreaCalcResponse,
+    Api2000WettedAreaRequest,
+    Api2000WettedAreaResultListResponse,
+    Api2000WettedAreaResultResponse,
+    As1210OverpressureCalcResponse,
+    As1210OverpressureRequest,
+    As1210OverpressureResultListResponse,
+    As1210OverpressureResultResponse,
+    BreathingValveCalcResponse,
+    BreathingValveRequest,
+    BreathingValveResultListResponse,
+    BreathingValveResultResponse,
+)
 from app.services.exceptions import PcsError
 from app.services.psv import compute_psv_calculate, persist_psv_calculate
+from app.services.psv.api2000_emergency_service import (
+    Api2000ReliefInput,
+    Api2000ReliefResult,
+    Api2000WettedAreaInput,
+    Api2000WettedAreaResult as WettedAreaCalcResult,
+    calc_api2000_emergency_with_wetted_area,
+    calc_api2000_relief_capacity,
+)
+from app.services.psv.api2000_normal_venting_service import (
+    Api2000NormalVentingInput,
+    calc_api2000_normal_venting,
+    calc_api2000_wetted_area,
+)
+from app.services.psv.as1210_as1797_service import (
+    CvFailureInput,
+    FireReliefInput,
+    TubeRuptureInput,
+    calc_control_valve_failure,
+    calc_fire_relief,
+    calc_tube_rupture,
+)
+from app.services.psv.as1210_overpressure_service import (
+    As1210OverpressureResult as As1210OverpressureCalcResult,
+    As1210ReliefInput,
+    FireCaseInput,
+    calc_as1210_overpressure,
+)
+from app.services.psv.breathing_valve_service import (
+    BreathingValveSelectionResult,
+    calc_breathing_valve_from_normal_venting,
+)
+from app.services.psv.psv_calc_persist import (
+    list_psv_calc_results,
+    save_api2000_emergency_result,
+    save_api2000_normal_venting_result,
+    save_api2000_wetted_area_result,
+    save_as1210_overpressure_result,
+    save_breathing_valve_result,
+)
 
 router = APIRouter(prefix="/psv", tags=["psv"])
 
@@ -455,5 +537,668 @@ async def create_psv_result(
         outlet_stream_id=data["outlet_stream_id"],
         outlet_stream_name=data["outlet_stream_name"],
     )
+
+@router.post(
+    "/as1210-as1797/calculate",
+    response_model=As1210As1797Response,
+)
+async def calculate_as1210_as1797(
+    req: As1210As1797Request,
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> As1210As1797Response:
+    """POST /api/v1/psv/as1210-as1797/calculate：WS-CA-PR-025 三类计算。
+
+    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    try:
+        if req.scenario == "FIRE":
+            assert isinstance(req.fire, FireReliefRequest)
+            fire_res = calc_fire_relief(FireReliefInput(**req.fire.model_dump()))
+            return As1210As1797Response(
+                scenario="FIRE",
+                fire=FireReliefResponse(**fire_res.__dict__),
+            )
+        if req.scenario == "TUBE_RUPTURE":
+            assert isinstance(req.tube_rupture, TubeRuptureRequest)
+            tube_res = calc_tube_rupture(
+                TubeRuptureInput(**req.tube_rupture.model_dump())
+            )
+            return As1210As1797Response(
+                scenario="TUBE_RUPTURE",
+                tube_rupture=TubeRuptureResponse(**tube_res.__dict__),
+            )
+        assert isinstance(req.control_valve_failure, CvFailureRequest)
+        cv_res = calc_control_valve_failure(
+            CvFailureInput(**req.control_valve_failure.model_dump())
+        )
+        return As1210As1797Response(
+            scenario="CONTROL_VALVE_FAILURE",
+            control_valve_failure=CvFailureResponse(**cv_res.__dict__),
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+
+
+# ---------------------------------------------------------------------------
+# 批 A：PSV 四个服务（5 入口 × calculate / results / GET results）
+# ---------------------------------------------------------------------------
+
+
+async def _guard_psv_calc_access(
+    db: AsyncSession, user: _Actor, project_id: uuid.UUID
+) -> None:
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db,
+        user_id=user.user_id,
+        project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+
+
+def _created_by(user: _Actor) -> uuid.UUID | None:
+    return getattr(user, "id", None) or getattr(user, "user_id", None)
+
+
+def _parse_sign_status(value: str) -> RecordSignStatus9:
+    try:
+        return RecordSignStatus9(value)
+    except ValueError as e:
+        raise CorePcsError(
+            message=f"非法 sign_status: {value!r}",
+            code="PSV_CALC_SIGN_STATUS_INVALID",
+            status=422,
+        ) from e
+
+
+def _normal_venting_fields(v: object) -> dict:
+    """024 normal/thermal 结果字段 → dict（响应模型字段名 = 服务字段名）。"""
+    names = (
+        "normal_inbreathing_m3_h",
+        "normal_outbreathing_m3_h",
+        "thermal_inbreathing_m3_h",
+        "thermal_inbreathing_table_m3_h",
+        "thermal_inbreathing_best_fit_m3_h",
+        "thermal_inbreathing_selected_m3_h",
+        "thermal_outbreathing_m3_h",
+        "thermal_outbreathing_table_m3_h",
+        "thermal_outbreathing_selected_m3_h",
+        "total_normal_inbreathing_m3_h",
+        "total_normal_outbreathing_m3_h",
+        "total_normal_venting_m3_h",
+        "total_normal_venting_basis",
+    )
+    return {n: getattr(v, n) for n in names}
+
+
+def _breathing_calc_response(
+    res: BreathingValveSelectionResult,
+) -> BreathingValveCalcResponse:
+    v, valve = res.venting, res.valve
+    return BreathingValveCalcResponse(
+        **_normal_venting_fields(v),
+        venting_formula_ref=dict(v.formula_ref),
+        pressure_setting_pa=valve.pressure_setting_pa,
+        vacuum_setting_pa=valve.vacuum_setting_pa,
+        recommended_size_inches=valve.recommended_size_inches,
+        inbreath_capacity_m3h=valve.inbreath_capacity_m3h,
+        outbreath_capacity_m3h=valve.outbreath_capacity_m3h,
+        required_inbreath_m3h=valve.required_inbreath_m3h,
+        required_outbreath_m3h=valve.required_outbreath_m3h,
+        capacity_sufficient=valve.capacity_sufficient,
+        valve_formula_ref=asdict(valve.formula_ref),
+    )
+
+
+def _normal_venting_input(req: BreathingValveRequest | Api2000NormalVentingRequest):
+    return Api2000NormalVentingInput(
+        tank_capacity_m3=req.tank_capacity_m3,
+        max_liquid_outflow_m3_h=req.max_liquid_outflow_m3_h,
+        max_liquid_inflow_m3_h=req.max_liquid_inflow_m3_h,
+        flash_point_above_37p8_c=req.flash_point_above_37p8_c,
+        thermal_inbreathing_selected_m3_h=req.thermal_inbreathing_selected_m3_h,
+        thermal_outbreathing_selected_m3_h=req.thermal_outbreathing_selected_m3_h,
+    )
+
+
+def _wetted_area_input_from_block(b: Api2000WettedAreaBlock) -> Api2000WettedAreaInput:
+    return Api2000WettedAreaInput(
+        tank_type=b.tank_type,
+        diameter_mm=b.diameter_mm,
+        shell_length_mm=b.shell_length_mm,
+        elevation_mm=b.elevation_mm,
+        head_type=b.head_type,
+        base_exposed_pct=b.base_exposed_pct,
+    )
+
+
+def _emergency_inputs(
+    req: Api2000EmergencyRequest,
+) -> tuple[Api2000WettedAreaInput | None, Api2000ReliefInput]:
+    geom = (
+        _wetted_area_input_from_block(req.wetted_area)
+        if req.wetted_area is not None
+        else None
+    )
+    if geom is None and req.relief_wetted_area_m2 is None:
+        raise CorePcsError(
+            message="未提供 wetted_area 几何块时 relief_wetted_area_m2 必填",
+            code="PSV_CALC_PERSIST_INPUT_ERROR",
+            status=422,
+        )
+    relief = Api2000ReliefInput(
+        tank_volume_m3=req.tank_volume_m3,
+        wetted_area_m2=(
+            req.relief_wetted_area_m2 if req.relief_wetted_area_m2 is not None else 0.0
+        ),
+        design_pressure_kpa=req.design_pressure_kpa,
+        vacuum_pressure_kpa=req.vacuum_pressure_kpa,
+        fire_heat_input_w=req.fire_heat_input_w,
+        vessel_geometry=None,
+        environment_factor=req.environment_factor,
+        scenario=req.scenario,
+        imperial_units=req.imperial_units,
+        latent_heat_kj_kg=req.latent_heat_kj_kg,
+        relieving_temp_c=req.relieving_temp_c,
+        molecular_weight_g_mol=req.molecular_weight_g_mol,
+    )
+    return geom, relief
+
+
+def _emergency_calc_response(
+    area: WettedAreaCalcResult | None, relief: Api2000ReliefResult
+) -> Api2000EmergencyCalcResponse:
+    return Api2000EmergencyCalcResponse(
+        wetted_area_m2=area.wetted_area_m2 if area else None,
+        shell_wetted_area_m2=area.shell_wetted_area_m2 if area else None,
+        head_wetted_area_m2=area.head_wetted_area_m2 if area else None,
+        wetted_to_9140_m2=area.wetted_to_9140_m2 if area else None,
+        total_75pct_m2=area.total_75pct_m2 if area else None,
+        sphere_55pct_m2=area.sphere_55pct_m2 if area else None,
+        wetted_area_method=area.method if area else None,
+        wetted_area_formula_ref=dict(area.formula_ref) if area else None,
+        required_relief_rate_w=relief.required_relief_rate_w,
+        required_relief_rate_m3_h=relief.required_relief_rate_m3_h,
+        air_equivalent_nm3_h=relief.air_equivalent_nm3_h,
+        scenario_used=relief.scenario_used,
+        formula_used=relief.formula_used,
+        imperial_conversion=relief.imperial_conversion,
+        relief_formula_ref=dict(relief.formula_ref),
+    )
+
+
+def _as1210_inputs(
+    req: As1210OverpressureRequest,
+) -> tuple[As1210ReliefInput, FireCaseInput]:
+    relief = As1210ReliefInput(
+        mawp_kpa=req.relief_mawp_kpa,
+        tube_rupture_mass_kg_s=req.relief_tube_rupture_mass_kg_s,
+        control_valve_failure_mode=req.relief_control_valve_failure_mode,
+        fire_case_wetted_area_m2=req.relief_fire_case_wetted_area_m2,
+        as1210_pressure_factor=req.relief_as1210_pressure_factor,
+        scenario=req.relief_scenario,
+        vessel_geometry=None,
+        environment_factor=req.relief_environment_factor,
+        delta_h_vap_kj_kg=req.relief_delta_h_vap_kj_kg,
+        use_xls_convention=req.relief_use_xls_convention,
+        fire_case_coefficient=req.relief_fire_case_coefficient,
+        fire_case_exponent=req.relief_fire_case_exponent,
+        fire_case_standard=req.relief_fire_case_standard,
+        imperial_units=req.relief_imperial_units,
+    )
+    fire = FireCaseInput(
+        wetted_area_m2=req.fire_wetted_area_m2,
+        latent_heat_kj_kg=req.fire_latent_heat_kj_kg,
+        environment_factor_F=req.fire_environment_factor_F,
+        fire_case_standard=req.fire_case_standard,
+        m_gas_stored_kg=req.fire_m_gas_stored_kg,
+        c_w_kj_per_m3_k=req.fire_c_w_kj_per_m3_k,
+        t_wall_m=req.fire_t_wall_m,
+        t_o_k=req.fire_t_o_k,
+        t_r_k=req.fire_t_r_k,
+        m_p_prime_kg_s=req.fire_m_p_prime_kg_s,
+    )
+    return relief, fire
+
+
+def _as1210_calc_response(
+    res: As1210OverpressureCalcResult,
+) -> As1210OverpressureCalcResponse:
+    r, fc = res.relief, res.fire_case
+    return As1210OverpressureCalcResponse(
+        relief_required_set_pressure_kpa=r.required_set_pressure_kpa,
+        relief_required_relief_capacity_kg_s=r.required_relief_capacity_kg_s,
+        relief_as_standard=r.as_standard,
+        relief_pressure_factor=r.pressure_factor,
+        relief_imperial_conversion=r.imperial_conversion,
+        relief_formula_ref=dict(r.formula_ref),
+        fire_case_required_mass_flow_kg_s=fc.required_mass_flow_kg_s,
+        fire_case_formula_ref=dict(fc.formula_ref),
+        capacity_basis=res.capacity_basis,
+        selected_capacity_kg_s=res.selected_capacity_kg_s,
+    )
+
+
+# --- 1. 呼吸阀选型 /psv/breathing-valve ---
+
+
+@router.post("/breathing-valve/calculate", response_model=BreathingValveCalcResponse)
+async def calculate_breathing_valve(
+    req: BreathingValveRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> BreathingValveCalcResponse:
+    """POST /api/v1/psv/breathing-valve/calculate：024 normal/thermal → 呼吸阀选型（只算）。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        res = calc_breathing_valve_from_normal_venting(
+            _normal_venting_input(req), req.p_design_pa
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return _breathing_calc_response(res)
+
+
+@router.post(
+    "/breathing-valve/results",
+    status_code=201,
+    response_model=BreathingValveResultResponse,
+)
+async def save_breathing_valve_calc(
+    req: BreathingValveRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> BreathingValveResultResponse:
+    """POST /api/v1/psv/breathing-valve/results：重算并落库。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        record = await save_breathing_valve_result(
+            db,
+            project_id=req.project_id,
+            workspace_id=req.workspace_id,
+            tag_number=req.tag_number,
+            tank_capacity_m3=req.tank_capacity_m3,
+            max_liquid_outflow_m3_h=req.max_liquid_outflow_m3_h,
+            max_liquid_inflow_m3_h=req.max_liquid_inflow_m3_h,
+            flash_point_above_37p8_c=req.flash_point_above_37p8_c,
+            thermal_inbreathing_selected_m3_h=req.thermal_inbreathing_selected_m3_h,
+            thermal_outbreathing_selected_m3_h=req.thermal_outbreathing_selected_m3_h,
+            p_design_pa=req.p_design_pa,
+            sign_status=_parse_sign_status(req.sign_status),
+            created_by=_created_by(user),
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return BreathingValveResultResponse.model_validate(record)
+
+
+@router.get("/breathing-valve/results", response_model=BreathingValveResultListResponse)
+async def list_breathing_valve_results(
+    project_id: Annotated[uuid.UUID, Query(...)],
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> BreathingValveResultListResponse:
+    """GET /api/v1/psv/breathing-valve/results：按项目列出结果记录。"""
+    await _guard_psv_calc_access(db, user, project_id)
+    rows = await list_psv_calc_results(
+        db, model=BreathingValveResult, project_id=project_id, skip=skip, limit=limit
+    )
+    items = [BreathingValveResultResponse.model_validate(r) for r in rows]
+    return BreathingValveResultListResponse(
+        items=items, total=len(items), skip=skip, limit=limit
+    )
+
+
+# --- 2. API 2000 正常/热呼吸 /psv/api2000-normal-venting ---
+
+
+@router.post(
+    "/api2000-normal-venting/calculate",
+    response_model=Api2000NormalVentingCalcResponse,
+)
+async def calculate_api2000_normal_venting(
+    req: Api2000NormalVentingRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Api2000NormalVentingCalcResponse:
+    """POST /api/v1/psv/api2000-normal-venting/calculate（只算）。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        res = calc_api2000_normal_venting(_normal_venting_input(req))
+    except PcsError as e:
+        raise _to_http(e) from e
+    return Api2000NormalVentingCalcResponse(
+        **_normal_venting_fields(res), formula_ref=dict(res.formula_ref)
+    )
+
+
+@router.post(
+    "/api2000-normal-venting/results",
+    status_code=201,
+    response_model=Api2000NormalVentingResultResponse,
+)
+async def save_api2000_normal_venting_calc(
+    req: Api2000NormalVentingRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Api2000NormalVentingResultResponse:
+    """POST /api/v1/psv/api2000-normal-venting/results：重算并落库。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        record = await save_api2000_normal_venting_result(
+            db,
+            project_id=req.project_id,
+            workspace_id=req.workspace_id,
+            tag_number=req.tag_number,
+            tank_capacity_m3=req.tank_capacity_m3,
+            max_liquid_outflow_m3_h=req.max_liquid_outflow_m3_h,
+            max_liquid_inflow_m3_h=req.max_liquid_inflow_m3_h,
+            flash_point_above_37p8_c=req.flash_point_above_37p8_c,
+            thermal_inbreathing_selected_m3_h=req.thermal_inbreathing_selected_m3_h,
+            thermal_outbreathing_selected_m3_h=req.thermal_outbreathing_selected_m3_h,
+            sign_status=_parse_sign_status(req.sign_status),
+            created_by=_created_by(user),
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return Api2000NormalVentingResultResponse.model_validate(record)
+
+
+@router.get(
+    "/api2000-normal-venting/results",
+    response_model=Api2000NormalVentingResultListResponse,
+)
+async def list_api2000_normal_venting_results(
+    project_id: Annotated[uuid.UUID, Query(...)],
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> Api2000NormalVentingResultListResponse:
+    """GET /api/v1/psv/api2000-normal-venting/results。"""
+    await _guard_psv_calc_access(db, user, project_id)
+    rows = await list_psv_calc_results(
+        db,
+        model=Api2000NormalVentingResult,
+        project_id=project_id,
+        skip=skip,
+        limit=limit,
+    )
+    items = [Api2000NormalVentingResultResponse.model_validate(r) for r in rows]
+    return Api2000NormalVentingResultListResponse(
+        items=items, total=len(items), skip=skip, limit=limit
+    )
+
+
+# --- 3. API 2000 润湿面积 /psv/api2000-wetted-area ---
+
+
+@router.post(
+    "/api2000-wetted-area/calculate",
+    response_model=Api2000WettedAreaCalcResponse,
+)
+async def calculate_api2000_wetted_area(
+    req: Api2000WettedAreaRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Api2000WettedAreaCalcResponse:
+    """POST /api/v1/psv/api2000-wetted-area/calculate（只算）。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        res = calc_api2000_wetted_area(
+            Api2000WettedAreaInput(
+                tank_type=req.tank_type,
+                diameter_mm=req.diameter_mm,
+                shell_length_mm=req.shell_length_mm,
+                elevation_mm=req.elevation_mm,
+                head_type=req.head_type,
+                base_exposed_pct=req.base_exposed_pct,
+            )
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return Api2000WettedAreaCalcResponse(
+        wetted_area_m2=res.wetted_area_m2,
+        shell_wetted_area_m2=res.shell_wetted_area_m2,
+        head_wetted_area_m2=res.head_wetted_area_m2,
+        wetted_to_9140_m2=res.wetted_to_9140_m2,
+        total_75pct_m2=res.total_75pct_m2,
+        sphere_55pct_m2=res.sphere_55pct_m2,
+        method=res.method,
+        formula_ref=dict(res.formula_ref),
+    )
+
+
+@router.post(
+    "/api2000-wetted-area/results",
+    status_code=201,
+    response_model=Api2000WettedAreaResultResponse,
+)
+async def save_api2000_wetted_area_calc(
+    req: Api2000WettedAreaRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Api2000WettedAreaResultResponse:
+    """POST /api/v1/psv/api2000-wetted-area/results：重算并落库。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        record = await save_api2000_wetted_area_result(
+            db,
+            project_id=req.project_id,
+            workspace_id=req.workspace_id,
+            tag_number=req.tag_number,
+            tank_type=req.tank_type,
+            diameter_mm=req.diameter_mm,
+            shell_length_mm=req.shell_length_mm,
+            elevation_mm=req.elevation_mm,
+            head_type=req.head_type,
+            base_exposed_pct=req.base_exposed_pct,
+            sign_status=_parse_sign_status(req.sign_status),
+            created_by=_created_by(user),
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return Api2000WettedAreaResultResponse.model_validate(record)
+
+
+@router.get(
+    "/api2000-wetted-area/results",
+    response_model=Api2000WettedAreaResultListResponse,
+)
+async def list_api2000_wetted_area_results(
+    project_id: Annotated[uuid.UUID, Query(...)],
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> Api2000WettedAreaResultListResponse:
+    """GET /api/v1/psv/api2000-wetted-area/results。"""
+    await _guard_psv_calc_access(db, user, project_id)
+    rows = await list_psv_calc_results(
+        db,
+        model=Api2000WettedAreaResult,
+        project_id=project_id,
+        skip=skip,
+        limit=limit,
+    )
+    items = [Api2000WettedAreaResultResponse.model_validate(r) for r in rows]
+    return Api2000WettedAreaResultListResponse(
+        items=items, total=len(items), skip=skip, limit=limit
+    )
+
+
+# --- 4. API 2000 紧急泄放 /psv/api2000-emergency ---
+
+
+@router.post(
+    "/api2000-emergency/calculate",
+    response_model=Api2000EmergencyCalcResponse,
+)
+async def calculate_api2000_emergency(
+    req: Api2000EmergencyRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Api2000EmergencyCalcResponse:
+    """POST /api/v1/psv/api2000-emergency/calculate（只算）。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        geom, relief_in = _emergency_inputs(req)
+        if geom is not None:
+            combo = calc_api2000_emergency_with_wetted_area(geom, relief_in)
+            area, relief = combo.wetted_area, combo.relief
+        else:
+            area, relief = None, calc_api2000_relief_capacity(relief_in)
+    except PcsError as e:
+        raise _to_http(e) from e
+    return _emergency_calc_response(area, relief)
+
+
+@router.post(
+    "/api2000-emergency/results",
+    status_code=201,
+    response_model=Api2000EmergencyResultResponse,
+)
+async def save_api2000_emergency_calc(
+    req: Api2000EmergencyRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Api2000EmergencyResultResponse:
+    """POST /api/v1/psv/api2000-emergency/results：重算并落库。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        geom, _ = _emergency_inputs(req)
+        record = await save_api2000_emergency_result(
+            db,
+            project_id=req.project_id,
+            workspace_id=req.workspace_id,
+            tag_number=req.tag_number,
+            tank_volume_m3=req.tank_volume_m3,
+            design_pressure_kpa=req.design_pressure_kpa,
+            vacuum_pressure_kpa=req.vacuum_pressure_kpa,
+            relief_wetted_area_m2=req.relief_wetted_area_m2,
+            fire_heat_input_w=req.fire_heat_input_w,
+            environment_factor=req.environment_factor,
+            scenario=req.scenario,
+            imperial_units=req.imperial_units,
+            latent_heat_kj_kg=req.latent_heat_kj_kg,
+            relieving_temp_c=req.relieving_temp_c,
+            molecular_weight_g_mol=req.molecular_weight_g_mol,
+            wetted_area_geometry=geom,
+            sign_status=_parse_sign_status(req.sign_status),
+            created_by=_created_by(user),
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return Api2000EmergencyResultResponse.model_validate(record)
+
+
+@router.get(
+    "/api2000-emergency/results",
+    response_model=Api2000EmergencyResultListResponse,
+)
+async def list_api2000_emergency_results(
+    project_id: Annotated[uuid.UUID, Query(...)],
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> Api2000EmergencyResultListResponse:
+    """GET /api/v1/psv/api2000-emergency/results。"""
+    await _guard_psv_calc_access(db, user, project_id)
+    rows = await list_psv_calc_results(
+        db,
+        model=Api2000EmergencyResult,
+        project_id=project_id,
+        skip=skip,
+        limit=limit,
+    )
+    items = [Api2000EmergencyResultResponse.model_validate(r) for r in rows]
+    return Api2000EmergencyResultListResponse(
+        items=items, total=len(items), skip=skip, limit=limit
+    )
+
+
+# --- 5. AS 1210/1797 超压 /psv/as1210-overpressure ---
+
+
+@router.post(
+    "/as1210-overpressure/calculate",
+    response_model=As1210OverpressureCalcResponse,
+)
+async def calculate_as1210_overpressure(
+    req: As1210OverpressureRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> As1210OverpressureCalcResponse:
+    """POST /api/v1/psv/as1210-overpressure/calculate（只算）。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        relief_in, fire_in = _as1210_inputs(req)
+        res = calc_as1210_overpressure(
+            relief_in, fire_in, capacity_basis=req.capacity_basis
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return _as1210_calc_response(res)
+
+
+@router.post(
+    "/as1210-overpressure/results",
+    status_code=201,
+    response_model=As1210OverpressureResultResponse,
+)
+async def save_as1210_overpressure_calc(
+    req: As1210OverpressureRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> As1210OverpressureResultResponse:
+    """POST /api/v1/psv/as1210-overpressure/results：重算并落库。"""
+    await _guard_psv_calc_access(db, user, req.project_id)
+    try:
+        relief_in, fire_in = _as1210_inputs(req)
+        record = await save_as1210_overpressure_result(
+            db,
+            project_id=req.project_id,
+            workspace_id=req.workspace_id,
+            tag_number=req.tag_number,
+            relief=relief_in,
+            fire=fire_in,
+            capacity_basis=req.capacity_basis,
+            sign_status=_parse_sign_status(req.sign_status),
+            created_by=_created_by(user),
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return As1210OverpressureResultResponse.model_validate(record)
+
+
+@router.get(
+    "/as1210-overpressure/results",
+    response_model=As1210OverpressureResultListResponse,
+)
+async def list_as1210_overpressure_results(
+    project_id: Annotated[uuid.UUID, Query(...)],
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> As1210OverpressureResultListResponse:
+    """GET /api/v1/psv/as1210-overpressure/results。"""
+    await _guard_psv_calc_access(db, user, project_id)
+    rows = await list_psv_calc_results(
+        db,
+        model=As1210OverpressureResult,
+        project_id=project_id,
+        skip=skip,
+        limit=limit,
+    )
+    items = [As1210OverpressureResultResponse.model_validate(r) for r in rows]
+    return As1210OverpressureResultListResponse(
+        items=items, total=len(items), skip=skip, limit=limit
+    )
+
 
 __all__ = ["router"]

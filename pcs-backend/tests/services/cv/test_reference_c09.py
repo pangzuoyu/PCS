@@ -5,12 +5,10 @@
 fixture：tests/services/cv/fixtures/reference_c09_as2360_limit.json
 （含 Reference 原始输入 cell 坐标、英制→SI 换算链、容差分级与收紧理由）
 
-对账范围（Ruling 3：XLS-PR-007 = sizing, 非 limit）：
-1. 3 cases（SI Case I / SI Case J/K / Imp Case）— sonic velocity m/s 与 XLS r44 对账；
-2. d limit check（XLS r39/r40 给定 orifice d_orifice < 25.4mm → service is_limit_applicable=True）。
-
-超出模块契约的 XLS 输出（b/Cd/e/ReD/Dw/max_velocity/L1/L2/sizing limits checklist）
-登记于 fixture out_of_scope，coverage test 守卫登记不漂移。
+对账范围：
+1. 3 cases（SI Case I / SI Case J/K / Imp Case）— limit 接口 sonic velocity + d limit check；
+2. 完整 sizing（批 5 补齐）：迭代 β/d、C、ε、ReD、Dw、Vmax、L1/L2、Limits checklist
+   逐格对账（SI 两工况 1e-9，Imp 转换链 1e-3；Imp sheet 公式差异另行登记）。
 
 SPEC §5 分级：C-09 经验拟合级 rel≤1e-2；本批各 case 在门槛内收紧至 1e-3
 （SI 双 case bit-for-bit 0 偏差，Imp case 受换算链累积 ≤7.6e-7）。
@@ -25,7 +23,9 @@ import pytest
 
 from app.services.cv.as_2360_1_1_service import (
     As2360LimitInput,
+    As2360SizingInput,
     calc_as_2360_1_1_limit,
+    calc_as_2360_1_1_sizing,
 )
 
 _FIXTURE_PATH = (
@@ -95,6 +95,54 @@ def test_reference_c09_case_reconciliation(case_id: str) -> None:
 
 
 # ---------------------------------------------------------------------------
+# 1b) 完整 sizing 对账（批 5）
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("case_id", _case_ids())
+def test_reference_c09_sizing_reconciliation(case_id: str) -> None:
+    """完整 AS 2360.1.1 sizing 逐格对账（β/d/C/ε/ReD/Dw/Vmax/Limits）。"""
+    case = next(c for c in REFERENCE["cases"] if c["id"] == case_id)
+    rel = case["sizing_tolerance"]["rel"]
+
+    result = calc_as_2360_1_1_sizing(
+        As2360SizingInput(**case["sizing_inputs"])
+    )
+    expected = case["sizing_expected"]
+
+    for field in (
+        "beta_ratio",
+        "expansion_factor",
+        "reynolds_number",
+        "discharge_coefficient",
+        "orifice_diameter_m",
+        "orifice_diameter_mm",
+        "pressure_loss_pa",
+        "pressure_loss_kpa",
+        "max_velocity_m_s",
+        "sonic_velocity_m_s",
+        "pressure_ratio_t",
+        "relative_tapping_l1",
+        "relative_tapping_l2",
+    ):
+        assert getattr(result, field) == pytest.approx(
+            expected[field], rel=rel
+        ), f"{case_id}: {field}={getattr(result, field)!r} vs XLS={expected[field]!r}"
+
+    assert result.is_limit_applicable is expected["is_limit_applicable"]
+    assert result.is_choked is expected["is_choked"]
+    assert result.limits_checklist == expected["limits_checklist"]
+    for key in (
+        "discharge_coefficient",
+        "orifice_diameter",
+        "pressure_loss",
+        "max_velocity",
+        "limits",
+    ):
+        assert key in result.formula_ref
+
+
+# ---------------------------------------------------------------------------
 # 2) 对账范围守卫：fixture 完整性 + out_of_scope 登记不漂移
 # ---------------------------------------------------------------------------
 
@@ -103,8 +151,8 @@ def test_reference_c09_fixture_coverage_and_out_of_scope_ledger() -> None:
     """fixture 必须覆盖 XLS 含 AS 2360.1.1 算例的 sheet，且超范围量登记齐全。
 
     - 工况 sheet：SI（Case I + J/K 2 cases）+ Imp（1 case）共 3 cases；
-    - SI sizing outputs（b/Cd/e/ReD/Dw/max_velocity/L1/L2/Limits checklist）
-      全部 out_of_scope，逐项登记，防后续 fixture 演进时静默丢失。
+    - Sizing 输出已纳入对账（批 5），out_of_scope 仅保留 XLS 录入瑕疵与
+      Imp sheet 公式差异登记，防后续 fixture 演进时静默丢失。
     """
     assert {c["sheet"] for c in REFERENCE["cases"]} == {"SI", "Imp"}
     assert {c["id"] for c in REFERENCE["cases"]} == {
@@ -114,16 +162,10 @@ def test_reference_c09_fixture_coverage_and_out_of_scope_ledger() -> None:
     }
     registered = {o["id"] for o in REFERENCE["out_of_scope"]}
     assert registered == {
-        "beta_ratio_b",
-        "expansion_factor_e",
-        "reynolds_number_ReD",
-        "discharge_coefficient_C",
-        "pressure_loss_Dw",
-        "max_velocity",
-        "relative_tapping_L1_L2",
-        "as2360_sizing_limits_checklist",
         "xls_input_artifact",
         "imp_j_k_column_duplication",
+        "imp_sheet_formula_differences",
+        "xls_red_label_artifact",
     }
 
 
@@ -132,3 +174,5 @@ def test_reference_c09_ruling_3_recorded() -> None:
     root_cause_ids = {n["id"] for n in REFERENCE["root_cause_notes"]}
     assert "xls_is_sizing_not_limit" in root_cause_ids
     assert "plan_mapping_defect" in root_cause_ids
+    assert "xls_imp_sheet_formula_differences" in root_cause_ids
+    assert "xls_red_label_artifact" in root_cause_ids

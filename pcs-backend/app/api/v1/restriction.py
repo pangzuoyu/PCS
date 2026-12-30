@@ -38,6 +38,7 @@ P6-6A-7 排污孔板 sizing API：POST /api/v1/restriction/{calculate,drain-orif
 """
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -209,7 +210,7 @@ async def calculate_drain_orifice_size(
     # 此处不显式 try/except（与 /restriction/calculate 仅 try/except ValueError 对齐）。
     inp = DrainOrificeSizeInput(**req.model_dump())
     result = calc_drain_orifice_size(inp)
-    return DrainOrificeSizeResponse(**result.__dict__)
+    return DrainOrificeSizeResponse(**asdict(result))
 
 
 __all__ = ["router"]

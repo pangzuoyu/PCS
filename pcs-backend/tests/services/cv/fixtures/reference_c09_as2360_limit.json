@@ -31,13 +31,41 @@
       "column": "I",
       "description": "SI Case I（P1=517.241 kPa）：从 XLS SI sheet I 列直接取 orifice d=25.193mm 与 P1=517.241kPa 调 service，对账 sonic velocity vs XLS r44 I 列。",
       "xls_inputs": {
-        "I17": {"label": "qm", "value": 0.09560939783320735, "unit": "kg/s"},
-        "I18": {"label": "P1", "value": 517.2413793103449, "unit": "kPa(abs)"},
-        "I19": {"label": "dP", "value": 12.7, "unit": "kPa"},
-        "I22": {"label": "ρ", "value": 4.100592663783438, "unit": "kg/m3"},
-        "I23": {"label": "γ (k)", "value": 1.25, "unit": "-"},
-        "I39": {"label": "d_orifice (sizing output)", "value": 0.02519309881749429, "unit": "m"},
-        "I44": {"label": "Sonic velocity (XLS output)", "value": 397.0802822336978, "unit": "m/s"}
+        "I17": {
+          "label": "qm",
+          "value": 0.09560939783320735,
+          "unit": "kg/s"
+        },
+        "I18": {
+          "label": "P1",
+          "value": 517.2413793103449,
+          "unit": "kPa(abs)"
+        },
+        "I19": {
+          "label": "dP",
+          "value": 12.7,
+          "unit": "kPa"
+        },
+        "I22": {
+          "label": "ρ",
+          "value": 4.100592663783438,
+          "unit": "kg/m3"
+        },
+        "I23": {
+          "label": "γ (k)",
+          "value": 1.25,
+          "unit": "-"
+        },
+        "I39": {
+          "label": "d_orifice (sizing output)",
+          "value": 0.02519309881749429,
+          "unit": "m"
+        },
+        "I44": {
+          "label": "Sonic velocity (XLS output)",
+          "value": 397.0802822336978,
+          "unit": "m/s"
+        }
       },
       "conversion_chain": [
         "P1_SI = 517.2413793103449 kPa（XLS 原值）",
@@ -67,6 +95,50 @@
         "rel": 0.001,
         "level": "收紧：SPEC §5 经验 1e-2 → 1e-3",
         "reason": "a = √(γ·P₁/ρ) 同公式同单位制直算，bit-for-bit 0 偏差"
+      },
+      "sizing_inputs": {
+        "mass_flow_kg_s": 0.09560939783320735,
+        "inlet_pressure_kpa": 517.2413793103449,
+        "differential_pressure_kpa": 12.7,
+        "dynamic_viscosity_pa_s": 1.34e-05,
+        "pipe_inside_diameter_m": 0.1022604,
+        "fluid_density_kg_m3": 4.100592663783438,
+        "gas_specific_heat_ratio": 1.25,
+        "fluid_type": "Gas",
+        "tapping_type": "Flange",
+        "imperial_units": false
+      },
+      "sizing_expected": {
+        "beta_ratio": 0.24636221663023317,
+        "expansion_factor": 0.9919211807657728,
+        "reynolds_number": 88837.92702700106,
+        "discharge_coefficient": 0.5980379981754204,
+        "orifice_diameter_m": 0.02519309881749429,
+        "orifice_diameter_mm": 25.193098817494292,
+        "pressure_loss_pa": 11813.263640324229,
+        "pressure_loss_kpa": 11.813263640324228,
+        "max_velocity_m_s": 78.21176951955681,
+        "sonic_velocity_m_s": 397.0802822336978,
+        "pressure_ratio_t": 0.9754466666666667,
+        "relative_tapping_l1": 0.24838549428713363,
+        "relative_tapping_l2": 0.24838549428713363,
+        "is_limit_applicable": true,
+        "is_choked": false,
+        "limits_checklist": {
+          "pressure_ratio_t_min_0_75": "OK",
+          "reynolds_min_31500_75": "OK",
+          "orifice_diameter_min_12_5_mm": "OK",
+          "pipe_diameter_50_to_1000_mm": "OK",
+          "beta_ratio_0_2_to_0_75": "OK",
+          "corner_tappings_re_low": "N/A",
+          "corner_tappings_re_high": "N/A",
+          "flange_tappings_re_min": "OK",
+          "subsonic_flow": "OK"
+        }
+      },
+      "sizing_tolerance": {
+        "rel": 1e-09,
+        "note": "SI 逐格 double 精度对齐；Imp 为英制/换算常数累积差异 ≤1e-4，收紧 1e-3"
       }
     },
     {
@@ -75,13 +147,41 @@
       "column": "J/K",
       "description": "SI Case J/K（P1=618.566 kPa）：XLS J/K 列 r18 显示同 517.241 但 r26（converted Pa）为 618566.379 → P1_JK = 618.566 kPa。Sonic velocity 434.235 m/s vs XLS J44/K44。",
       "xls_inputs": {
-        "I17": {"label": "qm", "value": 0.09560939783320735, "unit": "kg/s"},
-        "J26": {"label": "P1 (converted)", "value": 618566.3793103449, "unit": "Pa"},
-        "I19": {"label": "dP", "value": 12.7, "unit": "kPa"},
-        "I22": {"label": "ρ", "value": 4.100592663783438, "unit": "kg/m3"},
-        "I23": {"label": "γ (k)", "value": 1.25, "unit": "-"},
-        "J39": {"label": "d_orifice (sizing output)", "value": 0.025176436760373757, "unit": "m"},
-        "J44": {"label": "Sonic velocity (XLS output)", "value": 434.2350216249145, "unit": "m/s"}
+        "I17": {
+          "label": "qm",
+          "value": 0.09560939783320735,
+          "unit": "kg/s"
+        },
+        "J26": {
+          "label": "P1 (converted)",
+          "value": 618566.3793103449,
+          "unit": "Pa"
+        },
+        "I19": {
+          "label": "dP",
+          "value": 12.7,
+          "unit": "kPa"
+        },
+        "I22": {
+          "label": "ρ",
+          "value": 4.100592663783438,
+          "unit": "kg/m3"
+        },
+        "I23": {
+          "label": "γ (k)",
+          "value": 1.25,
+          "unit": "-"
+        },
+        "J39": {
+          "label": "d_orifice (sizing output)",
+          "value": 0.025176436760373757,
+          "unit": "m"
+        },
+        "J44": {
+          "label": "Sonic velocity (XLS output)",
+          "value": 434.2350216249145,
+          "unit": "m/s"
+        }
       },
       "conversion_chain": [
         "P1_JK = 618566.3793103449 / 1000 = 618.5663793103449 kPa（XLS J26 转换值，非 r18 输入格；r18 输入格 J18=517.241 系 XLS 录入瑕疵，J/K 实际计算使用 r26）",
@@ -111,6 +211,50 @@
         "rel": 0.001,
         "level": "收紧：SPEC §5 经验 1e-2 → 1e-3",
         "reason": "a = √(γ·P₁/ρ) 同公式同单位制直算，bit-for-bit 0 偏差"
+      },
+      "sizing_inputs": {
+        "mass_flow_kg_s": 0.09560939783320735,
+        "inlet_pressure_kpa": 618.5663793103449,
+        "differential_pressure_kpa": 12.7,
+        "dynamic_viscosity_pa_s": 1.34e-05,
+        "pipe_inside_diameter_m": 0.1022604,
+        "fluid_density_kg_m3": 4.100592663783438,
+        "gas_specific_heat_ratio": 1.25,
+        "fluid_type": "Gas",
+        "tapping_type": "Flange",
+        "imperial_units": false
+      },
+      "sizing_expected": {
+        "beta_ratio": 0.24619927909898418,
+        "expansion_factor": 0.9932445973090366,
+        "reynolds_number": 88837.92702700106,
+        "discharge_coefficient": 0.5980348675768404,
+        "orifice_diameter_m": 0.025176436760373757,
+        "orifice_diameter_mm": 25.176436760373758,
+        "pressure_loss_pa": 11814.37759076672,
+        "pressure_loss_kpa": 11.814377590766721,
+        "max_velocity_m_s": 78.31573664953784,
+        "sonic_velocity_m_s": 434.2350216249145,
+        "pressure_ratio_t": 0.9794686545780914,
+        "relative_tapping_l1": 0.24838549428713363,
+        "relative_tapping_l2": 0.24838549428713363,
+        "is_limit_applicable": true,
+        "is_choked": false,
+        "limits_checklist": {
+          "pressure_ratio_t_min_0_75": "OK",
+          "reynolds_min_31500_75": "OK",
+          "orifice_diameter_min_12_5_mm": "OK",
+          "pipe_diameter_50_to_1000_mm": "OK",
+          "beta_ratio_0_2_to_0_75": "OK",
+          "corner_tappings_re_low": "N/A",
+          "corner_tappings_re_high": "N/A",
+          "flange_tappings_re_min": "OK",
+          "subsonic_flow": "OK"
+        }
+      },
+      "sizing_tolerance": {
+        "rel": 1e-09,
+        "note": "SI 逐格 double 精度对齐；Imp 为英制/换算常数累积差异 ≤1e-4，收紧 1e-3"
       }
     },
     {
@@ -119,17 +263,61 @@
       "column": "I/J/K (all 3 columns same)",
       "description": "Imp Case：Imperial 单位制 P1=75 psia, dP=1.8415 psi, ρ=0.256 lb/ft³, γ=1.25, d_orifice 同 SI J/K。Sonic velocity 1302.565 ft/s vs XLS Imp r44。Imp sheet 三列 I/J/K 输出值完全相同（XLS 录入/重复列，无额外 variant）。",
       "xls_inputs": {
-        "I17": {"label": "qm", "value": 0.21081872222222223, "unit": "lb/s"},
-        "I18": {"label": "P1", "value": 75.0, "unit": "psia"},
-        "I19": {"label": "dP", "value": 1.8415, "unit": "psi"},
-        "I20": {"label": "μ", "value": 0.0113, "unit": "cP"},
-        "I21": {"label": "D", "value": 4.026, "unit": "in"},
-        "I22": {"label": "ρ", "value": 0.256, "unit": "lb/ft3"},
-        "I23": {"label": "γ (k)", "value": 1.25, "unit": "-"},
-        "I26": {"label": "P1 (converted psfa)", "value": 10800.0, "unit": "psf(abs)"},
-        "I39": {"label": "d_orifice (sizing output)", "value": 0.082670669295501, "unit": "ft"},
-        "I40": {"label": "d_orifice (sizing output)", "value": 0.9920480315460121, "unit": "in"},
-        "I44": {"label": "Sonic velocity (XLS output)", "value": 1302.5650775489107, "unit": "ft/s"}
+        "I17": {
+          "label": "qm",
+          "value": 0.21081872222222223,
+          "unit": "lb/s"
+        },
+        "I18": {
+          "label": "P1",
+          "value": 75.0,
+          "unit": "psia"
+        },
+        "I19": {
+          "label": "dP",
+          "value": 1.8415,
+          "unit": "psi"
+        },
+        "I20": {
+          "label": "μ",
+          "value": 0.0113,
+          "unit": "cP"
+        },
+        "I21": {
+          "label": "D",
+          "value": 4.026,
+          "unit": "in"
+        },
+        "I22": {
+          "label": "ρ",
+          "value": 0.256,
+          "unit": "lb/ft3"
+        },
+        "I23": {
+          "label": "γ (k)",
+          "value": 1.25,
+          "unit": "-"
+        },
+        "I26": {
+          "label": "P1 (converted psfa)",
+          "value": 10800.0,
+          "unit": "psf(abs)"
+        },
+        "I39": {
+          "label": "d_orifice (sizing output)",
+          "value": 0.082670669295501,
+          "unit": "ft"
+        },
+        "I40": {
+          "label": "d_orifice (sizing output)",
+          "value": 0.9920480315460121,
+          "unit": "in"
+        },
+        "I44": {
+          "label": "Sonic velocity (XLS output)",
+          "value": 1302.5650775489107,
+          "unit": "ft/s"
+        }
       },
       "conversion_chain": [
         "P1_SI = 75.0 × 6.894757293168361 = 517.1067969876271 kPa",
@@ -142,13 +330,13 @@
         "orifice_diameter_m": 0.025176436760373757,
         "inlet_pressure_kpa": 517.1067969876271,
         "outlet_pressure_kpa": 504.4100861985252,
-        "fluid_density_kg_m3": 4.1007266237337953,
+        "fluid_density_kg_m3": 4.100726623733795,
         "gas_specific_heat_ratio": 1.25,
         "mass_flow_kg_s": 0.09561606433522268,
         "imperial_units": true
       },
       "expected": {
-        "sonic_velocity_m_s": 397.02213522601024,
+        "sonic_velocity_m_s": 397.0221352260102,
         "is_limit_applicable": true,
         "is_choked": false,
         "actual_pressure_ratio": 0.9754466666666667
@@ -160,6 +348,61 @@
         "rel": 0.001,
         "level": "收紧：SPEC §5 经验 1e-2 → 1e-3",
         "reason": "换算链累积误差 ≤7.6e-7（psia→kPa + lb/ft³→kg/m³ 两级常数精确，无舍入）"
+      },
+      "sizing_inputs": {
+        "mass_flow_kg_s": 0.09561606433522268,
+        "inlet_pressure_kpa": 517.1067969876271,
+        "differential_pressure_kpa": 12.696695555369535,
+        "dynamic_viscosity_pa_s": 1.13e-05,
+        "pipe_inside_diameter_m": 0.1022604,
+        "fluid_density_kg_m3": 4.100726623733795,
+        "gas_specific_heat_ratio": 1.25,
+        "fluid_type": "Gas",
+        "tapping_type": "Flange",
+        "imperial_units": false
+      },
+      "sizing_expected": {
+        "beta_ratio": 0.24641034067213416,
+        "expansion_factor": 0.9919211609714733,
+        "reynolds_number": 105369.50983724876,
+        "discharge_coefficient": 0.5979743888945683,
+        "orifice_diameter_m": 0.025198020001268705,
+        "orifice_diameter_mm": 25.198020001268706,
+        "pressure_loss_pa": 11809.86086830966,
+        "pressure_loss_kpa": 11.809860868309661,
+        "max_velocity_m_s": 78.2003688932565,
+        "sonic_velocity_m_s": 397.021835636908,
+        "pressure_ratio_t": 0.9754466666666667,
+        "relative_tapping_l1": 0.24838549428713363,
+        "relative_tapping_l2": 0.24838549428713363,
+        "is_limit_applicable": true,
+        "is_choked": false,
+        "limits_checklist": {
+          "pressure_ratio_t_min_0_75": "OK",
+          "reynolds_min_31500_75": "OK",
+          "orifice_diameter_min_12_5_mm": "OK",
+          "pipe_diameter_50_to_1000_mm": "OK",
+          "beta_ratio_0_2_to_0_75": "OK",
+          "corner_tappings_re_low": "N/A",
+          "corner_tappings_re_high": "N/A",
+          "flange_tappings_re_min": "OK",
+          "subsonic_flow": "OK"
+        },
+        "xls_imp_limits_checklist": {
+          "pressure_ratio_t_min_0_75": "OK",
+          "reynolds_min_31500_75": "OK",
+          "orifice_diameter_min_1_in": "Limit",
+          "pipe_diameter_2_to_40_in": "OK",
+          "beta_ratio_0_2_to_0_75": "OK",
+          "corner_tappings_re_low": "N/A",
+          "corner_tappings_re_high": "N/A",
+          "flange_tappings_re_min": "OK",
+          "subsonic_flow": "OK"
+        }
+      },
+      "sizing_tolerance": {
+        "rel": 0.001,
+        "note": "SI 逐格 double 精度对齐；Imp 为英制/换算常数累积差异 ≤1e-4，收紧 1e-3"
       }
     }
   ],
@@ -178,49 +421,17 @@
       "id": "xls_j18_k18_p1_artifact",
       "finding": "SI Case J/K：XLS r18 输入格 J18/K18 仍显示 517.241（与 I18 同），但 r26 converted Pa 为 618566.379（与 I26 517241 不同），说明 P1_JK = 618.566 kPa。XLS 录入瑕疵（输入格未同步更新）；按 r26/1000 取值后 sonic velocity bit-for-bit 一致。",
       "ruling": "XLS 录入瑕疵，按 converted cell 取值；登记 out_of_scope: xls_input_artifact"
+    },
+    {
+      "id": "xls_imp_sheet_formula_differences",
+      "finding": "WS-CA-PR-007 Imp sheet 与 SI sheet 并非纯单位换算：Imp C 公式无 min(0.039,0.09L1) 上限；Imp d 下限写 1in (25.4mm) 而 SI 写 12.5mm；Imp I37 使用 2.419/3600 的近似 cP→lb/(ft·s) 换算，导致同一输入转 SI 后 ReD 差 3.65e-5。SI sheet 公式与 AS 2360.1.1 标准式一致，故 service 以 SI 版为准，Imp 算例按转换链对账并登记差异。"
+    },
+    {
+      "id": "xls_red_label_artifact",
+      "finding": "WS-CA-PR-007 SI/Imp B48 标签写 'ReD ≥ 3150'，但 I48 公式实际比较 31500.75；service 按公式值 31500.75 实现。"
     }
   ],
   "out_of_scope": [
-    {
-      "id": "beta_ratio_b",
-      "xls_refs": "SI I33/J33/K33 = 0.24636/0.24619/0.24619",
-      "reason": "Sizing 输出（b = d/D 反算），service 不计算该量"
-    },
-    {
-      "id": "expansion_factor_e",
-      "xls_refs": "SI I34/J34/K34 = 0.99192/0.99324/0.99324",
-      "reason": "Sizing 输出（可压缩膨胀因子 e1），service 不计算该量"
-    },
-    {
-      "id": "reynolds_number_ReD",
-      "xls_refs": "SI I37/J37/K37 = 88837.93",
-      "reason": "Sizing 输出（ReD = 4qm/(πDμ)），service 不计算该量"
-    },
-    {
-      "id": "discharge_coefficient_C",
-      "xls_refs": "SI I38/J38/K38 = 0.59804/0.59803/0.59803；Imp I38 = 0.59797",
-      "reason": "Sizing 输出（系数 C），service 不计算该量"
-    },
-    {
-      "id": "pressure_loss_Dw",
-      "xls_refs": "SI I41 = 11813.26 Pa / 11.81 kPa；Imp I41 = 246.65 psf / 1.71 psi",
-      "reason": "Sizing 输出（总压损 Dw），service 不计算该量；属 C-08/C-10 压降领域而非 AS 2360.1.1 Limit"
-    },
-    {
-      "id": "max_velocity",
-      "xls_refs": "SI I43/J43/K43 = 78.21/78.32/78.32 m/s；Imp I43 = 256.56 ft/s",
-      "reason": "Sizing 输出（最大流速 4qm/(πb²D²C)），service 不计算该量"
-    },
-    {
-      "id": "relative_tapping_L1_L2",
-      "xls_refs": "SI I35/I36 = 0.24839",
-      "reason": "Sizing 输出（相对取压位置 L1/L2），service 不计算该量"
-    },
-    {
-      "id": "as2360_sizing_limits_checklist",
-      "xls_refs": "SI B47..B57 OK/N/A 判定区（t≥0.75, ReD≥3150, d≥12.5mm, 50≤D≤1000mm, 0.2≤b≤0.75, Corner tap, Flange D-D/2, Flow must be subsonic）",
-      "reason": "Sizing 自带的 8 条 Limits 静态检查清单，非 service 的 d<1in Limit 触发逻辑；判定结果 OK/N/A 是 sizing 内部一致性校验，不映射到 service 输出"
-    },
     {
       "id": "xls_input_artifact",
       "xls_refs": "SI J18/K18 = 517.241（与 I18 同），但 J26/K26 = 618566 Pa",
@@ -230,6 +441,16 @@
       "id": "imp_j_k_column_duplication",
       "xls_refs": "Imp I/J/K 三列全 63 行全等值（XLS variant 列重复）",
       "reason": "Imp sheet 无 case variant（I/J/K 三列同），不构成额外对账 case；fixture case3 imp 仅取 I 列即可"
+    },
+    {
+      "id": "imp_sheet_formula_differences",
+      "xls_refs": "Imp I38 缺 min(0.039,0.09·L1) cap；Imp I49 d≥1in；Imp I56 1260β²·1000D·0.3048",
+      "reason": "Imp sheet 与 SI sheet 公式不一致（C 系数缺 cap、d 下限 25.4mm vs SI 12.5mm）。service 采用 SI 标准公式；Imp 算例以 SI 转换输入对账，数值差异登记于此，不把 XLS Imp 的阈值/公式瑕疵固化进算法"
+    },
+    {
+      "id": "xls_red_label_artifact",
+      "xls_refs": "SI/Imp B48 标签 'ReD ≥ 3150'，I48 公式实为 'ReD≥31500.75'",
+      "reason": "XLS 标签与公式不一致；service 按公式阈值 31500.75 对齐，并在 formula_ref.limits 注明"
     }
   ]
 }

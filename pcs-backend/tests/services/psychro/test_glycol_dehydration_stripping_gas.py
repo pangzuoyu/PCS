@@ -67,7 +67,6 @@ def test_stripping_gas_rate(case: dict) -> None:
         contactor_temperature_f=case["contactor_temperature_f"],
         contactor_pressure_psia=case["contactor_pressure_psia"],
         lean_glycol_concentration_wt_pct=case["lean_glycol_concentration_wt_pct"],
-        reflux_ratio=0.25,
     )
     result = calc_reboiler_stripping(inp)
     tol = case["tolerance_rel"]

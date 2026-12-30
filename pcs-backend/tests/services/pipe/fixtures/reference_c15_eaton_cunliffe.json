@@ -1,0 +1,102 @@
+{
+  "_doc": "批 8：C-15 WS-CA-PR-016 Eaton 1967 持液率 + Cunliffe 1978 slug catcher sizing 逐项对账 fixture。",
+  "source": {
+    "xls": "WS-CA-PR-016.xls",
+    "sheet": "Calc",
+    "dump": "/home/pangzy/.claude/jobs/6f5207ae/tmp/worley_dump/WS-CA-PR-016.txt",
+    "service": "app/services/pipe/eaton_cunliffe_service.py",
+    "note": "所有 expected 值取自 XLS Calc sheet 缓存值；Eaton 部分按 XLS 换算常数（K23=H23*16.018、K18/K19 psia*6.8948）反算回英制经验单位代入。"
+  },
+  "tolerance": {
+    "rel": 1e-9,
+    "reason": "同一公式与相同浮点运算顺序；XLS 缓存值显示 14-15 位有效数字，容差 1e-9 足够覆盖浮点舍入。"
+  },
+  "eaton": {
+    "id": "ws_ca_pr_016_eaton_1967",
+    "xls_inputs": {
+      "H17_in": {"label": "Pipe internal diameter D", "value": 6.0, "unit": "in"},
+      "H18_psia": {"label": "Pressure P", "value": 400.0, "unit": "psia"},
+      "H19_psia": {"label": "Base pressure Pb", "value": 14.7, "unit": "psia"},
+      "H20_ft3_per_min": {"label": "Gas flowrate (actual)", "value": 250.0, "unit": "ft3/min"},
+      "H21_ft3_per_min": {"label": "Liquid flowrate", "value": 10.0, "unit": "ft3/min"},
+      "H22_cp": {"label": "Liquid viscosity", "value": 20.0, "unit": "cp"},
+      "H23_lb_per_ft3": {"label": "Liquid density", "value": 55.0, "unit": "lb/ft3"},
+      "H24_dyne_per_cm": {"label": "Liquid surface tension", "value": 15.0, "unit": "dyne/cm"},
+      "H32_km": {"label": "Pipe length", "value": 1.207, "unit": "km"}
+    },
+    "service_inputs": {
+      "pipe_diameter_m": 0.1524,
+      "pressure_kpa_abs": 2757.92,
+      "base_pressure_kpa_abs": 101.35356,
+      "gas_flow_m3_s": 0.1179868608,
+      "liquid_flow_m3_s": 0.004719474432,
+      "liquid_viscosity_pa_s": 0.02,
+      "liquid_density_kg_m3": 880.99,
+      "surface_tension_n_m": 0.015,
+      "pipe_length_m": 1207.0
+    },
+    "expected": {
+      "v_sg_ft_s": 21.22065907891938,
+      "v_sl_ft_s": 0.8488263631567752,
+      "n_lv": 2.276357611360488,
+      "n_gv": 56.9089402840122,
+      "n_d": 115.72421451450859,
+      "n_l": 0.15156523653893825,
+      "n_e": 0.044408098815346624,
+      "liquid_holdup_fraction": 0.1324420655343484,
+      "holdup_volume_m3": 2.9160370036844623,
+      "ne_in_valid_range": true
+    }
+  },
+  "cunliffe": {
+    "id": "ws_ca_pr_016_cunliffe_1978",
+    "xls_inputs": {
+      "N38": {"label": "Initial gas flowrate", "value": 4.247, "unit": "MMsm3/d"},
+      "S38": {"label": "Final gas flowrate", "value": 7.079, "unit": "MMsm3/d"},
+      "N41": {"label": "Initial predicted liquid holdup", "value": 3305.12, "unit": "m3"},
+      "S41": {"label": "Final predicted liquid holdup", "value": 2764.86, "unit": "m3"},
+      "N44": {"label": "Initial average condensate rate", "value": 63.56, "unit": "m3/hr"},
+      "S44": {"label": "Final average condensate rate", "value": 108.06, "unit": "m3/hr"},
+      "N49": {"label": "Initial average water rate", "value": 0.0, "unit": "m3/hr"},
+      "S49": {"label": "Final average water rate", "value": 0.0, "unit": "m3/hr"},
+      "N63": {"label": "Max liquid outflow", "value": 110.0, "unit": "m3/hr"}
+    },
+    "service_inputs": {
+      "initial_gas_flow_mm3_d": 4.247,
+      "final_gas_flow_mm3_d": 7.079,
+      "initial_liquid_holdup_m3": 3305.12,
+      "final_liquid_holdup_m3": 2764.86,
+      "initial_condensate_rate_m3_h": 63.56,
+      "final_condensate_rate_m3_h": 108.06,
+      "initial_water_rate_m3_h": 0.0,
+      "final_water_rate_m3_h": 0.0,
+      "max_liquid_outflow_rate_m3_h": 110.0
+    },
+    "expected": {
+      "initial_gas_flow_mmscf_d": 149.982805,
+      "final_gas_flow_mmscf_d": 249.994885,
+      "initial_liquid_holdup_bbl": 20800.0,
+      "final_liquid_holdup_bbl": 17400.0,
+      "initial_condensate_rate_bbl_h": 400.0,
+      "final_condensate_rate_bbl_h": 680.050346129641,
+      "initial_gor_bbl_mmscf": 64.007337374441,
+      "final_gor_bbl_mmscf": 65.286168983463,
+      "initial_water_rate_bbl_h": 0.0,
+      "final_water_rate_bbl_h": 0.0,
+      "initial_total_liquid_rate_m3_h": 63.56,
+      "final_total_liquid_rate_m3_h": 108.06,
+      "initial_total_liquid_rate_bbl_h": 400.0,
+      "final_total_liquid_rate_bbl_h": 680.050346129641,
+      "initial_liquid_residence_time_h": 52.0,
+      "final_liquid_residence_time_h": 25.5863409217102,
+      "incremental_liquid_flowrate_m3_h": 21.1151724137931,
+      "incremental_liquid_flowrate_bbl_h": 132.883400967861,
+      "transition_period_flowrate_m3_h": 129.175172413793,
+      "transition_period_flowrate_bbl_h": 812.933747097502,
+      "max_liquid_outflow_rate_bbl_h": 692.259282567653,
+      "liquid_accumulation_m3": 490.622498611882,
+      "liquid_accumulation_bbl": 3087.61799000555
+    },
+    "conversion_note": "XLS 使用 0.1589 m3/bbl（N42=3305.12/0.1589=20800 整；N45=63.56/0.1589=400 整），不是精确 0.1589873。服务按 0.1589 对齐 XLS。"
+  }
+}

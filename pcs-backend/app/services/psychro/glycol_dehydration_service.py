@@ -40,6 +40,17 @@ P6-6A-6 v5.1 FULL glycol dehydration system 扩展：
   N_min_final = ceil(N_min × (L/V)^-0.5)   L/V 修正（M-4 v2 BLOCKER）
   α = TEG/H2O 相对挥发度（典型 4.5；DEG 较低 2.8）
 
+覆盖范围（Worley 16.3 WS-CA-PR-018 对照）：
+- 已覆盖：TEG 路径完整 5 段 + v5.1 扩展（含 reboiler duty 五段 E60–E80 对齐，
+  对 XLS 完整对账）；DEG 路径走「先清单后实现」：仅输出通用子步
+  （效率 / N_min α=2.8 / NTU / 高度 / 质量平衡），其余子步返回 None +
+  `*_unavailable_reason`（清单见 `data/deg_constants_provenance.json`）。
+- 未覆盖：DEG 无损系数、全径 K、Behr 露点、再沸器、汽提气、贫浓度
+  （无仓库内可引用来源）；酸性气 Wichert-Aziz（现为 LINEAR_PLACEHOLDER）、
+  KCl 抑制、塔盘/填料经验式不做。
+- 算法族差异：TEG 数值口径不变（`test_reference_c16.py` 原样通过）；
+  DEG 输出带 DEG_PARAMETERS_UNVERIFIED 警告。
+
 接触塔直径（GPSA §20.4 经验）：
 
   D_in = (12 + 2·Q^(1/3)·1.5) × (L/V)^0.5    L/V 修正（M-4 v2）
@@ -123,8 +134,8 @@ _TEG_RELATIVE_VOLATILITY_DEFAULT: Final[float] = 4.5
 _DEG_RELATIVE_VOLATILITY_DEFAULT: Final[float] = 2.8
 # GPSA §20.4 TEG 损失经验（gal TEG / MMscf gas）
 _TEG_LOSS_GAL_PER_MMSCF: Final[float] = 0.5
-# TEG 密度（lb/gal；用于 glycol gpm → lb/d 换算）
-_TEG_DENSITY_LB_PER_GAL: Final[float] = 9.35
+# TEG 密度（lb/gal；XLS REF-PR-018 E60 常数 9.3876）
+_TEG_DENSITY_LB_PER_GAL: Final[float] = 9.3876
 # 水密度（lb/gal；标准）
 _WATER_DENSITY_LB_PER_GAL: Final[float] = 8.34
 # GPSA §20.4 L/V 参考值（gal TEG / lb H2O；典型 3 gpm/MMscf × 1440 min/d 设计）
@@ -207,6 +218,7 @@ class GlycolDehydrationInput:
     P6-8 T5 追加（2 optional — OPEN-P6-6A-6 集成，向后兼容）：
       reboiler_temperature_f: 再沸器温度 °F（默认 400.0，与 ReboilerStrippingInput 一致）
       teg_circulation_rate_gal_lb: TEG 循环量 lb/d（None → 由 glycol_circulation_rate_gpm 换算）
+      glycol_entering_temperature_f: 进入再沸器甘醇温度 °F（XLS E58，默认 250.0）
     """
 
     gas_flow_mmscfd: float
@@ -231,6 +243,7 @@ class GlycolDehydrationInput:
     # P6-8 T5 — OPEN-P6-6A-6 集成（向后兼容；None → service 内部推导）
     reboiler_temperature_f: float = 400.0  # 默认与 ReboilerStrippingInput 一致
     teg_circulation_rate_gal_lb: float | None = None  # None → from glycol_circulation_rate_gpm
+    glycol_entering_temperature_f: float = 250.0  # XLS E58
 
 
 @dataclass(frozen=True)
@@ -275,7 +288,7 @@ class GlycolDehydrationResult:
     dehydration_efficiency: float
     n_tray_minimum: int
     is_tray_count_ok: bool
-    teg_loss_gpd: float
+    teg_loss_gpd: float | None
     contactor_diameter_in: float
     imperial_conversion: dict[str, float] | None
     formula_ref: dict[str, str]
@@ -297,6 +310,13 @@ class GlycolDehydrationResult:
     stripping_gas_rate_scf_gal: float | None = None  # T1 calc_reboiler_stripping
     lean_glycol_concentration_wt_pct: float | None = None  # T4 GPSA Fig 20-4
     warnings: list[str] = field(default_factory=list)  # 工艺未对账 warning 列表
+    # DEG 2b（R5）：无来源子步返回 None + 原因（见 data/deg_constants_provenance.json）
+    teg_loss_unavailable_reason: str | None = None
+    column_diameter_full_unavailable_reason: str | None = None
+    reboiler_duty_unavailable_reason: str | None = None
+    stripping_gas_unavailable_reason: str | None = None
+    lean_glycol_concentration_unavailable_reason: str | None = None
+    deg_parameters_unverified: bool = False
 
 
 def _resolve_relative_volatility(
@@ -475,6 +495,133 @@ def _calc_stripping_gas_rate_scf_per_gal_teg(
     return _STRIPPING_K_DEFAULT * pressure_factor * (1.0 - x_lean) / x_lean
 
 
+def _calc_deg_partial_result(
+    inp: GlycolDehydrationInput,
+    *,
+    alpha: float,
+    efficiency: float,
+    n_min_corrected: int,
+    is_ok: bool,
+    l_over_v: float,
+    l_v_n_correction: float,
+    l_v_d_correction: float,
+    d_in: float,
+    imperial: dict[str, float] | None,
+) -> GlycolDehydrationResult:
+    """DEG partial 结果（R5 2b）：只算通用子步，缺来源子步 None + 原因。
+
+    通用子步：效率 / N_min（α=2.8）/ NTU（Kremser）/ 高度（NTU×HETP，HETP
+    可覆盖）/ 质量平衡。DEG 无来源的子步（损失系数、全径 K、Behr 露点、
+    再沸器、汽提气、贫浓度）返回 None 并附 ``*_unavailable_reason``。
+    """
+    mass_h2o_removed_lb_s = (
+        (inp.inlet_water_content_lb_per_mmscf - inp.outlet_water_content_lb_per_mmscf)
+        * inp.gas_flow_mmscfd
+        / 86400.0
+    )
+    ntu = _calc_number_of_transfer_units(
+        inp.inlet_water_content_lb_per_mmscf,
+        inp.outlet_water_content_lb_per_mmscf,
+        alpha,
+    )
+    hetp = inp.hetp_ft if inp.hetp_ft is not None else _HETP_DEFAULT_FT
+    column_height_ft = (
+        _calc_column_height_ft(ntu, hetp)
+        + (inp.vapour_space_ft or 0.0)
+        + (inp.sump_height_ft or 0.0)
+    )
+    if column_height_ft > _COLUMN_HEIGHT_MAX_FT:
+        raise GlycolDehydrationError(
+            f"column_height_ft={column_height_ft} 超过工程上限 {_COLUMN_HEIGHT_MAX_FT}"
+        )
+
+    teg_loss_reason = (
+        "DEG 无损系数来源（0.5 gal/MMscf 为 TEG 经验，GPSA §20.4）"
+    )
+    col_d_reason = (
+        "DEG 无全径 K 标定（K=7.1187 为 TEG 单点标定，ADR-0045 Rev A）"
+    )
+    reboiler_reason = (
+        "DEG 密度/比热/汽化潜热/再沸器温度范围无仓库内可引用来源"
+    )
+    stripping_reason = (
+        "DEG 蒸气压 Antoine 常数与 k_strip 无仓库内来源（TEG 专属）"
+    )
+    lean_reason = "GPSA Fig 20-4 贫甘醇浓度曲线为 TEG 专属，DEG 无来源"
+    dewpoint_reason = "DEG 无 Behr 含水量/酸气修正基准表（Behr 表为 TEG 口径）"
+
+    warnings = [
+        "DEG_PARAMETERS_UNVERIFIED: DEG 无 XLS 基准，仅输出通用子步"
+        "（效率/N_min/NTU/高度/质量平衡）；其余子步返回 None + "
+        "*_unavailable_reason（data/deg_constants_provenance.json）",
+        f"DEG_TEG_LOSS_UNAVAILABLE: {teg_loss_reason}",
+        f"DEG_COLUMN_DIAMETER_FULL_UNAVAILABLE: {col_d_reason}",
+        f"DEG_REBOILER_DUTY_UNAVAILABLE: {reboiler_reason}",
+        f"DEG_STRIPPING_GAS_UNAVAILABLE: {stripping_reason}",
+        f"DEG_LEAN_GLYCOL_CONCENTRATION_UNAVAILABLE: {lean_reason}",
+        f"DEG_WATER_DEWPOINT_UNAVAILABLE: {dewpoint_reason}",
+    ]
+    if inp.co2_mol_pct > 0.0 or inp.h2s_mol_pct > 0.0:
+        warnings.append(
+            "DEG_ACID_GAS_CORRECTION_UNAVAILABLE: 酸气修正为 TEG/Behr 口径，"
+            "DEG 未应用"
+        )
+
+    return GlycolDehydrationResult(
+        dehydration_efficiency=efficiency,
+        n_tray_minimum=n_min_corrected,
+        is_tray_count_ok=is_ok,
+        teg_loss_gpd=None,
+        contactor_diameter_in=d_in,
+        imperial_conversion=imperial,
+        formula_ref={
+            "n_tray_minimum": (
+                "N_min = ceil(ln(1/ratio)/ln(α)) × (L/V)^-0.5 [GPSA §20.4 Eq.20-4]"
+            ),
+            "tegloss": "UNAVAILABLE (DEG): 无 DEG 损失系数来源",
+            "contactor_diameter": (
+                "D_in = (12 + 2·Q^(1/3)·1.5) × (L/V)^0.5 [GPSA §20.4]"
+            ),
+            "glycol_type": f"{inp.glycol_type}（DEG=二甘醇；α={alpha}）",
+            "l_v_ratio": (
+                f"L/V = {l_over_v:.3f} gal / lb H₂O"
+                f"（N_min 修正 {l_v_n_correction:.3f}; D_in 修正 {l_v_d_correction:.3f}）"
+            ),
+            "ntu": "NTU = (W_in/W_out - 1)/(α - 1) [Kremser]",
+            "column_height": "H = NTU × HETP + vap + sump [GPSA §20.4 + 工程惯例]",
+            "column_diameter_full": "UNAVAILABLE (DEG): 无 DEG 全径 K 标定",
+            "mass_h2o_removed": "ṁ = (W_in - W_out) × Q × 1e6/86400 [lb/s]",
+            "stripping_gas": "UNAVAILABLE (DEG): 无 DEG 蒸气压/stripping 常数来源",
+            "reboiler_duty": "UNAVAILABLE (DEG): 无 DEG 物性/再沸器来源",
+            "water_dewpoint": "UNAVAILABLE (DEG): 无 DEG Behr 基准表",
+            "adjusted_dewpoint": "UNAVAILABLE (DEG): 无 DEG Behr 基准表",
+            "acid_gas_correction": "UNAVAILABLE (DEG): 酸气修正为 TEG/Behr 口径",
+        },
+        water_dewpoint_f=None,
+        adjusted_dewpoint_f=None,
+        lean_glycol_concentration=inp.lean_glycol_concentration,
+        stripping_gas_scf_per_gal_teg=None,
+        column_diameter_full_in=None,
+        column_height_ft=column_height_ft,
+        number_of_transfer_units=ntu,
+        mass_h2o_removed_lb_s=mass_h2o_removed_lb_s,
+        reboiler_duty_btu_hr=None,
+        column_csa_ft2=None,
+        dewpoint_unavailable_reason=dewpoint_reason,
+        acid_gas_corrected=False,
+        reboiler_duty_kw=None,
+        stripping_gas_rate_scf_gal=None,
+        lean_glycol_concentration_wt_pct=None,
+        warnings=warnings,
+        teg_loss_unavailable_reason=teg_loss_reason,
+        column_diameter_full_unavailable_reason=col_d_reason,
+        reboiler_duty_unavailable_reason=reboiler_reason,
+        stripping_gas_unavailable_reason=stripping_reason,
+        lean_glycol_concentration_unavailable_reason=lean_reason,
+        deg_parameters_unverified=True,
+    )
+
+
 def calc_glycol_dehydration(
     inp: GlycolDehydrationInput,
 ) -> GlycolDehydrationResult:
@@ -492,8 +639,11 @@ def calc_glycol_dehydration(
       9. (P6-6A-6 v5.1) Stripping gas + Reboiler duty
       10. 封装 result（imperial 双单位若启用）
 
-    P6-6A-6 v5.1 Ruling 5 OUT_OF_SCOPE 闭环:
-      - FULL system 仅 TEG；DEG 抛 GlycolDehydrationError
+    P6-6A-6 v5.1 Ruling 5 / R5 2b 覆盖范围:
+      - TEG：FULL system 全量（XLS REF-PR-018 基准）
+      - DEG：仅通用子步（效率/N_min/NTU/高度/质量平衡）；无来源子步
+        返回 None + *_unavailable_reason，warnings 带 DEG_PARAMETERS_UNVERIFIED
+        （见 data/deg_constants_provenance.json）
 
     P6-9-PICKUP-5 5C（REF-P6-8-1）: 原 v5.1 简式 ``_calc_reboiler_duty_simple_btu_hr``
     的返回值在 Step 7.11 被 ``ReboilerStrippingResult.q_total_btu_hr`` 完整焓平衡
@@ -545,8 +695,12 @@ def calc_glycol_dehydration(
 
     is_ok = inp.contactor_tray_count >= n_min_corrected
 
-    # 4. TEG 损失（GPSA §20.4 经验 0.5 gal/MMscf）
-    teg_loss_gpd = _TEG_LOSS_GAL_PER_MMSCF * inp.gas_flow_mmscfd
+    # 4. TEG 损失（GPSA §20.4 经验 0.5 gal/MMscf；DEG 无来源 → None，R5 2b）
+    teg_loss_gpd: float | None = (
+        _TEG_LOSS_GAL_PER_MMSCF * inp.gas_flow_mmscfd
+        if inp.glycol_type == "TEG"
+        else None
+    )
 
     # 5. 接触塔直径（GPSA §20.4 经验 + L/V 修正）
     # D_in = (12 + 2·Q^(1/3)·1.5) × (L/V)^0.5
@@ -556,18 +710,25 @@ def calc_glycol_dehydration(
     # 6. imperial dual-unit 输出（L-3 v1 BLOCKER：默认 False）
     imperial: dict[str, float] | None = None
     if inp.imperial_units:
-        imperial = {
-            "tegloss_gal_d": teg_loss_gpd,
-            "contactor_diameter_ft": d_in / 12.0,
-        }
+        imperial = {"contactor_diameter_ft": d_in / 12.0}
+        if teg_loss_gpd is not None:
+            imperial["tegloss_gal_d"] = teg_loss_gpd
 
     # ========== P6-6A-6 v5.1 — FULL system calculations ==========
 
-    # 7. Ruling 5 OUT_OF_SCOPE 字段计算（仅 TEG 全套）
-    if inp.glycol_type != "TEG":
-        raise GlycolDehydrationError(
-            "FULL glycol dehydration system 仅支持 TEG；"
-            "DEG 仅有 partial coverage（Ruling 5）"
+    # 7. R5 2b：DEG 仅输出通用子步，其余返回 None + 原因（不猜值）
+    if inp.glycol_type == "DEG":
+        return _calc_deg_partial_result(
+            inp,
+            alpha=alpha,
+            efficiency=efficiency,
+            n_min_corrected=n_min_corrected,
+            is_ok=is_ok,
+            l_over_v=l_over_v,
+            l_v_n_correction=l_v_n_correction,
+            l_v_d_correction=l_v_d_correction,
+            d_in=d_in,
+            imperial=imperial,
         )
 
     # alpha 来源：inp.relative_volatility（默认 4.5，与 SPEC §3.9.1 一致）
@@ -661,7 +822,7 @@ def calc_glycol_dehydration(
     # ========== P6-8 T5 — OPEN-P6-6A-6 集成（4 子模块 outputs + WARNING） ==========
 
     # 7.10 T1 Reboiler Duty + Stripping Gas Rate（OPEN-P6-6A-6 子任务 1+2）
-    # 完整焓平衡 +10% 设计裕度 + Antoine v5 plan + WARNING 透出
+    # REF-CA-PR-018 E60-E80 三段分解 + Antoine v5 plan + WARNING 透出
     # REF-P6-8-1（5C）：此处是 reboiler_duty_btu_hr 的**唯一**来源
     # （原 v5.1 简式版在下方无条件覆盖前已算，纯冗余）。
     water_removed_lb_d_t5 = (
@@ -681,16 +842,15 @@ def calc_glycol_dehydration(
         teg_circulation_rate_gal_lb=teg_circ_gal_lb,
         teg_density_lb_gal=_TEG_DENSITY_LB_PER_GAL,
         reboiler_temperature_f=inp.reboiler_temperature_f,
+        glycol_entering_temperature_f=inp.glycol_entering_temperature_f,
         contactor_temperature_f=inp.temperature_f if inp.temperature_f is not None else 120.0,
         contactor_pressure_psia=inp.pressure_psia if inp.pressure_psia is not None else 1000.0,
-        reflux_ratio=0.25,
         lean_glycol_concentration_wt_pct=(
             inp.lean_glycol_concentration if inp.lean_glycol_concentration is not None else 0.99
         ),
     )
     reb_strip_result = calc_reboiler_stripping(reb_strip_input)
-    # T1 完整焓平衡为 reboiler_duty_btu_hr 唯一来源（含 +10% 设计裕度；
-    # OPEN-P6-6A-6 工艺 2026-11-15 前未对账）
+    # T1 Reboiler Duty 为 reboiler_duty_btu_hr 唯一来源（对齐 XLS E80）
     reboiler_duty_btu_hr = reb_strip_result.q_total_btu_hr
     reboiler_duty_kw_t5 = reb_strip_result.q_total_btu_hr * 0.000293071
     stripping_gas_rate_scf_gal_t5 = reb_strip_result.sgr_scf_gal_teg

@@ -2538,6 +2538,534 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pipe/line-sizing/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Line Sizing
+         * @description POST /api/v1/pipe/line-sizing/calculate（只算）。
+         */
+        post: operations["calculate_line_sizing_api_v1_pipe_line_sizing_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/line-sizing/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Line Sizing Results
+         * @description GET /api/v1/pipe/line-sizing/results。
+         */
+        get: operations["list_line_sizing_results_api_v1_pipe_line_sizing_results_get"];
+        put?: never;
+        /**
+         * Save Line Sizing
+         * @description POST /api/v1/pipe/line-sizing/results：重算并落库。
+         */
+        post: operations["save_line_sizing_api_v1_pipe_line_sizing_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/line-sizing/chain/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Linked Lines
+         * @description POST /api/v1/pipe/line-sizing/chain/calculate（只算，返回每行结果）。
+         */
+        post: operations["calculate_linked_lines_api_v1_pipe_line_sizing_chain_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/line-sizing/chain/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Linked Lines Results
+         * @description GET /api/v1/pipe/line-sizing/chain/results（含 chain_tag / chain_index）。
+         */
+        get: operations["list_linked_lines_results_api_v1_pipe_line_sizing_chain_results_get"];
+        put?: never;
+        /**
+         * Save Linked Lines
+         * @description POST /api/v1/pipe/line-sizing/chain/results：一次落 N 行。
+         */
+        post: operations["save_linked_lines_api_v1_pipe_line_sizing_chain_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/eaton-holdup/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Eaton Holdup
+         * @description POST /api/v1/pipe/eaton-holdup/calculate。
+         */
+        post: operations["calculate_eaton_holdup_api_v1_pipe_eaton_holdup_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/eaton-holdup/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Eaton Holdup Results
+         * @description GET /api/v1/pipe/eaton-holdup/results。
+         */
+        get: operations["list_eaton_holdup_results_api_v1_pipe_eaton_holdup_results_get"];
+        put?: never;
+        /**
+         * Save Eaton Holdup
+         * @description POST /api/v1/pipe/eaton-holdup/results。
+         */
+        post: operations["save_eaton_holdup_api_v1_pipe_eaton_holdup_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/cunliffe-slug-catcher/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Cunliffe Slug Catcher
+         * @description POST /api/v1/pipe/cunliffe-slug-catcher/calculate。
+         */
+        post: operations["calculate_cunliffe_slug_catcher_api_v1_pipe_cunliffe_slug_catcher_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/cunliffe-slug-catcher/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Cunliffe Slug Catcher Results
+         * @description GET /api/v1/pipe/cunliffe-slug-catcher/results。
+         */
+        get: operations["list_cunliffe_slug_catcher_results_api_v1_pipe_cunliffe_slug_catcher_results_get"];
+        put?: never;
+        /**
+         * Save Cunliffe Slug Catcher
+         * @description POST /api/v1/pipe/cunliffe-slug-catcher/results。
+         */
+        post: operations["save_cunliffe_slug_catcher_api_v1_pipe_cunliffe_slug_catcher_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/api14e-erosion-velocity/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Api14E Erosion Velocity
+         * @description POST /api/v1/pipe/api14e-erosion-velocity/calculate。
+         */
+        post: operations["calculate_api14e_erosion_velocity_api_v1_pipe_api14e_erosion_velocity_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/api14e-erosion-velocity/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Api14E Erosion Velocity Results
+         * @description GET /api/v1/pipe/api14e-erosion-velocity/results。
+         */
+        get: operations["list_api14e_erosion_velocity_results_api_v1_pipe_api14e_erosion_velocity_results_get"];
+        put?: never;
+        /**
+         * Save Api14E Erosion Velocity
+         * @description POST /api/v1/pipe/api14e-erosion-velocity/results。
+         */
+        post: operations["save_api14e_erosion_velocity_api_v1_pipe_api14e_erosion_velocity_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/api14e-pressure-drop/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Api14E Pressure Drop
+         * @description POST /api/v1/pipe/api14e-pressure-drop/calculate。
+         */
+        post: operations["calculate_api14e_pressure_drop_api_v1_pipe_api14e_pressure_drop_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/api14e-pressure-drop/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Api14E Pressure Drop Results
+         * @description GET /api/v1/pipe/api14e-pressure-drop/results。
+         */
+        get: operations["list_api14e_pressure_drop_results_api_v1_pipe_api14e_pressure_drop_results_get"];
+        put?: never;
+        /**
+         * Save Api14E Pressure Drop
+         * @description POST /api/v1/pipe/api14e-pressure-drop/results。
+         */
+        post: operations["save_api14e_pressure_drop_api_v1_pipe_api14e_pressure_drop_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/salama-venkatesh-erosion/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Salama Venkatesh Erosion
+         * @description POST /api/v1/pipe/salama-venkatesh-erosion/calculate。
+         */
+        post: operations["calculate_salama_venkatesh_erosion_api_v1_pipe_salama_venkatesh_erosion_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/salama-venkatesh-erosion/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Salama Venkatesh Erosion Results
+         * @description GET /api/v1/pipe/salama-venkatesh-erosion/results。
+         */
+        get: operations["list_salama_venkatesh_erosion_results_api_v1_pipe_salama_venkatesh_erosion_results_get"];
+        put?: never;
+        /**
+         * Save Salama Venkatesh Erosion
+         * @description POST /api/v1/pipe/salama-venkatesh-erosion/results。
+         */
+        post: operations["save_salama_venkatesh_erosion_api_v1_pipe_salama_venkatesh_erosion_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/api14e-pipe-size/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Api14E Pipe Size
+         * @description POST /api/v1/pipe/api14e-pipe-size/calculate。
+         */
+        post: operations["calculate_api14e_pipe_size_api_v1_pipe_api14e_pipe_size_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/api14e-pipe-size/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Api14E Pipe Size Results
+         * @description GET /api/v1/pipe/api14e-pipe-size/results。
+         */
+        get: operations["list_api14e_pipe_size_results_api_v1_pipe_api14e_pipe_size_results_get"];
+        put?: never;
+        /**
+         * Save Api14E Pipe Size
+         * @description POST /api/v1/pipe/api14e-pipe-size/results。
+         */
+        post: operations["save_api14e_pipe_size_api_v1_pipe_api14e_pipe_size_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/api14e-pipe-chain/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Api14E Pipe Chain
+         * @description POST /api/v1/pipe/api14e-pipe-chain/calculate。
+         */
+        post: operations["calculate_api14e_pipe_chain_api_v1_pipe_api14e_pipe_chain_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/api14e-pipe-chain/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Api14E Pipe Chain Results
+         * @description GET /api/v1/pipe/api14e-pipe-chain/results。
+         */
+        get: operations["list_api14e_pipe_chain_results_api_v1_pipe_api14e_pipe_chain_results_get"];
+        put?: never;
+        /**
+         * Save Api14E Pipe Chain
+         * @description POST /api/v1/pipe/api14e-pipe-chain/results。
+         */
+        post: operations["save_api14e_pipe_chain_api_v1_pipe_api14e_pipe_chain_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/beggs-brill/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Beggs Brill
+         * @description POST /api/v1/pipe/beggs-brill/calculate。
+         */
+        post: operations["calculate_beggs_brill_api_v1_pipe_beggs_brill_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/beggs-brill/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Beggs Brill Results
+         * @description GET /api/v1/pipe/beggs-brill/results。
+         */
+        get: operations["list_beggs_brill_results_api_v1_pipe_beggs_brill_results_get"];
+        put?: never;
+        /**
+         * Save Beggs Brill
+         * @description POST /api/v1/pipe/beggs-brill/results。
+         */
+        post: operations["save_beggs_brill_api_v1_pipe_beggs_brill_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/wall-thickness-seamless/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Wall Thickness Seamless
+         * @description POST /api/v1/pipe/wall-thickness-seamless/calculate。
+         */
+        post: operations["calculate_wall_thickness_seamless_api_v1_pipe_wall_thickness_seamless_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/wall-thickness-seamless/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Wall Thickness Seamless Results
+         * @description GET /api/v1/pipe/wall-thickness-seamless/results。
+         */
+        get: operations["list_wall_thickness_seamless_results_api_v1_pipe_wall_thickness_seamless_results_get"];
+        put?: never;
+        /**
+         * Save Wall Thickness Seamless
+         * @description POST /api/v1/pipe/wall-thickness-seamless/results。
+         */
+        post: operations["save_wall_thickness_seamless_api_v1_pipe_wall_thickness_seamless_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/wall-thickness-welded/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Wall Thickness Welded
+         * @description POST /api/v1/pipe/wall-thickness-welded/calculate。
+         */
+        post: operations["calculate_wall_thickness_welded_api_v1_pipe_wall_thickness_welded_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe/wall-thickness-welded/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Wall Thickness Welded Results
+         * @description GET /api/v1/pipe/wall-thickness-welded/results。
+         */
+        get: operations["list_wall_thickness_welded_results_api_v1_pipe_wall_thickness_welded_results_get"];
+        put?: never;
+        /**
+         * Save Wall Thickness Welded
+         * @description POST /api/v1/pipe/wall-thickness-welded/results。
+         */
+        post: operations["save_wall_thickness_welded_api_v1_pipe_wall_thickness_welded_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pipe-net/solve": {
         parameters: {
             query?: never;
@@ -2559,6 +3087,26 @@ export interface paths {
          *     5. commit + 返回响应
          */
         post: operations["solve_pipe_net_api_v1_pipe_net_solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pump/sizing-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pump Sizing Summary
+         * @description POST /api/v1/pump/sizing-summary：WS-CA-PR-015 泵选型汇总（纯计算，不落库）。
+         */
+        post: operations["pump_sizing_summary_api_v1_pump_sizing_summary_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4495,6 +5043,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/psychro/natural-gas-water-content/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calc Natural Gas Water Content Endpoint
+         * @description 天然气饱和水含量（对齐 WS-CA-PR-019 Behr/Kazim + GPSA 酸气项）。
+         *
+         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
+         */
+        post: operations["calc_natural_gas_water_content_endpoint_api_v1_psychro_natural_gas_water_content_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psychro/hydrate-inhibition/inverse/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calc Hydrate Inhibition Inverse Endpoint
+         * @description 水合物抑制剂反算（对齐 WS-CA-PR-020）。
+         *
+         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
+         */
+        post: operations["calc_hydrate_inhibition_inverse_endpoint_api_v1_psychro_hydrate_inhibition_inverse_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/psychro/glycol-dehydration/calculate": {
         parameters: {
             query?: never;
@@ -4637,6 +5229,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vessel/vertical-two-phase-separator/sizing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vertical Two Phase Separator Sizing
+         * @description POST /api/v1/vessel/vertical-two-phase-separator/sizing：008 立式两相分离器（纯计算）。
+         */
+        post: operations["vertical_two_phase_separator_sizing_api_v1_vessel_vertical_two_phase_separator_sizing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sep-equip/calculate": {
         parameters: {
             query?: never;
@@ -4715,6 +5327,248 @@ export interface paths {
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
          */
         post: operations["create_psv_result_api_v1_psv_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/as1210-as1797/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate As1210 As1797
+         * @description POST /api/v1/psv/as1210-as1797/calculate：WS-CA-PR-025 三类计算。
+         *
+         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         */
+        post: operations["calculate_as1210_as1797_api_v1_psv_as1210_as1797_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/breathing-valve/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Breathing Valve
+         * @description POST /api/v1/psv/breathing-valve/calculate：024 normal/thermal → 呼吸阀选型（只算）。
+         */
+        post: operations["calculate_breathing_valve_api_v1_psv_breathing_valve_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/breathing-valve/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Breathing Valve Results
+         * @description GET /api/v1/psv/breathing-valve/results：按项目列出结果记录。
+         */
+        get: operations["list_breathing_valve_results_api_v1_psv_breathing_valve_results_get"];
+        put?: never;
+        /**
+         * Save Breathing Valve Calc
+         * @description POST /api/v1/psv/breathing-valve/results：重算并落库。
+         */
+        post: operations["save_breathing_valve_calc_api_v1_psv_breathing_valve_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/api2000-normal-venting/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Api2000 Normal Venting
+         * @description POST /api/v1/psv/api2000-normal-venting/calculate（只算）。
+         */
+        post: operations["calculate_api2000_normal_venting_api_v1_psv_api2000_normal_venting_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/api2000-normal-venting/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Api2000 Normal Venting Results
+         * @description GET /api/v1/psv/api2000-normal-venting/results。
+         */
+        get: operations["list_api2000_normal_venting_results_api_v1_psv_api2000_normal_venting_results_get"];
+        put?: never;
+        /**
+         * Save Api2000 Normal Venting Calc
+         * @description POST /api/v1/psv/api2000-normal-venting/results：重算并落库。
+         */
+        post: operations["save_api2000_normal_venting_calc_api_v1_psv_api2000_normal_venting_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/api2000-wetted-area/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Api2000 Wetted Area
+         * @description POST /api/v1/psv/api2000-wetted-area/calculate（只算）。
+         */
+        post: operations["calculate_api2000_wetted_area_api_v1_psv_api2000_wetted_area_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/api2000-wetted-area/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Api2000 Wetted Area Results
+         * @description GET /api/v1/psv/api2000-wetted-area/results。
+         */
+        get: operations["list_api2000_wetted_area_results_api_v1_psv_api2000_wetted_area_results_get"];
+        put?: never;
+        /**
+         * Save Api2000 Wetted Area Calc
+         * @description POST /api/v1/psv/api2000-wetted-area/results：重算并落库。
+         */
+        post: operations["save_api2000_wetted_area_calc_api_v1_psv_api2000_wetted_area_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/api2000-emergency/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Api2000 Emergency
+         * @description POST /api/v1/psv/api2000-emergency/calculate（只算）。
+         */
+        post: operations["calculate_api2000_emergency_api_v1_psv_api2000_emergency_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/api2000-emergency/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Api2000 Emergency Results
+         * @description GET /api/v1/psv/api2000-emergency/results。
+         */
+        get: operations["list_api2000_emergency_results_api_v1_psv_api2000_emergency_results_get"];
+        put?: never;
+        /**
+         * Save Api2000 Emergency Calc
+         * @description POST /api/v1/psv/api2000-emergency/results：重算并落库。
+         */
+        post: operations["save_api2000_emergency_calc_api_v1_psv_api2000_emergency_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/as1210-overpressure/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate As1210 Overpressure
+         * @description POST /api/v1/psv/as1210-overpressure/calculate（只算）。
+         */
+        post: operations["calculate_as1210_overpressure_api_v1_psv_as1210_overpressure_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/psv/as1210-overpressure/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List As1210 Overpressure Results
+         * @description GET /api/v1/psv/as1210-overpressure/results。
+         */
+        get: operations["list_as1210_overpressure_results_api_v1_psv_as1210_overpressure_results_get"];
+        put?: never;
+        /**
+         * Save As1210 Overpressure Calc
+         * @description POST /api/v1/psv/as1210-overpressure/results：重算并落库。
+         */
+        post: operations["save_as1210_overpressure_calc_api_v1_psv_as1210_overpressure_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8659,6 +9513,2170 @@ export interface components {
             source: string;
         };
         /**
+         * Api14eErosionCalcResponse
+         * @description API 14E 冲蚀速度计算结果。
+         */
+        Api14eErosionCalcResponse: {
+            /**
+             * V E M S
+             * @description 冲蚀速度 m/s
+             */
+            v_e_m_s: number;
+            /**
+             * Actual V M S
+             * @description 实际流速 m/s
+             */
+            actual_v_m_s: number;
+            /**
+             * Is Erosion Safe
+             * @description 是否安全
+             */
+            is_erosion_safe: boolean;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * Api14eErosionRequest
+         * @description API 14E 冲蚀速度请求。
+         */
+        Api14eErosionRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Rho Mix Kg M3
+             * @description 混合密度 kg/m³
+             */
+            rho_mix_kg_m3: number;
+            /**
+             * Service Type
+             * @description 工况类型
+             * @enum {string}
+             */
+            service_type: "CONTINUOUS" | "INTERMITTENT" | "CORROSIVE_CONTINUOUS" | "CORROSIVE_INTERMITTENT";
+            /**
+             * C Factor
+             * @description C 因子（缺省按 service_type）
+             */
+            c_factor?: number | null;
+            /**
+             * Mass Flow Kg S
+             * @description 质量流量 kg/s
+             * @default 0
+             */
+            mass_flow_kg_s: number;
+            /**
+             * Pipe Diameter M
+             * @description 管内径 m
+             * @default 0.1
+             */
+            pipe_diameter_m: number;
+            /**
+             * Imperial Units
+             * @description 英制双单位输出
+             * @default false
+             */
+            imperial_units: boolean;
+        };
+        /**
+         * Api14eErosionResultListResponse
+         * @description API 14E 冲蚀速度结果列表。
+         */
+        Api14eErosionResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["Api14eErosionResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * Api14eErosionResultResponse
+         * @description API 14E 冲蚀速度结果记录。
+         */
+        Api14eErosionResultResponse: {
+            /**
+             * V E M S
+             * @description 冲蚀速度 m/s
+             */
+            v_e_m_s: number;
+            /**
+             * Actual V M S
+             * @description 实际流速 m/s
+             */
+            actual_v_m_s: number;
+            /**
+             * Is Erosion Safe
+             * @description 是否安全
+             */
+            is_erosion_safe: boolean;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description api14e_erosion_results.api14e_erosion_id（PK）
+             */
+            id: string;
+            /**
+             * Rho Mix Kg M3
+             * @description 入参：混合密度 kg/m³
+             */
+            rho_mix_kg_m3?: number | null;
+            /**
+             * Service Type
+             * @description 入参：工况类型
+             */
+            service_type?: string | null;
+            /**
+             * C Factor
+             * @description 入参：C 因子
+             */
+            c_factor?: number | null;
+            /**
+             * Mass Flow Kg S
+             * @description 入参：质量流量 kg/s
+             */
+            mass_flow_kg_s?: number | null;
+            /**
+             * Pipe Diameter M
+             * @description 入参：管内径 m
+             */
+            pipe_diameter_m?: number | null;
+            /**
+             * Imperial Units
+             * @description 入参：英制输出
+             */
+            imperial_units?: boolean | null;
+        };
+        /**
+         * Api14ePipeChainCalcResponse
+         * @description API 14E 选径链计算结果。
+         */
+        Api14ePipeChainCalcResponse: {
+            /**
+             * Rho Mix Kg M3
+             * @description 混合密度 kg/m³
+             */
+            rho_mix_kg_m3: number;
+            /**
+             * V E M S
+             * @description 冲蚀速度 m/s
+             */
+            v_e_m_s: number;
+            /**
+             * D Min Mm
+             * @description 最小管径 mm
+             */
+            d_min_mm: number;
+            /**
+             * Selected Pipe Table Index
+             * @description 选中管表索引
+             */
+            selected_pipe_table_index: number;
+            /**
+             * Selected Nominal Size In
+             * @description 选中公称尺寸 in
+             */
+            selected_nominal_size_in: string;
+            /**
+             * Selected Od Mm
+             * @description 选中外径 mm
+             */
+            selected_od_mm: number;
+            /**
+             * Selected Wall Thickness Mm
+             * @description 选中壁厚 mm
+             */
+            selected_wall_thickness_mm: number;
+            /**
+             * Selected Id Mm
+             * @description 选中内径 mm
+             */
+            selected_id_mm: number;
+            /**
+             * Selected Schedule
+             * @description 选中壁厚系列
+             */
+            selected_schedule: string;
+            /**
+             * Total Mass Flow Kg H
+             * @description 总质量流量 kg/h
+             */
+            total_mass_flow_kg_h: number;
+            /**
+             * V Inlet M S
+             * @description 入口流速 m/s
+             */
+            v_inlet_m_s: number;
+            /**
+             * V Outlet M S
+             * @description 出口流速 m/s
+             */
+            v_outlet_m_s: number;
+            /**
+             * Is Erosion Safe
+             * @description 是否满足冲蚀
+             */
+            is_erosion_safe: boolean;
+            /**
+             * Pressure Drop Per Length Bar Per M
+             * @description 压降梯度 bar/m
+             */
+            pressure_drop_per_length_bar_per_m: number;
+            /**
+             * Pressure Drop Total Bar
+             * @description 总压降 bar
+             */
+            pressure_drop_total_bar: number;
+            /**
+             * Mawp Barg
+             * @description MAWP barg
+             */
+            mawp_barg: number;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * Api14ePipeChainRequest
+         * @description API 14E 选径链请求。
+         */
+        Api14ePipeChainRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Oil Flow M3 D
+             * @description 产油量 m³/d
+             */
+            oil_flow_m3_d: number;
+            /**
+             * Gas Oil Ratio M3 M3
+             * @description 气油比 m³/m³
+             */
+            gas_oil_ratio_m3_m3: number;
+            /**
+             * Oil Specific Gravity
+             * @description 原油相对密度
+             */
+            oil_specific_gravity: number;
+            /**
+             * Gas Specific Gravity
+             * @description 气体相对密度
+             */
+            gas_specific_gravity: number;
+            /**
+             * Inlet Pressure Barg
+             * @description 入口压力 barg
+             */
+            inlet_pressure_barg: number;
+            /**
+             * Inlet Temperature C
+             * @description 入口温度 °C
+             */
+            inlet_temperature_c: number;
+            /**
+             * Gas Compressibility
+             * @description 气体压缩因子
+             */
+            gas_compressibility: number;
+            /**
+             * C Factor
+             * @description C 因子
+             */
+            c_factor: number;
+            /**
+             * Nominal Size In
+             * @description 公称尺寸 in
+             */
+            nominal_size_in: string;
+            /**
+             * Schedule
+             * @description 壁厚系列
+             */
+            schedule: string;
+            /**
+             * Equivalent Length M
+             * @description 当量长度 m
+             */
+            equivalent_length_m: number;
+            /**
+             * Assumed Mawp Barg
+             * @description 假定 MAWP barg
+             * @default 2
+             */
+            assumed_mawp_barg: number;
+            /**
+             * Imperial Units
+             * @description 英制双单位输出
+             * @default false
+             */
+            imperial_units: boolean;
+        };
+        /**
+         * Api14ePipeChainResultListResponse
+         * @description API 14E 选径链结果列表。
+         */
+        Api14ePipeChainResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["Api14ePipeChainResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * Api14ePipeChainResultResponse
+         * @description API 14E 选径链结果记录。
+         */
+        Api14ePipeChainResultResponse: {
+            /**
+             * Rho Mix Kg M3
+             * @description 混合密度 kg/m³
+             */
+            rho_mix_kg_m3: number;
+            /**
+             * V E M S
+             * @description 冲蚀速度 m/s
+             */
+            v_e_m_s: number;
+            /**
+             * D Min Mm
+             * @description 最小管径 mm
+             */
+            d_min_mm: number;
+            /**
+             * Selected Pipe Table Index
+             * @description 选中管表索引
+             */
+            selected_pipe_table_index: number;
+            /**
+             * Selected Nominal Size In
+             * @description 选中公称尺寸 in
+             */
+            selected_nominal_size_in: string;
+            /**
+             * Selected Od Mm
+             * @description 选中外径 mm
+             */
+            selected_od_mm: number;
+            /**
+             * Selected Wall Thickness Mm
+             * @description 选中壁厚 mm
+             */
+            selected_wall_thickness_mm: number;
+            /**
+             * Selected Id Mm
+             * @description 选中内径 mm
+             */
+            selected_id_mm: number;
+            /**
+             * Selected Schedule
+             * @description 选中壁厚系列
+             */
+            selected_schedule: string;
+            /**
+             * Total Mass Flow Kg H
+             * @description 总质量流量 kg/h
+             */
+            total_mass_flow_kg_h: number;
+            /**
+             * V Inlet M S
+             * @description 入口流速 m/s
+             */
+            v_inlet_m_s: number;
+            /**
+             * V Outlet M S
+             * @description 出口流速 m/s
+             */
+            v_outlet_m_s: number;
+            /**
+             * Is Erosion Safe
+             * @description 是否满足冲蚀
+             */
+            is_erosion_safe: boolean;
+            /**
+             * Pressure Drop Per Length Bar Per M
+             * @description 压降梯度 bar/m
+             */
+            pressure_drop_per_length_bar_per_m: number;
+            /**
+             * Pressure Drop Total Bar
+             * @description 总压降 bar
+             */
+            pressure_drop_total_bar: number;
+            /**
+             * Mawp Barg
+             * @description MAWP barg
+             */
+            mawp_barg: number;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description api14e_pipe_chain_results.api14e_pipe_chain_id（PK）
+             */
+            id: string;
+            /**
+             * Oil Flow M3 D
+             * @description 入参：产油量 m³/d
+             */
+            oil_flow_m3_d?: number | null;
+            /**
+             * Gas Oil Ratio M3 M3
+             * @description 入参：气油比 m³/m³
+             */
+            gas_oil_ratio_m3_m3?: number | null;
+            /**
+             * Oil Specific Gravity
+             * @description 入参：原油相对密度
+             */
+            oil_specific_gravity?: number | null;
+            /**
+             * Gas Specific Gravity
+             * @description 入参：气体相对密度
+             */
+            gas_specific_gravity?: number | null;
+            /**
+             * Inlet Pressure Barg
+             * @description 入参：入口压力 barg
+             */
+            inlet_pressure_barg?: number | null;
+            /**
+             * Inlet Temperature C
+             * @description 入参：入口温度 °C
+             */
+            inlet_temperature_c?: number | null;
+            /**
+             * Gas Compressibility
+             * @description 入参：气体压缩因子
+             */
+            gas_compressibility?: number | null;
+            /**
+             * C Factor
+             * @description 入参：C 因子
+             */
+            c_factor?: number | null;
+            /**
+             * Nominal Size In
+             * @description 入参：公称尺寸 in
+             */
+            nominal_size_in?: string | null;
+            /**
+             * Schedule
+             * @description 入参：壁厚系列
+             */
+            schedule?: string | null;
+            /**
+             * Equivalent Length M
+             * @description 入参：当量长度 m
+             */
+            equivalent_length_m?: number | null;
+            /**
+             * Assumed Mawp Barg
+             * @description 入参：假定 MAWP barg
+             */
+            assumed_mawp_barg?: number | null;
+            /**
+             * Imperial Units
+             * @description 入参：英制输出
+             */
+            imperial_units?: boolean | null;
+        };
+        /**
+         * Api14ePipeSizeCalcResponse
+         * @description API 14E 管径计算结果。
+         */
+        Api14ePipeSizeCalcResponse: {
+            /**
+             * D Min M
+             * @description 最小管径 m
+             */
+            d_min_m: number;
+            /**
+             * V E M S
+             * @description 冲蚀速度 m/s
+             */
+            v_e_m_s: number;
+            /**
+             * V Turner M S
+             * @description Turner 临界速度 m/s
+             */
+            v_turner_m_s: number;
+            /**
+             * Is Liquid Unloading Safe
+             * @description 是否满足携液
+             */
+            is_liquid_unloading_safe: boolean;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * Api14ePipeSizeRequest
+         * @description API 14E 最小管径 + Turner 校核请求。
+         */
+        Api14ePipeSizeRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Mass Flow Kg S
+             * @description 质量流量 kg/s
+             */
+            mass_flow_kg_s: number;
+            /**
+             * Rho L Kg M3
+             * @description 液相密度 kg/m³
+             */
+            rho_L_kg_m3: number;
+            /**
+             * Rho V Kg M3
+             * @description 气相密度 kg/m³
+             */
+            rho_V_kg_m3: number;
+            /**
+             * Void Fraction
+             * @description 空隙率
+             */
+            void_fraction: number;
+            /**
+             * C Factor
+             * @description C 因子
+             */
+            c_factor: number;
+            /**
+             * Surface Tension N M
+             * @description 表面张力 N/m（默认水-气 0.02）
+             * @default 0.02
+             */
+            surface_tension_n_m: number;
+            /**
+             * Imperial Units
+             * @description 英制双单位输出
+             * @default false
+             */
+            imperial_units: boolean;
+        };
+        /**
+         * Api14ePipeSizeResultListResponse
+         * @description API 14E 管径结果列表。
+         */
+        Api14ePipeSizeResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["Api14ePipeSizeResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * Api14ePipeSizeResultResponse
+         * @description API 14E 管径结果记录。
+         */
+        Api14ePipeSizeResultResponse: {
+            /**
+             * D Min M
+             * @description 最小管径 m
+             */
+            d_min_m: number;
+            /**
+             * V E M S
+             * @description 冲蚀速度 m/s
+             */
+            v_e_m_s: number;
+            /**
+             * V Turner M S
+             * @description Turner 临界速度 m/s
+             */
+            v_turner_m_s: number;
+            /**
+             * Is Liquid Unloading Safe
+             * @description 是否满足携液
+             */
+            is_liquid_unloading_safe: boolean;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description api14e_pipe_size_results.api14e_pipe_size_id（PK）
+             */
+            id: string;
+            /**
+             * Mass Flow Kg S
+             * @description 入参：质量流量 kg/s
+             */
+            mass_flow_kg_s?: number | null;
+            /**
+             * Rho L Kg M3
+             * @description 入参：液相密度 kg/m³
+             */
+            rho_L_kg_m3?: number | null;
+            /**
+             * Rho V Kg M3
+             * @description 入参：气相密度 kg/m³
+             */
+            rho_V_kg_m3?: number | null;
+            /**
+             * Void Fraction
+             * @description 入参：空隙率
+             */
+            void_fraction?: number | null;
+            /**
+             * C Factor
+             * @description 入参：C 因子
+             */
+            c_factor?: number | null;
+            /**
+             * Surface Tension N M
+             * @description 入参：表面张力 N/m
+             */
+            surface_tension_n_m?: number | null;
+            /**
+             * Imperial Units
+             * @description 入参：英制输出
+             */
+            imperial_units?: boolean | null;
+        };
+        /**
+         * Api14ePressureDropCalcResponse
+         * @description API 14E 压降计算结果。
+         */
+        Api14ePressureDropCalcResponse: {
+            /**
+             * Pressure Drop Per Length Kpa M
+             * @description 压降梯度 kPa/m
+             */
+            pressure_drop_per_length_kpa_m: number;
+            /**
+             * Pressure Drop Total Kpa
+             * @description 总压降 kPa
+             */
+            pressure_drop_total_kpa: number;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * Api14ePressureDropRequest
+         * @description API 14E 均相两相压降请求。
+         */
+        Api14ePressureDropRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Mass Flow Kg S
+             * @description 质量流量 kg/s
+             */
+            mass_flow_kg_s: number;
+            /**
+             * Rho Mix Kg M3
+             * @description 混合密度 kg/m³
+             */
+            rho_mix_kg_m3: number;
+            /**
+             * Pipe Diameter M
+             * @description 管内径 m
+             */
+            pipe_diameter_m: number;
+            /**
+             * Equivalent Length M
+             * @description 当量长度 m
+             */
+            equivalent_length_m: number;
+            /**
+             * Imperial Units
+             * @description 英制双单位输出
+             * @default false
+             */
+            imperial_units: boolean;
+        };
+        /**
+         * Api14ePressureDropResultListResponse
+         * @description API 14E 压降结果列表。
+         */
+        Api14ePressureDropResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["Api14ePressureDropResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * Api14ePressureDropResultResponse
+         * @description API 14E 压降结果记录。
+         */
+        Api14ePressureDropResultResponse: {
+            /**
+             * Pressure Drop Per Length Kpa M
+             * @description 压降梯度 kPa/m
+             */
+            pressure_drop_per_length_kpa_m: number;
+            /**
+             * Pressure Drop Total Kpa
+             * @description 总压降 kPa
+             */
+            pressure_drop_total_kpa: number;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description api14e_pressure_drop_results.api14e_pressure_drop_id（PK）
+             */
+            id: string;
+            /**
+             * Mass Flow Kg S
+             * @description 入参：质量流量 kg/s
+             */
+            mass_flow_kg_s?: number | null;
+            /**
+             * Rho Mix Kg M3
+             * @description 入参：混合密度 kg/m³
+             */
+            rho_mix_kg_m3?: number | null;
+            /**
+             * Pipe Diameter M
+             * @description 入参：管内径 m
+             */
+            pipe_diameter_m?: number | null;
+            /**
+             * Equivalent Length M
+             * @description 入参：当量长度 m
+             */
+            equivalent_length_m?: number | null;
+            /**
+             * Imperial Units
+             * @description 入参：英制输出
+             */
+            imperial_units?: boolean | null;
+        };
+        /**
+         * Api2000EmergencyCalcResponse
+         * @description API 2000 紧急泄放计算结果（wetted_area 块缺省时 geometry 结果字段为 None）。
+         */
+        Api2000EmergencyCalcResponse: {
+            /**
+             * Wetted Area M2
+             * @description 几何块润湿面积 m²
+             */
+            wetted_area_m2?: number | null;
+            /**
+             * Shell Wetted Area M2
+             * @description 筒体润湿面积 m²
+             */
+            shell_wetted_area_m2?: number | null;
+            /**
+             * Head Wetted Area M2
+             * @description 封头润湿面积 m²
+             */
+            head_wetted_area_m2?: number | null;
+            /**
+             * Wetted To 9140 M2
+             * @description 液位至 9.14 m 润湿面积 m²
+             */
+            wetted_to_9140_m2?: number | null;
+            /**
+             * Total 75Pct M2
+             * @description 75% 总量 m²
+             */
+            total_75pct_m2?: number | null;
+            /**
+             * Sphere 55Pct M2
+             * @description 球罐 55% m²
+             */
+            sphere_55pct_m2?: number | null;
+            /**
+             * Wetted Area Method
+             * @description 润湿面积计算方法
+             */
+            wetted_area_method?: string | null;
+            /**
+             * Wetted Area Formula Ref
+             * @description 润湿面积公式溯源
+             */
+            wetted_area_formula_ref?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Required Relief Rate W
+             * @description 所需泄放量 W
+             */
+            required_relief_rate_w: number;
+            /**
+             * Required Relief Rate M3 H
+             * @description 所需泄放体积流量 m³/h
+             */
+            required_relief_rate_m3_h: number;
+            /**
+             * Air Equivalent Nm3 H
+             * @description 空气当量 Nm³/h
+             */
+            air_equivalent_nm3_h?: number | null;
+            /**
+             * Scenario Used
+             * @description 实际工况
+             */
+            scenario_used: string;
+            /**
+             * Formula Used
+             * @description 实际公式标识
+             */
+            formula_used: string;
+            /**
+             * Imperial Conversion
+             * @description 英制换算输出
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Relief Formula Ref
+             * @description 泄放公式溯源
+             */
+            relief_formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * Api2000EmergencyRequest
+         * @description API 2000 紧急泄放请求。
+         *
+         *     ``wetted_area`` 几何块可选：有则先算润湿面积再算泄放（组合入口）；
+         *     无则走原 ``calc_api2000_relief_capacity``，此时 ``relief_wetted_area_m2`` 必填。
+         */
+        Api2000EmergencyRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Tank Volume M3
+             * @description 储罐容积 m³
+             */
+            tank_volume_m3: number;
+            /**
+             * Relief Wetted Area M2
+             * @description 手填润湿面积 m²（wetted_area 块缺省时必填）
+             */
+            relief_wetted_area_m2?: number | null;
+            /**
+             * Design Pressure Kpa
+             * @description 设计压力 kPa
+             */
+            design_pressure_kpa: number;
+            /**
+             * Vacuum Pressure Kpa
+             * @description 真空压力 kPa
+             */
+            vacuum_pressure_kpa: number;
+            /**
+             * Fire Heat Input W
+             * @description 火灾热输入 W
+             */
+            fire_heat_input_w?: number | null;
+            /**
+             * Environment Factor
+             * @description 环境系数 F
+             * @default 1
+             */
+            environment_factor: number;
+            /**
+             * Scenario
+             * @description 工况
+             * @default FIRE
+             * @enum {string}
+             */
+            scenario: "NORMAL" | "EMERGENCY" | "FIRE" | "VACUUM";
+            /**
+             * Imperial Units
+             * @description 是否英制输出
+             * @default false
+             */
+            imperial_units: boolean;
+            /**
+             * Latent Heat Kj Kg
+             * @description 汽化潜热 kJ/kg
+             */
+            latent_heat_kj_kg?: number | null;
+            /**
+             * Relieving Temp C
+             * @description 泄放温度 °C
+             */
+            relieving_temp_c?: number | null;
+            /**
+             * Molecular Weight G Mol
+             * @description 分子量 g/mol
+             */
+            molecular_weight_g_mol?: number | null;
+            /** @description 润湿面积几何块（可选） */
+            wetted_area?: components["schemas"]["Api2000WettedAreaBlock"] | null;
+        };
+        /**
+         * Api2000EmergencyResultListResponse
+         * @description 紧急泄放结果列表响应。
+         */
+        Api2000EmergencyResultListResponse: {
+            /**
+             * Items
+             * @description Api2000EmergencyResult 列表
+             */
+            items: components["schemas"]["Api2000EmergencyResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * Api2000EmergencyResultResponse
+         * @description 紧急泄放结果记录（POST/GET /psv/api2000-emergency/results）。
+         */
+        Api2000EmergencyResultResponse: {
+            /**
+             * Wetted Area M2
+             * @description 几何块润湿面积 m²
+             */
+            wetted_area_m2?: number | null;
+            /**
+             * Shell Wetted Area M2
+             * @description 筒体润湿面积 m²
+             */
+            shell_wetted_area_m2?: number | null;
+            /**
+             * Head Wetted Area M2
+             * @description 封头润湿面积 m²
+             */
+            head_wetted_area_m2?: number | null;
+            /**
+             * Wetted To 9140 M2
+             * @description 液位至 9.14 m 润湿面积 m²
+             */
+            wetted_to_9140_m2?: number | null;
+            /**
+             * Total 75Pct M2
+             * @description 75% 总量 m²
+             */
+            total_75pct_m2?: number | null;
+            /**
+             * Sphere 55Pct M2
+             * @description 球罐 55% m²
+             */
+            sphere_55pct_m2?: number | null;
+            /**
+             * Wetted Area Method
+             * @description 润湿面积计算方法
+             */
+            wetted_area_method?: string | null;
+            /**
+             * Wetted Area Formula Ref
+             * @description 润湿面积公式溯源
+             */
+            wetted_area_formula_ref?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Required Relief Rate W
+             * @description 所需泄放量 W
+             */
+            required_relief_rate_w: number;
+            /**
+             * Required Relief Rate M3 H
+             * @description 所需泄放体积流量 m³/h
+             */
+            required_relief_rate_m3_h: number;
+            /**
+             * Air Equivalent Nm3 H
+             * @description 空气当量 Nm³/h
+             */
+            air_equivalent_nm3_h?: number | null;
+            /**
+             * Scenario Used
+             * @description 实际工况
+             */
+            scenario_used: string;
+            /**
+             * Formula Used
+             * @description 实际公式标识
+             */
+            formula_used: string;
+            /**
+             * Imperial Conversion
+             * @description 英制换算输出
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Relief Formula Ref
+             * @description 泄放公式溯源
+             */
+            relief_formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description api2000_emergency_results.api2000_emergency_id（PK）
+             */
+            id: string;
+            /**
+             * Tank Type
+             * @description 入参：储罐型式
+             */
+            tank_type?: string | null;
+            /**
+             * Diameter Mm
+             * @description 入参：直径 mm
+             */
+            diameter_mm?: number | null;
+            /**
+             * Shell Length Mm
+             * @description 入参：筒体长度 mm
+             */
+            shell_length_mm?: number | null;
+            /**
+             * Elevation Mm
+             * @description 入参：安装标高 mm
+             */
+            elevation_mm?: number | null;
+            /**
+             * Head Type
+             * @description 入参：封头型式
+             */
+            head_type?: string | null;
+            /**
+             * Base Exposed Pct
+             * @description 入参：底部暴露百分比
+             */
+            base_exposed_pct?: number | null;
+            /**
+             * Tank Volume M3
+             * @description 入参：储罐容积 m³
+             */
+            tank_volume_m3?: number | null;
+            /**
+             * Relief Wetted Area M2
+             * @description 入参：泄放计算用润湿面积 m²
+             */
+            relief_wetted_area_m2?: number | null;
+            /**
+             * Design Pressure Kpa
+             * @description 入参：设计压力 kPa
+             */
+            design_pressure_kpa?: number | null;
+            /**
+             * Vacuum Pressure Kpa
+             * @description 入参：真空压力 kPa
+             */
+            vacuum_pressure_kpa?: number | null;
+            /**
+             * Fire Heat Input W
+             * @description 入参：火灾热输入 W
+             */
+            fire_heat_input_w?: number | null;
+            /**
+             * Environment Factor
+             * @description 入参：环境系数 F
+             */
+            environment_factor?: number | null;
+            /**
+             * Scenario
+             * @description 入参：工况
+             */
+            scenario?: string | null;
+            /**
+             * Imperial Units
+             * @description 入参：是否英制输出
+             */
+            imperial_units?: boolean | null;
+            /**
+             * Latent Heat Kj Kg
+             * @description 入参：汽化潜热 kJ/kg
+             */
+            latent_heat_kj_kg?: number | null;
+            /**
+             * Relieving Temp C
+             * @description 入参：泄放温度 °C
+             */
+            relieving_temp_c?: number | null;
+            /**
+             * Molecular Weight G Mol
+             * @description 入参：分子量 g/mol
+             */
+            molecular_weight_g_mol?: number | null;
+        };
+        /**
+         * Api2000NormalVentingCalcResponse
+         * @description API 2000 正常/热呼吸计算结果。
+         */
+        Api2000NormalVentingCalcResponse: {
+            /**
+             * Normal Inbreathing M3 H
+             * @description 正常吸入 m³/h
+             */
+            normal_inbreathing_m3_h: number;
+            /**
+             * Normal Outbreathing M3 H
+             * @description 正常呼出 m³/h
+             */
+            normal_outbreathing_m3_h: number;
+            /**
+             * Thermal Inbreathing M3 H
+             * @description 热吸入 F34 m³/h
+             */
+            thermal_inbreathing_m3_h: number;
+            /**
+             * Thermal Inbreathing Table M3 H
+             * @description 热吸入表值 m³/h
+             */
+            thermal_inbreathing_table_m3_h: number;
+            /**
+             * Thermal Inbreathing Best Fit M3 H
+             * @description 热吸入最佳拟合 m³/h
+             */
+            thermal_inbreathing_best_fit_m3_h: number;
+            /**
+             * Thermal Inbreathing Selected M3 H
+             * @description 热吸入选定值 m³/h
+             */
+            thermal_inbreathing_selected_m3_h: number;
+            /**
+             * Thermal Outbreathing M3 H
+             * @description 热呼出 F36 m³/h
+             */
+            thermal_outbreathing_m3_h?: number | null;
+            /**
+             * Thermal Outbreathing Table M3 H
+             * @description 热呼出表值 m³/h
+             */
+            thermal_outbreathing_table_m3_h: number;
+            /**
+             * Thermal Outbreathing Selected M3 H
+             * @description 热呼出选定值 m³/h
+             */
+            thermal_outbreathing_selected_m3_h: number;
+            /**
+             * Total Normal Inbreathing M3 H
+             * @description 总正常吸入 m³/h
+             */
+            total_normal_inbreathing_m3_h: number;
+            /**
+             * Total Normal Outbreathing M3 H
+             * @description 总正常呼出 m³/h
+             */
+            total_normal_outbreathing_m3_h: number;
+            /**
+             * Total Normal Venting M3 H
+             * @description 总正常通风 m³/h
+             */
+            total_normal_venting_m3_h: number;
+            /**
+             * Total Normal Venting Basis
+             * @description 通风控制侧（inbreathing/outbreathing）
+             */
+            total_normal_venting_basis: string;
+            /**
+             * Formula Ref
+             * @description 024 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * Api2000NormalVentingRequest
+         * @description API 2000 正常/热呼吸请求。
+         */
+        Api2000NormalVentingRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Tank Capacity M3
+             * @description 储罐容量 m³
+             */
+            tank_capacity_m3: number;
+            /**
+             * Max Liquid Outflow M3 H
+             * @description 最大液体流出 m³/h
+             */
+            max_liquid_outflow_m3_h: number;
+            /**
+             * Max Liquid Inflow M3 H
+             * @description 最大液体流入 m³/h
+             */
+            max_liquid_inflow_m3_h: number;
+            /**
+             * Flash Point Above 37P8 C
+             * @description 闪点/沸点高于 37.8°C
+             * @default true
+             */
+            flash_point_above_37p8_c: boolean;
+            /**
+             * Thermal Inbreathing Selected M3 H
+             * @description 入参：选定热吸入 m³/h（缺省用服务默认）
+             */
+            thermal_inbreathing_selected_m3_h?: number | null;
+            /**
+             * Thermal Outbreathing Selected M3 H
+             * @description 入参：选定热呼出 m³/h（缺省用服务默认）
+             */
+            thermal_outbreathing_selected_m3_h?: number | null;
+        };
+        /**
+         * Api2000NormalVentingResultListResponse
+         * @description 正常/热呼吸结果列表响应。
+         */
+        Api2000NormalVentingResultListResponse: {
+            /**
+             * Items
+             * @description Api2000NormalVentingResult 列表
+             */
+            items: components["schemas"]["Api2000NormalVentingResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * Api2000NormalVentingResultResponse
+         * @description 正常/热呼吸结果记录（POST/GET /psv/api2000-normal-venting/results）。
+         */
+        Api2000NormalVentingResultResponse: {
+            /**
+             * Normal Inbreathing M3 H
+             * @description 正常吸入 m³/h
+             */
+            normal_inbreathing_m3_h: number;
+            /**
+             * Normal Outbreathing M3 H
+             * @description 正常呼出 m³/h
+             */
+            normal_outbreathing_m3_h: number;
+            /**
+             * Thermal Inbreathing M3 H
+             * @description 热吸入 F34 m³/h
+             */
+            thermal_inbreathing_m3_h: number;
+            /**
+             * Thermal Inbreathing Table M3 H
+             * @description 热吸入表值 m³/h
+             */
+            thermal_inbreathing_table_m3_h: number;
+            /**
+             * Thermal Inbreathing Best Fit M3 H
+             * @description 热吸入最佳拟合 m³/h
+             */
+            thermal_inbreathing_best_fit_m3_h: number;
+            /**
+             * Thermal Inbreathing Selected M3 H
+             * @description 热吸入选定值 m³/h
+             */
+            thermal_inbreathing_selected_m3_h: number;
+            /**
+             * Thermal Outbreathing M3 H
+             * @description 热呼出 F36 m³/h
+             */
+            thermal_outbreathing_m3_h?: number | null;
+            /**
+             * Thermal Outbreathing Table M3 H
+             * @description 热呼出表值 m³/h
+             */
+            thermal_outbreathing_table_m3_h: number;
+            /**
+             * Thermal Outbreathing Selected M3 H
+             * @description 热呼出选定值 m³/h
+             */
+            thermal_outbreathing_selected_m3_h: number;
+            /**
+             * Total Normal Inbreathing M3 H
+             * @description 总正常吸入 m³/h
+             */
+            total_normal_inbreathing_m3_h: number;
+            /**
+             * Total Normal Outbreathing M3 H
+             * @description 总正常呼出 m³/h
+             */
+            total_normal_outbreathing_m3_h: number;
+            /**
+             * Total Normal Venting M3 H
+             * @description 总正常通风 m³/h
+             */
+            total_normal_venting_m3_h: number;
+            /**
+             * Total Normal Venting Basis
+             * @description 通风控制侧（inbreathing/outbreathing）
+             */
+            total_normal_venting_basis: string;
+            /**
+             * Formula Ref
+             * @description 024 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description api2000_normal_venting_results.api2000_normal_venting_id（PK）
+             */
+            id: string;
+            /**
+             * Tank Capacity M3
+             * @description 入参：储罐容量 m³
+             */
+            tank_capacity_m3?: number | null;
+            /**
+             * Max Liquid Outflow M3 H
+             * @description 入参：最大液体流出 m³/h
+             */
+            max_liquid_outflow_m3_h?: number | null;
+            /**
+             * Max Liquid Inflow M3 H
+             * @description 入参：最大液体流入 m³/h
+             */
+            max_liquid_inflow_m3_h?: number | null;
+            /**
+             * Flash Point Above 37P8 C
+             * @description 入参：闪点/沸点分类
+             */
+            flash_point_above_37p8_c?: boolean | null;
+            /**
+             * Input Thermal Inbreathing Selected M3 H
+             * @description 入参：选定热吸入 m³/h
+             */
+            input_thermal_inbreathing_selected_m3_h?: number | null;
+            /**
+             * Input Thermal Outbreathing Selected M3 H
+             * @description 入参：选定热呼出 m³/h
+             */
+            input_thermal_outbreathing_selected_m3_h?: number | null;
+        };
+        /**
+         * Api2000WettedAreaBlock
+         * @description 润湿面积几何块（wetted-area 请求；emergency 请求可选嵌套）。
+         */
+        Api2000WettedAreaBlock: {
+            /**
+             * Tank Type
+             * @description 储罐型式
+             * @enum {string}
+             */
+            tank_type: "HORIZONTAL" | "VERTICAL" | "SPHERE";
+            /**
+             * Diameter Mm
+             * @description 直径 mm
+             */
+            diameter_mm: number;
+            /**
+             * Shell Length Mm
+             * @description 筒体长度 mm
+             */
+            shell_length_mm: number;
+            /**
+             * Elevation Mm
+             * @description 安装标高 mm
+             * @default 0
+             */
+            elevation_mm: number;
+            /**
+             * Head Type
+             * @description 封头型式
+             * @default FLAT
+             * @enum {string}
+             */
+            head_type: "FLAT" | "SEMI_ELLIPSOIDAL" | "TORISPHERICAL" | "HEMISPHERICAL";
+            /**
+             * Base Exposed Pct
+             * @description 底部暴露百分比
+             * @default 0
+             */
+            base_exposed_pct: number;
+        };
+        /**
+         * Api2000WettedAreaCalcResponse
+         * @description API 2000 润湿面积计算结果。
+         */
+        Api2000WettedAreaCalcResponse: {
+            /**
+             * Wetted Area M2
+             * @description 润湿面积 m²
+             */
+            wetted_area_m2: number;
+            /**
+             * Shell Wetted Area M2
+             * @description 筒体润湿面积 m²
+             */
+            shell_wetted_area_m2?: number | null;
+            /**
+             * Head Wetted Area M2
+             * @description 封头润湿面积 m²
+             */
+            head_wetted_area_m2?: number | null;
+            /**
+             * Wetted To 9140 M2
+             * @description 液位至 9.14 m 润湿面积 m²
+             */
+            wetted_to_9140_m2?: number | null;
+            /**
+             * Total 75Pct M2
+             * @description 75% 总量 m²
+             */
+            total_75pct_m2?: number | null;
+            /**
+             * Sphere 55Pct M2
+             * @description 球罐 55% m²
+             */
+            sphere_55pct_m2?: number | null;
+            /**
+             * Method
+             * @description 计算方法
+             */
+            method: string;
+            /**
+             * Formula Ref
+             * @description 润湿面积公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * Api2000WettedAreaRequest
+         * @description API 2000 润湿面积请求。
+         */
+        Api2000WettedAreaRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Tank Type
+             * @description 储罐型式
+             * @enum {string}
+             */
+            tank_type: "HORIZONTAL" | "VERTICAL" | "SPHERE";
+            /**
+             * Diameter Mm
+             * @description 直径 mm
+             */
+            diameter_mm: number;
+            /**
+             * Shell Length Mm
+             * @description 筒体长度 mm
+             */
+            shell_length_mm: number;
+            /**
+             * Elevation Mm
+             * @description 安装标高 mm
+             * @default 0
+             */
+            elevation_mm: number;
+            /**
+             * Head Type
+             * @description 封头型式
+             * @default FLAT
+             * @enum {string}
+             */
+            head_type: "FLAT" | "SEMI_ELLIPSOIDAL" | "TORISPHERICAL" | "HEMISPHERICAL";
+            /**
+             * Base Exposed Pct
+             * @description 底部暴露百分比
+             * @default 0
+             */
+            base_exposed_pct: number;
+        };
+        /**
+         * Api2000WettedAreaResultListResponse
+         * @description 润湿面积结果列表响应。
+         */
+        Api2000WettedAreaResultListResponse: {
+            /**
+             * Items
+             * @description Api2000WettedAreaResult 列表
+             */
+            items: components["schemas"]["Api2000WettedAreaResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * Api2000WettedAreaResultResponse
+         * @description 润湿面积结果记录（POST/GET /psv/api2000-wetted-area/results）。
+         */
+        Api2000WettedAreaResultResponse: {
+            /**
+             * Wetted Area M2
+             * @description 润湿面积 m²
+             */
+            wetted_area_m2: number;
+            /**
+             * Shell Wetted Area M2
+             * @description 筒体润湿面积 m²
+             */
+            shell_wetted_area_m2?: number | null;
+            /**
+             * Head Wetted Area M2
+             * @description 封头润湿面积 m²
+             */
+            head_wetted_area_m2?: number | null;
+            /**
+             * Wetted To 9140 M2
+             * @description 液位至 9.14 m 润湿面积 m²
+             */
+            wetted_to_9140_m2?: number | null;
+            /**
+             * Total 75Pct M2
+             * @description 75% 总量 m²
+             */
+            total_75pct_m2?: number | null;
+            /**
+             * Sphere 55Pct M2
+             * @description 球罐 55% m²
+             */
+            sphere_55pct_m2?: number | null;
+            /**
+             * Method
+             * @description 计算方法
+             */
+            method: string;
+            /**
+             * Formula Ref
+             * @description 润湿面积公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description api2000_wetted_area_results.api2000_wetted_area_id（PK）
+             */
+            id: string;
+            /**
+             * Tank Type
+             * @description 入参：储罐型式
+             */
+            tank_type?: string | null;
+            /**
+             * Diameter Mm
+             * @description 入参：直径 mm
+             */
+            diameter_mm?: number | null;
+            /**
+             * Shell Length Mm
+             * @description 入参：筒体长度 mm
+             */
+            shell_length_mm?: number | null;
+            /**
+             * Elevation Mm
+             * @description 入参：安装标高 mm
+             */
+            elevation_mm?: number | null;
+            /**
+             * Head Type
+             * @description 入参：封头型式
+             */
+            head_type?: string | null;
+            /**
+             * Base Exposed Pct
+             * @description 入参：底部暴露百分比
+             */
+            base_exposed_pct?: number | null;
+        };
+        /**
          * ApplicableConditions
          * @description 设备适用工况区间（equip_lib.applicable_conditions_json 内嵌段）。
          *
@@ -8774,6 +11792,513 @@ export interface components {
             approval_step: number;
             /** Approval Depth */
             approval_depth: number;
+        };
+        /**
+         * As1210As1797Request
+         * @description WS-CA-PR-025 计算请求：按 scenario 选择对应输入块。
+         */
+        As1210As1797Request: {
+            /**
+             * Scenario
+             * @description FIRE / TUBE_RUPTURE / CONTROL_VALVE_FAILURE
+             * @enum {string}
+             */
+            scenario: "FIRE" | "TUBE_RUPTURE" | "CONTROL_VALVE_FAILURE";
+            fire?: components["schemas"]["FireReliefRequest"] | null;
+            tube_rupture?: components["schemas"]["TubeRuptureRequest"] | null;
+            control_valve_failure?: components["schemas"]["CvFailureRequest"] | null;
+        };
+        /** As1210As1797Response */
+        As1210As1797Response: {
+            /**
+             * Scenario
+             * @enum {string}
+             */
+            scenario: "FIRE" | "TUBE_RUPTURE" | "CONTROL_VALVE_FAILURE";
+            fire?: components["schemas"]["FireReliefResponse"] | null;
+            tube_rupture?: components["schemas"]["TubeRuptureResponse"] | null;
+            control_valve_failure?: components["schemas"]["CvFailureResponse"] | null;
+        };
+        /**
+         * As1210OverpressureCalcResponse
+         * @description AS 1210/1797 超压计算结果（sizing + 火灾工况 + 所选容量）。
+         */
+        As1210OverpressureCalcResponse: {
+            /**
+             * Relief Required Set Pressure Kpa
+             * @description 设定压力 kPa
+             */
+            relief_required_set_pressure_kpa: number;
+            /**
+             * Relief Required Relief Capacity Kg S
+             * @description sizing 所需泄放容量 kg/s
+             */
+            relief_required_relief_capacity_kg_s: number;
+            /**
+             * Relief As Standard
+             * @description 适用标准条款
+             */
+            relief_as_standard: string;
+            /**
+             * Relief Pressure Factor
+             * @description 实际压力因子
+             */
+            relief_pressure_factor: number;
+            /**
+             * Relief Imperial Conversion
+             * @description sizing 英制换算输出
+             */
+            relief_imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Relief Formula Ref
+             * @description sizing 公式溯源
+             */
+            relief_formula_ref: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * Fire Case Required Mass Flow Kg S
+             * @description 火况所需质量流量 kg/s
+             */
+            fire_case_required_mass_flow_kg_s: number;
+            /**
+             * Fire Case Formula Ref
+             * @description 火况公式溯源
+             */
+            fire_case_formula_ref: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * Capacity Basis
+             * @description 容量口径
+             */
+            capacity_basis: string;
+            /**
+             * Selected Capacity Kg S
+             * @description 所选泄放容量 kg/s
+             */
+            selected_capacity_kg_s: number;
+        };
+        /**
+         * As1210OverpressureRequest
+         * @description AS 1210/1797 超压计算请求（sizing + 火灾工况 + 容量口径三选一）。
+         */
+        As1210OverpressureRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Relief Mawp Kpa
+             * @description MAWP kPa
+             */
+            relief_mawp_kpa: number;
+            /**
+             * Relief Tube Rupture Mass Kg S
+             * @description 管破裂泄放质量流量 kg/s
+             */
+            relief_tube_rupture_mass_kg_s: number;
+            /**
+             * Relief Control Valve Failure Mode
+             * @description 控制阀失效模式
+             * @enum {string}
+             */
+            relief_control_valve_failure_mode: "AIR_FAIL" | "SIGNAL_FAIL" | "POWER_FAIL";
+            /**
+             * Relief Fire Case Wetted Area M2
+             * @description 火灾工况润湿面积 m²（sizing）
+             */
+            relief_fire_case_wetted_area_m2: number;
+            /**
+             * Relief As1210 Pressure Factor
+             * @description AS 1210 压力因子
+             */
+            relief_as1210_pressure_factor: number;
+            /**
+             * Relief Scenario
+             * @description sizing 工况
+             * @enum {string}
+             */
+            relief_scenario: "TUBE_RUPTURE" | "CONTROL_VALVE_FAILURE" | "FIRE_CASE";
+            /**
+             * Relief Environment Factor
+             * @description sizing 环境系数
+             * @default 1
+             */
+            relief_environment_factor: number;
+            /**
+             * Relief Delta H Vap Kj Kg
+             * @description sizing 汽化潜热 kJ/kg
+             * @default 2260
+             */
+            relief_delta_h_vap_kj_kg: number;
+            /**
+             * Relief Use Xls Convention
+             * @description sizing XLS 约定
+             * @default false
+             */
+            relief_use_xls_convention: boolean;
+            /**
+             * Relief Fire Case Coefficient
+             * @description sizing 火况系数
+             * @default 43192
+             */
+            relief_fire_case_coefficient: number;
+            /**
+             * Relief Fire Case Exponent
+             * @description sizing 火况指数
+             * @default 0.82
+             */
+            relief_fire_case_exponent: number;
+            /**
+             * Relief Fire Case Standard
+             * @description sizing 火况标准
+             * @default API_521
+             * @enum {string}
+             */
+            relief_fire_case_standard: "API_521" | "AS_1210" | "Jet fire";
+            /**
+             * Relief Imperial Units
+             * @description sizing 英制输出
+             * @default false
+             */
+            relief_imperial_units: boolean;
+            /**
+             * Fire Wetted Area M2
+             * @description 火况润湿面积 m²
+             * @default 0
+             */
+            fire_wetted_area_m2: number;
+            /**
+             * Fire Latent Heat Kj Kg
+             * @description 火况汽化潜热 kJ/kg
+             * @default 0
+             */
+            fire_latent_heat_kj_kg: number;
+            /**
+             * Fire Environment Factor F
+             * @description 火况环境系数 F
+             * @default 1
+             */
+            fire_environment_factor_F: number;
+            /**
+             * Fire Case Standard
+             * @description 火况标准
+             * @default API_521
+             * @enum {string}
+             */
+            fire_case_standard: "API_521" | "AS_1210" | "Jet fire";
+            /**
+             * Fire M Gas Stored Kg
+             * @description 气体储罐质量 kg
+             * @default 0
+             */
+            fire_m_gas_stored_kg: number;
+            /**
+             * Fire C W Kj Per M3 K
+             * @description 壁面体积热容 kJ/(m³·K)
+             * @default 0
+             */
+            fire_c_w_kj_per_m3_k: number;
+            /**
+             * Fire T Wall M
+             * @description 壁厚 m
+             * @default 0
+             */
+            fire_t_wall_m: number;
+            /**
+             * Fire T O K
+             * @description 设计温度 K
+             * @default 0
+             */
+            fire_t_o_k: number;
+            /**
+             * Fire T R K
+             * @description 泄放温度 K
+             * @default 0
+             */
+            fire_t_r_k: number;
+            /**
+             * Fire M P Prime Kg S
+             * @description 其他泄放流量 kg/s
+             * @default 0
+             */
+            fire_m_p_prime_kg_s: number;
+            /**
+             * Capacity Basis
+             * @description 容量口径：relief_sizing / fire_case / max
+             * @default max
+             * @enum {string}
+             */
+            capacity_basis: "relief_sizing" | "fire_case" | "max";
+        };
+        /**
+         * As1210OverpressureResultListResponse
+         * @description 超压结果列表响应。
+         */
+        As1210OverpressureResultListResponse: {
+            /**
+             * Items
+             * @description As1210OverpressureResult 列表
+             */
+            items: components["schemas"]["As1210OverpressureResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * As1210OverpressureResultResponse
+         * @description 超压结果记录（POST/GET /psv/as1210-overpressure/results）。
+         */
+        As1210OverpressureResultResponse: {
+            /**
+             * Relief Required Set Pressure Kpa
+             * @description 设定压力 kPa
+             */
+            relief_required_set_pressure_kpa: number;
+            /**
+             * Relief Required Relief Capacity Kg S
+             * @description sizing 所需泄放容量 kg/s
+             */
+            relief_required_relief_capacity_kg_s: number;
+            /**
+             * Relief As Standard
+             * @description 适用标准条款
+             */
+            relief_as_standard: string;
+            /**
+             * Relief Pressure Factor
+             * @description 实际压力因子
+             */
+            relief_pressure_factor: number;
+            /**
+             * Relief Imperial Conversion
+             * @description sizing 英制换算输出
+             */
+            relief_imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Relief Formula Ref
+             * @description sizing 公式溯源
+             */
+            relief_formula_ref: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * Fire Case Required Mass Flow Kg S
+             * @description 火况所需质量流量 kg/s
+             */
+            fire_case_required_mass_flow_kg_s: number;
+            /**
+             * Fire Case Formula Ref
+             * @description 火况公式溯源
+             */
+            fire_case_formula_ref: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * Capacity Basis
+             * @description 容量口径
+             */
+            capacity_basis: string;
+            /**
+             * Selected Capacity Kg S
+             * @description 所选泄放容量 kg/s
+             */
+            selected_capacity_kg_s: number;
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description as1210_overpressure_results.as1210_overpressure_id（PK）
+             */
+            id: string;
+            /**
+             * Relief Mawp Kpa
+             * @description 入参：MAWP kPa
+             */
+            relief_mawp_kpa?: number | null;
+            /**
+             * Relief Tube Rupture Mass Kg S
+             * @description 入参：管破裂质量流量 kg/s
+             */
+            relief_tube_rupture_mass_kg_s?: number | null;
+            /**
+             * Relief Control Valve Failure Mode
+             * @description 入参：控制阀失效模式
+             */
+            relief_control_valve_failure_mode?: string | null;
+            /**
+             * Relief Fire Case Wetted Area M2
+             * @description 入参：火灾工况润湿面积 m²（sizing）
+             */
+            relief_fire_case_wetted_area_m2?: number | null;
+            /**
+             * Relief As1210 Pressure Factor
+             * @description 入参：AS 1210 压力因子
+             */
+            relief_as1210_pressure_factor?: number | null;
+            /**
+             * Relief Scenario
+             * @description 入参：sizing 工况
+             */
+            relief_scenario?: string | null;
+            /**
+             * Relief Environment Factor
+             * @description 入参：sizing 环境系数
+             */
+            relief_environment_factor?: number | null;
+            /**
+             * Relief Delta H Vap Kj Kg
+             * @description 入参：sizing 汽化潜热 kJ/kg
+             */
+            relief_delta_h_vap_kj_kg?: number | null;
+            /**
+             * Relief Use Xls Convention
+             * @description 入参：sizing XLS 约定
+             */
+            relief_use_xls_convention?: boolean | null;
+            /**
+             * Relief Fire Case Coefficient
+             * @description 入参：sizing 火况系数
+             */
+            relief_fire_case_coefficient?: number | null;
+            /**
+             * Relief Fire Case Exponent
+             * @description 入参：sizing 火况指数
+             */
+            relief_fire_case_exponent?: number | null;
+            /**
+             * Relief Fire Case Standard
+             * @description 入参：sizing 火况标准
+             */
+            relief_fire_case_standard?: string | null;
+            /**
+             * Relief Imperial Units
+             * @description 入参：sizing 英制输出
+             */
+            relief_imperial_units?: boolean | null;
+            /**
+             * Fire Wetted Area M2
+             * @description 入参：火况润湿面积 m²
+             */
+            fire_wetted_area_m2?: number | null;
+            /**
+             * Fire Latent Heat Kj Kg
+             * @description 入参：火况汽化潜热 kJ/kg
+             */
+            fire_latent_heat_kj_kg?: number | null;
+            /**
+             * Fire Environment Factor F
+             * @description 入参：火况环境系数 F
+             */
+            fire_environment_factor_F?: number | null;
+            /**
+             * Fire Case Standard
+             * @description 入参：火况标准
+             */
+            fire_case_standard?: string | null;
+            /**
+             * Fire M Gas Stored Kg
+             * @description 入参：气体储罐质量 kg
+             */
+            fire_m_gas_stored_kg?: number | null;
+            /**
+             * Fire C W Kj Per M3 K
+             * @description 入参：壁面体积热容 kJ/(m³·K)
+             */
+            fire_c_w_kj_per_m3_k?: number | null;
+            /**
+             * Fire T Wall M
+             * @description 入参：壁厚 m
+             */
+            fire_t_wall_m?: number | null;
+            /**
+             * Fire T O K
+             * @description 入参：设计温度 K
+             */
+            fire_t_o_k?: number | null;
+            /**
+             * Fire T R K
+             * @description 入参：泄放温度 K
+             */
+            fire_t_r_k?: number | null;
+            /**
+             * Fire M P Prime Kg S
+             * @description 入参：其他泄放流量 kg/s
+             */
+            fire_m_p_prime_kg_s?: number | null;
         };
         /**
          * AssetResponse
@@ -9605,6 +13130,296 @@ export interface components {
             /** Electrical Supply Voltage */
             electrical_supply_voltage?: number | null;
         };
+        /**
+         * BeggsBrillCalcResponse
+         * @description Beggs-Brill 持液率计算结果。
+         */
+        BeggsBrillCalcResponse: {
+            /**
+             * Flow Pattern
+             * @description 流型
+             */
+            flow_pattern: string;
+            /**
+             * H L Theta0
+             * @description 水平管持液率
+             */
+            h_l_theta0: number;
+            /**
+             * H L Theta
+             * @description 倾角修正持液率
+             */
+            h_l_theta: number;
+            /**
+             * Froude Number
+             * @description Froude 数
+             */
+            froude_number: number;
+            /**
+             * Is Beggs Brill Valid
+             * @description 适用范围校验
+             */
+            is_beggs_brill_valid: boolean;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * BeggsBrillRequest
+         * @description Beggs-Brill 持液率 + Mandhane 流型请求。
+         */
+        BeggsBrillRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * V Sl M S
+             * @description 液相表观速度 m/s
+             */
+            v_sl_m_s: number;
+            /**
+             * V Sg M S
+             * @description 气相表观速度 m/s
+             */
+            v_sg_m_s: number;
+            /**
+             * Pipe Diameter M
+             * @description 管内径 m
+             */
+            pipe_diameter_m: number;
+            /**
+             * Pipe Inclination Deg
+             * @description 倾角 °
+             */
+            pipe_inclination_deg: number;
+            /**
+             * Rho L Kg M3
+             * @description 液相密度 kg/m³
+             */
+            rho_L_kg_m3: number;
+            /**
+             * Rho V Kg M3
+             * @description 气相密度 kg/m³
+             */
+            rho_V_kg_m3: number;
+            /**
+             * Mu L Pa S
+             * @description 液相粘度 Pa·s
+             */
+            mu_L_pa_s: number;
+            /**
+             * Mu V Pa S
+             * @description 气相粘度 Pa·s
+             */
+            mu_V_pa_s: number;
+            /**
+             * Sigma N M
+             * @description 表面张力 N/m
+             */
+            sigma_n_m: number;
+            /**
+             * Imperial Units
+             * @description 英制双单位输出
+             * @default false
+             */
+            imperial_units: boolean;
+        };
+        /**
+         * BeggsBrillResultListResponse
+         * @description Beggs-Brill 结果列表。
+         */
+        BeggsBrillResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["BeggsBrillResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * BeggsBrillResultResponse
+         * @description Beggs-Brill 持液率结果记录。
+         */
+        BeggsBrillResultResponse: {
+            /**
+             * Flow Pattern
+             * @description 流型
+             */
+            flow_pattern: string;
+            /**
+             * H L Theta0
+             * @description 水平管持液率
+             */
+            h_l_theta0: number;
+            /**
+             * H L Theta
+             * @description 倾角修正持液率
+             */
+            h_l_theta: number;
+            /**
+             * Froude Number
+             * @description Froude 数
+             */
+            froude_number: number;
+            /**
+             * Is Beggs Brill Valid
+             * @description 适用范围校验
+             */
+            is_beggs_brill_valid: boolean;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description beggs_brill_holdup_results.beggs_brill_holdup_id（PK）
+             */
+            id: string;
+            /**
+             * V Sl M S
+             * @description 入参：液相表观速度 m/s
+             */
+            v_sl_m_s?: number | null;
+            /**
+             * V Sg M S
+             * @description 入参：气相表观速度 m/s
+             */
+            v_sg_m_s?: number | null;
+            /**
+             * Pipe Diameter M
+             * @description 入参：管内径 m
+             */
+            pipe_diameter_m?: number | null;
+            /**
+             * Pipe Inclination Deg
+             * @description 入参：倾角 °
+             */
+            pipe_inclination_deg?: number | null;
+            /**
+             * Rho L Kg M3
+             * @description 入参：液相密度 kg/m³
+             */
+            rho_L_kg_m3?: number | null;
+            /**
+             * Rho V Kg M3
+             * @description 入参：气相密度 kg/m³
+             */
+            rho_V_kg_m3?: number | null;
+            /**
+             * Mu L Pa S
+             * @description 入参：液相粘度 Pa·s
+             */
+            mu_L_pa_s?: number | null;
+            /**
+             * Mu V Pa S
+             * @description 入参：气相粘度 Pa·s
+             */
+            mu_V_pa_s?: number | null;
+            /**
+             * Sigma N M
+             * @description 入参：表面张力 N/m
+             */
+            sigma_n_m?: number | null;
+            /**
+             * Imperial Units
+             * @description 入参：英制输出
+             */
+            imperial_units?: boolean | null;
+        };
         /** Body_import_htri_api_v1_heat_import_htri_post */
         Body_import_htri_api_v1_heat_import_htri_post: {
             /**
@@ -9701,6 +13516,426 @@ export interface components {
             file: string;
             /** File Name */
             file_name?: string | null;
+        };
+        /**
+         * BreathingValveCalcResponse
+         * @description 呼吸阀选型计算结果（只算，不落库）。
+         */
+        BreathingValveCalcResponse: {
+            /**
+             * Normal Inbreathing M3 H
+             * @description 正常吸入 m³/h
+             */
+            normal_inbreathing_m3_h: number;
+            /**
+             * Normal Outbreathing M3 H
+             * @description 正常呼出 m³/h
+             */
+            normal_outbreathing_m3_h: number;
+            /**
+             * Thermal Inbreathing M3 H
+             * @description 热吸入 F34 m³/h
+             */
+            thermal_inbreathing_m3_h: number;
+            /**
+             * Thermal Inbreathing Table M3 H
+             * @description 热吸入表值 m³/h
+             */
+            thermal_inbreathing_table_m3_h: number;
+            /**
+             * Thermal Inbreathing Best Fit M3 H
+             * @description 热吸入最佳拟合 m³/h
+             */
+            thermal_inbreathing_best_fit_m3_h: number;
+            /**
+             * Thermal Inbreathing Selected M3 H
+             * @description 热吸入选定值 m³/h
+             */
+            thermal_inbreathing_selected_m3_h: number;
+            /**
+             * Thermal Outbreathing M3 H
+             * @description 热呼出 F36 m³/h
+             */
+            thermal_outbreathing_m3_h?: number | null;
+            /**
+             * Thermal Outbreathing Table M3 H
+             * @description 热呼出表值 m³/h
+             */
+            thermal_outbreathing_table_m3_h: number;
+            /**
+             * Thermal Outbreathing Selected M3 H
+             * @description 热呼出选定值 m³/h
+             */
+            thermal_outbreathing_selected_m3_h: number;
+            /**
+             * Total Normal Inbreathing M3 H
+             * @description 总正常吸入 m³/h
+             */
+            total_normal_inbreathing_m3_h: number;
+            /**
+             * Total Normal Outbreathing M3 H
+             * @description 总正常呼出 m³/h
+             */
+            total_normal_outbreathing_m3_h: number;
+            /**
+             * Total Normal Venting M3 H
+             * @description 总正常通风 m³/h
+             */
+            total_normal_venting_m3_h: number;
+            /**
+             * Total Normal Venting Basis
+             * @description 通风控制侧（inbreathing/outbreathing）
+             */
+            total_normal_venting_basis: string;
+            /**
+             * Venting Formula Ref
+             * @description 024 公式溯源
+             */
+            venting_formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Pressure Setting Pa
+             * @description 正压起跳压力 Pa
+             */
+            pressure_setting_pa: number;
+            /**
+             * Vacuum Setting Pa
+             * @description 负压起跳压力 Pa
+             */
+            vacuum_setting_pa: number;
+            /**
+             * Recommended Size Inches
+             * @description 推荐尺寸 inches
+             */
+            recommended_size_inches: string;
+            /**
+             * Inbreath Capacity M3H
+             * @description 吸气能力 m³/h
+             */
+            inbreath_capacity_m3h: number;
+            /**
+             * Outbreath Capacity M3H
+             * @description 排气能力 m³/h
+             */
+            outbreath_capacity_m3h: number;
+            /**
+             * Required Inbreath M3H
+             * @description 所需吸气量 m³/h
+             */
+            required_inbreath_m3h: number;
+            /**
+             * Required Outbreath M3H
+             * @description 所需排气量 m³/h
+             */
+            required_outbreath_m3h: number;
+            /**
+             * Capacity Sufficient
+             * @description 所选尺寸是否满足需求
+             */
+            capacity_sufficient: boolean;
+            /**
+             * Valve Formula Ref
+             * @description 选型公式溯源
+             */
+            valve_formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * BreathingValveRequest
+         * @description 呼吸阀选型请求（024 normal/thermal → API 2000 选型）。
+         */
+        BreathingValveRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Tank Capacity M3
+             * @description 储罐容量 m³
+             */
+            tank_capacity_m3: number;
+            /**
+             * Max Liquid Outflow M3 H
+             * @description 最大液体流出 m³/h
+             */
+            max_liquid_outflow_m3_h: number;
+            /**
+             * Max Liquid Inflow M3 H
+             * @description 最大液体流入 m³/h
+             */
+            max_liquid_inflow_m3_h: number;
+            /**
+             * Flash Point Above 37P8 C
+             * @description 闪点/沸点高于 37.8°C
+             * @default true
+             */
+            flash_point_above_37p8_c: boolean;
+            /**
+             * Thermal Inbreathing Selected M3 H
+             * @description 入参：选定热吸入 m³/h（缺省用服务默认）
+             */
+            thermal_inbreathing_selected_m3_h?: number | null;
+            /**
+             * Thermal Outbreathing Selected M3 H
+             * @description 入参：选定热呼出 m³/h（缺省用服务默认）
+             */
+            thermal_outbreathing_selected_m3_h?: number | null;
+            /**
+             * P Design Pa
+             * @description 储罐设计压力 Pa
+             */
+            p_design_pa: number;
+        };
+        /**
+         * BreathingValveResultListResponse
+         * @description 呼吸阀选型结果列表响应（GET /psv/breathing-valve/results）。
+         */
+        BreathingValveResultListResponse: {
+            /**
+             * Items
+             * @description BreathingValveResult 列表
+             */
+            items: components["schemas"]["BreathingValveResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * BreathingValveResultResponse
+         * @description 呼吸阀选型结果记录（POST/GET /psv/breathing-valve/results）。
+         */
+        BreathingValveResultResponse: {
+            /**
+             * Normal Inbreathing M3 H
+             * @description 正常吸入 m³/h
+             */
+            normal_inbreathing_m3_h: number;
+            /**
+             * Normal Outbreathing M3 H
+             * @description 正常呼出 m³/h
+             */
+            normal_outbreathing_m3_h: number;
+            /**
+             * Thermal Inbreathing M3 H
+             * @description 热吸入 F34 m³/h
+             */
+            thermal_inbreathing_m3_h: number;
+            /**
+             * Thermal Inbreathing Table M3 H
+             * @description 热吸入表值 m³/h
+             */
+            thermal_inbreathing_table_m3_h: number;
+            /**
+             * Thermal Inbreathing Best Fit M3 H
+             * @description 热吸入最佳拟合 m³/h
+             */
+            thermal_inbreathing_best_fit_m3_h: number;
+            /**
+             * Thermal Inbreathing Selected M3 H
+             * @description 热吸入选定值 m³/h
+             */
+            thermal_inbreathing_selected_m3_h: number;
+            /**
+             * Thermal Outbreathing M3 H
+             * @description 热呼出 F36 m³/h
+             */
+            thermal_outbreathing_m3_h?: number | null;
+            /**
+             * Thermal Outbreathing Table M3 H
+             * @description 热呼出表值 m³/h
+             */
+            thermal_outbreathing_table_m3_h: number;
+            /**
+             * Thermal Outbreathing Selected M3 H
+             * @description 热呼出选定值 m³/h
+             */
+            thermal_outbreathing_selected_m3_h: number;
+            /**
+             * Total Normal Inbreathing M3 H
+             * @description 总正常吸入 m³/h
+             */
+            total_normal_inbreathing_m3_h: number;
+            /**
+             * Total Normal Outbreathing M3 H
+             * @description 总正常呼出 m³/h
+             */
+            total_normal_outbreathing_m3_h: number;
+            /**
+             * Total Normal Venting M3 H
+             * @description 总正常通风 m³/h
+             */
+            total_normal_venting_m3_h: number;
+            /**
+             * Total Normal Venting Basis
+             * @description 通风控制侧（inbreathing/outbreathing）
+             */
+            total_normal_venting_basis: string;
+            /**
+             * Venting Formula Ref
+             * @description 024 公式溯源
+             */
+            venting_formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Pressure Setting Pa
+             * @description 正压起跳压力 Pa
+             */
+            pressure_setting_pa: number;
+            /**
+             * Vacuum Setting Pa
+             * @description 负压起跳压力 Pa
+             */
+            vacuum_setting_pa: number;
+            /**
+             * Recommended Size Inches
+             * @description 推荐尺寸 inches
+             */
+            recommended_size_inches: string;
+            /**
+             * Inbreath Capacity M3H
+             * @description 吸气能力 m³/h
+             */
+            inbreath_capacity_m3h: number;
+            /**
+             * Outbreath Capacity M3H
+             * @description 排气能力 m³/h
+             */
+            outbreath_capacity_m3h: number;
+            /**
+             * Required Inbreath M3H
+             * @description 所需吸气量 m³/h
+             */
+            required_inbreath_m3h: number;
+            /**
+             * Required Outbreath M3H
+             * @description 所需排气量 m³/h
+             */
+            required_outbreath_m3h: number;
+            /**
+             * Capacity Sufficient
+             * @description 所选尺寸是否满足需求
+             */
+            capacity_sufficient: boolean;
+            /**
+             * Valve Formula Ref
+             * @description 选型公式溯源
+             */
+            valve_formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description breathing_valve_results.breathing_valve_id（PK）
+             */
+            id: string;
+            /**
+             * Tank Capacity M3
+             * @description 入参：储罐容量 m³
+             */
+            tank_capacity_m3?: number | null;
+            /**
+             * Max Liquid Outflow M3 H
+             * @description 入参：最大液体流出 m³/h
+             */
+            max_liquid_outflow_m3_h?: number | null;
+            /**
+             * Max Liquid Inflow M3 H
+             * @description 入参：最大液体流入 m³/h
+             */
+            max_liquid_inflow_m3_h?: number | null;
+            /**
+             * Flash Point Above 37P8 C
+             * @description 入参：闪点/沸点分类
+             */
+            flash_point_above_37p8_c?: boolean | null;
+            /**
+             * Input Thermal Inbreathing Selected M3 H
+             * @description 入参：选定热吸入 m³/h
+             */
+            input_thermal_inbreathing_selected_m3_h?: number | null;
+            /**
+             * Input Thermal Outbreathing Selected M3 H
+             * @description 入参：选定热呼出 m³/h
+             */
+            input_thermal_outbreathing_selected_m3_h?: number | null;
+            /**
+             * P Design Pa
+             * @description 入参：储罐设计压力 Pa
+             */
+            p_design_pa?: number | null;
         };
         /**
          * BubbleDewComputeResponse
@@ -10240,6 +14475,57 @@ export interface components {
              * @description 假设原因（status=ASSUMED 时必填）
              */
             assumption_reason?: string | null;
+        };
+        /**
+         * CombustionProductsComposition
+         * @description 燃烧产物体积分数（不含空气 N2 与过量 O2，对齐 WORLEY WS-CA-PR-006
+         *     F117–F123；8 键）。
+         *
+         *     产物 = CO2 + H2O + SO2 + 燃料 N2 + 惰性直通 He / Ar / Cl2 / HCl。
+         */
+        CombustionProductsComposition: {
+            /**
+             * Co2
+             * @description 二氧化碳摩尔分数
+             */
+            CO2: number;
+            /**
+             * H2O
+             * @description 水蒸气摩尔分数
+             */
+            H2O: number;
+            /**
+             * So2
+             * @description 二氧化硫摩尔分数
+             */
+            SO2: number;
+            /**
+             * N2
+             * @description 燃料氮生成的氮气摩尔分数
+             */
+            N2: number;
+            /**
+             * Cl2
+             * @description 氯气摩尔分数（惰性直通）
+             */
+            Cl2: number;
+            /**
+             * He
+             * @description 氦气摩尔分数（惰性直通）
+             */
+            He: number;
+            /**
+             * Hcl
+             * @description 氯化氢摩尔分数（惰性直通）
+             */
+            HCl: number;
+            /**
+             * Ar
+             * @description 氩气摩尔分数（惰性直通）
+             */
+            Ar: number;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * CommentCreateRequest
@@ -11657,6 +15943,454 @@ export interface components {
             energy_loss?: number | null;
         };
         /**
+         * CunliffeSlugCatcherCalcResponse
+         * @description Cunliffe slug catcher 计算结果。
+         */
+        CunliffeSlugCatcherCalcResponse: {
+            /**
+             * Initial Gas Flow Mmscf D
+             * @description 初始气量 MMscf/d
+             */
+            initial_gas_flow_mmscf_d: number;
+            /**
+             * Final Gas Flow Mmscf D
+             * @description 最终气量 MMscf/d
+             */
+            final_gas_flow_mmscf_d: number;
+            /**
+             * Initial Liquid Holdup Bbl
+             * @description 初始持液量 bbl
+             */
+            initial_liquid_holdup_bbl: number;
+            /**
+             * Final Liquid Holdup Bbl
+             * @description 最终持液量 bbl
+             */
+            final_liquid_holdup_bbl: number;
+            /**
+             * Initial Condensate Rate Bbl H
+             * @description 初始凝液量 bbl/h
+             */
+            initial_condensate_rate_bbl_h: number;
+            /**
+             * Final Condensate Rate Bbl H
+             * @description 最终凝液量 bbl/h
+             */
+            final_condensate_rate_bbl_h: number;
+            /**
+             * Initial Gor Bbl Mmscf
+             * @description 初始气油比 bbl/MMscf
+             */
+            initial_gor_bbl_mmscf: number;
+            /**
+             * Final Gor Bbl Mmscf
+             * @description 最终气油比 bbl/MMscf
+             */
+            final_gor_bbl_mmscf: number;
+            /**
+             * Initial Water Rate Bbl H
+             * @description 初始水量 bbl/h
+             */
+            initial_water_rate_bbl_h: number;
+            /**
+             * Final Water Rate Bbl H
+             * @description 最终水量 bbl/h
+             */
+            final_water_rate_bbl_h: number;
+            /**
+             * Initial Total Liquid Rate M3 H
+             * @description 初始总液量 m³/h
+             */
+            initial_total_liquid_rate_m3_h: number;
+            /**
+             * Final Total Liquid Rate M3 H
+             * @description 最终总液量 m³/h
+             */
+            final_total_liquid_rate_m3_h: number;
+            /**
+             * Initial Total Liquid Rate Bbl H
+             * @description 初始总液量 bbl/h
+             */
+            initial_total_liquid_rate_bbl_h: number;
+            /**
+             * Final Total Liquid Rate Bbl H
+             * @description 最终总液量 bbl/h
+             */
+            final_total_liquid_rate_bbl_h: number;
+            /**
+             * Initial Liquid Residence Time H
+             * @description 初始停留时间 h
+             */
+            initial_liquid_residence_time_h: number;
+            /**
+             * Final Liquid Residence Time H
+             * @description 最终停留时间 h
+             */
+            final_liquid_residence_time_h: number;
+            /**
+             * Incremental Liquid Flowrate M3 H
+             * @description 增量液量 m³/h
+             */
+            incremental_liquid_flowrate_m3_h: number;
+            /**
+             * Incremental Liquid Flowrate Bbl H
+             * @description 增量液量 bbl/h
+             */
+            incremental_liquid_flowrate_bbl_h: number;
+            /**
+             * Transition Period Flowrate M3 H
+             * @description 过渡期流量 m³/h
+             */
+            transition_period_flowrate_m3_h: number;
+            /**
+             * Transition Period Flowrate Bbl H
+             * @description 过渡期流量 bbl/h
+             */
+            transition_period_flowrate_bbl_h: number;
+            /**
+             * Max Liquid Outflow Rate Bbl H
+             * @description 最大排液量 bbl/h
+             */
+            max_liquid_outflow_rate_bbl_h: number;
+            /**
+             * Liquid Accumulation M3
+             * @description 积液量 m³
+             */
+            liquid_accumulation_m3: number;
+            /**
+             * Liquid Accumulation Bbl
+             * @description 积液量 bbl
+             */
+            liquid_accumulation_bbl: number;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * CunliffeSlugCatcherRequest
+         * @description Cunliffe (1978) slug catcher sizing 请求。
+         */
+        CunliffeSlugCatcherRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Initial Gas Flow Mm3 D
+             * @description 初始气量 MMsm³/d
+             */
+            initial_gas_flow_mm3_d: number;
+            /**
+             * Final Gas Flow Mm3 D
+             * @description 最终气量 MMsm³/d
+             */
+            final_gas_flow_mm3_d: number;
+            /**
+             * Initial Liquid Holdup M3
+             * @description 初始持液量 m³
+             */
+            initial_liquid_holdup_m3: number;
+            /**
+             * Final Liquid Holdup M3
+             * @description 最终持液量 m³
+             */
+            final_liquid_holdup_m3: number;
+            /**
+             * Initial Condensate Rate M3 H
+             * @description 初始凝液量 m³/h
+             */
+            initial_condensate_rate_m3_h: number;
+            /**
+             * Final Condensate Rate M3 H
+             * @description 最终凝液量 m³/h
+             */
+            final_condensate_rate_m3_h: number;
+            /**
+             * Initial Water Rate M3 H
+             * @description 初始水量 m³/h
+             * @default 0
+             */
+            initial_water_rate_m3_h: number;
+            /**
+             * Final Water Rate M3 H
+             * @description 最终水量 m³/h
+             * @default 0
+             */
+            final_water_rate_m3_h: number;
+            /**
+             * Max Liquid Outflow Rate M3 H
+             * @description 最大排液量 m³/h
+             * @default 0
+             */
+            max_liquid_outflow_rate_m3_h: number;
+        };
+        /**
+         * CunliffeSlugCatcherResultListResponse
+         * @description Cunliffe slug catcher 结果列表。
+         */
+        CunliffeSlugCatcherResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["CunliffeSlugCatcherResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * CunliffeSlugCatcherResultResponse
+         * @description Cunliffe slug catcher 结果记录。
+         */
+        CunliffeSlugCatcherResultResponse: {
+            /**
+             * Initial Gas Flow Mmscf D
+             * @description 初始气量 MMscf/d
+             */
+            initial_gas_flow_mmscf_d: number;
+            /**
+             * Final Gas Flow Mmscf D
+             * @description 最终气量 MMscf/d
+             */
+            final_gas_flow_mmscf_d: number;
+            /**
+             * Initial Liquid Holdup Bbl
+             * @description 初始持液量 bbl
+             */
+            initial_liquid_holdup_bbl: number;
+            /**
+             * Final Liquid Holdup Bbl
+             * @description 最终持液量 bbl
+             */
+            final_liquid_holdup_bbl: number;
+            /**
+             * Initial Condensate Rate Bbl H
+             * @description 初始凝液量 bbl/h
+             */
+            initial_condensate_rate_bbl_h: number;
+            /**
+             * Final Condensate Rate Bbl H
+             * @description 最终凝液量 bbl/h
+             */
+            final_condensate_rate_bbl_h: number;
+            /**
+             * Initial Gor Bbl Mmscf
+             * @description 初始气油比 bbl/MMscf
+             */
+            initial_gor_bbl_mmscf: number;
+            /**
+             * Final Gor Bbl Mmscf
+             * @description 最终气油比 bbl/MMscf
+             */
+            final_gor_bbl_mmscf: number;
+            /**
+             * Initial Water Rate Bbl H
+             * @description 初始水量 bbl/h
+             */
+            initial_water_rate_bbl_h: number;
+            /**
+             * Final Water Rate Bbl H
+             * @description 最终水量 bbl/h
+             */
+            final_water_rate_bbl_h: number;
+            /**
+             * Initial Total Liquid Rate M3 H
+             * @description 初始总液量 m³/h
+             */
+            initial_total_liquid_rate_m3_h: number;
+            /**
+             * Final Total Liquid Rate M3 H
+             * @description 最终总液量 m³/h
+             */
+            final_total_liquid_rate_m3_h: number;
+            /**
+             * Initial Total Liquid Rate Bbl H
+             * @description 初始总液量 bbl/h
+             */
+            initial_total_liquid_rate_bbl_h: number;
+            /**
+             * Final Total Liquid Rate Bbl H
+             * @description 最终总液量 bbl/h
+             */
+            final_total_liquid_rate_bbl_h: number;
+            /**
+             * Initial Liquid Residence Time H
+             * @description 初始停留时间 h
+             */
+            initial_liquid_residence_time_h: number;
+            /**
+             * Final Liquid Residence Time H
+             * @description 最终停留时间 h
+             */
+            final_liquid_residence_time_h: number;
+            /**
+             * Incremental Liquid Flowrate M3 H
+             * @description 增量液量 m³/h
+             */
+            incremental_liquid_flowrate_m3_h: number;
+            /**
+             * Incremental Liquid Flowrate Bbl H
+             * @description 增量液量 bbl/h
+             */
+            incremental_liquid_flowrate_bbl_h: number;
+            /**
+             * Transition Period Flowrate M3 H
+             * @description 过渡期流量 m³/h
+             */
+            transition_period_flowrate_m3_h: number;
+            /**
+             * Transition Period Flowrate Bbl H
+             * @description 过渡期流量 bbl/h
+             */
+            transition_period_flowrate_bbl_h: number;
+            /**
+             * Max Liquid Outflow Rate Bbl H
+             * @description 最大排液量 bbl/h
+             */
+            max_liquid_outflow_rate_bbl_h: number;
+            /**
+             * Liquid Accumulation M3
+             * @description 积液量 m³
+             */
+            liquid_accumulation_m3: number;
+            /**
+             * Liquid Accumulation Bbl
+             * @description 积液量 bbl
+             */
+            liquid_accumulation_bbl: number;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description cunliffe_slug_catcher_results.cunliffe_slug_catcher_id（PK）
+             */
+            id: string;
+            /**
+             * Initial Gas Flow Mm3 D
+             * @description 入参：初始气量 MMsm³/d
+             */
+            initial_gas_flow_mm3_d?: number | null;
+            /**
+             * Final Gas Flow Mm3 D
+             * @description 入参：最终气量 MMsm³/d
+             */
+            final_gas_flow_mm3_d?: number | null;
+            /**
+             * Initial Liquid Holdup M3
+             * @description 入参：初始持液量 m³
+             */
+            initial_liquid_holdup_m3?: number | null;
+            /**
+             * Final Liquid Holdup M3
+             * @description 入参：最终持液量 m³
+             */
+            final_liquid_holdup_m3?: number | null;
+            /**
+             * Initial Condensate Rate M3 H
+             * @description 入参：初始凝液量 m³/h
+             */
+            initial_condensate_rate_m3_h?: number | null;
+            /**
+             * Final Condensate Rate M3 H
+             * @description 入参：最终凝液量 m³/h
+             */
+            final_condensate_rate_m3_h?: number | null;
+            /**
+             * Initial Water Rate M3 H
+             * @description 入参：初始水量 m³/h
+             */
+            initial_water_rate_m3_h?: number | null;
+            /**
+             * Final Water Rate M3 H
+             * @description 入参：最终水量 m³/h
+             */
+            final_water_rate_m3_h?: number | null;
+            /**
+             * Max Liquid Outflow Rate M3 H
+             * @description 入参：最大排液量 m³/h
+             */
+            max_liquid_outflow_rate_m3_h?: number | null;
+        };
+        /**
          * CurvePointRequest
          * @description 曲线单点请求。
          */
@@ -12105,6 +16839,147 @@ export interface components {
              * @enum {string}
              */
             design_stage: "BASIC" | "DETAIL";
+        };
+        /**
+         * CvFailureRequest
+         * @description 控制阀失效 / 出口堵塞输入。
+         */
+        CvFailureRequest: {
+            /**
+             * Upstream Valve Cv
+             * @description 上游控制阀 Cv
+             */
+            upstream_valve_cv: number;
+            /**
+             * Cf
+             * @description 临界流系数 Cf
+             */
+            cf: number;
+            /**
+             * Normal Vapor Rate Kg Hr
+             * @description 正常气相流量 kg/hr
+             */
+            normal_vapor_rate_kg_hr: number;
+            /**
+             * Normal Liquid Rate Kg Hr
+             * @description 正常液相流量 kg/hr
+             */
+            normal_liquid_rate_kg_hr: number;
+            /**
+             * Liquid Vapor Pressure Kpag
+             * @description 液体蒸气压 kPag
+             */
+            liquid_vapor_pressure_kpag: number;
+            /**
+             * Liquid Critical Pressure Kpag
+             * @description 液体临界压力 kPag
+             */
+            liquid_critical_pressure_kpag: number;
+            /**
+             * Vessel Pressure Kpag
+             * @description 上游容器压力 kPag
+             */
+            vessel_pressure_kpag: number;
+            /**
+             * Design Pressure Kpag
+             * @description 设计压力 kPag
+             */
+            design_pressure_kpag: number;
+            /**
+             * Overpressure Pct
+             * @description 超压 %
+             */
+            overpressure_pct: number;
+            /**
+             * Relief Temp C
+             * @description 泄放温度 °C
+             */
+            relief_temp_c: number;
+            /**
+             * Kd
+             * @description 泄放系数 Kd
+             */
+            kd: number;
+            /**
+             * Kb
+             * @description 背压修正 Kb
+             */
+            kb: number;
+            /**
+             * Kv
+             * @description 粘度修正 Kv
+             */
+            kv: number;
+            /**
+             * K Cp Cv
+             * @description 气相绝热指数 k
+             */
+            k_cp_cv: number;
+            /**
+             * Molecular Weight
+             * @description 气相分子量
+             */
+            molecular_weight: number;
+            /**
+             * Compressibility
+             * @description 气相压缩因子 Z
+             */
+            compressibility: number;
+            /**
+             * Liquid Density Kg M3
+             * @description 液体密度 kg/m3
+             */
+            liquid_density_kg_m3: number;
+            /**
+             * Backpressure Kpaa
+             * @description PSV 背压 kPaa
+             */
+            backpressure_kpaa: number;
+        };
+        /** CvFailureResponse */
+        CvFailureResponse: {
+            /** Relieving Pressure Kpaa */
+            relieving_pressure_kpaa: number;
+            /** Api Coefficient */
+            api_coefficient: number;
+            /** Gas Density Kg M3 */
+            gas_density_kg_m3: number;
+            /** Vapor Valve Capacity Kg Hr */
+            vapor_valve_capacity_kg_hr: number;
+            /** Liquid Valve Capacity Kg Hr */
+            liquid_valve_capacity_kg_hr: number;
+            /** Psv Calculation Type */
+            psv_calculation_type: string;
+            /** Vapor Specific Gravity Factor */
+            vapor_specific_gravity_factor: number;
+            /** Expansion Factor Y */
+            expansion_factor_y: number;
+            /** Expansion Factor Correction */
+            expansion_factor_correction: number;
+            /** P1 Bara */
+            p1_bara: number;
+            /** P2 Bara */
+            p2_bara: number;
+            /** Delta P Bar */
+            delta_p_bar: number;
+            /** Subcritical Threshold Bar */
+            subcritical_threshold_bar: number;
+            /** Blocked Vapor Outlet Load Kg Hr */
+            blocked_vapor_outlet_load_kg_hr: number;
+            /** Blocked Vapor Outlet Area Mm2 */
+            blocked_vapor_outlet_area_mm2: number;
+            /** Inlet Valve Failure Liquid Load Kg Hr */
+            inlet_valve_failure_liquid_load_kg_hr: number;
+            /** Inlet Valve Failure Liquid Area Mm2 */
+            inlet_valve_failure_liquid_area_mm2: number;
+            /** Inlet Valve Failure Vapor Load Kg Hr */
+            inlet_valve_failure_vapor_load_kg_hr: number;
+            /** Inlet Valve Failure Vapor Area Mm2 */
+            inlet_valve_failure_vapor_area_mm2: number;
+            /** Gas Blow By Load Kg Hr */
+            gas_blow_by_load_kg_hr: number;
+            /** Gas Blow By Area Mm2 */
+            gas_blow_by_area_mm2: number;
         };
         /** CycloneResultPayload */
         CycloneResultPayload: {
@@ -12818,6 +17693,79 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * DrainOrificeFamilySolution
+         * @description 单一 Ftp family 的 sizing 解。
+         */
+        DrainOrificeFamilySolution: {
+            /**
+             * Ftp Family
+             * @description Ftp 公式族（GBT308 / ISO5167）
+             */
+            ftp_family: string;
+            /**
+             * Orifice Diameter M
+             * @description 求解得到的孔径 d（m）
+             */
+            orifice_diameter_m: number;
+            /**
+             * Orifice Area M2
+             * @description 孔径截面积 A（m²）
+             */
+            orifice_area_m2: number;
+            /**
+             * Beta Ratio
+             * @description 直径比 β = d/D
+             */
+            beta_ratio: number;
+            /**
+             * Ftp Factor
+             * @description Ftp 修正系数
+             */
+            ftp_factor: number;
+            /**
+             * Y Cr Sqrt
+             * @description Y_cr^0.5
+             */
+            y_cr_sqrt: number;
+            /**
+             * Critical Pressure Ratio
+             * @description 临界压力比 r_c
+             */
+            critical_pressure_ratio: number;
+            /**
+             * Actual Pressure Ratio
+             * @description 实际压力比 P₂/P₁
+             */
+            actual_pressure_ratio: number;
+            /**
+             * Is Choked
+             * @description 是否阻塞流
+             */
+            is_choked: boolean;
+            /**
+             * Iterations
+             * @description 实际迭代次数
+             */
+            iterations: number;
+            /**
+             * Converged
+             * @description 是否收敛
+             */
+            converged: boolean;
+            /**
+             * Residual Kg S
+             * @description 残差 |m_max - W_design|（kg/s）
+             */
+            residual_kg_s: number;
+            /**
+             * Formula Ref
+             * @description 公式溯源 dict
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
          * DrainOrificeSizeRequest
          * @description 排污孔板 sizing 请求体（POST /api/v1/restriction/drain-orifice/size）。
          *
@@ -12902,12 +17850,24 @@ export interface components {
              * @default false
              */
             imperial_units: boolean;
+            /**
+             * Safety Margin Pct
+             * @description 安全裕量（%，设计流量=W×(1+margin/100)）
+             * @default 0
+             */
+            safety_margin_pct: number;
+            /**
+             * Target Mass Flow Kg S
+             * @description 目标容量/目标质量流量（kg/s）；与安全裕量互斥
+             */
+            target_mass_flow_kg_s?: number | null;
         };
         /**
          * DrainOrificeSizeResponse
          * @description 排污孔板 sizing 响应（POST /api/v1/restriction/drain-orifice/size 200）。
          *
          *     字段对齐 service 层 DrainOrificeSizeResult（frozen dataclass）。
+         *     顶层字段为 GBT308 兼容结果；``results_by_family`` 同时返回两族解。
          */
         DrainOrificeSizeResponse: {
             /**
@@ -12927,7 +17887,7 @@ export interface components {
             beta_ratio: number;
             /**
              * Ftp Factor
-             * @description Ftp 修正系数（GB/T 308 Eq.2.2 经验式）
+             * @description Ftp 修正系数（顶层默认 GBT308）
              */
             ftp_factor: number;
             /**
@@ -12973,12 +17933,360 @@ export interface components {
                 [key: string]: string;
             };
             /**
+             * Ftp Family
+             * @description 顶层兼容结果所用 Ftp 公式族
+             * @default GBT308
+             */
+            ftp_family: string;
+            /**
+             * Results By Family
+             * @description 同时输出 GBT308 与 ISO5167 两组 sizing 解
+             */
+            results_by_family?: {
+                [key: string]: components["schemas"]["DrainOrificeFamilySolution"];
+            };
+            /**
              * Imperial Conversion
              * @description 英制换算（imperial_units=True 时填充；当前 sizing 未启用）
              */
             imperial_conversion?: {
                 [key: string]: number;
             } | null;
+        };
+        /**
+         * EatonHoldupCalcResponse
+         * @description Eaton 持液率计算结果。
+         */
+        EatonHoldupCalcResponse: {
+            /**
+             * V Sg M S
+             * @description 气相表观速度 m/s
+             */
+            v_sg_m_s: number;
+            /**
+             * V Sl M S
+             * @description 液相表观速度 m/s
+             */
+            v_sl_m_s: number;
+            /**
+             * V Sg Ft S
+             * @description 气相表观速度 ft/s
+             */
+            v_sg_ft_s: number;
+            /**
+             * V Sl Ft S
+             * @description 液相表观速度 ft/s
+             */
+            v_sl_ft_s: number;
+            /**
+             * N Lv
+             * @description 液相速度数 N_LV
+             */
+            n_lv: number;
+            /**
+             * N Gv
+             * @description 气相速度数 N_GV
+             */
+            n_gv: number;
+            /**
+             * N D
+             * @description 管径数 N_D
+             */
+            n_d: number;
+            /**
+             * N L
+             * @description 液相粘度数 N_L
+             */
+            n_l: number;
+            /**
+             * N E
+             * @description Eaton 数 N_E
+             */
+            n_e: number;
+            /**
+             * Liquid Holdup Fraction
+             * @description 持液率
+             */
+            liquid_holdup_fraction: number;
+            /**
+             * Holdup Volume M3
+             * @description 持液体积 m³
+             */
+            holdup_volume_m3: number;
+            /**
+             * Ne In Valid Range
+             * @description N_E 是否在有效范围
+             */
+            ne_in_valid_range: boolean;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * EatonHoldupRequest
+         * @description Eaton (1967) 湿气管线持液率请求。
+         */
+        EatonHoldupRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Pipe Diameter M
+             * @description 管内径 m
+             */
+            pipe_diameter_m: number;
+            /**
+             * Pressure Kpa Abs
+             * @description 运行压力 kPa(a)
+             */
+            pressure_kpa_abs: number;
+            /**
+             * Base Pressure Kpa Abs
+             * @description 基准压力 kPa(a)
+             */
+            base_pressure_kpa_abs: number;
+            /**
+             * Gas Flow M3 S
+             * @description 气相流量 m³/s
+             */
+            gas_flow_m3_s: number;
+            /**
+             * Liquid Flow M3 S
+             * @description 液相流量 m³/s
+             */
+            liquid_flow_m3_s: number;
+            /**
+             * Liquid Viscosity Pa S
+             * @description 液相粘度 Pa·s
+             */
+            liquid_viscosity_pa_s: number;
+            /**
+             * Liquid Density Kg M3
+             * @description 液相密度 kg/m³
+             */
+            liquid_density_kg_m3: number;
+            /**
+             * Surface Tension N M
+             * @description 表面张力 N/m
+             */
+            surface_tension_n_m: number;
+            /**
+             * Pipe Length M
+             * @description 管长 m
+             */
+            pipe_length_m: number;
+        };
+        /**
+         * EatonHoldupResultListResponse
+         * @description Eaton 持液率结果列表。
+         */
+        EatonHoldupResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["EatonHoldupResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * EatonHoldupResultResponse
+         * @description Eaton 持液率结果记录。
+         */
+        EatonHoldupResultResponse: {
+            /**
+             * V Sg M S
+             * @description 气相表观速度 m/s
+             */
+            v_sg_m_s: number;
+            /**
+             * V Sl M S
+             * @description 液相表观速度 m/s
+             */
+            v_sl_m_s: number;
+            /**
+             * V Sg Ft S
+             * @description 气相表观速度 ft/s
+             */
+            v_sg_ft_s: number;
+            /**
+             * V Sl Ft S
+             * @description 液相表观速度 ft/s
+             */
+            v_sl_ft_s: number;
+            /**
+             * N Lv
+             * @description 液相速度数 N_LV
+             */
+            n_lv: number;
+            /**
+             * N Gv
+             * @description 气相速度数 N_GV
+             */
+            n_gv: number;
+            /**
+             * N D
+             * @description 管径数 N_D
+             */
+            n_d: number;
+            /**
+             * N L
+             * @description 液相粘度数 N_L
+             */
+            n_l: number;
+            /**
+             * N E
+             * @description Eaton 数 N_E
+             */
+            n_e: number;
+            /**
+             * Liquid Holdup Fraction
+             * @description 持液率
+             */
+            liquid_holdup_fraction: number;
+            /**
+             * Holdup Volume M3
+             * @description 持液体积 m³
+             */
+            holdup_volume_m3: number;
+            /**
+             * Ne In Valid Range
+             * @description N_E 是否在有效范围
+             */
+            ne_in_valid_range: boolean;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description eaton_holdup_results.eaton_holdup_id（PK）
+             */
+            id: string;
+            /**
+             * Pipe Diameter M
+             * @description 入参：管内径 m
+             */
+            pipe_diameter_m?: number | null;
+            /**
+             * Pressure Kpa Abs
+             * @description 入参：运行压力 kPa(a)
+             */
+            pressure_kpa_abs?: number | null;
+            /**
+             * Base Pressure Kpa Abs
+             * @description 入参：基准压力 kPa(a)
+             */
+            base_pressure_kpa_abs?: number | null;
+            /**
+             * Gas Flow M3 S
+             * @description 入参：气相流量 m³/s
+             */
+            gas_flow_m3_s?: number | null;
+            /**
+             * Liquid Flow M3 S
+             * @description 入参：液相流量 m³/s
+             */
+            liquid_flow_m3_s?: number | null;
+            /**
+             * Liquid Viscosity Pa S
+             * @description 入参：液相粘度 Pa·s
+             */
+            liquid_viscosity_pa_s?: number | null;
+            /**
+             * Liquid Density Kg M3
+             * @description 入参：液相密度 kg/m³
+             */
+            liquid_density_kg_m3?: number | null;
+            /**
+             * Surface Tension N M
+             * @description 入参：表面张力 N/m
+             */
+            surface_tension_n_m?: number | null;
+            /**
+             * Pipe Length M
+             * @description 入参：管长 m
+             */
+            pipe_length_m?: number | null;
         };
         /**
          * EdgeFlowJson
@@ -14240,12 +19548,261 @@ export interface components {
             data_sheet_json?: components["schemas"]["FiltrationDataSheet"] | null;
         };
         /**
+         * FireReliefRequest
+         * @description 火灾泄放：API 520 / AS 1210 双路径输入。
+         */
+        FireReliefRequest: {
+            /**
+             * Standard
+             * @description 选定标准 API520 / AS1210 / AS1797
+             * @enum {string}
+             */
+            standard: "API520" | "AS1210" | "AS1797";
+            /**
+             * Design Pressure Kpag
+             * @description 设计压力 kPag
+             */
+            design_pressure_kpag: number;
+            /**
+             * Overpressure Pct
+             * @description 超压 %
+             */
+            overpressure_pct: number;
+            /**
+             * Insulation Factor
+             * @description 保温/环境系数
+             */
+            insulation_factor: number;
+            /**
+             * Orientation
+             * @description 设备方向 V 立式 / H 卧式
+             * @enum {string}
+             */
+            orientation: "V" | "H";
+            /**
+             * Vessel Od Mm
+             * @description 容器外径 mm
+             */
+            vessel_od_mm: number;
+            /**
+             * Vessel Tt Mm
+             * @description 容器切线长 mm
+             */
+            vessel_tt_mm: number;
+            /**
+             * Tan Line Above Grade Mm
+             * @description 下切线离地高度 mm
+             */
+            tan_line_above_grade_mm: number;
+            /**
+             * Liquid Level Above Grade Mm
+             * @description 液位离地高度 mm
+             */
+            liquid_level_above_grade_mm: number;
+            /**
+             * K Cp Cv
+             * @description 绝热指数 k=Cp/Cv
+             */
+            k_cp_cv: number;
+            /**
+             * Molecular Weight
+             * @description 分子量
+             */
+            molecular_weight: number;
+            /**
+             * Compressibility
+             * @description 压缩因子 Z
+             */
+            compressibility: number;
+            /**
+             * Wetted Vessel
+             * @description 是否润湿容器
+             */
+            wetted_vessel: boolean;
+            /**
+             * Api Kd
+             * @description API 520 泄放系数 Kd
+             */
+            api_kd: number;
+            /**
+             * Api Latent Heat Kj Kg
+             * @description API 路径汽化潜热 kJ/kg
+             */
+            api_latent_heat_kj_kg: number;
+            /**
+             * Api Well Drained
+             * @description API 路径是否良好排放
+             */
+            api_well_drained: boolean;
+            /**
+             * Api Relief Temp C
+             * @description API 路径泄放温度 °C
+             */
+            api_relief_temp_c: number;
+            /**
+             * Api Kb
+             * @description API 路径背压修正 Kb
+             */
+            api_kb: number;
+            /**
+             * As Kd
+             * @description AS 1210 泄放系数 Kd
+             */
+            as_kd: number;
+            /**
+             * As Latent Heat Kj Kg
+             * @description AS 路径汽化潜热 kJ/kg
+             */
+            as_latent_heat_kj_kg: number;
+            /**
+             * As Well Drained
+             * @description AS 路径是否良好排放
+             */
+            as_well_drained: boolean;
+            /**
+             * As Relief Temp C
+             * @description AS 路径泄放温度 °C
+             */
+            as_relief_temp_c: number;
+            /**
+             * As Kb
+             * @description AS 路径背压修正 Kb
+             */
+            as_kb: number;
+            /**
+             * Hysys Relief Load Api Kg Hr
+             * @description API HYSYS 对照泄放量 kg/hr
+             */
+            hysys_relief_load_api_kg_hr: number;
+            /**
+             * Hysys Relief Load As Kg Hr
+             * @description AS HYSYS 对照泄放量 kg/hr
+             */
+            hysys_relief_load_as_kg_hr: number;
+            /**
+             * Operating Temp C
+             * @description 操作温度 °C
+             */
+            operating_temp_c: number;
+            /**
+             * Operating Pressure Kpag
+             * @description 操作压力 kPag
+             */
+            operating_pressure_kpag: number;
+            /**
+             * Wall Temp C
+             * @description 壁温 °C
+             */
+            wall_temp_c: number;
+            /**
+             * Input Relief Temp C
+             * @description 手输泄放温度 °C；缺省由压力比推算
+             */
+            input_relief_temp_c?: number | null;
+            /**
+             * Shell Specific Heat Kj M3K
+             * @description 壳体比热 kJ/m3·K
+             */
+            shell_specific_heat_kj_m3k: number;
+            /**
+             * Shell Wall Thickness Mm
+             * @description 壁厚 mm
+             */
+            shell_wall_thickness_mm: number;
+            /**
+             * Gas Relief Temp C
+             * @description 气相泄放温度 °C
+             */
+            gas_relief_temp_c: number;
+            /**
+             * Min Operating Temp At Dp C
+             * @description 设计压力下最低操作温度 °C
+             */
+            min_operating_temp_at_dp_c: number;
+            /**
+             * Tp Sensitive
+             * @description T 温度敏感 / P 压力敏感
+             * @enum {string}
+             */
+            tp_sensitive: "T" | "P";
+            /**
+             * Vessel Inlet Flow Lb S
+             * @description 容器入口流量 lb/s
+             */
+            vessel_inlet_flow_lb_s: number;
+            /**
+             * Fire Kd
+             * @description 火灾泄放系数 Kd
+             */
+            fire_kd: number;
+            /**
+             * Fire Kb
+             * @description 火灾背压修正 Kb
+             */
+            fire_kb: number;
+        };
+        /** FireReliefResponse */
+        FireReliefResponse: {
+            /** Relieving Pressure Kpaa */
+            relieving_pressure_kpaa: number;
+            /** Api Coefficient */
+            api_coefficient: number;
+            /** As Coefficient */
+            as_coefficient: number;
+            /** Api Wetted Area M2 */
+            api_wetted_area_m2: number;
+            /** As Wetted Area M2 */
+            as_wetted_area_m2: number;
+            /** Api Heat Absorption Kw */
+            api_heat_absorption_kw: number;
+            /** As Heat Absorption Kw */
+            as_heat_absorption_kw: number;
+            /** Api Relief Load Kg Hr */
+            api_relief_load_kg_hr: number;
+            /** As Relief Load Kg Hr */
+            as_relief_load_kg_hr: number;
+            /** Api Required Area Mm2 */
+            api_required_area_mm2: number;
+            /** Api Area Using Hysys Mm2 */
+            api_area_using_hysys_mm2: number;
+            /** As Required Area Mm2 */
+            as_required_area_mm2: number;
+            /** As Area Using Hysys Mm2 */
+            as_area_using_hysys_mm2: number;
+            /** Selected Relief Load Kg Hr */
+            selected_relief_load_kg_hr: number;
+            /** Selected Required Area Mm2 */
+            selected_required_area_mm2: number;
+            /** Selected Area Using Hysys Mm2 */
+            selected_area_using_hysys_mm2: number;
+            /** Exposed Surface Area M2 */
+            exposed_surface_area_m2: number;
+            /** Api Non Liquefied Relief Load Kg Hr */
+            api_non_liquefied_relief_load_kg_hr: number;
+            /** Api Non Liquefied Required Area Mm2 */
+            api_non_liquefied_required_area_mm2: number;
+            /** As Non Liquefied Relief Load Kg Hr */
+            as_non_liquefied_relief_load_kg_hr: number;
+            /** As Non Liquefied Required Area Mm2 */
+            as_non_liquefied_required_area_mm2: number;
+            /** Vessel Volume M3 */
+            vessel_volume_m3: number;
+            /** Gas Density Kg M3 */
+            gas_density_kg_m3: number;
+            /** Gas Mass Kg */
+            gas_mass_kg: number;
+            /** Relief Constant Per S */
+            relief_constant_per_s: number;
+        };
+        /**
          * Fitting
          * @description 管件（局部阻力件）。
          *
          *     Attributes:
          *         type: 管件类型（Crane TP-410 分类）
          *         K: 显式局部阻力系数；None 时按 type 查默认 K 值表
+         *         eq_length_key: 001 当量长度表 key（仅 `_line_sizing` 的
+         *             EQ_LENGTH 模式使用；None 时按 type 默认映射）
          */
         Fitting: {
             /**
@@ -14260,6 +19817,8 @@ export interface components {
              * @default 1
              */
             quantity: number;
+            /** Eq Length Key */
+            eq_length_key?: string | null;
         };
         /** FlareAutoFillField */
         FlareAutoFillField: {
@@ -14363,7 +19922,7 @@ export interface components {
          *     - tag_number: 位号（TaggedRecordMixin NOT NULL；项目内唯一）
          *     - standard_profile_code: 项目标准（默认 "API_521"；C-07 String(16) 锁定）
          *     - calc_type: 计算类型（RELIEF_SUMMARY/HEADER_SIZING/KOD_SIZING/STACK_HEIGHT/
-         *       RADIATION/FLARE_TIP；String(32) NOT NULL）
+         *       RADIATION/FLARE_TIP/DISPERSION/NOISE；String(32) NOT NULL）
          *     - sign_status: 签审状态（默认 DRAFT）
          *
          *     18 业务字段（FlareSystemResult __table__ 排除 PK + mixin 字段）：
@@ -14410,7 +19969,7 @@ export interface components {
             standard_profile_code: string;
             /**
              * Calc Type
-             * @description 计算类型（RELIEF_SUMMARY/HEADER_SIZING/KOD_SIZING/STACK_HEIGHT/RADIATION/FLARE_TIP）
+             * @description 计算类型（RELIEF_SUMMARY/HEADER_SIZING/KOD_SIZING/STACK_HEIGHT/RADIATION/FLARE_TIP/DISPERSION/NOISE）
              */
             calc_type: string;
             /**
@@ -15037,9 +20596,9 @@ export interface components {
         };
         /**
          * FlueGasComposition
-         * @description 烟气体积分数（各组分摩尔分数；归一化和 = 1）。
+         * @description 全烟气体积分数（各组分摩尔分数；归一化和 = 1）。
          *
-         *     ⚠️ **键集 = `app/services/common_service.py:402` 实际构造的 5 个键**
+         *     ⚠️ **键集 = `common_service.py` 实际构造的 5 个键**
          *     ⇒ ⇒ ⇒ 之前是 `dict[str, float]` ⇒ OpenAPI 里**没有 properties**
          *     ⇒ ⇒ ⇒ 前端拿不到「有哪些组分」⇒ ⇒ ⇒ 只能手写索引签名。
          */
@@ -15293,6 +20852,12 @@ export interface components {
              */
             reboiler_temperature_f: number;
             /**
+             * Glycol Entering Temperature F
+             * @description 进入再沸器甘醇温度 °F（XLS E58；默认 250.0；60~450）
+             * @default 250
+             */
+            glycol_entering_temperature_f: number;
+            /**
              * Teg Circulation Rate Gal Lb
              * @description TEG 循环量 gal/lb 水（None → service 由 glycol_circulation_rate_gpm 推导）
              */
@@ -15331,9 +20896,9 @@ export interface components {
             is_tray_count_ok: boolean;
             /**
              * Teg Loss Gpd
-             * @description TEG 损失 gal/day（GPSA 经验 0.5 × Q）
+             * @description TEG 损失 gal/day（GPSA 经验 0.5 × Q）；DEG 无来源时为 None
              */
-            teg_loss_gpd: number;
+            teg_loss_gpd?: number | null;
             /**
              * Contactor Diameter In
              * @description 接触塔直径 inch（GPSA 经验 + L/V 修正）
@@ -15380,9 +20945,9 @@ export interface components {
             stripping_gas_scf_per_gal_teg?: number | null;
             /**
              * Column Diameter Full In
-             * @description 接触塔全径 inch（K=7.1187 单点标定 ADR-0045 Rev A）
+             * @description 接触塔全径 inch（K=7.1187 单点标定 ADR-0045 Rev A）；DEG 无标定为 None
              */
-            column_diameter_full_in: number;
+            column_diameter_full_in?: number | null;
             /**
              * Column Height Ft
              * @description 接触塔高度 ft（NTU × HETP + vapour space + sump）
@@ -15400,14 +20965,14 @@ export interface components {
             mass_h2o_removed_lb_s: number;
             /**
              * Reboiler Duty Btu Hr
-             * @description 再沸器负荷 BTU/hr（简式焓平衡 3 项）
+             * @description 再沸器负荷 BTU/hr（TEG 完整焓平衡）；DEG 无来源时为 None
              */
-            reboiler_duty_btu_hr: number;
+            reboiler_duty_btu_hr?: number | null;
             /**
              * Column Csa Ft2
-             * @description 截面积 ft²
+             * @description 截面积 ft²；DEG 无全径标定时为 None
              */
-            column_csa_ft2: number;
+            column_csa_ft2?: number | null;
             /**
              * Dewpoint Unavailable Reason
              * @description dewpoint 不可用原因（如缺 T/P 时填 'temperature_f required'）
@@ -15439,6 +21004,21 @@ export interface components {
              * @description 工艺未对账 warning 列表（如 TEG_CIRCULATION_RATE_UNVERIFIED 等）
              */
             warnings?: string[];
+            /** Teg Loss Unavailable Reason */
+            teg_loss_unavailable_reason?: string | null;
+            /** Column Diameter Full Unavailable Reason */
+            column_diameter_full_unavailable_reason?: string | null;
+            /** Reboiler Duty Unavailable Reason */
+            reboiler_duty_unavailable_reason?: string | null;
+            /** Stripping Gas Unavailable Reason */
+            stripping_gas_unavailable_reason?: string | null;
+            /** Lean Glycol Concentration Unavailable Reason */
+            lean_glycol_concentration_unavailable_reason?: string | null;
+            /**
+             * Deg Parameters Unverified
+             * @default false
+             */
+            deg_parameters_unverified: boolean;
         };
         /**
          * GrantRequest
@@ -15994,17 +21574,22 @@ export interface components {
          * HeatingValueCalcResponse
          * @description 气体热值计算响应（C-06 / spec §3.2.3.6）。
          *
-         *     业务（GPSA FIG. 23-2 + API 5B6 公式法）：
+         *     业务（WORLEY WS-CA-PR-006 + GPSA FIG. 23-2 + API 5B6 公式法）：
          *
          *     - ``feed_mw_kg_per_kmol`` 进料平均分子量（kg/kmol）；
          *     - ``hhv_mj_per_sm3`` 高位热值（MJ/sm³，60°F 14.696 psia 标准条件）；
          *     - ``hhv_btu_per_scf`` 高位热值（BTU/SCF，与 sm³ 同基准条件）；
          *     - ``lhv_mj_per_sm3`` / ``lhv_btu_per_scf`` 同上 LHV 版；
          *     - ``stoichiometric_air_sm3_per_sm3`` 化学计量空气（sm³ 空气 / sm³ 燃料）；
-         *     - ``flue_gas_sm3_per_sm3`` 完全燃烧烟气（sm³ 烟气 / sm³ 燃料）；
-         *     - ``flue_gas_composition`` 烟气体积分数 dict（CO2 / H2O / SO2 / N2 / O2）；
-         *     - ``flue_gas_mw_kg_per_kmol`` 烟气平均分子量；
-         *     - ``formula_ref`` CAS → 数据来源标记（GPSA FIG. 23-2 / API 5B6 / MENDELEEV_FALLBACK）。
+         *     - ``flue_gas_sm3_per_sm3`` **全烟气**体积（含空气 N2 与过量 O2）；
+         *     - ``flue_gas_composition`` 全烟气体积分数 dict（CO2 / H2O / SO2 / N2 / O2）；
+         *     - ``flue_gas_mw_kg_per_kmol`` **全烟气**平均分子量（含空气 N2 与过量 O2）；
+         *     - ``combustion_products_sm3_per_sm3`` 燃烧产物体积（不含空气 N2 与过量 O2，
+         *       对齐 XLS F112）；
+         *     - ``combustion_products_mw_kg_per_kmol`` 燃烧产物平均分子量（对齐 XLS F125）；
+         *     - ``combustion_products_composition`` 燃烧产物体积分数（8 键，对齐 XLS F117–F123）；
+         *     - ``formula_ref`` CAS → 数据来源标记（WORLEY_WS_CA_PR_006 / GPSA FIG. 23-2 /
+         *       API 5B6 / MENDELEEV_FALLBACK）。
          */
         HeatingValueCalcResponse: {
             /**
@@ -16039,19 +21624,31 @@ export interface components {
             stoichiometric_air_sm3_per_sm3: number;
             /**
              * Flue Gas Sm3 Per Sm3
-             * @description 完全燃烧烟气体积（sm³ 烟气 / sm³ 燃料）
+             * @description 完全燃烧烟气体积（sm³ 烟气 / sm³ 燃料；含空气 N2 与过量 O2）
              */
             flue_gas_sm3_per_sm3: number;
-            /** @description 烟气体积分数（CO2 / H2O / SO2 / N2 / O2；归一化和=1） */
+            /** @description 全烟气体积分数（CO2 / H2O / SO2 / N2 / O2；归一化和=1） */
             flue_gas_composition: components["schemas"]["FlueGasComposition"];
             /**
              * Flue Gas Mw Kg Per Kmol
-             * @description 烟气平均分子量（kg/kmol）
+             * @description 全烟气平均分子量（kg/kmol；含空气 N2 与过量 O2）
              */
             flue_gas_mw_kg_per_kmol: number;
             /**
+             * Combustion Products Sm3 Per Sm3
+             * @description 燃烧产物体积（sm³ 产物 / sm³ 燃料；不含空气 N2 与过量 O2）
+             */
+            combustion_products_sm3_per_sm3: number;
+            /**
+             * Combustion Products Mw Kg Per Kmol
+             * @description 燃烧产物平均分子量（kg/kmol；不含空气 N2 与过量 O2）
+             */
+            combustion_products_mw_kg_per_kmol: number;
+            /** @description 燃烧产物体积分数（CO2/H2O/SO2/N2/Cl2/He/HCl/Ar；归一化和=1） */
+            combustion_products_composition: components["schemas"]["CombustionProductsComposition"];
+            /**
              * Formula Ref
-             * @description CAS → 数据来源标记；GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK
+             * @description CAS → 数据来源标记；WORLEY_WS_CA_PR_006 / GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK
              */
             formula_ref: {
                 [key: string]: string;
@@ -16206,7 +21803,7 @@ export interface components {
             flue_gas_composition?: components["schemas"]["FlueGasComposition"] | null;
             /**
              * Flue Gas Mw Kg Per Kmol
-             * @description 烟气平均分子量 kg/kmol
+             * @description 全烟气平均分子量 kg/kmol（含空气 N2 与过量 O2；历史行口径可能为旧值）
              */
             flue_gas_mw_kg_per_kmol?: number | null;
             /**
@@ -16288,6 +21885,124 @@ export interface components {
              * @description 公式溯源标记（ASHRAE_RP-1845_CoolProp）
              */
             formula_ref: string;
+        };
+        /**
+         * HydrateInhibitionInverseRequest
+         * @description 水合物抑制剂反算请求（POST /psychro/hydrate-inhibition/inverse/calculate）。
+         */
+        HydrateInhibitionInverseRequest: {
+            /**
+             * Required Depression C
+             * @description 所需水合物生成温降 °C
+             */
+            required_depression_c: number;
+            /**
+             * Free Water Flow Kg Hr
+             * @description 自由水流量 kg/hr
+             */
+            free_water_flow_kg_hr: number;
+            /**
+             * Hydrate Inhibitor Type
+             * @description 抑制剂（WS-CA-PR-020 E41:G46）
+             * @default MEOH
+             * @enum {string}
+             */
+            hydrate_inhibitor_type: "MEOH" | "EG" | "DEG" | "ETHANOL" | "IPA" | "PG";
+            /**
+             * Inlet Inhibitor Concentration Wt Pct
+             * @description 入口抑制剂浓度 wt%
+             * @default 100
+             */
+            inlet_inhibitor_concentration_wt_pct: number;
+            /**
+             * Hammerschmidt K Override
+             * @description 可选 Hammerschmidt K 覆盖值
+             */
+            hammerschmidt_k_override?: number | null;
+        };
+        /**
+         * HydrateInhibitionInverseResponse
+         * @description 水合物抑制剂反算响应（WS-CA-PR-020 公式）。
+         */
+        HydrateInhibitionInverseResponse: {
+            /**
+             * Required Depression C
+             * @description 所需温降 °C
+             */
+            required_depression_c: number;
+            /**
+             * Hydrate Inhibitor Type
+             * @description 抑制剂类型
+             */
+            hydrate_inhibitor_type: string;
+            /**
+             * Hammerschmidt K
+             * @description 实际使用 K 因子
+             */
+            hammerschmidt_k: number;
+            /**
+             * Inhibitor Mw
+             * @description 抑制剂分子量 g/mol
+             */
+            inhibitor_mw: number;
+            /**
+             * Hammerschmidt Inhibitor Wt Pct
+             * @description Hammerschmidt 反算质量分数 wt%（XLS G53）
+             */
+            hammerschmidt_inhibitor_wt_pct: number;
+            /**
+             * Nielsen Inhibitor Wt Pct
+             * @description Nielsen 反算质量分数 wt%（XLS I53）
+             */
+            nielsen_inhibitor_wt_pct: number;
+            /**
+             * Selected Inhibitor Wt Pct
+             * @description 按 XLS 选择器选用的质量分数 wt%
+             */
+            selected_inhibitor_wt_pct: number;
+            /**
+             * Selected Model
+             * @description 选用公式
+             * @enum {string}
+             */
+            selected_model: "HAMMERSCHMIDT" | "NIELSEN";
+            /**
+             * Inhibitor Injection Rate Kg Hr
+             * @description 抑制剂注入质量流量 kg/hr（XLS E58）
+             */
+            inhibitor_injection_rate_kg_hr: number;
+            /**
+             * Inhibitor Injection Rate Lb Hr
+             * @description 抑制剂注入质量流量 lb/hr
+             */
+            inhibitor_injection_rate_lb_hr: number;
+            /**
+             * Inhibitor Injection Rate Gpd
+             * @description 抑制剂注入体积流量 gpd
+             */
+            inhibitor_injection_rate_gpd: number;
+            /**
+             * Free Water Flow Kg Hr
+             * @description 自由水流量 kg/hr
+             */
+            free_water_flow_kg_hr: number;
+            /**
+             * Total Solution Flow Kg Hr
+             * @description 自由水 + 抑制剂总溶液流量 kg/hr
+             */
+            total_solution_flow_kg_hr: number;
+            /**
+             * Solution Inhibitor Wt Pct
+             * @description 混合后抑制剂质量分数 wt%
+             */
+            solution_inhibitor_wt_pct: number;
+            /**
+             * Formula Ref
+             * @description 公式溯源标记
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
         };
         /**
          * HydraulicsInputSchema
@@ -17052,6 +22767,816 @@ export interface components {
             roughness_m: number;
         };
         /**
+         * LineSizingCalcResponse
+         * @description 单相管线计算结果。
+         */
+        LineSizingCalcResponse: {
+            /**
+             * Inner Diameter Mm
+             * @description 内径 mm
+             */
+            inner_diameter_mm: number;
+            /**
+             * Outer Diameter Mm
+             * @description 外径 mm
+             */
+            outer_diameter_mm?: number | null;
+            /**
+             * Wall Thickness Mm
+             * @description 壁厚 mm
+             */
+            wall_thickness_mm?: number | null;
+            /**
+             * Density Kg M3
+             * @description 密度 kg/m³
+             */
+            density_kg_m3: number;
+            /**
+             * Outlet Density Kg M3
+             * @description 出口密度 kg/m³
+             */
+            outlet_density_kg_m3: number;
+            /**
+             * Mass Flow Kg H
+             * @description 质量流量 kg/h
+             */
+            mass_flow_kg_h: number;
+            /**
+             * Volumetric Flow M3 H
+             * @description 体积流量 m³/h
+             */
+            volumetric_flow_m3_h: number;
+            /**
+             * Outlet Volumetric Flow M3 H
+             * @description 出口体积流量 m³/h
+             */
+            outlet_volumetric_flow_m3_h: number;
+            /**
+             * Reynolds
+             * @description 雷诺数
+             */
+            reynolds: number;
+            /**
+             * Friction Factor
+             * @description 摩擦系数
+             */
+            friction_factor: number;
+            /**
+             * Flow Regime
+             * @description 流态
+             */
+            flow_regime: string;
+            /**
+             * Confidence
+             * @description 置信度
+             */
+            confidence: string;
+            /**
+             * Inlet Velocity M S
+             * @description 入口流速 m/s
+             */
+            inlet_velocity_m_s: number;
+            /**
+             * Outlet Velocity M S
+             * @description 出口流速 m/s
+             */
+            outlet_velocity_m_s: number;
+            /**
+             * Pressure Drop Kpa Per 100M
+             * @description 压降梯度 kPa/100m
+             */
+            pressure_drop_kpa_per_100m: number;
+            /**
+             * Design Pressure Drop Kpa Per 100M
+             * @description 设计压降梯度 kPa/100m
+             */
+            design_pressure_drop_kpa_per_100m: number;
+            /**
+             * Straight Length M
+             * @description 直管长度 m
+             */
+            straight_length_m: number;
+            /**
+             * Fittings Equivalent Length M
+             * @description 管件当量长度 m
+             */
+            fittings_equivalent_length_m: number;
+            /**
+             * Total Equivalent Length M
+             * @description 总当量长度 m
+             */
+            total_equivalent_length_m: number;
+            /**
+             * Friction Drop Kpa
+             * @description 摩擦压降 kPa
+             */
+            friction_drop_kpa: number;
+            /**
+             * Design Friction Drop Kpa
+             * @description 设计摩擦压降 kPa
+             */
+            design_friction_drop_kpa: number;
+            /**
+             * Static Head Dp Kpa
+             * @description 静压头 kPa
+             */
+            static_head_dp_kpa: number;
+            /**
+             * Custom Pressure Drop Kpa
+             * @description 自定义压降 kPa
+             */
+            custom_pressure_drop_kpa: number;
+            /**
+             * Design Total Drop Kpa
+             * @description 设计总压降 kPa
+             */
+            design_total_drop_kpa: number;
+            /**
+             * Inlet Pressure Kpa
+             * @description 入口压力 kPa
+             */
+            inlet_pressure_kpa: number;
+            /**
+             * Outlet Pressure Kpa
+             * @description 出口压力 kPa
+             */
+            outlet_pressure_kpa: number;
+            /**
+             * Cumulative Design Total Drop Kpa
+             * @description 累计设计总压降 kPa
+             */
+            cumulative_design_total_drop_kpa: number;
+            /**
+             * Pressure Drop Pct Of Inlet
+             * @description 压降占入口压力 %
+             */
+            pressure_drop_pct_of_inlet: number;
+            /**
+             * Noise Velocity Limit M S
+             * @description 噪声限 m/s
+             */
+            noise_velocity_limit_m_s?: number | null;
+            /**
+             * Sonic Velocity M S
+             * @description 声速 m/s
+             */
+            sonic_velocity_m_s?: number | null;
+            /**
+             * Erosional Velocity Limit M S
+             * @description 冲蚀限 m/s
+             */
+            erosional_velocity_limit_m_s?: number | null;
+            /**
+             * Warnings
+             * @description 警告列表
+             */
+            warnings: string[];
+        };
+        /**
+         * LineSizingFields
+         * @description LineSizingInput 字段（单线与串联每行共用）。
+         */
+        LineSizingFields: {
+            /**
+             * Fluid Phase
+             * @description 流体相态
+             * @enum {string}
+             */
+            fluid_phase: "LIQUID" | "GAS";
+            /**
+             * Inlet Pressure Kpa
+             * @description 入口压力 kPaa
+             */
+            inlet_pressure_kpa: number;
+            /**
+             * Viscosity Cp
+             * @description 动力粘度 cP
+             */
+            viscosity_cp: number;
+            /**
+             * Inlet Temperature C
+             * @description 入口温度 °C
+             */
+            inlet_temperature_c?: number | null;
+            /**
+             * Inner Diameter Mm
+             * @description 显式内径 mm
+             */
+            inner_diameter_mm?: number | null;
+            /**
+             * Nominal Size Mm
+             * @description 公称直径 DN mm
+             */
+            nominal_size_mm?: number | null;
+            /**
+             * Nominal Size In
+             * @description 公称尺寸 NPS in（如 2 / 1 1/2）
+             */
+            nominal_size_in?: string | number | null;
+            /**
+             * Schedule
+             * @description 壁厚系列
+             * @default STD
+             */
+            schedule: string;
+            /**
+             * Roughness M
+             * @description 显式绝对粗糙度 m
+             */
+            roughness_m?: number | null;
+            /**
+             * Pipe Material
+             * @description 管材
+             */
+            pipe_material?: string | number | null;
+            /**
+             * Mass Flow Kg H
+             * @description 质量流量 kg/h
+             */
+            mass_flow_kg_h?: number | null;
+            /**
+             * Volumetric Flow M3 H
+             * @description 体积流量 m³/h
+             */
+            volumetric_flow_m3_h?: number | null;
+            /**
+             * Density Kg M3
+             * @description 密度覆盖 kg/m³
+             */
+            density_kg_m3?: number | null;
+            /**
+             * Molecular Weight
+             * @description 气体分子量 kg/kmol
+             */
+            molecular_weight?: number | null;
+            /**
+             * Compressibility
+             * @description 气体压缩因子 Z
+             */
+            compressibility?: number | null;
+            /**
+             * Gas K
+             * @description 气体绝热指数 Cp/Cv
+             */
+            gas_k?: number | null;
+            /**
+             * Design Margin Pct
+             * @description 设计裕量 %
+             * @default 0
+             */
+            design_margin_pct: number;
+            /**
+             * Straight Length M
+             * @description 直管长度 m
+             * @default 0
+             */
+            straight_length_m: number;
+            /**
+             * Elevation Change M
+             * @description 标高变化 m
+             * @default 0
+             */
+            elevation_change_m: number;
+            /**
+             * Fittings
+             * @description 管件列表
+             */
+            fittings?: components["schemas"]["PipeFittingModel"][];
+            /**
+             * Fittings Method
+             * @description K 或 EQ_LENGTH
+             * @default K
+             * @enum {string}
+             */
+            fittings_method: "K" | "EQ_LENGTH";
+            /**
+             * Pressure Drop Items Kpa
+             * @description 自定义压降项 kPa
+             */
+            pressure_drop_items_kpa?: number[];
+            /**
+             * Erosional C Factor
+             * @description 冲蚀常数 C
+             * @default 122
+             */
+            erosional_c_factor: number;
+            /**
+             * Linked To Previous
+             * @description 是否接上一条出口
+             * @default false
+             */
+            linked_to_previous: boolean;
+        };
+        /**
+         * LineSizingRequest
+         * @description POST /pipe/line-sizing 请求。
+         */
+        LineSizingRequest: {
+            /**
+             * Fluid Phase
+             * @description 流体相态
+             * @enum {string}
+             */
+            fluid_phase: "LIQUID" | "GAS";
+            /**
+             * Inlet Pressure Kpa
+             * @description 入口压力 kPaa
+             */
+            inlet_pressure_kpa: number;
+            /**
+             * Viscosity Cp
+             * @description 动力粘度 cP
+             */
+            viscosity_cp: number;
+            /**
+             * Inlet Temperature C
+             * @description 入口温度 °C
+             */
+            inlet_temperature_c?: number | null;
+            /**
+             * Inner Diameter Mm
+             * @description 显式内径 mm
+             */
+            inner_diameter_mm?: number | null;
+            /**
+             * Nominal Size Mm
+             * @description 公称直径 DN mm
+             */
+            nominal_size_mm?: number | null;
+            /**
+             * Nominal Size In
+             * @description 公称尺寸 NPS in（如 2 / 1 1/2）
+             */
+            nominal_size_in?: string | number | null;
+            /**
+             * Schedule
+             * @description 壁厚系列
+             * @default STD
+             */
+            schedule: string;
+            /**
+             * Roughness M
+             * @description 显式绝对粗糙度 m
+             */
+            roughness_m?: number | null;
+            /**
+             * Pipe Material
+             * @description 管材
+             */
+            pipe_material?: string | number | null;
+            /**
+             * Mass Flow Kg H
+             * @description 质量流量 kg/h
+             */
+            mass_flow_kg_h?: number | null;
+            /**
+             * Volumetric Flow M3 H
+             * @description 体积流量 m³/h
+             */
+            volumetric_flow_m3_h?: number | null;
+            /**
+             * Density Kg M3
+             * @description 密度覆盖 kg/m³
+             */
+            density_kg_m3?: number | null;
+            /**
+             * Molecular Weight
+             * @description 气体分子量 kg/kmol
+             */
+            molecular_weight?: number | null;
+            /**
+             * Compressibility
+             * @description 气体压缩因子 Z
+             */
+            compressibility?: number | null;
+            /**
+             * Gas K
+             * @description 气体绝热指数 Cp/Cv
+             */
+            gas_k?: number | null;
+            /**
+             * Design Margin Pct
+             * @description 设计裕量 %
+             * @default 0
+             */
+            design_margin_pct: number;
+            /**
+             * Straight Length M
+             * @description 直管长度 m
+             * @default 0
+             */
+            straight_length_m: number;
+            /**
+             * Elevation Change M
+             * @description 标高变化 m
+             * @default 0
+             */
+            elevation_change_m: number;
+            /**
+             * Fittings
+             * @description 管件列表
+             */
+            fittings?: components["schemas"]["PipeFittingModel"][];
+            /**
+             * Fittings Method
+             * @description K 或 EQ_LENGTH
+             * @default K
+             * @enum {string}
+             */
+            fittings_method: "K" | "EQ_LENGTH";
+            /**
+             * Pressure Drop Items Kpa
+             * @description 自定义压降项 kPa
+             */
+            pressure_drop_items_kpa?: number[];
+            /**
+             * Erosional C Factor
+             * @description 冲蚀常数 C
+             * @default 122
+             */
+            erosional_c_factor: number;
+            /**
+             * Linked To Previous
+             * @description 是否接上一条出口
+             * @default false
+             */
+            linked_to_previous: boolean;
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+        };
+        /**
+         * LineSizingResultListResponse
+         * @description 单相管线结果列表。
+         */
+        LineSizingResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["LineSizingResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * LineSizingResultResponse
+         * @description 单相管线结果记录。
+         */
+        LineSizingResultResponse: {
+            /**
+             * Inner Diameter Mm
+             * @description 内径 mm
+             */
+            inner_diameter_mm: number;
+            /**
+             * Outer Diameter Mm
+             * @description 外径 mm
+             */
+            outer_diameter_mm?: number | null;
+            /**
+             * Wall Thickness Mm
+             * @description 壁厚 mm
+             */
+            wall_thickness_mm?: number | null;
+            /**
+             * Density Kg M3
+             * @description 密度 kg/m³
+             */
+            density_kg_m3: number;
+            /**
+             * Outlet Density Kg M3
+             * @description 出口密度 kg/m³
+             */
+            outlet_density_kg_m3: number;
+            /**
+             * Mass Flow Kg H
+             * @description 质量流量 kg/h
+             */
+            mass_flow_kg_h: number;
+            /**
+             * Volumetric Flow M3 H
+             * @description 体积流量 m³/h
+             */
+            volumetric_flow_m3_h: number;
+            /**
+             * Outlet Volumetric Flow M3 H
+             * @description 出口体积流量 m³/h
+             */
+            outlet_volumetric_flow_m3_h: number;
+            /**
+             * Reynolds
+             * @description 雷诺数
+             */
+            reynolds: number;
+            /**
+             * Friction Factor
+             * @description 摩擦系数
+             */
+            friction_factor: number;
+            /**
+             * Flow Regime
+             * @description 流态
+             */
+            flow_regime: string;
+            /**
+             * Confidence
+             * @description 置信度
+             */
+            confidence: string;
+            /**
+             * Inlet Velocity M S
+             * @description 入口流速 m/s
+             */
+            inlet_velocity_m_s: number;
+            /**
+             * Outlet Velocity M S
+             * @description 出口流速 m/s
+             */
+            outlet_velocity_m_s: number;
+            /**
+             * Pressure Drop Kpa Per 100M
+             * @description 压降梯度 kPa/100m
+             */
+            pressure_drop_kpa_per_100m: number;
+            /**
+             * Design Pressure Drop Kpa Per 100M
+             * @description 设计压降梯度 kPa/100m
+             */
+            design_pressure_drop_kpa_per_100m: number;
+            /**
+             * Straight Length M
+             * @description 直管长度 m
+             */
+            straight_length_m: number;
+            /**
+             * Fittings Equivalent Length M
+             * @description 管件当量长度 m
+             */
+            fittings_equivalent_length_m: number;
+            /**
+             * Total Equivalent Length M
+             * @description 总当量长度 m
+             */
+            total_equivalent_length_m: number;
+            /**
+             * Friction Drop Kpa
+             * @description 摩擦压降 kPa
+             */
+            friction_drop_kpa: number;
+            /**
+             * Design Friction Drop Kpa
+             * @description 设计摩擦压降 kPa
+             */
+            design_friction_drop_kpa: number;
+            /**
+             * Static Head Dp Kpa
+             * @description 静压头 kPa
+             */
+            static_head_dp_kpa: number;
+            /**
+             * Custom Pressure Drop Kpa
+             * @description 自定义压降 kPa
+             */
+            custom_pressure_drop_kpa: number;
+            /**
+             * Design Total Drop Kpa
+             * @description 设计总压降 kPa
+             */
+            design_total_drop_kpa: number;
+            /**
+             * Inlet Pressure Kpa
+             * @description 入口压力 kPa
+             */
+            inlet_pressure_kpa: number;
+            /**
+             * Outlet Pressure Kpa
+             * @description 出口压力 kPa
+             */
+            outlet_pressure_kpa: number;
+            /**
+             * Cumulative Design Total Drop Kpa
+             * @description 累计设计总压降 kPa
+             */
+            cumulative_design_total_drop_kpa: number;
+            /**
+             * Pressure Drop Pct Of Inlet
+             * @description 压降占入口压力 %
+             */
+            pressure_drop_pct_of_inlet: number;
+            /**
+             * Noise Velocity Limit M S
+             * @description 噪声限 m/s
+             */
+            noise_velocity_limit_m_s?: number | null;
+            /**
+             * Sonic Velocity M S
+             * @description 声速 m/s
+             */
+            sonic_velocity_m_s?: number | null;
+            /**
+             * Erosional Velocity Limit M S
+             * @description 冲蚀限 m/s
+             */
+            erosional_velocity_limit_m_s?: number | null;
+            /**
+             * Warnings
+             * @description 警告列表
+             */
+            warnings: string[];
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description line_sizing_results.line_sizing_id（PK）
+             */
+            id: string;
+            /**
+             * Fluid Phase
+             * @description 入参：流体相态
+             */
+            fluid_phase?: string | null;
+            /**
+             * Input Inlet Pressure Kpa
+             * @description 入参：入口压力 kPaa
+             */
+            input_inlet_pressure_kpa?: number | null;
+            /**
+             * Viscosity Cp
+             * @description 入参：粘度 cP
+             */
+            viscosity_cp?: number | null;
+            /**
+             * Inlet Temperature C
+             * @description 入参：入口温度 °C
+             */
+            inlet_temperature_c?: number | null;
+            /**
+             * Input Inner Diameter Mm
+             * @description 入参：内径 mm
+             */
+            input_inner_diameter_mm?: number | null;
+            /**
+             * Nominal Size Mm
+             * @description 入参：DN mm
+             */
+            nominal_size_mm?: number | null;
+            /**
+             * Nominal Size In
+             * @description 入参：NPS in
+             */
+            nominal_size_in?: string | null;
+            /**
+             * Schedule
+             * @description 入参：壁厚系列
+             */
+            schedule?: string | null;
+            /**
+             * Roughness M
+             * @description 入参：粗糙度 m
+             */
+            roughness_m?: number | null;
+            /**
+             * Pipe Material
+             * @description 入参：管材
+             */
+            pipe_material?: string | null;
+            /**
+             * Input Mass Flow Kg H
+             * @description 入参：质量流量 kg/h
+             */
+            input_mass_flow_kg_h?: number | null;
+            /**
+             * Input Volumetric Flow M3 H
+             * @description 入参：体积流量 m³/h
+             */
+            input_volumetric_flow_m3_h?: number | null;
+            /**
+             * Input Density Kg M3
+             * @description 入参：密度 kg/m³
+             */
+            input_density_kg_m3?: number | null;
+            /**
+             * Molecular Weight
+             * @description 入参：分子量
+             */
+            molecular_weight?: number | null;
+            /**
+             * Compressibility
+             * @description 入参：压缩因子
+             */
+            compressibility?: number | null;
+            /**
+             * Gas K
+             * @description 入参：绝热指数
+             */
+            gas_k?: number | null;
+            /**
+             * Design Margin Pct
+             * @description 入参：设计裕量 %
+             */
+            design_margin_pct?: number | null;
+            /**
+             * Elevation Change M
+             * @description 入参：标高变化 m
+             */
+            elevation_change_m?: number | null;
+            /**
+             * Fittings
+             * @description 入参：管件列表
+             */
+            fittings?: components["schemas"]["PipeFittingModel"][] | null;
+            /**
+             * Fittings Method
+             * @description 入参：管件方法
+             */
+            fittings_method?: string | null;
+            /**
+             * Pressure Drop Items Kpa
+             * @description 入参：自定义压降
+             */
+            pressure_drop_items_kpa?: number[] | null;
+            /**
+             * Erosional C Factor
+             * @description 入参：冲蚀常数 C
+             */
+            erosional_c_factor?: number | null;
+            /**
+             * Linked To Previous
+             * @description 入参：是否接上一条
+             */
+            linked_to_previous?: boolean | null;
+        };
+        /**
          * LineageGraphResponse
          * @description 血缘图 —— `{root, upstream, downstream}` **三键**（形状不变）。
          *
@@ -17197,6 +23722,401 @@ export interface components {
              * @description 发生时间（ISO 8601）
              */
             occurred_at?: string | null;
+        };
+        /**
+         * LinkedLineSizingResultListResponse
+         * @description 串联管线结果列表（按 chain_tag 归组）。
+         */
+        LinkedLineSizingResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["LinkedLineSizingResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * LinkedLineSizingResultResponse
+         * @description 串联管线单行结果记录。
+         */
+        LinkedLineSizingResultResponse: {
+            /**
+             * Inner Diameter Mm
+             * @description 内径 mm
+             */
+            inner_diameter_mm: number;
+            /**
+             * Outer Diameter Mm
+             * @description 外径 mm
+             */
+            outer_diameter_mm?: number | null;
+            /**
+             * Wall Thickness Mm
+             * @description 壁厚 mm
+             */
+            wall_thickness_mm?: number | null;
+            /**
+             * Density Kg M3
+             * @description 密度 kg/m³
+             */
+            density_kg_m3: number;
+            /**
+             * Outlet Density Kg M3
+             * @description 出口密度 kg/m³
+             */
+            outlet_density_kg_m3: number;
+            /**
+             * Mass Flow Kg H
+             * @description 质量流量 kg/h
+             */
+            mass_flow_kg_h: number;
+            /**
+             * Volumetric Flow M3 H
+             * @description 体积流量 m³/h
+             */
+            volumetric_flow_m3_h: number;
+            /**
+             * Outlet Volumetric Flow M3 H
+             * @description 出口体积流量 m³/h
+             */
+            outlet_volumetric_flow_m3_h: number;
+            /**
+             * Reynolds
+             * @description 雷诺数
+             */
+            reynolds: number;
+            /**
+             * Friction Factor
+             * @description 摩擦系数
+             */
+            friction_factor: number;
+            /**
+             * Flow Regime
+             * @description 流态
+             */
+            flow_regime: string;
+            /**
+             * Confidence
+             * @description 置信度
+             */
+            confidence: string;
+            /**
+             * Inlet Velocity M S
+             * @description 入口流速 m/s
+             */
+            inlet_velocity_m_s: number;
+            /**
+             * Outlet Velocity M S
+             * @description 出口流速 m/s
+             */
+            outlet_velocity_m_s: number;
+            /**
+             * Pressure Drop Kpa Per 100M
+             * @description 压降梯度 kPa/100m
+             */
+            pressure_drop_kpa_per_100m: number;
+            /**
+             * Design Pressure Drop Kpa Per 100M
+             * @description 设计压降梯度 kPa/100m
+             */
+            design_pressure_drop_kpa_per_100m: number;
+            /**
+             * Straight Length M
+             * @description 直管长度 m
+             */
+            straight_length_m: number;
+            /**
+             * Fittings Equivalent Length M
+             * @description 管件当量长度 m
+             */
+            fittings_equivalent_length_m: number;
+            /**
+             * Total Equivalent Length M
+             * @description 总当量长度 m
+             */
+            total_equivalent_length_m: number;
+            /**
+             * Friction Drop Kpa
+             * @description 摩擦压降 kPa
+             */
+            friction_drop_kpa: number;
+            /**
+             * Design Friction Drop Kpa
+             * @description 设计摩擦压降 kPa
+             */
+            design_friction_drop_kpa: number;
+            /**
+             * Static Head Dp Kpa
+             * @description 静压头 kPa
+             */
+            static_head_dp_kpa: number;
+            /**
+             * Custom Pressure Drop Kpa
+             * @description 自定义压降 kPa
+             */
+            custom_pressure_drop_kpa: number;
+            /**
+             * Design Total Drop Kpa
+             * @description 设计总压降 kPa
+             */
+            design_total_drop_kpa: number;
+            /**
+             * Inlet Pressure Kpa
+             * @description 入口压力 kPa
+             */
+            inlet_pressure_kpa: number;
+            /**
+             * Outlet Pressure Kpa
+             * @description 出口压力 kPa
+             */
+            outlet_pressure_kpa: number;
+            /**
+             * Cumulative Design Total Drop Kpa
+             * @description 累计设计总压降 kPa
+             */
+            cumulative_design_total_drop_kpa: number;
+            /**
+             * Pressure Drop Pct Of Inlet
+             * @description 压降占入口压力 %
+             */
+            pressure_drop_pct_of_inlet: number;
+            /**
+             * Noise Velocity Limit M S
+             * @description 噪声限 m/s
+             */
+            noise_velocity_limit_m_s?: number | null;
+            /**
+             * Sonic Velocity M S
+             * @description 声速 m/s
+             */
+            sonic_velocity_m_s?: number | null;
+            /**
+             * Erosional Velocity Limit M S
+             * @description 冲蚀限 m/s
+             */
+            erosional_velocity_limit_m_s?: number | null;
+            /**
+             * Warnings
+             * @description 警告列表
+             */
+            warnings: string[];
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description linked_line_sizing_results.linked_line_sizing_id（PK）
+             */
+            id: string;
+            /**
+             * Fluid Phase
+             * @description 入参：流体相态
+             */
+            fluid_phase?: string | null;
+            /**
+             * Input Inlet Pressure Kpa
+             * @description 入参：入口压力 kPaa
+             */
+            input_inlet_pressure_kpa?: number | null;
+            /**
+             * Viscosity Cp
+             * @description 入参：粘度 cP
+             */
+            viscosity_cp?: number | null;
+            /**
+             * Inlet Temperature C
+             * @description 入参：入口温度 °C
+             */
+            inlet_temperature_c?: number | null;
+            /**
+             * Input Inner Diameter Mm
+             * @description 入参：内径 mm
+             */
+            input_inner_diameter_mm?: number | null;
+            /**
+             * Nominal Size Mm
+             * @description 入参：DN mm
+             */
+            nominal_size_mm?: number | null;
+            /**
+             * Nominal Size In
+             * @description 入参：NPS in
+             */
+            nominal_size_in?: string | null;
+            /**
+             * Schedule
+             * @description 入参：壁厚系列
+             */
+            schedule?: string | null;
+            /**
+             * Roughness M
+             * @description 入参：粗糙度 m
+             */
+            roughness_m?: number | null;
+            /**
+             * Pipe Material
+             * @description 入参：管材
+             */
+            pipe_material?: string | null;
+            /**
+             * Input Mass Flow Kg H
+             * @description 入参：质量流量 kg/h
+             */
+            input_mass_flow_kg_h?: number | null;
+            /**
+             * Input Volumetric Flow M3 H
+             * @description 入参：体积流量 m³/h
+             */
+            input_volumetric_flow_m3_h?: number | null;
+            /**
+             * Input Density Kg M3
+             * @description 入参：密度 kg/m³
+             */
+            input_density_kg_m3?: number | null;
+            /**
+             * Molecular Weight
+             * @description 入参：分子量
+             */
+            molecular_weight?: number | null;
+            /**
+             * Compressibility
+             * @description 入参：压缩因子
+             */
+            compressibility?: number | null;
+            /**
+             * Gas K
+             * @description 入参：绝热指数
+             */
+            gas_k?: number | null;
+            /**
+             * Design Margin Pct
+             * @description 入参：设计裕量 %
+             */
+            design_margin_pct?: number | null;
+            /**
+             * Elevation Change M
+             * @description 入参：标高变化 m
+             */
+            elevation_change_m?: number | null;
+            /**
+             * Fittings
+             * @description 入参：管件列表
+             */
+            fittings?: components["schemas"]["PipeFittingModel"][] | null;
+            /**
+             * Fittings Method
+             * @description 入参：管件方法
+             */
+            fittings_method?: string | null;
+            /**
+             * Pressure Drop Items Kpa
+             * @description 入参：自定义压降
+             */
+            pressure_drop_items_kpa?: number[] | null;
+            /**
+             * Erosional C Factor
+             * @description 入参：冲蚀常数 C
+             */
+            erosional_c_factor?: number | null;
+            /**
+             * Linked To Previous
+             * @description 入参：是否接上一条
+             */
+            linked_to_previous?: boolean | null;
+            /**
+             * Chain Tag
+             * @description 用户位号（链分组）
+             */
+            chain_tag: string;
+            /**
+             * Chain Index
+             * @description 链内序号（0 起）
+             */
+            chain_index: number;
+        };
+        /**
+         * LinkedLinesRequest
+         * @description POST /pipe/line-sizing/chain 请求（每行一条记录）。
+         */
+        LinkedLinesRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Lines
+             * @description 管线列表
+             */
+            lines: components["schemas"]["LineSizingFields"][];
         };
         /**
          * LockHolderResponse
@@ -17964,6 +24884,110 @@ export interface components {
             margin_pct?: number | null;
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * NaturalGasWaterContentRequest
+         * @description 天然气饱和水含量请求（POST /psychro/natural-gas-water-content/calculate）。
+         *
+         *     对齐 WS-CA-PR-019：温度 °C、压力 kPa、CO2/H2S mol%。
+         *     内部转 XLS 的 °F / psia：``T_F=(9/5)*T_C+32``、``P_psia=(P_kPa/100)*14.50377``。
+         */
+        NaturalGasWaterContentRequest: {
+            /**
+             * Temperature C
+             * @description 天然气温度 °C（XLS 限值 15.6~148.9°C）
+             */
+            temperature_c: number;
+            /**
+             * Pressure Kpa
+             * @description 绝对压力 kPa（XLS 限值 20.7~137.9 bar abs）
+             */
+            pressure_kpa: number;
+            /**
+             * Co2 Mol Pct
+             * @description CO2 浓度 mol%
+             * @default 0
+             */
+            co2_mol_pct: number;
+            /**
+             * H2S Mol Pct
+             * @description H2S 浓度 mol%
+             * @default 0
+             */
+            h2s_mol_pct: number;
+        };
+        /**
+         * NaturalGasWaterContentResponse
+         * @description 天然气饱和水含量响应（POST /psychro/natural-gas-water-content/calculate）。
+         */
+        NaturalGasWaterContentResponse: {
+            /**
+             * Water Content Lb Per Mmscf Wet Gas
+             * @description 饱和水含量 lb/MMscf wet gas（XLS F29）
+             */
+            water_content_lb_per_mmscf_wet_gas: number;
+            /**
+             * Water Content Mg Per Sm3 Wet Gas
+             * @description 饱和水含量 mg/Sm³ wet gas（XLS F30）
+             */
+            water_content_mg_per_sm3_wet_gas: number;
+            /**
+             * Hydrocarbon Water Content Lb Per Mmscf
+             * @description 烃类基质项 lb/MMscf（Behr 或 Kazim）
+             */
+            hydrocarbon_water_content_lb_per_mmscf: number;
+            /**
+             * Co2 Water Content Lb Per Mmscf
+             * @description CO2 项 lb/MMscf（XLS GPSA_20_8）
+             */
+            co2_water_content_lb_per_mmscf: number;
+            /**
+             * H2S Water Content Lb Per Mmscf
+             * @description H2S 项 lb/MMscf（XLS GPSA_20_9）
+             */
+            h2s_water_content_lb_per_mmscf: number;
+            /**
+             * Temperature F
+             * @description 换算温度 °F
+             */
+            temperature_f: number;
+            /**
+             * Pressure Psia
+             * @description 换算绝对压力 psia
+             */
+            pressure_psia: number;
+            /**
+             * Correlation
+             * @description 烃类相关式分支：BEHR / KAZIM
+             */
+            correlation: string;
+            /**
+             * Temperature In Range
+             * @description 温度是否在 60~300°F
+             */
+            temperature_in_range: boolean;
+            /**
+             * Pressure In Range
+             * @description 压力是否在 300~2000 psia
+             */
+            pressure_in_range: boolean;
+            /**
+             * Acid Gas In Range
+             * @description CO2+H2S 是否 ≤40 mol%
+             */
+            acid_gas_in_range: boolean;
+            /**
+             * Warnings
+             * @description XLS 限值检查警告列表
+             */
+            warnings: string[];
+            /**
+             * Formula Ref
+             * @description 公式溯源标记
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
         };
         /**
          * NodePressureJson
@@ -19137,6 +26161,34 @@ export interface components {
              * @default []
              */
             warnings: string[];
+        };
+        /**
+         * PipeFittingModel
+         * @description 管件（Fitting dataclass 的 Pydantic 镜像）。
+         */
+        PipeFittingModel: {
+            /**
+             * Type
+             * @description 管件类型
+             * @enum {string}
+             */
+            type: "elbow_90" | "elbow_45" | "tee_branch" | "tee_through" | "valve_gate" | "valve_ball" | "valve_check" | "valve_globe" | "valve_butterfly" | "strainer" | "reducer" | "expander" | "entrance" | "exit";
+            /**
+             * K
+             * @description 显式局部阻力系数
+             */
+            K?: number | null;
+            /**
+             * Quantity
+             * @description 数量
+             * @default 1
+             */
+            quantity: number;
+            /**
+             * Eq Length Key
+             * @description 当量长度表 key
+             */
+            eq_length_key?: string | null;
         };
         /**
          * PipeLineListRow
@@ -21329,6 +28381,234 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * PumpSizingResultResponse
+         * @description WS-CA-PR-015 泵选型汇总结果（015 表全部计算列）。
+         */
+        PumpSizingResultResponse: {
+            /** Normal Flow M3 H */
+            normal_flow_m3_h: number;
+            /** Design Flow M3 H */
+            design_flow_m3_h: number;
+            /** Design Flow M3 S */
+            design_flow_m3_s: number;
+            /** Suction Static Head Kpa */
+            suction_static_head_kpa: number;
+            /** Suction Pressure Kpa */
+            suction_pressure_kpa: number;
+            /** Suction Head M */
+            suction_head_m: number;
+            /** Npsh Available Kpa */
+            npsh_available_kpa: number;
+            /** Npsh Available M */
+            npsh_available_m: number;
+            /** Npsh Design Margin Kpa */
+            npsh_design_margin_kpa: number;
+            /** Npsh Available Design Kpa */
+            npsh_available_design_kpa: number;
+            /** Npsh Available Design M */
+            npsh_available_design_m: number;
+            /** Npsh Required M */
+            npsh_required_m: number | null;
+            /** Npsh Margin To Required M */
+            npsh_margin_to_required_m: number | null;
+            /**
+             * Npsh Check Result
+             * @enum {string}
+             */
+            npsh_check_result: "PASS" | "FAIL";
+            /** Discharge Static Head Kpa */
+            discharge_static_head_kpa: number;
+            /** Discharge Pressure Kpa */
+            discharge_pressure_kpa: number;
+            /** Discharge Head M */
+            discharge_head_m: number;
+            /** Differential Pressure Kpa */
+            differential_pressure_kpa: number;
+            /** Differential Pressure Bar */
+            differential_pressure_bar: number;
+            /** Differential Head M */
+            differential_head_m: number;
+            /** Hydraulic Power Kw */
+            hydraulic_power_kw: number;
+            /** Pump Efficiency */
+            pump_efficiency: number;
+            /** Estimated Power Kw */
+            estimated_power_kw: number;
+            /** Number Of Stages */
+            number_of_stages: number;
+            /** Specific Speed Si */
+            specific_speed_si: number;
+            /** Specific Speed Class */
+            specific_speed_class: string;
+            /** Pump Type */
+            pump_type: string;
+            /** Api610 Type */
+            api610_type: string;
+            /** Impeller Diameter Mm */
+            impeller_diameter_mm: number | null;
+            /** Formula Ref */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * PumpSizingSummaryRequest
+         * @description POST /pump/sizing-summary 请求体（WS-CA-PR-015 泵选型汇总，SI 单位）。
+         */
+        PumpSizingSummaryRequest: {
+            /**
+             * Fluid Density Kg M3
+             * @description 流体密度 (kg/m³)
+             */
+            fluid_density_kg_m3: number;
+            /**
+             * Fluid Viscosity Cp
+             * @description 流体动力粘度 (cP)
+             */
+            fluid_viscosity_cp: number;
+            /**
+             * Vapor Pressure Kpa
+             * @description 最大温度下饱和蒸气压 (kPa abs)
+             */
+            vapor_pressure_kpa: number;
+            /**
+             * Suction Vessel Pressure Kpa
+             * @description 吸入容器压力 (kPa abs)
+             */
+            suction_vessel_pressure_kpa: number;
+            /**
+             * Discharge Vessel Pressure Kpa
+             * @description 排出容器压力 (kPa abs)
+             */
+            discharge_vessel_pressure_kpa: number;
+            /**
+             * Flow M3 H
+             * @description 正常体积流量 (m³/h)，与质量流量二选一
+             */
+            flow_m3_h?: number | null;
+            /**
+             * Mass Flow Kg H
+             * @description 正常质量流量 (kg/h)，与体积流量二选一
+             */
+            mass_flow_kg_h?: number | null;
+            /**
+             * Design Flow Margin Pct
+             * @description 流量设计裕量 (%)
+             * @default 0
+             */
+            design_flow_margin_pct: number;
+            /**
+             * Fluid Temperature C
+             * @description 流体温度 (°C)
+             */
+            fluid_temperature_c?: number | null;
+            /**
+             * Suction Liquid Level M
+             * @description 吸入液面标高 (m)
+             * @default 0
+             */
+            suction_liquid_level_m: number;
+            /**
+             * Discharge Liquid Level M
+             * @description 排出液面标高 (m)
+             * @default 0
+             */
+            discharge_liquid_level_m: number;
+            /**
+             * Pump Centre Elevation M
+             * @description 泵中心线标高 (m)
+             * @default 0
+             */
+            pump_centre_elevation_m: number;
+            /**
+             * Suction Equipment Dp Kpa
+             * @description 吸入侧设备压降 (kPa)
+             * @default 0
+             */
+            suction_equipment_dp_kpa: number;
+            /**
+             * Suction Line Dp Kpa
+             * @description 吸入侧管线/管件压降 (kPa)
+             * @default 0
+             */
+            suction_line_dp_kpa: number;
+            /**
+             * Npsh Design Margin M
+             * @description NPSH 设计裕量 (m 液柱)
+             * @default 0
+             */
+            npsh_design_margin_m: number;
+            /**
+             * Npsh Required M
+             * @description 必需 NPSH (m 液柱)
+             */
+            npsh_required_m?: number | null;
+            /**
+             * Discharge Density Kg M3
+             * @description 排出侧静压用密度 (kg/m³)；None 时用流体密度
+             */
+            discharge_density_kg_m3?: number | null;
+            /**
+             * Discharge Equipment Dp Kpa
+             * @description 排出侧设备压降 (kPa)
+             * @default 0
+             */
+            discharge_equipment_dp_kpa: number;
+            /**
+             * Discharge Flow Element Dp Kpa
+             * @description 流量元件压降 (kPa)
+             * @default 0
+             */
+            discharge_flow_element_dp_kpa: number;
+            /**
+             * Discharge Line Dp Kpa
+             * @description 排出侧管线/管件压降 (kPa)
+             * @default 0
+             */
+            discharge_line_dp_kpa: number;
+            /**
+             * Discharge Control Valve Allowance Kpa
+             * @description 控制阀压降 allowance (kPa)
+             * @default 0
+             */
+            discharge_control_valve_allowance_kpa: number;
+            /**
+             * Discharge Design Margin Kpa
+             * @description 排出侧扬程设计裕量 (kPa)
+             * @default 0
+             */
+            discharge_design_margin_kpa: number;
+            /**
+             * Pump Speed Rpm
+             * @description 泵转速 (rpm)
+             * @default 1500
+             */
+            pump_speed_rpm: number;
+            /**
+             * Pump Efficiency
+             * @description 泵效率 (0~1)；None 时用 select_pump 效率估算
+             */
+            pump_efficiency?: number | null;
+            /**
+             * Number Of Stages
+             * @description 级数
+             * @default 1
+             */
+            number_of_stages: number;
+            /**
+             * Impeller Diameter Mm
+             * @description 叶轮直径 (mm)
+             */
+            impeller_diameter_mm?: number | null;
+        };
+        /**
+         * PumpSizingSummaryResponse
+         * @description POST /pump/sizing-summary 响应体。
+         */
+        PumpSizingSummaryResponse: {
+            result: components["schemas"]["PumpSizingResultResponse"];
+        };
+        /**
          * PumpSystemInputRequest
          * @description 排出口系统原始条件（管径 DN / 净扬程 / 调节阀压降由服务端计算）。
          */
@@ -23116,6 +30396,306 @@ export interface components {
              * @default INTERNAL_SAFETY_DB
              */
             source: string;
+        };
+        /**
+         * SalamaVenkateshErosionCalcResponse
+         * @description Salama & Venkatesh 冲蚀速度计算结果。
+         */
+        SalamaVenkateshErosionCalcResponse: {
+            /**
+             * V E M S
+             * @description 冲蚀速度 m/s
+             */
+            v_e_m_s: number;
+            /**
+             * Actual V M S
+             * @description 实际流速 m/s
+             */
+            actual_v_m_s: number;
+            /**
+             * Is Erosion Safe
+             * @description 是否安全
+             */
+            is_erosion_safe: boolean;
+            /**
+             * Pressure Drop Per Length Kpa M
+             * @description 压降梯度 kPa/m
+             */
+            pressure_drop_per_length_kpa_m: number;
+            /**
+             * Pressure Drop Total Kpa
+             * @description 总压降 kPa
+             */
+            pressure_drop_total_kpa: number;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * SalamaVenkateshErosionRequest
+         * @description Salama & Venkatesh 冲蚀速度请求。
+         */
+        SalamaVenkateshErosionRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * Mass Flow Kg S
+             * @description 质量流量 kg/s
+             */
+            mass_flow_kg_s: number;
+            /**
+             * Rho Mix Kg M3
+             * @description 混合密度 kg/m³
+             */
+            rho_mix_kg_m3: number;
+            /**
+             * Pipe Diameter M
+             * @description 管内径 m
+             */
+            pipe_diameter_m: number;
+            /**
+             * Equivalent Length M
+             * @description 当量长度 m
+             */
+            equivalent_length_m: number;
+            /**
+             * Erosion Rate Mpy
+             * @description 允许冲蚀速率 mpy
+             */
+            erosion_rate_mpy: number;
+            /**
+             * Material Hardness Kpa
+             * @description 材料硬度 kPa
+             */
+            material_hardness_kpa: number;
+            /**
+             * Sand Flow Rate
+             * @description 砂流量
+             */
+            sand_flow_rate: number;
+            /**
+             * Erosive Wear Coefficient
+             * @description 冲蚀磨损系数
+             */
+            erosive_wear_coefficient: number;
+            /**
+             * Impingement Angle Coefficient
+             * @description 冲击角系数
+             */
+            impingement_angle_coefficient: number;
+            /**
+             * Dimensional Correction Factor
+             * @description 尺寸修正系数
+             */
+            dimensional_correction_factor: number;
+            /**
+             * Imperial Units
+             * @description 英制双单位输出
+             * @default false
+             */
+            imperial_units: boolean;
+        };
+        /**
+         * SalamaVenkateshErosionResultListResponse
+         * @description Salama & Venkatesh 结果列表。
+         */
+        SalamaVenkateshErosionResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["SalamaVenkateshErosionResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * SalamaVenkateshErosionResultResponse
+         * @description Salama & Venkatesh 冲蚀速度结果记录。
+         */
+        SalamaVenkateshErosionResultResponse: {
+            /**
+             * V E M S
+             * @description 冲蚀速度 m/s
+             */
+            v_e_m_s: number;
+            /**
+             * Actual V M S
+             * @description 实际流速 m/s
+             */
+            actual_v_m_s: number;
+            /**
+             * Is Erosion Safe
+             * @description 是否安全
+             */
+            is_erosion_safe: boolean;
+            /**
+             * Pressure Drop Per Length Kpa M
+             * @description 压降梯度 kPa/m
+             */
+            pressure_drop_per_length_kpa_m: number;
+            /**
+             * Pressure Drop Total Kpa
+             * @description 总压降 kPa
+             */
+            pressure_drop_total_kpa: number;
+            /**
+             * Imperial Conversion
+             * @description 英制换算
+             */
+            imperial_conversion?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Formula Ref
+             * @description 公式溯源
+             */
+            formula_ref: {
+                [key: string]: string;
+            };
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description salama_venkatesh_erosion_results.salama_venkatesh_erosion_id（PK）
+             */
+            id: string;
+            /**
+             * Mass Flow Kg S
+             * @description 入参：质量流量 kg/s
+             */
+            mass_flow_kg_s?: number | null;
+            /**
+             * Rho Mix Kg M3
+             * @description 入参：混合密度 kg/m³
+             */
+            rho_mix_kg_m3?: number | null;
+            /**
+             * Pipe Diameter M
+             * @description 入参：管内径 m
+             */
+            pipe_diameter_m?: number | null;
+            /**
+             * Equivalent Length M
+             * @description 入参：当量长度 m
+             */
+            equivalent_length_m?: number | null;
+            /**
+             * Erosion Rate Mpy
+             * @description 入参：允许冲蚀速率 mpy
+             */
+            erosion_rate_mpy?: number | null;
+            /**
+             * Material Hardness Kpa
+             * @description 入参：材料硬度 kPa
+             */
+            material_hardness_kpa?: number | null;
+            /**
+             * Sand Flow Rate
+             * @description 入参：砂流量
+             */
+            sand_flow_rate?: number | null;
+            /**
+             * Erosive Wear Coefficient
+             * @description 入参：冲蚀磨损系数
+             */
+            erosive_wear_coefficient?: number | null;
+            /**
+             * Impingement Angle Coefficient
+             * @description 入参：冲击角系数
+             */
+            impingement_angle_coefficient?: number | null;
+            /**
+             * Dimensional Correction Factor
+             * @description 入参：尺寸修正系数
+             */
+            dimensional_correction_factor?: number | null;
+            /**
+             * Imperial Units
+             * @description 入参：英制输出
+             */
+            imperial_units?: boolean | null;
         };
         /**
          * SaturationWaterContentRequest
@@ -26920,6 +34500,166 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * TubeRuptureRequest
+         * @description AS 1797 管破裂（含闪蒸两相）输入。
+         */
+        TubeRuptureRequest: {
+            /**
+             * Applicable
+             * @description 是否适用 AS1210/AS1797 管破裂计算
+             */
+            applicable: boolean;
+            /**
+             * Phase Relieved
+             * @description 泄放相态 V / L / B（闪蒸两相）
+             * @enum {string}
+             */
+            phase_relieved: "V" | "L" | "B";
+            /**
+             * High Side Operating Pressure Kpag
+             * @description 高压侧操作压力 kPag
+             */
+            high_side_operating_pressure_kpag: number;
+            /**
+             * Low Side Operating Pressure Kpag
+             * @description 低压侧操作压力 kPag
+             */
+            low_side_operating_pressure_kpag: number;
+            /**
+             * Overpressure Pct
+             * @description 超压 %
+             */
+            overpressure_pct: number;
+            /**
+             * Tube Od Mm
+             * @description 管子外径 mm
+             */
+            tube_od_mm: number;
+            /**
+             * Tube Wall Thickness Mm
+             * @description 管壁厚 mm
+             */
+            tube_wall_thickness_mm: number;
+            /**
+             * High Side Design Pressure Kpag
+             * @description 高压侧设计压力 kPag
+             */
+            high_side_design_pressure_kpag: number;
+            /**
+             * Low Side Design Pressure Kpag
+             * @description 低压侧设计压力 kPag
+             */
+            low_side_design_pressure_kpag: number;
+            /**
+             * Relief Temp C
+             * @description 泄放温度 °C
+             */
+            relief_temp_c: number;
+            /**
+             * Liquid Density Kg M3
+             * @description 液体密度 kg/m3
+             */
+            liquid_density_kg_m3: number;
+            /**
+             * K Cp Cv
+             * @description 气相绝热指数 k
+             */
+            k_cp_cv: number;
+            /**
+             * Molecular Weight
+             * @description 气相分子量
+             */
+            molecular_weight: number;
+            /**
+             * Compressibility
+             * @description 气相压缩因子 Z
+             */
+            compressibility: number;
+            /**
+             * Expansion Factor Y
+             * @description 膨胀系数 Y
+             */
+            expansion_factor_y: number;
+            /**
+             * Kd
+             * @description 泄放系数 Kd
+             */
+            kd: number;
+            /**
+             * Kb
+             * @description 背压修正 Kb
+             */
+            kb: number;
+            /**
+             * Kv
+             * @description 粘度修正 Kv
+             */
+            kv: number;
+            /**
+             * Flow Coefficient C
+             * @description 流量系数 C
+             */
+            flow_coefficient_c: number;
+            /**
+             * Vapor Fraction Pct
+             * @description 闪蒸气相质量分数 %
+             */
+            vapor_fraction_pct: number;
+            /**
+             * Backpressure Kpaa
+             * @description PSV 背压 kPaa
+             */
+            backpressure_kpaa: number;
+            /**
+             * Liquid Full Both Sides
+             * @description 两侧是否充满液体
+             */
+            liquid_full_both_sides: boolean;
+        };
+        /** TubeRuptureResponse */
+        TubeRuptureResponse: {
+            /** Relieving Pressure Kpaa */
+            relieving_pressure_kpaa: number;
+            /** High Side Critical Flow Pressure Kpaa */
+            high_side_critical_flow_pressure_kpaa: number;
+            /** Pressure Difference Kpa */
+            pressure_difference_kpa: number;
+            /** Calculation Type */
+            calculation_type: string;
+            /** Tube Inside Csa Mm2 */
+            tube_inside_csa_mm2: number;
+            /** Liquid Relief Rate Wl Kg Hr */
+            liquid_relief_rate_wl_kg_hr: number;
+            /** Gas Density Kg M3 */
+            gas_density_kg_m3: number;
+            /** Vapor Relief Rate Wv Kg Hr */
+            vapor_relief_rate_wv_kg_hr: number;
+            /** Vapor Flowrate Kg Hr */
+            vapor_flowrate_kg_hr: number;
+            /** Liquid Flowrate Kg Hr */
+            liquid_flowrate_kg_hr: number;
+            /** Psv Critical Flow Pressure Kpaa */
+            psv_critical_flow_pressure_kpaa: number;
+            /** Psv Calculation Type */
+            psv_calculation_type: string;
+            /** Relief Load Kg Hr */
+            relief_load_kg_hr: number;
+            /** Required Area Mm2 */
+            required_area_mm2: number;
+            /** Vapor Required Area Mm2 */
+            vapor_required_area_mm2: number;
+            /** Liquid Required Area Mm2 */
+            liquid_required_area_mm2: number;
+            /** Liquid Only Required Area Mm2 */
+            liquid_only_required_area_mm2: number;
+            /** Vapor Only Required Area Mm2 */
+            vapor_only_required_area_mm2: number;
+            /** As1210 Relief Valve Area Mm2 */
+            as1210_relief_valve_area_mm2: number;
+            /** Rupture Disc Area Mm2 */
+            rupture_disc_area_mm2: number;
+        };
+        /**
          * TurbineDataSheet
          * @description `pump_results.data_sheet_json` —— SUP-006 §2.1（18 顶层键）。
          *
@@ -27063,6 +34803,8 @@ export interface components {
             water_vol_rate_bbl_d: number;
             /** Gas Vol Rate Mmscfd */
             gas_vol_rate_mmscfd: number;
+            /** Gas Vol Rate Std Mmscfd */
+            gas_vol_rate_std_mmscfd: number;
             /** Mixed Density Kg M3 */
             mixed_density_kg_m3: number;
             /** Vmax M S */
@@ -28647,6 +36389,287 @@ export interface components {
              */
             enable_information_only: boolean;
         };
+        /**
+         * VerticalTwoPhaseSeparatorRequest
+         * @description POST /vessel/vertical-two-phase-separator/sizing 请求体（WS-CA-PR-008，SI）。
+         */
+        VerticalTwoPhaseSeparatorRequest: {
+            /**
+             * Oil Mass Flow Kg H
+             * @description 油质量流量 (kg/h)
+             */
+            oil_mass_flow_kg_h: number;
+            /**
+             * Vapour Standard Flow M3 H
+             * @description 气相标准体积流量 (std m³/h)
+             */
+            vapour_standard_flow_m3_h: number;
+            /**
+             * Water Mass Flow Kg H
+             * @description 水质量流量 (kg/h)
+             */
+            water_mass_flow_kg_h: number;
+            /**
+             * Vapour Molecular Weight Kg Kmol
+             * @description 气相分子量 (kg/kmol)
+             */
+            vapour_molecular_weight_kg_kmol: number;
+            /**
+             * Oil Density Kg M3
+             * @description 油密度 (kg/m³)
+             */
+            oil_density_kg_m3: number;
+            /**
+             * Vapour Density Kg M3
+             * @description 气相密度 (kg/m³)
+             */
+            vapour_density_kg_m3: number;
+            /**
+             * Water Density Kg M3
+             * @description 水密度 (kg/m³)
+             */
+            water_density_kg_m3: number;
+            /**
+             * Standard Temperature C
+             * @description 标准状态温度 (°C)
+             * @default 15.6
+             */
+            standard_temperature_c: number;
+            /**
+             * Standard Pressure Kpa
+             * @description 标准状态压力 (kPa)
+             * @default 101.325
+             */
+            standard_pressure_kpa: number;
+            /**
+             * K Factor M S
+             * @description Souders-Brown K 因子 (m/s)
+             * @default 0.3
+             */
+            k_factor_m_s: number;
+            /**
+             * Slug Capacity M3
+             * @description 所需 slug 容量 (m³)
+             * @default 0.5
+             */
+            slug_capacity_m3: number;
+            /**
+             * Manual Diameter Mm
+             * @description 手动指定直径 (mm)；None 时自动 ROUNDUP 到 10 mm
+             */
+            manual_diameter_mm?: number | null;
+            /**
+             * Demister Installed
+             * @description 是否设置除雾器
+             * @default true
+             */
+            demister_installed: boolean;
+            /**
+             * Lah To Lahh Min
+             * @description LAH→LAHH 持液时间 (min)
+             * @default 1
+             */
+            lah_to_lahh_min: number;
+            /**
+             * Lal To Lah Min
+             * @description LAL→LAH 持液时间 (min)
+             * @default 3
+             */
+            lal_to_lah_min: number;
+            /**
+             * Lall To Lal Min
+             * @description LALL→LAL 持液时间 (min)
+             * @default 1
+             */
+            lall_to_lal_min: number;
+            /**
+             * Min Demister To Top Tangent Mm
+             * @description 除雾器至顶切线最小高度 (mm)
+             * @default 150
+             */
+            min_demister_to_top_tangent_mm: number;
+            /**
+             * Min Demister Allowance Mm
+             * @description 除雾器 allowance (mm)
+             * @default 150
+             */
+            min_demister_allowance_mm: number;
+            /**
+             * Min Inlet To Demister Mm
+             * @description 入口至除雾器最小高度 (mm)
+             * @default 600
+             */
+            min_inlet_to_demister_mm: number;
+            /**
+             * Min Inlet To Top No Demister Mm
+             * @description 无除雾器入口至顶切线最小高度 (mm)
+             * @default 900
+             */
+            min_inlet_to_top_no_demister_mm: number;
+            /**
+             * Min Lah To Lahh Mm
+             * @description LAH→LAHH 最小高度 (mm)
+             * @default 150
+             */
+            min_lah_to_lahh_mm: number;
+            /**
+             * Min Half Holdup Mm
+             * @description 半持液段最小高度 (mm)
+             * @default 200
+             */
+            min_half_holdup_mm: number;
+            /**
+             * Min Lall To Lal Mm
+             * @description LALL→LAL 最小高度 (mm)
+             * @default 150
+             */
+            min_lall_to_lal_mm: number;
+            /**
+             * Min Lahh To Inlet Mm
+             * @description LAHH→入口最小高度 (mm)
+             * @default 300
+             */
+            min_lahh_to_inlet_mm: number;
+            /**
+             * Bottom To Lall Mm
+             * @description BTL→LALL 高度 (mm)
+             * @default 300
+             */
+            bottom_to_lall_mm: number;
+            /**
+             * Inlet Device Rmv2 Limit
+             * @description 入口喷嘴 rmV² 限值
+             * @default 1500
+             */
+            inlet_device_rmv2_limit: number;
+            /**
+             * Vapour Outlet Rmv2 Limit
+             * @description 气相出口 rvVv² 限值
+             * @default 3750
+             */
+            vapour_outlet_rmv2_limit: number;
+            /**
+             * Liquid Outlet Velocity Limit M S
+             * @description 液相出口速度限值 (m/s)
+             * @default 1
+             */
+            liquid_outlet_velocity_limit_m_s: number;
+            /**
+             * Inlet Nozzle Specified Min Id Mm
+             * @description 入口喷嘴指定最小 ID (mm)
+             * @default 500
+             */
+            inlet_nozzle_specified_min_id_mm: number;
+            /**
+             * Vapour Outlet Specified Min Id Mm
+             * @description 气相出口指定最小 ID (mm)
+             * @default 400
+             */
+            vapour_outlet_specified_min_id_mm: number;
+            /**
+             * Liquid Outlet Specified Min Id Mm
+             * @description 液相出口指定最小 ID (mm)
+             * @default 100
+             */
+            liquid_outlet_specified_min_id_mm: number;
+        };
+        /**
+         * VerticalTwoPhaseSeparatorResponse
+         * @description POST /vessel/vertical-two-phase-separator/sizing 响应体。
+         */
+        VerticalTwoPhaseSeparatorResponse: {
+            result: components["schemas"]["VerticalTwoPhaseSeparatorResultResponse"];
+        };
+        /**
+         * VerticalTwoPhaseSeparatorResultResponse
+         * @description WS-CA-PR-008 立式两相分离器计算结果（SI 单位）。
+         */
+        VerticalTwoPhaseSeparatorResultResponse: {
+            /** Vapour Mass Flow Kg H */
+            vapour_mass_flow_kg_h: number;
+            /** Vapour Standard Flow M3 H */
+            vapour_standard_flow_m3_h: number;
+            /** Vapour Vol Flow M3 H */
+            vapour_vol_flow_m3_h: number;
+            /** Oil Vol Flow M3 H */
+            oil_vol_flow_m3_h: number;
+            /** Water Vol Flow M3 H */
+            water_vol_flow_m3_h: number;
+            /** Vapour Vol Flow M3 S */
+            vapour_vol_flow_m3_s: number;
+            /** Mixed Liquid Vol Flow M3 S */
+            mixed_liquid_vol_flow_m3_s: number;
+            /** Mixed Liquid Density Kg M3 */
+            mixed_liquid_density_kg_m3: number;
+            /** Mixture Inlet Density Kg M3 */
+            mixture_inlet_density_kg_m3: number;
+            /** Sqrt Density Ratio */
+            sqrt_density_ratio: number;
+            /** Max Allowable Velocity M S */
+            max_allowable_velocity_m_s: number;
+            /** Required Vapour Area M2 */
+            required_vapour_area_m2: number;
+            /** Vapour Handling Diameter Mm */
+            vapour_handling_diameter_mm: number;
+            /** Diameter Used Mm */
+            diameter_used_mm: number;
+            /** Vessel Cross Section M2 */
+            vessel_cross_section_m2: number;
+            /** Actual K M S */
+            actual_k_m_s: number;
+            /** Height Demister To Top Tangent Mm */
+            height_demister_to_top_tangent_mm: number | null;
+            /** Demister Allowance Mm */
+            demister_allowance_mm: number | null;
+            /** Height Inlet To Top Mm */
+            height_inlet_to_top_mm: number;
+            /** Inlet Nozzle Allowance Mm */
+            inlet_nozzle_allowance_mm: number;
+            /** Height Lahh To Inlet Mm */
+            height_lahh_to_inlet_mm: number;
+            /** Height Lah To Lahh Mm */
+            height_lah_to_lahh_mm: number;
+            /** Height Nll To Lah Mm */
+            height_nll_to_lah_mm: number;
+            /** Height Lal To Nll Mm */
+            height_lal_to_nll_mm: number;
+            /** Height Lall To Lal Mm */
+            height_lall_to_lal_mm: number;
+            /** Height Btl To Lall Mm */
+            height_btl_to_lall_mm: number;
+            /** Total Liquid Height Mm */
+            total_liquid_height_mm: number;
+            /** Total Tan Tan Height Mm */
+            total_tan_tan_height_mm: number;
+            /** L Over D Ratio */
+            l_over_d_ratio: number;
+            /** Slug Volume Pct Control */
+            slug_volume_pct_control: number;
+            /** Slug Volume Warning */
+            slug_volume_warning: boolean;
+            /** Inlet Nozzle Required Velocity M S */
+            inlet_nozzle_required_velocity_m_s: number;
+            /** Inlet Nozzle Min Id Mm */
+            inlet_nozzle_min_id_mm: number;
+            /** Inlet Nozzle Selected Id Mm */
+            inlet_nozzle_selected_id_mm: number;
+            /** Vapour Outlet Required Velocity M S */
+            vapour_outlet_required_velocity_m_s: number;
+            /** Vapour Outlet Min Id Mm */
+            vapour_outlet_min_id_mm: number;
+            /** Vapour Outlet Selected Id Mm */
+            vapour_outlet_selected_id_mm: number;
+            /** Liquid Outlet Required Velocity M S */
+            liquid_outlet_required_velocity_m_s: number;
+            /** Liquid Outlet Min Id Mm */
+            liquid_outlet_min_id_mm: number;
+            /** Liquid Outlet Selected Id Mm */
+            liquid_outlet_selected_id_mm: number;
+            /** Formula Ref */
+            formula_ref: {
+                [key: string]: string;
+            };
+        };
         /** VesselCalculateResultPayload */
         VesselCalculateResultPayload: {
             sizing: components["schemas"]["VesselSizingPayload"];
@@ -28759,6 +36782,425 @@ export interface components {
             confidence: string;
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * WallThicknessSeamlessCalcResponse
+         * @description 无缝管壁厚计算结果。
+         */
+        WallThicknessSeamlessCalcResponse: {
+            /**
+             * T Calc Mm
+             * @description 计算壁厚 mm
+             */
+            t_calc_mm: number;
+            /**
+             * T Nominal Mm
+             * @description 公称壁厚 mm
+             */
+            t_nominal_mm: number;
+            /**
+             * Schedule
+             * @description 圆整标准 Sch
+             */
+            schedule: string;
+        };
+        /**
+         * WallThicknessSeamlessRequest
+         * @description ASME B31.3 无缝管壁厚请求。
+         */
+        WallThicknessSeamlessRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * P Mpa
+             * @description 设计压力 MPa
+             */
+            P_MPa: number;
+            /**
+             * D Mm
+             * @description 管外径 mm（须命中标准 OD 表）
+             */
+            D_mm: number;
+            /**
+             * S Mpa
+             * @description 许用应力 MPa
+             */
+            S_MPa: number;
+            /**
+             * E
+             * @description 质量系数
+             * @default 1
+             */
+            E: number;
+            /**
+             * Y
+             * @description 温度系数
+             * @default 0.4
+             */
+            Y: number;
+            /**
+             * C Mm
+             * @description 腐蚀裕度 mm
+             * @default 0
+             */
+            c_mm: number;
+        };
+        /**
+         * WallThicknessSeamlessResultListResponse
+         * @description 无缝管壁厚结果列表。
+         */
+        WallThicknessSeamlessResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["WallThicknessSeamlessResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * WallThicknessSeamlessResultResponse
+         * @description 无缝管壁厚结果记录。
+         */
+        WallThicknessSeamlessResultResponse: {
+            /**
+             * T Calc Mm
+             * @description 计算壁厚 mm
+             */
+            t_calc_mm: number;
+            /**
+             * T Nominal Mm
+             * @description 公称壁厚 mm
+             */
+            t_nominal_mm: number;
+            /**
+             * Schedule
+             * @description 圆整标准 Sch
+             */
+            schedule: string;
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description wall_thickness_seamless_results.wall_thickness_seamless_id（PK）
+             */
+            id: string;
+            /**
+             * P Mpa
+             * @description 入参：设计压力 MPa
+             */
+            P_MPa?: number | null;
+            /**
+             * D Mm
+             * @description 入参：管外径 mm
+             */
+            D_mm?: number | null;
+            /**
+             * S Mpa
+             * @description 入参：许用应力 MPa
+             */
+            S_MPa?: number | null;
+            /**
+             * E
+             * @description 入参：质量系数
+             */
+            E?: number | null;
+            /**
+             * Y
+             * @description 入参：温度系数
+             */
+            Y?: number | null;
+            /**
+             * C Mm
+             * @description 入参：腐蚀裕度 mm
+             */
+            c_mm?: number | null;
+        };
+        /**
+         * WallThicknessWeldedCalcResponse
+         * @description 焊接管壁厚计算结果。
+         */
+        WallThicknessWeldedCalcResponse: {
+            /**
+             * T Calc Mm
+             * @description 计算壁厚 mm
+             */
+            t_calc_mm: number;
+            /**
+             * T Nominal Mm
+             * @description 公称壁厚 mm
+             */
+            t_nominal_mm: number;
+            /**
+             * Schedule
+             * @description 圆整标准 Sch
+             */
+            schedule: string;
+        };
+        /**
+         * WallThicknessWeldedRequest
+         * @description ASME B31.3 焊接管壁厚请求。
+         */
+        WallThicknessWeldedRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号（项目内唯一）
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态（默认 DRAFT）
+             * @default DRAFT
+             */
+            sign_status: string;
+            /**
+             * P Mpa
+             * @description 设计压力 MPa
+             */
+            P_MPa: number;
+            /**
+             * D Mm
+             * @description 管外径 mm（须命中标准 OD 表）
+             */
+            D_mm: number;
+            /**
+             * S Mpa
+             * @description 许用应力 MPa
+             */
+            S_MPa: number;
+            /**
+             * E
+             * @description 质量系数
+             * @default 1
+             */
+            E: number;
+            /**
+             * Y
+             * @description 温度系数
+             * @default 0.4
+             */
+            Y: number;
+            /**
+             * C Mm
+             * @description 腐蚀裕度 mm
+             * @default 0
+             */
+            c_mm: number;
+            /**
+             * W
+             * @description 焊缝接头强度减弱系数
+             * @default 1
+             */
+            W: number;
+        };
+        /**
+         * WallThicknessWeldedResultListResponse
+         * @description 焊接管壁厚结果列表。
+         */
+        WallThicknessWeldedResultListResponse: {
+            /**
+             * Items
+             * @description 结果列表
+             */
+            items: components["schemas"]["WallThicknessWeldedResultResponse"][];
+            /**
+             * Total
+             * @description 命中条数
+             */
+            total: number;
+            /**
+             * Skip
+             * @description 分页偏移
+             */
+            skip: number;
+            /**
+             * Limit
+             * @description 分页上限
+             */
+            limit: number;
+        };
+        /**
+         * WallThicknessWeldedResultResponse
+         * @description 焊接管壁厚结果记录。
+         */
+        WallThicknessWeldedResultResponse: {
+            /**
+             * T Calc Mm
+             * @description 计算壁厚 mm
+             */
+            t_calc_mm: number;
+            /**
+             * T Nominal Mm
+             * @description 公称壁厚 mm
+             */
+            t_nominal_mm: number;
+            /**
+             * Schedule
+             * @description 圆整标准 Sch
+             */
+            schedule: string;
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID
+             */
+            project_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 工作区 ID
+             */
+            workspace_id: string;
+            /**
+             * Tag Number
+             * @description 位号
+             */
+            tag_number: string;
+            /**
+             * Sign Status
+             * @description 签审状态 9 态
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description record_hash（16 hex）
+             */
+            record_hash?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * @description 更新时间
+             */
+            updated_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description wall_thickness_welded_results.wall_thickness_welded_id（PK）
+             */
+            id: string;
+            /**
+             * P Mpa
+             * @description 入参：设计压力 MPa
+             */
+            P_MPa?: number | null;
+            /**
+             * D Mm
+             * @description 入参：管外径 mm
+             */
+            D_mm?: number | null;
+            /**
+             * S Mpa
+             * @description 入参：许用应力 MPa
+             */
+            S_MPa?: number | null;
+            /**
+             * E
+             * @description 入参：质量系数
+             */
+            E?: number | null;
+            /**
+             * Y
+             * @description 入参：温度系数
+             */
+            Y?: number | null;
+            /**
+             * W
+             * @description 入参：焊缝减弱系数
+             */
+            W?: number | null;
+            /**
+             * C Mm
+             * @description 入参：腐蚀裕度 mm
+             */
+            c_mm?: number | null;
         };
         /**
          * WaterBalanceRequest
@@ -31197,7 +39639,52 @@ export interface operations {
                     "application/json": components["schemas"]["PendingApprovalListResponse"];
                 };
             };
-            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -34369,6 +42856,1266 @@ export interface operations {
             };
         };
     };
+    calculate_line_sizing_api_v1_pipe_line_sizing_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineSizingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineSizingCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_line_sizing_results_api_v1_pipe_line_sizing_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineSizingResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_line_sizing_api_v1_pipe_line_sizing_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineSizingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineSizingResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_linked_lines_api_v1_pipe_line_sizing_chain_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkedLinesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineSizingCalcResponse"][];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_linked_lines_results_api_v1_pipe_line_sizing_chain_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedLineSizingResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_linked_lines_api_v1_pipe_line_sizing_chain_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkedLinesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedLineSizingResultResponse"][];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_eaton_holdup_api_v1_pipe_eaton_holdup_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EatonHoldupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EatonHoldupCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_eaton_holdup_results_api_v1_pipe_eaton_holdup_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EatonHoldupResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_eaton_holdup_api_v1_pipe_eaton_holdup_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EatonHoldupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EatonHoldupResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_cunliffe_slug_catcher_api_v1_pipe_cunliffe_slug_catcher_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CunliffeSlugCatcherRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CunliffeSlugCatcherCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_cunliffe_slug_catcher_results_api_v1_pipe_cunliffe_slug_catcher_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CunliffeSlugCatcherResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_cunliffe_slug_catcher_api_v1_pipe_cunliffe_slug_catcher_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CunliffeSlugCatcherRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CunliffeSlugCatcherResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_api14e_erosion_velocity_api_v1_pipe_api14e_erosion_velocity_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api14eErosionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14eErosionCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_api14e_erosion_velocity_results_api_v1_pipe_api14e_erosion_velocity_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14eErosionResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_api14e_erosion_velocity_api_v1_pipe_api14e_erosion_velocity_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api14eErosionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14eErosionResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_api14e_pressure_drop_api_v1_pipe_api14e_pressure_drop_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api14ePressureDropRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePressureDropCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_api14e_pressure_drop_results_api_v1_pipe_api14e_pressure_drop_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePressureDropResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_api14e_pressure_drop_api_v1_pipe_api14e_pressure_drop_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api14ePressureDropRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePressureDropResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_salama_venkatesh_erosion_api_v1_pipe_salama_venkatesh_erosion_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalamaVenkateshErosionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalamaVenkateshErosionCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_salama_venkatesh_erosion_results_api_v1_pipe_salama_venkatesh_erosion_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalamaVenkateshErosionResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_salama_venkatesh_erosion_api_v1_pipe_salama_venkatesh_erosion_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalamaVenkateshErosionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalamaVenkateshErosionResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_api14e_pipe_size_api_v1_pipe_api14e_pipe_size_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api14ePipeSizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePipeSizeCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_api14e_pipe_size_results_api_v1_pipe_api14e_pipe_size_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePipeSizeResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_api14e_pipe_size_api_v1_pipe_api14e_pipe_size_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api14ePipeSizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePipeSizeResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_api14e_pipe_chain_api_v1_pipe_api14e_pipe_chain_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api14ePipeChainRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePipeChainCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_api14e_pipe_chain_results_api_v1_pipe_api14e_pipe_chain_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePipeChainResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_api14e_pipe_chain_api_v1_pipe_api14e_pipe_chain_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api14ePipeChainRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api14ePipeChainResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_beggs_brill_api_v1_pipe_beggs_brill_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeggsBrillRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeggsBrillCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_beggs_brill_results_api_v1_pipe_beggs_brill_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeggsBrillResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_beggs_brill_api_v1_pipe_beggs_brill_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeggsBrillRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeggsBrillResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_wall_thickness_seamless_api_v1_pipe_wall_thickness_seamless_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WallThicknessSeamlessRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallThicknessSeamlessCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_wall_thickness_seamless_results_api_v1_pipe_wall_thickness_seamless_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallThicknessSeamlessResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_wall_thickness_seamless_api_v1_pipe_wall_thickness_seamless_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WallThicknessSeamlessRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallThicknessSeamlessResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_wall_thickness_welded_api_v1_pipe_wall_thickness_welded_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WallThicknessWeldedRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallThicknessWeldedCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_wall_thickness_welded_results_api_v1_pipe_wall_thickness_welded_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallThicknessWeldedResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_wall_thickness_welded_api_v1_pipe_wall_thickness_welded_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WallThicknessWeldedRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallThicknessWeldedResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     solve_pipe_net_api_v1_pipe_net_solve_post: {
         parameters: {
             query?: never;
@@ -34391,6 +44138,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PipeNetSolveResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    pump_sizing_summary_api_v1_pump_sizing_summary_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PumpSizingSummaryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PumpSizingSummaryResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
@@ -37739,6 +47521,76 @@ export interface operations {
             };
         };
     };
+    calc_natural_gas_water_content_endpoint_api_v1_psychro_natural_gas_water_content_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NaturalGasWaterContentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NaturalGasWaterContentResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calc_hydrate_inhibition_inverse_endpoint_api_v1_psychro_hydrate_inhibition_inverse_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HydrateInhibitionInverseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HydrateInhibitionInverseResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     calc_glycol_dehydration_endpoint_api_v1_psychro_glycol_dehydration_calculate_post: {
         parameters: {
             query?: never;
@@ -38025,6 +47877,41 @@ export interface operations {
             };
         };
     };
+    vertical_two_phase_separator_sizing_api_v1_vessel_vertical_two_phase_separator_sizing_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerticalTwoPhaseSeparatorRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerticalTwoPhaseSeparatorResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     calculate_sep_equip_api_v1_sep_equip_calculate_post: {
         parameters: {
             query?: never;
@@ -38152,6 +48039,566 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__api__v1__psv__CalculateResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_as1210_as1797_api_v1_psv_as1210_as1797_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["As1210As1797Request"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["As1210As1797Response"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_breathing_valve_api_v1_psv_breathing_valve_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreathingValveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreathingValveCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_breathing_valve_results_api_v1_psv_breathing_valve_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreathingValveResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_breathing_valve_calc_api_v1_psv_breathing_valve_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreathingValveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreathingValveResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_api2000_normal_venting_api_v1_psv_api2000_normal_venting_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api2000NormalVentingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000NormalVentingCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_api2000_normal_venting_results_api_v1_psv_api2000_normal_venting_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000NormalVentingResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_api2000_normal_venting_calc_api_v1_psv_api2000_normal_venting_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api2000NormalVentingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000NormalVentingResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_api2000_wetted_area_api_v1_psv_api2000_wetted_area_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api2000WettedAreaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000WettedAreaCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_api2000_wetted_area_results_api_v1_psv_api2000_wetted_area_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000WettedAreaResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_api2000_wetted_area_calc_api_v1_psv_api2000_wetted_area_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api2000WettedAreaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000WettedAreaResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_api2000_emergency_api_v1_psv_api2000_emergency_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api2000EmergencyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000EmergencyCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_api2000_emergency_results_api_v1_psv_api2000_emergency_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000EmergencyResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_api2000_emergency_calc_api_v1_psv_api2000_emergency_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Api2000EmergencyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api2000EmergencyResultResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_as1210_overpressure_api_v1_psv_as1210_overpressure_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["As1210OverpressureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["As1210OverpressureCalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_as1210_overpressure_results_api_v1_psv_as1210_overpressure_results_get: {
+        parameters: {
+            query: {
+                project_id: string;
+                skip?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["As1210OverpressureResultListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_as1210_overpressure_calc_api_v1_psv_as1210_overpressure_results_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["As1210OverpressureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["As1210OverpressureResultResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

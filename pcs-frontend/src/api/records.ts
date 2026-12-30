@@ -64,7 +64,24 @@ export type RecordActionModule =
   | 'HeatingValueResult'
   | 'HeatResult'
   | 'UtilityHeatExchange'
-  | 'UtilityEnergySummary';
+  | 'UtilityEnergySummary'
+  | 'BreathingValveResult'
+  | 'Api2000NormalVentingResult'
+  | 'Api2000WettedAreaResult'
+  | 'Api2000EmergencyResult'
+  | 'As1210OverpressureResult'
+  | 'LineSizingResult'
+  | 'LinkedLineSizingResult'
+  | 'EatonHoldupResult'
+  | 'CunliffeSlugCatcherResult'
+  | 'Api14eErosionResult'
+  | 'Api14ePressureDropResult'
+  | 'SalamaVenkateshErosionResult'
+  | 'Api14ePipeSizeResult'
+  | 'Api14ePipeChainResult'
+  | 'BeggsBrillHoldupResult'
+  | 'WallThicknessSeamlessResult'
+  | 'WallThicknessWeldedResult';
 
 /**
  * 并发基线（SPEC §6.21 P9A-LCK-006）。

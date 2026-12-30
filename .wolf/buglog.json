@@ -11030,6 +11030,138 @@
       "occurrences": 1,
       "last_seen": "2026-12-28",
       "fix_commit": "4b725e3b"
+    },
+    {
+      "id": "bug-2424",
+      "timestamp": "2026-12-28T23:30:00+08:00",
+      "error_message": "E2E ARQ worker 用例偶发红：POST 202 后轮询 30s 仍 PENDING，worker 日志 0 jobs complete（或把 scan-stale-full 当未知函数 failed）",
+      "file": "pcs-backend/scripts/pytest_e2e.sh",
+      "root_cause": "本地常驻开发 ARQ worker（uv run arq app.workers.worker.WorkerSettings，PID 508743/508752）与 E2E 车道共用默认 Redis db 0 的 arq:queue：它抢走 E2E 入队的 job 并跑在开发库 public 上，E2E 隔离 schema 的 PENDING 行不变；同时它的 cron 把 scan-stale-full 等相关 job 放进同一队列，被测试内 worker 当未知函数消费成 failed。",
+      "fix": "pytest_e2e.sh 从 get_settings().redis_url 派生并 export REDIS_URL（换到 db 15）使 E2E 车道独占队列；test_e2e_arq_worker.py 的 readiness 改为等 ctx['session_factory'] 并检查 worker 任务早死；清掉临时 DEBUG 探针。",
+      "fix_commit": "uncommitted",
+      "tags": [
+        "e2e",
+        "arq",
+        "redis",
+        "test-isolation",
+        "flake"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-28T23:30:00+08:00"
+    },
+    {
+      "id": "bug-2425",
+      "timestamp": "2026-12-29T00:05:00+08:00",
+      "error_message": "默认车道 test_持锁者脚本在没人占锁时如实说看不到 超时：subprocess.TimeoutExpired: sh scripts/lane_lock_holder.sh ... timed out after 30 seconds",
+      "file": "pcs-backend/scripts/lane_lock_holder.sh",
+      "root_cause": "无持锁者时脚本即使 fuser / lsof 已安装且已查询为空，仍无条件执行第 ④ 步 /proc/[0-9]*/fd/* 全量扫描；本机进程 fd 数量多，该扫描实测约 28.5s，撞上测试的 30s 超时（与业务改动无关，环境相关的既有 flake）。",
+      "fix": "仅当 fuser 与 lsof 都未安装时才执行 ④ /proc 兜底扫描；fuser/lsof 已在且返回空即确认没人打开锁文件。修复后脚本无锁场景耗时 0.14s，tests/scripts/test_lane_lock_holder.py 9 passed。",
+      "fix_commit": "uncommitted",
+      "tags": [
+        "test",
+        "flake",
+        "lane-lock",
+        "timeout",
+        "scripts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-29T00:05:00+08:00"
+    },
+    {
+      "id": "bug-2426",
+      "timestamp": "2026-12-29T10:00:00+08:00",
+      "error_message": "010 卧式两相分离器喷嘴最小内径量纲错误：PCS ID=√(4m²/(π·N·ρ_mix)) 实为面积量纲，比 Worley WS-CA-PR-010 的 ID=√(4Q/(πv)) 小 74.7%/71.1%；gas_vol_rate_mmscfd 按工况密度体积算 0.4350 MMscfd vs XLS MW+标准条件 15.0437 MMscfd（-97.1%）",
+      "file": "pcs-backend/app/services/vessel/two_phase_separator_sizing_service.py",
+      "root_cause": "喷嘴公式未换算体积流量且用 (m/ρ) 代替 (Q/v)，量纲变成 m²；气量字段名写 MMscfd（标准体积）却按实际工况密度求体积，与 XLS 口径不符。",
+      "fix": "按 Worley 对照批 1 裁决 R1/R2：喷嘴改为 v=√(N/ρ)、ID=√(4Q/(πv))（入口总流量+混合密度，出口气相流量+气相密度），入口 0.285564954 m / 出口 0.1291501595 m，字段名不变，落库列 nozzle_min_id_m 语义变化且历史行不回填；新增 gas_vol_rate_std_mmscfd=15.0436864935 MMscfd，旧 gas_vol_rate_mmscfd=0.4350195 保留为工况体积 legacy；schema/golden/API 测试同步；参考测试 tests/services/vessel/test_reference_c10.py。",
+      "fix_commit": "uncommitted",
+      "tags": [
+        "domain_data",
+        "unit_conversion",
+        "separator",
+        "worley-16-3",
+        "010"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-29T10:00:00+08:00"
+    },
+    {
+      "id": "bug-2427",
+      "timestamp": "2026-12-29T10:00:00+08:00",
+      "error_message": "006 烟气分子量 flue_gas_mw_kg_per_kmol 口径错误：现值既非全烟气平均分子量也非 XLS F125 口径（Σ 产物 mol×MW 未除以总 mol、不含空气 N2），与字段说明「烟气平均分子量」矛盾",
+      "file": "pcs-backend/app/services/common_service.py",
+      "root_cause": "实现按燃烧产物 mol 加权和直接输出，未除以总摩尔数，且与 flue_gas_sm3_per_sm3 / 烟气组成（含空气 N2 与过量 O2）口径不一致；XLS F112/F125 是燃烧产物口径（不含空气 N2 与过量 O2）。",
+      "fix": "按 Worley 对照批 4 裁决 R6：flue_gas_mw_kg_per_kmol 原地改为全烟气平均分子量（与烟气组成同口径）；另新增 combustion_products_sm3_per_sm3 / combustion_products_mw_kg_per_kmol / combustion_products_composition 三字段对 XLS F112/F125/F117~F123；不新增 DB 列、历史行不回填；R7 保留 O2 0.21 与 60°F 常数并登记差异；同时补齐 18 种化合物至 64/64（WORLEY_WS_CA_PR_006 来源）。",
+      "fix_commit": "uncommitted",
+      "tags": [
+        "domain_data",
+        "flue_gas",
+        "molecular_weight",
+        "worley-16-3",
+        "006"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-29T10:00:00+08:00"
+    },
+    {
+      "id": "bug-2428",
+      "timestamp": "2026-12-30T10:50:00+08:00",
+      "error_message": "PSV 批 A 页面「提交校审」成功后，历史记录表仍显示 DRAFT（savedInfo 标签已显示「已提交校审」）",
+      "file": "pcs-frontend/src/pages/psv/BreathingValvePage.tsx（及 Api2000NormalVentingPage/Api2000EmergencyPage/As1210OverpressurePage）",
+      "root_cause": "handleSubmitReview 在 submitApproval 成功、setSavedInfo(IN_APPROVAL) 后没有刷新 recordList；只有 handleSave 里刷新过一次，刷新发生在送审前。",
+      "fix": "4 页 5 个 panel 的 handleSubmitReview 在 setSavedInfo({...info, status:'IN_APPROVAL'}) 后补 recordList.refresh()；浏览器复测提交后列表行显示 IN_APPROVAL。",
+      "fix_commit": "uncommitted",
+      "tags": [
+        "psv",
+        "batch-a",
+        "approval",
+        "frontend",
+        "stale-list"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-30T10:50:00+08:00"
+    },
+    {
+      "id": "bug-2429",
+      "timestamp": "2026-12-30T10:50:00+08:00",
+      "error_message": "[antd: message] Static function can not consume context like dynamic theme. Please use 'App' component instead.",
+      "file": "pcs-frontend/src/pages/psv/BreathingValvePage.tsx（及 Api2000NormalVentingPage/Api2000EmergencyPage/As1210OverpressurePage）",
+      "root_cause": "4 个 PSV 页面调用 antd 静态 message.success，未走 context-aware 的 message.useMessage()。",
+      "fix": "各 panel 改为 const [msgApi, msgCtx] = message.useMessage() 并在根节点渲染 {msgCtx}；浏览器复测提交校审无 console error。",
+      "fix_commit": "uncommitted",
+      "tags": [
+        "psv",
+        "batch-a",
+        "antd-message",
+        "console-error"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-30T10:50:00+08:00"
+    },
+    {
+      "id": "bug-2430",
+      "timestamp": "2026-12-30T10:50:00+08:00",
+      "error_message": "API2000 紧急泄放页默认表单计算返回 422「压力不能为负」",
+      "file": "pcs-frontend/src/pages/psv/Api2000EmergencyPage.tsx",
+      "root_cause": "前端默认 vacuum_pressure_kpa = -0.5，而后端 Api2000ReliefInput 约定真空压力为正值（测试/fixture 均为 0.5，校验 <0 抛 Api2000InputError）。",
+      "fix": "默认值改为 0.5、输入框 min=0、标签改为「真空压力（kPa，正值）」；浏览器复测 AE-001 计算/提交/两级审批 CHECKED。",
+      "fix_commit": "uncommitted",
+      "tags": [
+        "psv",
+        "batch-a",
+        "api2000-emergency",
+        "validation",
+        "frontend"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-30T10:50:00+08:00"
     }
   ]
 }

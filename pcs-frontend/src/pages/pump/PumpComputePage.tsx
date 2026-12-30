@@ -515,7 +515,7 @@ function FittingRowsEditor({
             value={row.quantity}
             data-testid={`${prefix}-qty-${idx}`}
             onChange={(v) => update(idx, { quantity: Math.max(1, v ?? 1) })}
-            addonAfter="个"
+            suffix="个"
           />
           <InputNumber
             style={{ width: 100 }}

@@ -35,6 +35,13 @@ from pathlib import Path
 
 import pytest
 
+from app.services.pipe.eaton_cunliffe_service import (
+    CunliffeSlugCatcherInput,
+    EatonCunliffeInputError,
+    EatonHoldupInput,
+    calc_cunliffe_slug_catcher,
+    calc_eaton_holdup,
+)
 from app.services.pipe.holdup_correlation import (
     BeggsBrillHoldupInput,
     calc_beggs_brill_holdup,
@@ -44,6 +51,10 @@ _FIXTURE_PATH = (
     Path(__file__).parent / "fixtures" / "reference_c15_holdup.json"
 )
 REFERENCE = json.loads(_FIXTURE_PATH.read_text(encoding="utf-8"))
+_EC_FIXTURE_PATH = (
+    Path(__file__).parent / "fixtures" / "reference_c15_eaton_cunliffe.json"
+)
+EC_REFERENCE = json.loads(_EC_FIXTURE_PATH.read_text(encoding="utf-8"))
 
 # 单位换算常数（与 fixture.unit_conversion_factors 一致）
 _FT_TO_M: float = 0.3048
@@ -228,12 +239,11 @@ def test_froude_number_consistency(case_id: str) -> None:
 
 
 def test_reference_c15_case_coverage_and_out_of_scope_ledger() -> None:
-    """fixture 必须覆盖 XLS 全部 1 case（Calc sheet aggregate），且 5 out_of_scope 登记齐全。
+    """fixture 必须覆盖 XLS 全部 1 case（Calc sheet aggregate）。
 
-    - 工况 case：1 case（reference_pr016_wet_gas_horizontal）覆盖 XLS Calc sheet；
-    - 5 项超范围量（eaton_correlation_parameters / eaton_HL_value_RL /
-      cunliffe_slug_catcher_sizing / xls_pipe_length_holdup_volume /
-      xls_inclined_pipe_cases）必须登记 out_of_scope，防 fixture 演进时静默丢失。
+    批 8 已补齐 Eaton 1967（含 NL/ND/NE/RL 与持液体积）及 Cunliffe 1978
+    slug catcher sizing；原有 4 项 out_of_scope 已关闭，仅剩 XLS 未给出的
+    倾斜管工况。
     """
     assert len(REFERENCE["cases"]) == 1
     case = REFERENCE["cases"][0]
@@ -241,13 +251,7 @@ def test_reference_c15_case_coverage_and_out_of_scope_ledger() -> None:
     assert case["id"] == "reference_pr016_wet_gas_horizontal"
 
     registered = {o["id"] for o in REFERENCE["out_of_scope"]}
-    expected_ids = {
-        "eaton_correlation_parameters",
-        "eaton_HL_value_RL",
-        "cunliffe_slug_catcher_sizing",
-        "xls_pipe_length_holdup_volume",
-        "xls_inclined_pipe_cases",
-    }
+    expected_ids = {"xls_inclined_pipe_cases"}
     assert registered == expected_ids, (
         f"out_of_scope 集合不符：已登记 {registered}，预期 {expected_ids}"
     )
@@ -302,3 +306,185 @@ def test_reference_c15_fixture_structure_basics() -> None:
         "tolerance",
     ):
         assert k in case, f"case 缺顶层键 {k!r}"
+
+
+# ---------------------------------------------------------------------------
+# 9) 批 8：Eaton 1967 持液率逐项对账（NLV/NGV/ND/NL/NE → RL → holdup volume）
+# ---------------------------------------------------------------------------
+
+
+def test_eaton_holdup_matches_xls_all_fields() -> None:
+    """Eaton 1967 参数与持液率/管存液体积逐项对账 WS-CA-PR-016 缓存值。"""
+    eaton = EC_REFERENCE["eaton"]
+    result = calc_eaton_holdup(EatonHoldupInput(**eaton["service_inputs"]))
+    expected = eaton["expected"]
+    rel = EC_REFERENCE["tolerance"]["rel"]
+
+    for field in (
+        "v_sg_ft_s",
+        "v_sl_ft_s",
+        "n_lv",
+        "n_gv",
+        "n_d",
+        "n_l",
+        "n_e",
+        "liquid_holdup_fraction",
+        "holdup_volume_m3",
+    ):
+        actual = getattr(result, field)
+        assert actual == pytest.approx(expected[field], rel=rel), (
+            f"eaton.{field}: {actual!r} ≠ XLS {expected[field]!r}"
+        )
+
+    assert result.ne_in_valid_range is expected["ne_in_valid_range"]
+    assert result.ne_in_valid_range is True
+    assert set(result.formula_ref) == {
+        "eaton_parameters", "eaton_holdup", "holdup_volume",
+    }
+
+
+def test_eaton_holdup_invalid_ne_flagged() -> None:
+    """NE 超出 0.006–0.7 经验范围时仍返回结果但 ne_in_valid_range=False。"""
+    eaton = EC_REFERENCE["eaton"]
+    inputs = dict(eaton["service_inputs"])
+    # 大幅降低液量使 NLV→NE 远小于 0.006
+    inputs["liquid_flow_m3_s"] = 1e-8
+    result = calc_eaton_holdup(EatonHoldupInput(**inputs))
+    assert 0 < result.n_e < 0.006
+    assert result.ne_in_valid_range is False
+
+
+@pytest.mark.parametrize(
+    "field,bad_value",
+    [
+        ("pipe_diameter_m", 0.0),
+        ("pipe_diameter_m", -1.0),
+        ("pressure_kpa_abs", 0.0),
+        ("base_pressure_kpa_abs", -1.0),
+        ("gas_flow_m3_s", 0.0),
+        ("liquid_flow_m3_s", -1.0),
+        ("liquid_viscosity_pa_s", 0.0),
+        ("liquid_density_kg_m3", 0.0),
+        ("surface_tension_n_m", 0.0),
+        ("pipe_length_m", 0.0),
+    ],
+)
+def test_eaton_holdup_rejects_non_positive_inputs(
+    field: str, bad_value: float,
+) -> None:
+    inputs = dict(EC_REFERENCE["eaton"]["service_inputs"])
+    inputs[field] = bad_value
+    with pytest.raises(EatonCunliffeInputError) as excinfo:
+        calc_eaton_holdup(EatonHoldupInput(**inputs))
+    assert excinfo.value.code == "EATON_CUNLIFFE_INPUT_ERROR"
+    assert excinfo.value.status == 422
+    assert field in str(excinfo.value)
+
+
+def test_eaton_holdup_result_is_frozen() -> None:
+    result = calc_eaton_holdup(
+        EatonHoldupInput(**EC_REFERENCE["eaton"]["service_inputs"])
+    )
+    with pytest.raises(Exception):
+        result.liquid_holdup_fraction = 0.5  # type: ignore[misc]
+
+
+# ---------------------------------------------------------------------------
+# 10) 批 8：Cunliffe 1978 slug catcher sizing 11 步逐项对账
+# ---------------------------------------------------------------------------
+
+
+def test_cunliffe_slug_catcher_matches_xls_all_fields() -> None:
+    """Cunliffe 1978 全部中间量与最终液体积聚量逐项对账 WS-CA-PR-016。"""
+    cunliffe = EC_REFERENCE["cunliffe"]
+    result = calc_cunliffe_slug_catcher(
+        CunliffeSlugCatcherInput(**cunliffe["service_inputs"])
+    )
+    rel = EC_REFERENCE["tolerance"]["rel"]
+
+    for field, expected_value in cunliffe["expected"].items():
+        actual = getattr(result, field)
+        assert actual == pytest.approx(expected_value, rel=rel, abs=1e-12), (
+            f"cunliffe.{field}: {actual!r} ≠ XLS {expected_value!r}"
+        )
+    assert len(cunliffe["expected"]) == 23
+    assert set(result.formula_ref) == {
+        "gas_conversion",
+        "holdup_bbl",
+        "rates_gor",
+        "total_liquid",
+        "residence_time",
+        "incremental_flow",
+        "transition_flow",
+        "accumulation",
+    }
+
+
+def test_cunliffe_bbl_constant_is_xls_0_1589() -> None:
+    """fixture 中 3305.12 m³ → 20800 bbl 整值证明使用 XLS 常数 0.1589。"""
+    cunliffe = EC_REFERENCE["cunliffe"]
+    result = calc_cunliffe_slug_catcher(
+        CunliffeSlugCatcherInput(**cunliffe["service_inputs"])
+    )
+    assert result.initial_liquid_holdup_bbl == pytest.approx(20800.0, rel=1e-12)
+    assert result.initial_condensate_rate_bbl_h == pytest.approx(400.0, rel=1e-12)
+
+
+def test_cunliffe_with_nonzero_water_and_zero_max_outflow() -> None:
+    """水流量非零时总液量 = 水 + 凝液；最大外输为 0 时积聚量 = 过渡期流量×停留时间。"""
+    cunliffe = EC_REFERENCE["cunliffe"]
+    inputs = dict(cunliffe["service_inputs"])
+    inputs["initial_water_rate_m3_h"] = 5.0
+    inputs["final_water_rate_m3_h"] = 7.5
+    inputs["max_liquid_outflow_rate_m3_h"] = 0.0
+    result = calc_cunliffe_slug_catcher(CunliffeSlugCatcherInput(**inputs))
+    assert result.initial_total_liquid_rate_m3_h == pytest.approx(68.56)
+    assert result.final_total_liquid_rate_m3_h == pytest.approx(115.56)
+    assert result.initial_liquid_residence_time_h == pytest.approx(
+        3305.12 / 68.56, rel=1e-12
+    )
+    assert result.liquid_accumulation_m3 == pytest.approx(
+        result.transition_period_flowrate_m3_h
+        * result.final_liquid_residence_time_h,
+        rel=1e-12,
+    )
+
+
+@pytest.mark.parametrize(
+    "field,bad_value",
+    [
+        ("initial_gas_flow_mm3_d", 0.0),
+        ("final_gas_flow_mm3_d", -1.0),
+        ("initial_liquid_holdup_m3", -1.0),
+        ("final_liquid_holdup_m3", -1.0),
+        ("initial_condensate_rate_m3_h", -1.0),
+        ("final_condensate_rate_m3_h", -1.0),
+        ("initial_water_rate_m3_h", -1.0),
+        ("final_water_rate_m3_h", -1.0),
+        ("max_liquid_outflow_rate_m3_h", -1.0),
+    ],
+)
+def test_cunliffe_rejects_invalid_inputs(field: str, bad_value: float) -> None:
+    inputs = dict(EC_REFERENCE["cunliffe"]["service_inputs"])
+    inputs[field] = bad_value
+    with pytest.raises(EatonCunliffeInputError) as excinfo:
+        calc_cunliffe_slug_catcher(CunliffeSlugCatcherInput(**inputs))
+    assert excinfo.value.code == "EATON_CUNLIFFE_INPUT_ERROR"
+    assert excinfo.value.status == 422
+    assert field in str(excinfo.value)
+
+
+def test_cunliffe_rejects_zero_total_liquid_rate() -> None:
+    inputs = dict(EC_REFERENCE["cunliffe"]["service_inputs"])
+    inputs["initial_condensate_rate_m3_h"] = 0.0
+    inputs["initial_water_rate_m3_h"] = 0.0
+    with pytest.raises(EatonCunliffeInputError):
+        calc_cunliffe_slug_catcher(CunliffeSlugCatcherInput(**inputs))
+
+
+def test_cunliffe_result_is_frozen() -> None:
+    result = calc_cunliffe_slug_catcher(
+        CunliffeSlugCatcherInput(**EC_REFERENCE["cunliffe"]["service_inputs"])
+    )
+    with pytest.raises(Exception):
+        result.liquid_accumulation_m3 = 0.0  # type: ignore[misc]

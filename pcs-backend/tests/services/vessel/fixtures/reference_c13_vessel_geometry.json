@@ -1,0 +1,131 @@
+{
+  "_doc": "2026-12-28 Worley 013 逐格对账 fixture: WS-CA-PR-013 Rev.0 容器部分容积 / 润湿面积（立式 Vert-Vol&Area + 卧式 Horiz-Vol&Area-SI）。XLS 位于 sample/（gitignored 只读）；所有 xls_outputs 为 xlrd 读取的缓存值全 double 精度。",
+  "source": {
+    "xls": "WS-CA-PR-013.xls",
+    "xls_title": "Standard Calculation WS-CA-PR-013, Rev.0 (Partial and Total Volume / Wetted Area of Vessels)",
+    "sheets": ["Vert-Vol&Area", "Horiz-Vol&Area-SI", "Horiz-Vol&Area-Eng"],
+    "dump": ".claude/jobs/6f5207ae/tmp/worley_dump/WS-CA-PR-013.txt",
+    "service": "app/services/vessel/vessel_service.py::calc_partial_volume / calc_wetted_area",
+    "notes": "卧式 Eng sheet 与 SI sheet 数值同源（仅单位换算），不在 cases 重复；立式列 B/D/F 为 H=0.45/0.9/1.35 m 三工况。"
+  },
+  "cases": [
+    {
+      "id": "vertical_2to1_H0p45",
+      "sheet": "Vert-Vol&Area",
+      "description": "立式 2:1 椭圆封头 D=1.8 m, T/T=4.5 m, H=0.45 m（= b，仅底封头满润湿）",
+      "service_inputs": {
+        "D_m": 1.8,
+        "L_m": 4.5,
+        "head_type": "2:1_ELLIPTICAL",
+        "H_m": 0.45,
+        "vessel_shape": "VERTICAL"
+      },
+      "xls_outputs": {
+        "partial_volume_m3": 0.7634070148223197,
+        "total_volume_m3": 12.977919251979436,
+        "wetted_area_m2": 3.5121600000000006,
+        "total_wetted_area_m2": 32.47122049407733
+      },
+      "tolerance": {
+        "partial_volume_m3": {"rel": 1e-12},
+        "total_volume_m3": {"rel": 1e-12},
+        "wetted_area_m2": {"rel": 1e-4},
+        "total_wetted_area_m2": {"rel": 1e-4}
+      }
+    },
+    {
+      "id": "vertical_2to1_H0p90",
+      "sheet": "Vert-Vol&Area",
+      "description": "立式 2:1 椭圆封头 D=1.8 m, T/T=4.5 m, H=0.9 m（底封头满 + 圆柱 D/4 段）",
+      "service_inputs": {
+        "D_m": 1.8,
+        "L_m": 4.5,
+        "head_type": "2:1_ELLIPTICAL",
+        "H_m": 0.9,
+        "vessel_shape": "VERTICAL"
+      },
+      "xls_outputs": {
+        "partial_volume_m3": 1.9085175370557992,
+        "total_volume_m3": 12.977919251979436,
+        "wetted_area_m2": 6.056850049407734,
+        "total_wetted_area_m2": 32.47122049407733
+      },
+      "tolerance": {
+        "partial_volume_m3": {"rel": 1e-12},
+        "total_volume_m3": {"rel": 1e-12},
+        "wetted_area_m2": {"rel": 1e-4},
+        "total_wetted_area_m2": {"rel": 1e-4}
+      }
+    },
+    {
+      "id": "vertical_2to1_H1p35",
+      "sheet": "Vert-Vol&Area",
+      "description": "立式 2:1 椭圆封头 D=1.8 m, T/T=4.5 m, H=1.35 m（底封头满 + 圆柱 D/2 段）",
+      "service_inputs": {
+        "D_m": 1.8,
+        "L_m": 4.5,
+        "head_type": "2:1_ELLIPTICAL",
+        "H_m": 1.35,
+        "vessel_shape": "VERTICAL"
+      },
+      "xls_outputs": {
+        "partial_volume_m3": 3.0536280592892795,
+        "total_volume_m3": 12.977919251979436,
+        "wetted_area_m2": 8.601540098815466,
+        "total_wetted_area_m2": 32.47122049407733
+      },
+      "tolerance": {
+        "partial_volume_m3": {"rel": 1e-12},
+        "total_volume_m3": {"rel": 1e-12},
+        "wetted_area_m2": {"rel": 1e-4},
+        "total_wetted_area_m2": {"rel": 1e-4}
+      }
+    },
+    {
+      "id": "horizontal_2to1_H0p90",
+      "sheet": "Horiz-Vol&Area-SI",
+      "description": "卧式 2:1 椭圆封头 D=1.8 m, T/T=4.5 m, H=0.9 m（半满）",
+      "service_inputs": {
+        "D_m": 1.8,
+        "L_m": 4.5,
+        "head_type": "2:1_ELLIPTICAL",
+        "H_m": 0.9,
+        "vessel_shape": "HORIZONTAL"
+      },
+      "xls_outputs": {
+        "total_volume_m3": 12.9779192519803,
+        "partial_volume_m3": 6.48895962599015,
+        "total_wetted_area_m2": 32.471220494079,
+        "wetted_area_m2": 16.23561024703843
+      },
+      "tolerance": {
+        "total_volume_m3": {"rel": 1e-12},
+        "partial_volume_m3": {"rel": 1e-5},
+        "wetted_area_m2": {"rel": 1e-5},
+        "total_wetted_area_m2": {"rel": 1e-5}
+      }
+    }
+  ],
+  "root_cause_notes": [
+    {
+      "id": "xls_head_area_coefficient_1p084",
+      "description": "XLS 总表面积公式 B40/D40 使用 2×1.084·D² 作为椭圆封头面积（每头 1.084·D²）；PCS 用半 oblate 椭球闭式 π·D²·0.3451 = 1.08422·D²（更精确）。导致 XLS/PCS 相对差：总表面积 2.9e-6，立式润湿面积 5.5e-6~1.35e-5，卧式润湿面积 4.5e-6。未改算法；测试容差按该数值差设定。",
+      "resolution": "PCS 公式保留（闭式精确）；XLS 1.084 为四舍五入近似。"
+    },
+    {
+      "id": "horizontal_wetted_half_fill_symmetry",
+      "description": "卧式半满 H=D/2 时由几何对称性 wetted = total/2；XLS 缓存 D29=16.23561024703843 恰为 D28/2。PCS 通过 θ 参数化数值积分（_head_partial_wetted_area_horizontal，n=200）得 16.235536580260046，与 XLS 差 4.5e-6（同源于 1.084 系数）。",
+      "resolution": "2026-12-28 修正上一版数值积分双乘 dz 的实现错误（旧值 12.7279 m²，低估封头润湿面积）；修正后与 XLS 对齐。"
+    },
+    {
+      "id": "horizontal_partial_volume_numeric",
+      "description": "卧式半满部分容积 XLS 缓存 6.48895962599015（= total/2）；PCS 数值积分 n=200 得 6.48895480662269，相对差 7.4e-7，在 rel 1e-5 容差内。",
+      "resolution": "不改算法；数值积分精度足够。"
+    }
+  ],
+  "out_of_scope": [
+    "Horiz-Vol&Area-Eng sheet: 与 SI sheet 单位换算同源（D17=14.764 ft, D18=5.906 ft, D20=2.9527 ft），不重复对账。",
+    "立式多容器乘数（B34/B36/B38/B40 × B15）在样例 n_vessels=1，未覆盖 n>1 的 XLS 行为。",
+    "TORISPHERICAL 封头 ws-ca-pr-013 样例仅含 1/2 类型（半球/2:1 椭圆），未覆盖。"
+  ]
+}

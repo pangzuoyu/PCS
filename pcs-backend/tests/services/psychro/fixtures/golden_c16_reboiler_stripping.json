@@ -3,33 +3,37 @@
     "open_item": "OPEN-P6-6A-6 (子任务 1+2)",
     "topic": "C-16 glycol dehydration Reboiler Duty + Stripping Gas Rate",
     "confidence": "B",
-    "source": "工艺室 2026-10-31 + GPSA §20.4 Eq.20-5",
+    "source": "REF-CA-PR-018 XLS E60-E80 + GPSA §20.4 Eq.20-5",
     "delivered_by": "工艺室",
     "delivered_at": "2026-10-31",
-    "formula_note": "P_sat via Antoine v5 plan (A=15.30/B=8500); SGR 公式严格按 brief 字面实现（详见 task-1-report.md Concerns）"
+    "formula_note": "Reboiler duty 已对齐 REF-CA-PR-018 E60-E80（水/TEG 蒸发潜热 + 显热，TEG Cp=UDF(E58,E62)，无 +10% 裕度）；SGR 按 GPSA Eq.20-5 + Antoine v5 plan"
   },
   "cases": [
     {
       "case_id": "c16_reboiler_xls_e80_full_calc",
-      "description": "Reboiler Duty 完整焓平衡（XLS REF-PR-018 E80 基准）",
+      "description": "Reboiler Duty — REF-CA-PR-018 E80 逐格对齐（E60-E80 五段）",
       "si_inputs": {
-        "water_removal_rate_lb_hr": 2377.0,
-        "teg_circulation_rate_gal_lb": 3.0,
-        "teg_density_lb_gal": 9.32,
-        "reboiler_temperature_f": 400.0,
-        "contactor_temperature_f": 228.4,
-        "reflux_ratio": 0.25
+        "water_removal_rate_lb_hr": 1186.917855711383,
+        "teg_circulation_rate_gal_lb": 3.5,
+        "teg_density_lb_gal": 9.3876,
+        "reboiler_temperature_f": 390.0,
+        "glycol_entering_temperature_f": 250.0,
+        "contactor_temperature_f": 120.0,
+        "contactor_pressure_psia": 1000.0,
+        "lean_glycol_concentration_wt_pct": 0.9938426532875744
       },
       "expected": {
-        "q_evap_btu_hr": 2371295.0,
-        "q_cond_btu_hr": 592823.75,
-        "q_teg_btu_hr": 6499629.0,
-        "q_total_btu_hr": 10404223.0,
-        "xls_e80_btu_hr": 4961599.65,
-        "residual_pct": 109.7,
-        "note": "完整焓与 XLS E80 偏差 +110%；TEG 循环量待对账（工艺 2026-11-15）"
+        "q_sensible_btu_hr": 3510752.4302288257,
+        "q_vap_teg_btu_hr": 447901.6281054992,
+        "q_vap_h2o_btu_hr": 1002945.5880761186,
+        "q_total_btu_hr": 4961599.646410443,
+        "teg_specific_heat_btu_lb_f": 0.624033872215599,
+        "teg_loss_lb_hr": 1881.939613888652,
+        "xls_e80_btu_hr": 4961599.646410443,
+        "residual_pct": 0.0,
+        "note": "精确对齐 XLS E80（无 +10% 裕度；B71=200 psia 按 XLS 原值）"
       },
-      "tolerance_rel": 0.02
+      "tolerance_rel": 1e-09
     },
     {
       "case_id": "c16_stripping_gas_xls_e32",
@@ -42,9 +46,9 @@
         "lean_glycol_concentration_wt_pct": 0.9938
       },
       "expected": {
-        "p_sat_te_mmhg": 0.003180,
+        "p_sat_te_mmhg": 0.00318,
         "sgr_scf_gal_teg": 327602809.49,
-        "xls_e32_scf_gal": 0.4220,
+        "xls_e32_scf_gal": 0.422,
         "residual_pct": 77631000000.0,
         "note": "v5 plan Antoine A=15.30/B=8500 P_sat=0.00318 mmHg；brief 字面公式 k_strip×(P_total_psi/P_sat_mmHg)×X/(1-X) 产生 ~3.3e8 scf/gal（XLS E32=0.4220 不一致；P6-8 PICKUP 修复单位混算）"
       },
@@ -63,10 +67,10 @@
       "expected": {
         "p_sat_te_mmhg": 0.001198,
         "sgr_scf_gal_teg": 869490413.98,
-        "xls_e32_scf_gal": 0.4220,
+        "xls_e32_scf_gal": 0.422,
         "note": "380°F 低温再沸器 P_sat TEG 下降 ~2.65×（符合 Antoine 预期）；SGR 同步放大因字面公式单位混算"
       },
-      "tolerance_rel": 0.10
+      "tolerance_rel": 0.1
     }
   ]
 }

@@ -67,6 +67,10 @@ from app.schemas.psychro import (
     GlycolDehydrationResponse,
     HumidityRatioRequest,
     HumidityRatioResponse,
+    HydrateInhibitionInverseRequest,
+    HydrateInhibitionInverseResponse,
+    NaturalGasWaterContentRequest,
+    NaturalGasWaterContentResponse,
     PsychroResultCreateRequest,
     PsychroResultListResponse,
     PsychroResultResponse,
@@ -92,8 +96,12 @@ from app.services.exceptions import PcsError
 from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA  # 批 O · TODO-268
 from app.services.psychro import (  # P6-4 Task 4 (C-17) — 饱和水含量 service
     GlycolDehydrationInput,
+    HydrateInhibitionInverseInput,
+    NaturalGasWaterContentInput,
     SaturationWaterContentInput,
     calc_glycol_dehydration,
+    calc_hydrate_inhibition_inverse,
+    calc_natural_gas_water_content,
     calc_saturation_water_content,
 )
 from app.services.psychro.psychro_persist_service import (  # P6-2 Task 26
@@ -433,6 +441,105 @@ async def calc_saturation_water_content_endpoint(
     )
 
 
+@router.post(
+    "/natural-gas-water-content/calculate",
+    response_model=NaturalGasWaterContentResponse,
+)
+async def calc_natural_gas_water_content_endpoint(
+    req: NaturalGasWaterContentRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> NaturalGasWaterContentResponse:
+    """天然气饱和水含量（对齐 WS-CA-PR-019 Behr/Kazim + GPSA 酸气项）。
+
+    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
+    """
+    del db
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    try:
+        result = calc_natural_gas_water_content(
+            NaturalGasWaterContentInput(
+                temperature_c=req.temperature_c,
+                pressure_kpa=req.pressure_kpa,
+                co2_mol_pct=req.co2_mol_pct,
+                h2s_mol_pct=req.h2s_mol_pct,
+            )
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return NaturalGasWaterContentResponse(
+        water_content_lb_per_mmscf_wet_gas=result.water_content_lb_per_mmscf_wet_gas,
+        water_content_mg_per_sm3_wet_gas=result.water_content_mg_per_sm3_wet_gas,
+        hydrocarbon_water_content_lb_per_mmscf=(
+            result.hydrocarbon_water_content_lb_per_mmscf
+        ),
+        co2_water_content_lb_per_mmscf=result.co2_water_content_lb_per_mmscf,
+        h2s_water_content_lb_per_mmscf=result.h2s_water_content_lb_per_mmscf,
+        temperature_f=result.temperature_f,
+        pressure_psia=result.pressure_psia,
+        correlation=result.correlation,
+        temperature_in_range=result.temperature_in_range,
+        pressure_in_range=result.pressure_in_range,
+        acid_gas_in_range=result.acid_gas_in_range,
+        warnings=list(result.warnings),
+        formula_ref=result.formula_ref,
+    )
+
+
+@router.post(
+    "/hydrate-inhibition/inverse/calculate",
+    response_model=HydrateInhibitionInverseResponse,
+)
+async def calc_hydrate_inhibition_inverse_endpoint(
+    req: HydrateInhibitionInverseRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> HydrateInhibitionInverseResponse:
+    """水合物抑制剂反算（对齐 WS-CA-PR-020）。
+
+    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
+    """
+    del db
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    try:
+        result = calc_hydrate_inhibition_inverse(
+            HydrateInhibitionInverseInput(
+                required_depression_c=req.required_depression_c,
+                free_water_flow_kg_hr=req.free_water_flow_kg_hr,
+                hydrate_inhibitor_type=req.hydrate_inhibitor_type,
+                inlet_inhibitor_concentration_wt_pct=(
+                    req.inlet_inhibitor_concentration_wt_pct
+                ),
+                hammerschmidt_k_override=req.hammerschmidt_k_override,
+            )
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return HydrateInhibitionInverseResponse(
+        required_depression_c=result.required_depression_c,
+        hydrate_inhibitor_type=result.hydrate_inhibitor_type,
+        hammerschmidt_k=result.hammerschmidt_k,
+        inhibitor_mw=result.inhibitor_mw,
+        hammerschmidt_inhibitor_wt_pct=(
+            result.hammerschmidt_inhibitor_wt_pct
+        ),
+        nielsen_inhibitor_wt_pct=result.nielsen_inhibitor_wt_pct,
+        selected_inhibitor_wt_pct=result.selected_inhibitor_wt_pct,
+        selected_model=result.selected_model,
+        inhibitor_injection_rate_kg_hr=(
+            result.inhibitor_injection_rate_kg_hr
+        ),
+        inhibitor_injection_rate_lb_hr=(
+            result.inhibitor_injection_rate_lb_hr
+        ),
+        inhibitor_injection_rate_gpd=result.inhibitor_injection_rate_gpd,
+        free_water_flow_kg_hr=result.free_water_flow_kg_hr,
+        total_solution_flow_kg_hr=result.total_solution_flow_kg_hr,
+        solution_inhibitor_wt_pct=result.solution_inhibitor_wt_pct,
+        formula_ref=result.formula_ref,
+    )
+
+
 # ============================================================================
 # 8. P6-6A-6 (Ruling 5 closure, v4) POST /psychro/glycol-dehydration/calculate
 # ============================================================================
@@ -479,6 +586,7 @@ async def calc_glycol_dehydration_endpoint(
                 h2s_mol_pct=req.h2s_mol_pct,  # v4
                 reboiler_temperature_f=req.reboiler_temperature_f,  # P6-8 T5
                 teg_circulation_rate_gal_lb=req.teg_circulation_rate_gal_lb,  # P6-8 T5
+                glycol_entering_temperature_f=req.glycol_entering_temperature_f,  # XLS E58
             )
         )
     except PcsError as e:
@@ -499,9 +607,7 @@ async def calc_glycol_dehydration_endpoint(
         if result.lean_glycol_concentration is not None
         else req.lean_glycol_concentration,
         stripping_gas_scf_per_gal_teg=result.stripping_gas_scf_per_gal_teg,
-        column_diameter_full_in=result.column_diameter_full_in
-        if result.column_diameter_full_in is not None
-        else 0.0,
+        column_diameter_full_in=result.column_diameter_full_in,
         column_height_ft=result.column_height_ft
         if result.column_height_ft is not None
         else 0.0,
@@ -511,12 +617,8 @@ async def calc_glycol_dehydration_endpoint(
         mass_h2o_removed_lb_s=result.mass_h2o_removed_lb_s
         if result.mass_h2o_removed_lb_s is not None
         else 0.0,
-        reboiler_duty_btu_hr=result.reboiler_duty_btu_hr
-        if result.reboiler_duty_btu_hr is not None
-        else 0.0,
-        column_csa_ft2=result.column_csa_ft2
-        if result.column_csa_ft2 is not None
-        else 0.0,
+        reboiler_duty_btu_hr=result.reboiler_duty_btu_hr,
+        column_csa_ft2=result.column_csa_ft2,
         dewpoint_unavailable_reason=result.dewpoint_unavailable_reason,  # v3
         acid_gas_corrected=result.acid_gas_corrected,  # v4
         glycol_type=req.glycol_type,
@@ -525,6 +627,16 @@ async def calc_glycol_dehydration_endpoint(
         stripping_gas_rate_scf_gal=result.stripping_gas_rate_scf_gal,
         lean_glycol_concentration_wt_pct=result.lean_glycol_concentration_wt_pct,
         warnings=list(result.warnings),
+        teg_loss_unavailable_reason=result.teg_loss_unavailable_reason,
+        column_diameter_full_unavailable_reason=(
+            result.column_diameter_full_unavailable_reason
+        ),
+        reboiler_duty_unavailable_reason=result.reboiler_duty_unavailable_reason,
+        stripping_gas_unavailable_reason=result.stripping_gas_unavailable_reason,
+        lean_glycol_concentration_unavailable_reason=(
+            result.lean_glycol_concentration_unavailable_reason
+        ),
+        deg_parameters_unverified=result.deg_parameters_unverified,
     )
 
 

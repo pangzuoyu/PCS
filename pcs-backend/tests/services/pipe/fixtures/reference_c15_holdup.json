@@ -197,29 +197,9 @@
   ],
   "out_of_scope": [
     {
-      "id": "eaton_correlation_parameters",
-      "xls_refs": "XLS H25 NLV=2.276357611360488 / H26 NGV=56.9089402840122 / H27 ND=115.72421451450859 / H28 NL=0.15156523653893825 / H29 NE=0.044408098815346624",
-      "reason": "Eaton 1967 算法族参数；PCS service 不实现 Eaton 算法（仅 BG-B + Mandhane + Eaton-Flanning Fr 范围校验）。out_of_scope 防 fixture 演进时静默丢失。"
-    },
-    {
-      "id": "eaton_HL_value_RL",
-      "xls_refs": "XLS H30 RL=0.1324420655343484（Eaton's correlation 输出）",
-      "reason": "Eaton 1967 vs Beggs-Brill 1973 是不同算法族（Ruling 4）；XLS Eaton RL 与 PCS h_L(0) 不直接对账；走 OoM cross-validation 路径（assert 0.01 < h_L(0) < 0.5 + XLS Eaton RL=0.1324 落在此区间）。"
-    },
-    {
-      "id": "cunliffe_slug_catcher_sizing",
-      "xls_refs": "XLS Calc N38-N67（11 步 slug catcher sizing）：gas flowrate / predicted liquid holdup / condensate rate / GOR / total liquid rate / residence time / incremental flowrate / transition period flowrate / max liquid outflow rate / liquid accumulation",
-      "reason": "Cunliffe 1978 slug catcher sizing 是不同物理维度（slug catcher 体积而非持液率分数）+ 不同算法族；PCS service 不实现 Cunliffe；out_of_scope。"
-    },
-    {
-      "id": "xls_pipe_length_holdup_volume",
-      "xls_refs": "XLS H32 pipe length=1.207 km + H33 approx. liquid holdup volume=2.9160370036844623 m³",
-      "reason": "XLS 显式管线长度并派生持液体积（V_L=RL × L × A_pipe）；PCS service 不接收管长（仅持液率分数 h_L，无长度维度）；out_of_scope。"
-    },
-    {
       "id": "xls_inclined_pipe_cases",
-      "xls_refs": "XLS 未指定管倾角（REF-PR-016 适用 flat topography 假设）",
-      "reason": "XLS 仅含水平管工况；PCS service 倾角修正分支（_beggs_brill_inclination_correction）out_of_scope（XLS 无对账对象）；登记防 fixture 演进时静默丢失。"
+      "xls_refs": "XLS 未指定管倾角（WS-CA-PR-016 适用 flat topography 假设）",
+      "reason": "XLS 仅含水平管工况；Beggs-Brill 倾角修正分支（_beggs_brill_inclination_correction）无 XLS 对账对象。批 8 已补齐 Eaton/Cunliffe 对账（见 reference_c15_eaton_cunliffe.json）。"
     }
   ]
 }

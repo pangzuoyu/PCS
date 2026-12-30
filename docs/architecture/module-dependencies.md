@@ -83,6 +83,7 @@ graph LR
 | `api.v1.notifications` | `app.api.v1` · `app.db.session` · `app.schemas.notification` |
 | `api.v1.open_channel` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.open_channel` · `app.services.edit_guard` · `app.services.open_channel` |
 | `api.v1.pipe` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.config_domain` · `app.models.project` · `app.schemas.calc_results` · `app.services.atmosphere` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pressure_unit` |
+| `api.v1.pipe_calc` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.pipe_calc` · `app.services.exceptions` · `app.services.pipe` |
 | `api.v1.pipe_classes` | `app.api.v1` · `app.db.session` · `app.schemas.pipe_class` · `app.services.pipe_class_service` |
 | `api.v1.pipe_codes` | `app.api.v1` · `app.db.session` · `app.schemas.pipe_import` · `app.services.pipe_code_generator` · `app.services.pipe_code_template_service` · `app.services.pipe_import` |
 | `api.v1.pipe_line_list` | `app.api.v1` · `app.db.session` · `app.models.calc` · `app.schemas.pipe_line_list` |
@@ -90,7 +91,7 @@ graph LR
 | `api.v1.pms` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.pms` · `app.services.exceptions` · `app.services.pms_doc_parser` · `app.services.pms_index` · `app.services.pms_service` |
 | `api.v1.project_templates` | `app.api.v1` · `app.core.commit_or_rollback` · `app.core.enums` · `app.db.session` · `app.schemas.project_template` · `app.services.audit_service` · `app.services.project_template_service` |
 | `api.v1.projects` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.models.util` · `app.schemas.project` · `app.services.deliverable_service` · `app.services.exceptions` · `app.services.signature_matrix_service` · `app.services.user_project_service` · `app.services.util` |
-| `api.v1.psv` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.schemas.calc_results` · `app.services.exceptions` · `app.services.psv` |
+| `api.v1.psv` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.models.project` · `app.models.system` · `app.schemas.as1210_as1797` · `app.schemas.calc_results` · `app.schemas.psv_calc` · `app.services.exceptions` · `app.services.psv` |
 | `api.v1.psv_standard_profiles` | `app.api.v1` · `app.db.session` · `app.models.psv_standards` · `app.services.exceptions` |
 | `api.v1.psychro` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.psychro` · `app.services.atmosphere` · `app.services.chedl_wrapper` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.pressure_unit` · `app.services.psychro` |
 | `api.v1.pump` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.schemas.calc_results` · `app.schemas.data_sheet` · `app.schemas.payload_base` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pump` |
@@ -298,7 +299,12 @@ graph LR
 | `services.petroleum_service` | `app.services.exceptions` |
 | `services.phase_vocab` | `app.core.enums` |
 | `services.pipe` | `app.services.pipe` |
+| `services.pipe._line_sizing` | `app.services.pipe` |
+| `services.pipe._line_sizing.line_sizing` | `app.services.pipe` |
+| `services.pipe._line_sizing.tables` | `app.services.pipe` |
+| `services.pipe.eaton_cunliffe_service` | `app.services.exceptions` |
 | `services.pipe.holdup_correlation` | `app.services.exceptions` |
+| `services.pipe.pipe_calc_persist` | `app.core.enums` · `app.models.calc` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.pipe` |
 | `services.pipe.pipe_chain_persist` | `app.models.calc` · `app.models.project` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pipe` · `app.services.pipe_class_service` · `app.services.pressure_unit` |
 | `services.pipe.pipe_chain_service` | `app.services.exceptions` · `app.services.pipe` |
 | `services.pipe.pipe_selection_service` | `app.services.pipe` |
@@ -307,7 +313,7 @@ graph LR
 | `services.pipe.two_phase_erosion` | `app.services.exceptions` |
 | `services.pipe.two_phase_persist` | `app.models.calc` · `app.services.pipe` |
 | `services.pipe.two_phase_service` | `app.services.exceptions` · `app.services.pipe` |
-| `services.pipe.two_phase_sizing` | `app.services.exceptions` |
+| `services.pipe.two_phase_sizing` | `app.services.exceptions` · `app.services.pipe` |
 | `services.pipe.wall_thickness_service` | `app.services.common_service` · `app.services.exceptions` |
 | `services.pipe_class_import_service` | `app.models.config_domain` · `app.services.exceptions` · `app.services.pipe_class_validator` |
 | `services.pipe_class_service` | `app.core.enums` · `app.models.calc` · `app.models.config_domain` · `app.schemas.pipe_class` · `app.services.audit_service` · `app.services.config_state_machine` · `app.services.exceptions` |
@@ -334,10 +340,12 @@ graph LR
 | `services.property_auto_complete` | `app.core.property_fields` · `app.services.common_service` · `app.services.exceptions` |
 | `services.property_completion` | `app.services.common_service` · `app.services.exceptions` |
 | `services.psv` | `app.services.psv` |
-| `services.psv.api2000_emergency_service` | `app.services.exceptions` · `app.services.vessel` |
+| `services.psv.api2000_emergency_service` | `app.services.exceptions` · `app.services.psv` · `app.services.vessel` |
+| `services.psv.api2000_normal_venting_service` | `app.services.exceptions` |
+| `services.psv.as1210_as1797_service` | `app.services.exceptions` |
 | `services.psv.as1210_overpressure_service` | `app.services._compound_config_cache` · `app.services.exceptions` · `app.services.vessel` |
 | `services.psv.bellows_compat` | `app.services.exceptions` · `app.services.psv` |
-| `services.psv.breathing_valve_service` | `app.services.exceptions` |
+| `services.psv.breathing_valve_service` | `app.services.exceptions` · `app.services.psv` |
 | `services.psv.cdtp` | `app.services.exceptions` |
 | `services.psv.fire_case_service` | `app.services.exceptions` |
 | `services.psv.hg20570_cases_service` | `app.services.psv` |
@@ -346,6 +354,7 @@ graph LR
 | `services.psv.orifice_flange` | `app.services.psv` |
 | `services.psv.orifice_service` | `app.services.exceptions` |
 | `services.psv.other_cases_service` | `app.services.exceptions` |
+| `services.psv.psv_calc_persist` | `app.core.enums` · `app.models.calc` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.psv` |
 | `services.psv.psv_persist` | `app.models.calc` · `app.models.project` · `app.models.psv_standards` · `app.services.calc_entry` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.outlet_stream` · `app.services.psv` |
 | `services.psv.relief_aggregator_service` | `app.services.exceptions` |
 | `services.psv.relief_area_service` | `app.services.exceptions` |
@@ -356,6 +365,7 @@ graph LR
 | `services.psychro._glycol_dehydration.dewpoint` | `app.services.psychro` |
 | `services.psychro.glycol_dehydration_service` | `app.services.exceptions` · `app.services.psychro` |
 | `services.psychro.hydrate_inhibition_service` | `app.schemas.psychro` · `app.services._compound_config_cache` · `app.services.exceptions` |
+| `services.psychro.natural_gas_water_content_service` | `app.services.exceptions` |
 | `services.psychro.psychro_persist_service` | `app.core.enums` · `app.models.calc` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.psychro` |
 | `services.psychro.saturation_water_content_service` | `app.services.exceptions` |
 | `services.pump` | `app.services.pump` |
@@ -364,6 +374,7 @@ graph LR
 | `services.pump.pump_chain_persist` | `app.core.enums` · `app.models.calc` · `app.models.project` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pump` |
 | `services.pump.pump_chain_service` | `app.services.exceptions` · `app.services.pipe` · `app.services.pump` |
 | `services.pump.pump_service` | `app.services.exceptions` · `app.services.pipe` |
+| `services.pump.pump_sizing_service` | `app.services.exceptions` · `app.services.pump` |
 | `services.pump.pump_system_service` | `app.services.exceptions` · `app.services.pipe` |
 | `services.rbac_audit` | `app.core.db_guard` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` |
 | `services.record_cancellation_service` | `app.core.enums` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.exceptions` |
@@ -422,6 +433,7 @@ graph LR
 | `services.util.utility_energy_summary_service` | `app.core.enums` · `app.core.errors` · `app.models.config` · `app.models.project` · `app.models.util` · `app.services._async_ttl_cache` |
 | `services.vessel` | `app.services.vessel` |
 | `services.vessel.two_phase_separator_sizing_service` | `app.services.exceptions` · `app.services.vessel` |
+| `services.vessel.vertical_two_phase_separator_service` | `app.services.exceptions` |
 | `services.vessel.vessel_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_entry` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.outlet_stream` · `app.services.vessel` |
 | `services.vessel.vessel_service` | `app.services.exceptions` |
 | `services.workflow_progress_service` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.workflow_progress` |

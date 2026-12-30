@@ -1,0 +1,225 @@
+{
+  "_doc": "2026-12-28 Worley 010 逐格对账 fixture: WS-CA-PR-010 Rev A '2 Phase Separator Sizing Spreadsheet' (sheet Separator)。XLS 位于 sample/（gitignored 只读）；xls_outputs 为 xlrd 读取缓存值全 double 精度。服务 five_phase_separator_sizing_service::calc_two_phase_separator_sizing 五段输出逐格对账：匹配项给容差，口径/公式差异登记 root_cause_notes，不强行改算法。",
+  "source": {
+    "xls": "WS-CA-PR-010 .xls",
+    "xls_title": "Standard Calculation WS-CA-PR-010, Rev A, 'Issued for Review', 14-Feb-03 — 2 Phase Separator Sizing Spreadsheet",
+    "sheet": "Separator",
+    "dump": ".claude/jobs/6f5207ae/tmp/worley_dump/WS-CA-PR-010 .txt",
+    "service": "app/services/vessel/two_phase_separator_sizing_service.py::calc_two_phase_separator_sizing",
+    "notes": "XLS 输入 mass flow 单位 kg/hr；服务契约 kg/d，service_inputs 已 ×24。XLS 未填操作压力/温度，服务仅校验不使用，取 0 kPa / 15.6 °C。XLS 未给仪表响应时间，服务接口必填；取 XLS 最大要求控制时间 1.5 min = 90 s（J62/J63）作为单一控制高度输入。"
+  },
+  "cases": [
+    {
+      "id": "ws_ca_pr_010_horizontal_three_phase",
+      "description": "卧式两相（油+水+气）分离器 D=1.8 m, L=5.4 m, 2:1 椭圆封头（Head Depth=0.25D=0.45 m）；油/水/气 58450/13490/16250 kg/hr；K=0.25；入口/出口喷嘴动量限值 1000/3750；slug=0",
+      "xls_inputs": {
+        "oil_mass_flow_kg_hr": 58450.0,
+        "water_mass_flow_kg_hr": 13490.0,
+        "gas_mass_flow_kg_hr": 16250.0,
+        "oil_density_kg_m3": 773.0,
+        "water_density_kg_m3": 968.0,
+        "gas_density_kg_m3": 31.66,
+        "gas_mw": 21.68,
+        "slug_volume_m3": 0.0,
+        "k_factor_m_s": 0.25,
+        "diameter_m": 1.8,
+        "length_m": 5.4,
+        "head_depth_m": 0.45,
+        "inlet_momentum_limit_kg_m_s2": 1000.0,
+        "outlet_momentum_limit_kg_m_s2": 3750.0,
+        "liquid_outlet_max_velocity_m_s": 1.0,
+        "required_control_times_min": {
+          "LAH_to_LSHH": 1.0,
+          "NLL_to_LAH": 1.5,
+          "LAL_to_NLL": 1.5,
+          "LALL_to_LAL": 1.0
+        }
+      },
+      "service_inputs": {
+        "vessel_shape": "HORIZONTAL",
+        "diameter_m": 1.8,
+        "length_m": 5.4,
+        "head_type": "2:1_ELLIPTICAL",
+        "operating_pressure_kpa": 0.0,
+        "operating_temperature_c": 15.6,
+        "oil_mass_rate_kg_d": 1402800.0,
+        "water_mass_rate_kg_d": 323760.0,
+        "gas_mass_rate_kg_d": 390000.0,
+        "oil_density_kg_m3": 773.0,
+        "water_density_kg_m3": 968.0,
+        "gas_density_kg_m3": 31.66,
+        "oil_sg": 0.7737737737737738,
+        "water_sg": 0.9689689689689689,
+        "gas_sg": 25.844897959183675,
+        "gas_mw_kg_kmol": 21.68,
+        "k_factor": 0.25,
+        "nozzle_inlet_momentum_limit_kg_m_s2": 1000.0,
+        "nozzle_outlet_momentum_limit_kg_m_s2": 3750.0,
+        "instrument_response_time_s": 90.0,
+        "design_pressure_mpa": 1.0,
+        "n_vessels": 1,
+        "imperial_units": false
+      },
+      "input_assumptions": {
+        "instrument_response_time_s": 90.0,
+        "why": "XLS 无单一仪表响应时间输入，按行 61-64 分段要求控制时间（1.0/1.5/1.5/1.0 min）取最大值 1.5 min = 90 s；PCS 接口仅支持单一控制高度，与 XLS 分段控制高度是不同契约（见 root_cause_notes）。",
+        "operating_pressure_kpa": "XLS B15 空缺；服务校验但计算不使用。",
+        "operating_temperature_c": "XLS B16 空缺；取 XLS 气体标准体积基准温度 15.6 °C（P26 公式）；服务计算不使用。"
+      },
+      "xls_outputs": {
+        "oil_vol_rate_bbl_d": 11415.661672599506,
+        "water_vol_rate_bbl_d": 2103.9366541948507,
+        "gas_vol_rate_mmscfd": 15.043686493508975,
+        "oil_vol_flow_m3_hr": 75.61448900388098,
+        "water_vol_flow_m3_hr": 13.935950413223141,
+        "gas_vol_flow_m3_hr_actual": 513.2659507264688,
+        "total_vol_flow_m3_hr": 602.8163901435729,
+        "liquid_mixed_density_kg_m3": 803.3461417751511,
+        "mixed_density_kg_m3": 146.29661940511565,
+        "vmax_m_s": 1.2097434246591305,
+        "csa_min_m2": 0.11785463950090898,
+        "csa_actual_m2": 1.0108202705104543,
+        "inlet_velocity_m_s": 2.6144651348418657,
+        "outlet_velocity_m_s": 10.88328942136453,
+        "nozzle_inlet_min_id_m": 0.2855649540339482,
+        "nozzle_outlet_min_id_m": 0.12915015954917283,
+        "oil_outlet_min_id_m": 0.16353334484532792,
+        "water_outlet_min_id_m": 0.07020565654557733,
+        "control_segments": [
+          {
+            "id": "LSHH_to_TOV",
+            "phase": "Vapour",
+            "required_time_min": null,
+            "calc_control_height_m": 0.7540664405257327,
+            "cum_height_m": 1.8,
+            "control_volume_m3": null,
+            "calc_res_time_min": null
+          },
+          {
+            "id": "LAH_to_LSHH",
+            "phase": "Liquid",
+            "required_time_min": 1.0,
+            "calc_control_height_m": 0.15,
+            "cum_height_m": 1.0459335594742674,
+            "control_volume_m3": 1.6409837924549222,
+            "calc_res_time_min": 1.0994812330143595
+          },
+          {
+            "id": "NLL_to_LAH",
+            "phase": "Liquid",
+            "required_time_min": 1.5,
+            "calc_control_height_m": 0.20580165837919953,
+            "cum_height_m": 0.8959335594742674,
+            "control_volume_m3": 2.2387621990029385,
+            "calc_res_time_min": 1.500000813111813
+          },
+          {
+            "id": "LAL_to_NLL",
+            "phase": "Liquid",
+            "required_time_min": 1.5,
+            "calc_control_height_m": 0.22042122707135023,
+            "cum_height_m": 0.690131901095068,
+            "control_volume_m3": 2.239411749280093,
+            "calc_res_time_min": 1.5004360205422058
+          },
+          {
+            "id": "LALL_to_LAL",
+            "phase": "Liquid",
+            "required_time_min": 1.0,
+            "calc_control_height_m": 0.1697106740237177,
+            "cum_height_m": 0.4697106740237177,
+            "control_volume_m3": 1.492723097025,
+            "calc_res_time_min": 1.0001445710873131
+          },
+          {
+            "id": "BOV_to_LALL",
+            "phase": "Liquid",
+            "required_time_min": null,
+            "calc_control_height_m": 0.3,
+            "cum_height_m": 0.3,
+            "control_volume_m3": 1.492723097025,
+            "calc_res_time_min": null
+          }
+        ],
+        "slug_volume_percent_of_control_volume": 0.0
+      },
+      "pcs_expected": {
+        "oil_vol_rate_bbl_d": 11414.419491954035,
+        "water_vol_rate_bbl_d": 2103.707717014852,
+        "gas_vol_rate_mmscfd": 0.4350195313897997,
+        "gas_vol_rate_std_mmscfd": 15.043686493508975,
+        "mixed_density_kg_m3": 146.29661940511568,
+        "vmax_m_s": 1.234255024795654,
+        "csa_min_m2": 0.13589895723002124,
+        "csa_actual_m2": 2.5446900494077327,
+        "nozzle_inlet_min_id_m": 0.2855649540339482,
+        "nozzle_outlet_min_id_m": 0.12915015954917283,
+        "control_height_m": 5.922296806676673,
+        "control_volume_m3": 15.268140296446397,
+        "residence_time_s": 91.18084041164829
+      },
+      "direct_matches": {
+        "oil_vol_rate_bbl_d": {"rel_tol": 2e-4},
+        "water_vol_rate_bbl_d": {"rel_tol": 2e-4},
+        "mixed_density_kg_m3": {"rel_tol": 1e-12}
+      },
+      "rel_diff_pct_pcs_vs_xls": {
+        "oil_vol_rate_bbl_d": -0.010881372285698142,
+        "water_vol_rate_bbl_d": -0.010881372285729633,
+        "gas_vol_rate_mmscfd": -97.10829169713486,
+        "mixed_density_kg_m3": 1.9427454678019833e-14,
+        "vmax_m_s": 2.0261817205933705,
+        "csa_min_m2": 15.310655401880119,
+        "csa_actual_m2": 151.7450553423003,
+        "nozzle_inlet_min_id_m": 0.0,
+        "nozzle_outlet_min_id_m": 0.0
+      }
+    }
+  ],
+  "root_cause_notes": [
+    {
+      "id": "barrel_constant_0p15897_vs_0p1589873",
+      "description": "XLS J26/M26 用 0.15897 m³/bbl，PCS 用 0.1589873 m³/bbl → oil/water bbl/d 差 -0.01088%。两服务内部 m³/hr 由 PCS bbl/d 回乘 0.1589873/24 与 XLS J28/M28 完全一致（rel < 1e-12）。",
+      "resolution": "PCS 常数更精确；bbl/d 容差 2e-4。"
+    },
+    {
+      "id": "gas_mmscfd_standard_vs_actual_volume",
+      "description": "XLS P26 用质量流量 + MW 按 15.6°C/101.325 kPa 理想气体换算标准体积 → 15.043686 MMscfd；PCS 旧版 stage1 用实际密度 31.66 kg/m³ 得实际体积 12318.383 m³/d 再除 28316.85 → 0.435020 MMscfd。2026-12-29 起 PCS 新增 gas_vol_rate_std_mmscfd = 15.043686 MMscfd（与 XLS P26 逐格一致）；gas_vol_rate_mmscfd 保留为工况密度体积（legacy，非标准体积），差 -97.1%。",
+      "classification": "FIXED_2026_12_29_DUAL_FIELD",
+      "resolution": "双字段：gas_vol_rate_std_mmscfd 为标准体积（新），gas_vol_rate_mmscfd 保留工况体积并改 docstring 标明 legacy。"
+    },
+    {
+      "id": "vmax_liquid_density_oil_vs_mixed",
+      "description": "XLS J40 用油密度 773 kg/m³ → Vmax=1.209743 m/s；PCS stage3 用油水体积加权液相密度 803.346142 kg/m³ → Vmax=1.234255 m/s（+2.026%）。PCS 对油水混合物更合理；属建模口径差。",
+      "resolution": "记录不改算法；测试同时断言 PCS 公式与 XLS 值各自可复算。"
+    },
+    {
+      "id": "csa_min_no_utilization_vs_0p85",
+      "description": "XLS J41 = Q_gas/(Vmax)（无 0.85 因子）→ 0.117855 m²；PCS _CSA_UTILIZATION_FACTOR=0.85 → A_min=Q_gas/(Vmax×0.85)=0.135899 m²。差值 +15.31% 同时包含 Vmax 口径差（+2.03%）与 0.85 安全系数。",
+      "resolution": "建模口径差（PCS 更保守）；记录不改算法。"
+    },
+    {
+      "id": "csa_actual_full_vs_vapor_space",
+      "description": "PCS csa_actual = π·D²/4 = 2.544690 m²（全截面）；XLS J42 缓存 1.010820 m²（由气相空间几何/命名范围 CH_11/MCH_11 计算，非全截面），差 +151.75%。",
+      "resolution": "口径差；记录不改算法。"
+    },
+    {
+      "id": "nozzle_id_formula_dimensional_defect",
+      "description": "XLS L47/L48：v=√(N/ρ_mix)=2.614465 m/s，ID_in=√(4Q/(πv))=0.285565 m；PCS 旧版 stage5a 用 ID=√(4m²/(π·N·ρ_mix))=0.072269 m（outlet 同理 0.037320 m vs XLS 0.129150 m），实为截面面积量级（A×√(4/π)），比 XLS 真实 ID 小 74.7%（inlet）/71.1%（outlet），量纲为 m² 而非 m。2026-12-29 起 PCS 改为 XLS 口径 v=√(N/ρ)、ID=√(4Q/(πv))（入口 Q_total+ρ_mix，出口 Q_gas+ρ_gas）→ 0.285565 / 0.129150 m，与 XLS 逐格一致。",
+      "classification": "FIXED_2026_12_29_IN_PLACE",
+      "resolution": "原地修正喷嘴 ID 公式并同步 5 个黄金 fixture；字段名不变，落库列 nozzle_min_id_m 语义变为修正后入口 ID（无迁移、不回填历史行）。"
+    },
+    {
+      "id": "control_single_height_vs_segmented_levels",
+      "description": "XLS 行 60-65 按 LSHH/LAH/NLL/LAL/LALL/BOV 6 个液位段分别计算高度(0.15~0.754 m)、控制体积(1.49~2.24 m³)与停留时间(1.0~1.1 min)；PCS 接口只有单一 instrument_response_time_s，按 H_c=t_c·Q_total/(3600·CSA_actual) 得 5.922 m（> 容器总高 5.4+0.9），control_volume 退化为全容器总容积 15.26814 m³，residence_time=全容器总容积/总流量=91.18 s。",
+      "resolution": "契约不同（PCS 单控制高度 vs XLS 分段液位表）；分段表登记 out_of_scope。"
+    }
+  ],
+  "out_of_scope": [
+    "XLS 行 60-65 液位段控制高度/控制体积/停留时间表（6 段，含 LSHH/LAH/NLL/LAL/LALL/BOV）——PCS 接口为单一控制高度/控制体积/总停留时间。",
+    "油出口 / 水出口最小 ID（L53=163.53 mm / AB53=70.21 mm）及 specified ND——PCS 服务仅入口/出口（气相）两喷嘴。",
+    "Slug Volume 与 % Control Volume（S21=0, F68=0%）——服务输入无 slug 字段。",
+    "XLS P40/P41 警告文本（Gas Flow Area Height / INSUFFICIENT GAS FLOW CSA）——服务未建模气相空间高度校核。",
+    "XLS 混合密度 S27=803.346 与总液相密度 Y27 等辅助中间列——已在 root_cause_notes vmax 条目引用。"
+  ]
+}

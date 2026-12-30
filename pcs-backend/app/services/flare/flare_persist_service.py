@@ -117,7 +117,7 @@ async def save_flare_result(
         tag_number: 位号（TaggedRecordMixin NOT NULL）。
         standard_profile_code: 项目标准（C-07 String(16) 锁定；默认 "API_521"）。
         calc_type: 计算类型（RELIEF_SUMMARY/HEADER_SIZING/KOD_SIZING/STACK_HEIGHT/
-            RADIATION/FLARE_TIP，String(32) NOT NULL）。
+            RADIATION/FLARE_TIP/DISPERSION/NOISE，String(32) NOT NULL）。
         payload: 业务字段 dict（18 字段；键名按 ORM 列名，例：
             header_diameter_mm / radiation_check_json 等）。
         sign_status: 签审状态（默认 DRAFT）。

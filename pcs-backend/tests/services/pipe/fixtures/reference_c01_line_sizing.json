@@ -1,0 +1,506 @@
+{
+  "_doc": "WS-CA-PR-001 单相管线（SI 口径）参考对账 fixture。Line 1 为 XLS 唯一有输入与结果的计算线；Lines 2–5 是空模板（仅保留标签/单位/默认管材与 schedule 文本，输入单元格为空，结果列出现 #VALUE!/#DIV/0!/0），因此只登记观测事实、不做数值断言。synthetic_cases 覆盖静压头、当量长度双模式、多支路联动、速度警告与 DARCY 警告。",
+  "source": "WS-CA-PR-001.xls / Final / Lines 1–5（C:E / F:H / I:K / L:N / O:Q），表 T112:BK147（管表）、T152:W157（粗糙度）、T165:AQ200（当量长度）",
+  "tolerance_policy": {
+    "default_rel": 1e-6,
+    "notes": "XLS 缓存值双精度与 service 按同一公式链计算，除常量抄录精度外应逐位一致；统一 rel=1e-6。fixture 常量按 XLS 缓存值保留足够有效位。"
+  },
+  "lines": [
+    {
+      "id": "Line 1",
+      "status": "reconciled",
+      "xls_columns": {"input": "C", "unit": "D", "result": "E"},
+      "xls_inputs": {
+        "C9": 2,
+        "C10": 50,
+        "C11": "Commercial Steel",
+        "C12": "Std",
+        "C15": "User Input",
+        "C18": "Mass",
+        "C19": 1,
+        "C20": 15,
+        "C21": 101.325,
+        "C23": 101.325,
+        "C24": 18.02,
+        "C25": 0.96,
+        "C26": 1.3,
+        "C30": 0.02,
+        "C31": 20,
+        "C68": null,
+        "C70": null
+      },
+      "service_inputs": {
+        "fluid_phase": "GAS",
+        "inlet_pressure_kpa": 101.325,
+        "viscosity_cp": 0.02,
+        "inlet_temperature_c": 15.0,
+        "nominal_size_mm": 50.0,
+        "schedule": "STD",
+        "pipe_material": "Commercial Steel",
+        "mass_flow_kg_h": 1.0,
+        "molecular_weight": 18.02,
+        "compressibility": 0.96,
+        "gas_k": 1.3,
+        "design_margin_pct": 20.0,
+        "straight_length_m": 0.0,
+        "elevation_change_m": 0.0,
+        "fittings": [],
+        "fittings_method": "K",
+        "pressure_drop_items_kpa": [],
+        "erosional_c_factor": 122.0
+      },
+      "expected": {
+        "inner_diameter_mm": 52.5018,
+        "outer_diameter_mm": 60.325,
+        "wall_thickness_mm": 3.9116,
+        "density_kg_m3": 0.7938627138039934,
+        "outlet_density_kg_m3": 0.7938627138039934,
+        "mass_flow_kg_h": 1.0,
+        "volumetric_flow_m3_h": 1.259663645377987,
+        "outlet_volumetric_flow_m3_h": 1.259663645377987,
+        "reynolds": 336.82431013348395,
+        "friction_factor": 0.19001003809563718,
+        "flow_regime": "LAMINAR",
+        "confidence": "LOW",
+        "inlet_velocity_m_s": 0.1616269683533403,
+        "outlet_velocity_m_s": 0.1616269683533403,
+        "pressure_drop_kpa_per_100m": 0.003753481200963386,
+        "design_pressure_drop_kpa_per_100m": 0.004504177441156063,
+        "straight_length_m": 0.0,
+        "fittings_equivalent_length_m": 0.0,
+        "total_equivalent_length_m": 0.0,
+        "friction_drop_kpa": 0.0,
+        "design_friction_drop_kpa": 0.0,
+        "static_head_dp_kpa": 0.0,
+        "custom_pressure_drop_kpa": 0.0,
+        "design_total_drop_kpa": 0.0,
+        "inlet_pressure_kpa": 101.325,
+        "outlet_pressure_kpa": 101.325,
+        "cumulative_design_total_drop_kpa": 0.0,
+        "pressure_drop_pct_of_inlet": 0.0,
+        "noise_velocity_limit_m_s": 223.0947428708236,
+        "sonic_velocity_m_s": 415.73985822504574,
+        "erosional_velocity_limit_m_s": 136.92638057659292,
+        "warnings": []
+      },
+      "note": "XLS Line1 直管/管件/标高/自定义压降均为空 ⇒ D69=0 ⇒ E80=0、E83=E82=101.325。E77 摩擦梯度 0.0037534812 kPa/100 m 与 E78 设计梯度 0.0045041774 kPa/100 m（×1.2）按梯度字段对账；因总当量长度为 0，总额定压降为 0。"
+    },
+    {
+      "id": "Line 2",
+      "status": "empty_template_in_xls",
+      "xls_columns": {"input": "F", "unit": "G", "result": "H"},
+      "xls_observations": {
+        "inputs_filled": false,
+        "default_text": {"F11": "Commercial Steel", "F12": "Std"},
+        "result_errors": {
+          "H10": 0, "H11": 1, "H12": 11, "H14": "STD",
+          "H72": 0, "H73": "#DIV/0!", "H75": "#VALUE!", "H76": "#VALUE!",
+          "H77": 0, "H78": 0, "H79": 0,
+          "H80": "#DIV/0!", "H81": "#DIV/0!", "H82": 0, "H83": "#DIV/0!",
+          "H84": "#DIV/0!", "H86": "#DIV/0!", "H87": "#DIV/0!",
+          "H90": "#DIV/0!", "H91": "#DIV/0!", "H93": "#DIV/0!",
+          "H94": "#DIV/0!", "H95": "#DIV/0!", "H96": "#DIV/0!", "H97": "#DIV/0!"
+        }
+      },
+      "note": "输入列为空 ⇒ 无可对账数值，仅作空模板证据登记。"
+    },
+    {
+      "id": "Line 3",
+      "status": "empty_template_in_xls",
+      "xls_columns": {"input": "I", "unit": "J", "result": "K"},
+      "xls_observations": {
+        "inputs_filled": false,
+        "default_text": {"I11": "Commercial Steel", "I12": "Std"},
+        "headline_results": {"K14": "STD", "K73": "#DIV/0!", "K75": "#VALUE!", "K77": 0, "K80": "#DIV/0!"}
+      },
+      "note": "与 Line 2 同形空模板。"
+    },
+    {
+      "id": "Line 4",
+      "status": "empty_template_in_xls",
+      "xls_columns": {"input": "L", "unit": "M", "result": "N"},
+      "xls_observations": {
+        "inputs_filled": false,
+        "default_text": {"L11": "Commercial Steel", "L12": "Std"},
+        "headline_results": {"L14": "Incorrect Schedule No.", "N14": "STD", "N73": "#DIV/0!", "N75": "#DIV/0!", "N77": 0, "N80": "#DIV/0!"}
+      },
+      "note": "空模板；因 L17/L18 引用链在空输入下求值为 0 而使 L14 显示 Incorrect Schedule No.。"
+    },
+    {
+      "id": "Line 5",
+      "status": "empty_template_in_xls",
+      "xls_columns": {"input": "O", "unit": "P", "result": "Q"},
+      "xls_observations": {
+        "inputs_filled": false,
+        "default_text": {"O11": "Commercial Steel", "O12": "Std"},
+        "headline_results": {"Q14": "STD", "Q73": "#DIV/0!", "Q75": "#VALUE!", "Q77": 0, "Q80": "#DIV/0!"}
+      },
+      "note": "与 Line 2 同形空模板；Q70 另有一个孤立数字 5（无对应标签/公式引用），不作为输入。"
+    }
+  ],
+  "table_anchors": {
+    "nps_2in_std": {
+      "nominal_size_in": "2",
+      "schedule": "STD",
+      "dn_mm": 50.0,
+      "outer_diameter_mm": 60.325,
+      "wall_thickness_mm": 3.9116,
+      "inner_diameter_mm": 52.5018
+    },
+    "dn_50_xs": {
+      "nominal_size_mm": 50.0,
+      "schedule": "XS",
+      "outer_diameter_mm": 60.325,
+      "wall_thickness_mm": 5.5372,
+      "inner_diameter_mm": 49.2506
+    },
+    "roughness_m": {
+      "Commercial Steel": 4.572e-05,
+      "Stainless Steel": 4.572e-05,
+      "Cast Iron": 0.00025908,
+      "Asphalted Cast Iron": 0.00012192,
+      "Concrete": 0.0016764,
+      "Drawn Tubing": 1.524e-06
+    },
+    "equivalent_length_dn50_m": {
+      "elbow_90": 1.0,
+      "elbow_45": 0.8,
+      "bend_90_r4d": 0.7,
+      "bend_90_r5d": 0.8,
+      "bend_180_r4d": 1.25,
+      "bend_180_r5d": 1.4,
+      "tee_through": 1.0,
+      "tee_branch": 3.25,
+      "valve_ball_le_40mm": 3.25,
+      "valve_ball_ge_50mm": 2.25,
+      "valve_gate_std_bore": 0.65,
+      "valve_gate_red_bore_le_40mm": 3.25,
+      "valve_globe_straight": 17.0,
+      "valve_globe_y": 8.0,
+      "valve_globe_angle": 7.25,
+      "valve_check_swing": 6.75,
+      "valve_check_ball_or_piston": 17.0,
+      "valve_plug": 2.25,
+      "valve_butterfly": 1.0,
+      "strainer": 12.5
+    },
+    "k_based": {
+      "entrance_inward_projecting": 0.78,
+      "entrance_flush": 0.5,
+      "exit": 1.0
+    },
+    "xls_001_22in_sch80_inner_diameter_mm": 501.65,
+    "pipe_selection_22in_sch80_inner_diameter_mm": 501.84
+  },
+  "synthetic_cases": [
+    {
+      "id": "static_head_and_eq_length",
+      "note": "Line1 输入 + 直管 100 m + 标高 +10 m + EQ_LENGTH 模式：elbow_90×2 查表（1.0 m×2）+ entrance_flush/exit 按 K·D/f（3.0 m 合计），裕量只作用于摩擦项。",
+      "service_inputs": {
+        "fluid_phase": "GAS",
+        "inlet_pressure_kpa": 101.325,
+        "viscosity_cp": 0.02,
+        "inlet_temperature_c": 15.0,
+        "nominal_size_mm": 50.0,
+        "schedule": "STD",
+        "pipe_material": "Commercial Steel",
+        "mass_flow_kg_h": 1.0,
+        "molecular_weight": 18.02,
+        "compressibility": 0.96,
+        "gas_k": 1.3,
+        "design_margin_pct": 20.0,
+        "straight_length_m": 100.0,
+        "elevation_change_m": 10.0,
+        "fittings": [
+          {"type": "elbow_90", "quantity": 2},
+          {"type": "entrance", "quantity": 1},
+          {"type": "exit", "quantity": 1}
+        ],
+        "fittings_method": "EQ_LENGTH",
+        "pressure_drop_items_kpa": []
+      },
+      "expected": {
+        "fittings_equivalent_length_m": 2.414465997635144,
+        "total_equivalent_length_m": 102.41446599763515,
+        "friction_drop_kpa": 0.0038441077282882746,
+        "design_friction_drop_kpa": 0.004612929273945929,
+        "static_head_dp_kpa": 0.07787793222417176,
+        "design_total_drop_kpa": 0.08249086149811768,
+        "outlet_pressure_kpa": 101.24250913850189,
+        "pressure_drop_pct_of_inlet": 0.08141215050394048,
+        "outlet_density_kg_m3": 0.7932164130966367,
+        "outlet_velocity_m_s": 0.16175865955671173,
+        "warnings": []
+      }
+    },
+    {
+      "id": "k_method_fittings",
+      "note": "同 static_head_and_eq_length，但 fittings_method=K（默认）：elbow_90 K=0.9×2 + entrance 0.5 + exit 1.0，乘 D/f。",
+      "service_inputs": {
+        "fluid_phase": "GAS",
+        "inlet_pressure_kpa": 101.325,
+        "viscosity_cp": 0.02,
+        "inlet_temperature_c": 15.0,
+        "nominal_size_mm": 50.0,
+        "schedule": "STD",
+        "pipe_material": "Commercial Steel",
+        "mass_flow_kg_h": 1.0,
+        "molecular_weight": 18.02,
+        "compressibility": 0.96,
+        "gas_k": 1.3,
+        "design_margin_pct": 20.0,
+        "straight_length_m": 100.0,
+        "elevation_change_m": 10.0,
+        "fittings": [
+          {"type": "elbow_90", "quantity": 2},
+          {"type": "entrance", "quantity": 1},
+          {"type": "exit", "quantity": 1}
+        ],
+        "fittings_method": "K",
+        "pressure_drop_items_kpa": []
+      },
+      "expected": {
+        "fittings_equivalent_length_m": 0.9118251947973169,
+        "total_equivalent_length_m": 100.91182519479732,
+        "friction_drop_kpa": 0.003787706388235751,
+        "design_friction_drop_kpa": 0.0045452476658829006,
+        "static_head_dp_kpa": 0.07787793222417176,
+        "design_total_drop_kpa": 0.08242317989005467,
+        "outlet_pressure_kpa": 101.24257682010995,
+        "pressure_drop_pct_of_inlet": 0.08134535395021433,
+        "warnings": []
+      }
+    },
+    {
+      "id": "high_velocity_warnings",
+      "note": "Line1 输入 + mass_flow 2783 kg/h（直管 0 m）⇒ 超过噪声限、声速（出口 v ≥ sonic）与冲蚀限，三条警告按 SONIC→NOISE→EROSION 顺序。",
+      "service_inputs": {
+        "fluid_phase": "GAS",
+        "inlet_pressure_kpa": 101.325,
+        "viscosity_cp": 0.02,
+        "inlet_temperature_c": 15.0,
+        "nominal_size_mm": 50.0,
+        "schedule": "STD",
+        "pipe_material": "Commercial Steel",
+        "mass_flow_kg_h": 2783.0,
+        "molecular_weight": 18.02,
+        "compressibility": 0.96,
+        "gas_k": 1.3,
+        "design_margin_pct": 20.0,
+        "straight_length_m": 0.0,
+        "elevation_change_m": 0.0,
+        "fittings": [],
+        "fittings_method": "K",
+        "pressure_drop_items_kpa": []
+      },
+      "expected": {
+        "reynolds": 937382.0551014858,
+        "friction_factor": 0.019353179695115914,
+        "flow_regime": "TURBULENT",
+        "confidence": "HIGH",
+        "inlet_velocity_m_s": 449.80785292734606,
+        "outlet_velocity_m_s": 449.80785292734606,
+        "pressure_drop_kpa_per_100m": 2959.721175801825,
+        "design_pressure_drop_kpa_per_100m": 3551.66541096219,
+        "warnings": [
+          "SONIC VELOCITY EXCEEDED AT OUTLET",
+          "NOISE LIKELY",
+          "EROSION LIKELY"
+        ]
+      }
+    },
+    {
+      "id": "long_straight_darcy_warning",
+      "note": "Line1 输入 + 直管 250000 m ⇒ 设计总压降 / 入口压力 > 10% ⇒ DARCY EQN NOT VALID。",
+      "service_inputs": {
+        "fluid_phase": "GAS",
+        "inlet_pressure_kpa": 101.325,
+        "viscosity_cp": 0.02,
+        "inlet_temperature_c": 15.0,
+        "nominal_size_mm": 50.0,
+        "schedule": "STD",
+        "pipe_material": "Commercial Steel",
+        "mass_flow_kg_h": 1.0,
+        "molecular_weight": 18.02,
+        "compressibility": 0.96,
+        "gas_k": 1.3,
+        "design_margin_pct": 20.0,
+        "straight_length_m": 250000.0,
+        "elevation_change_m": 0.0,
+        "fittings": [],
+        "fittings_method": "K",
+        "pressure_drop_items_kpa": []
+      },
+      "expected": {
+        "friction_drop_kpa": 9.383703002408465,
+        "design_friction_drop_kpa": 11.260443602890158,
+        "design_total_drop_kpa": 11.260443602890158,
+        "outlet_pressure_kpa": 90.06455639710984,
+        "pressure_drop_pct_of_inlet": 11.113193785235783,
+        "outlet_density_kg_m3": 0.7056392120302238,
+        "outlet_velocity_m_s": 0.18183459979743752,
+        "warnings": ["DARCY EQN NOT VALID"]
+      }
+    },
+    {
+      "id": "liquid_no_speed_checks",
+      "note": "LIQUID 密度 1000 kg/m³、μ 1 cP、1000 kg/h + 自定义压降 15 kPa：Liquid 不做速度校核（limit 字段 None、无警告），自定义项计入总压降但不受 margin 影响。",
+      "service_inputs": {
+        "fluid_phase": "LIQUID",
+        "inlet_pressure_kpa": 101.325,
+        "viscosity_cp": 1.0,
+        "nominal_size_mm": 50.0,
+        "schedule": "STD",
+        "pipe_material": "Commercial Steel",
+        "mass_flow_kg_h": 1000.0,
+        "density_kg_m3": 1000.0,
+        "pressure_drop_items_kpa": [15.0]
+      },
+      "expected": {
+        "density_kg_m3": 1000.0,
+        "outlet_density_kg_m3": 1000.0,
+        "volumetric_flow_m3_h": 1.0,
+        "reynolds": 6736.486202669681,
+        "friction_factor": 0.03546936633386882,
+        "flow_regime": "TURBULENT",
+        "confidence": "MEDIUM",
+        "inlet_velocity_m_s": 0.1283096237208949,
+        "outlet_velocity_m_s": 0.1283096237208949,
+        "pressure_drop_kpa_per_100m": 0.555995007942552,
+        "design_pressure_drop_kpa_per_100m": 0.555995007942552,
+        "custom_pressure_drop_kpa": 15.0,
+        "design_total_drop_kpa": 15.0,
+        "outlet_pressure_kpa": 86.325,
+        "pressure_drop_pct_of_inlet": 14.803849000740191,
+        "noise_velocity_limit_m_s": null,
+        "sonic_velocity_m_s": null,
+        "erosional_velocity_limit_m_s": null,
+        "warnings": []
+      }
+    }
+  ],
+  "linked_chain": {
+    "id": "linked_chain",
+    "note": "两条线均按 Line1 输入：line1 直管 20000 m、line2 linked_to_previous=True 直管 30000 m；line2 入口压力 = line1 出口压力，密度按新入口压力重算，累计设计压降 = line1 累计 + line2。",
+    "base_inputs": {
+      "fluid_phase": "GAS",
+      "inlet_pressure_kpa": 101.325,
+      "viscosity_cp": 0.02,
+      "inlet_temperature_c": 15.0,
+      "nominal_size_mm": 50.0,
+      "schedule": "STD",
+      "pipe_material": "Commercial Steel",
+      "mass_flow_kg_h": 1.0,
+      "molecular_weight": 18.02,
+      "compressibility": 0.96,
+      "gas_k": 1.3,
+      "design_margin_pct": 20.0,
+      "elevation_change_m": 0.0,
+      "fittings": [],
+      "fittings_method": "K",
+      "pressure_drop_items_kpa": []
+    },
+    "inputs": [
+      {"straight_length_m": 20000.0, "linked_to_previous": false},
+      {"straight_length_m": 30000.0, "linked_to_previous": true}
+    ],
+    "expected": [
+      {
+        "inlet_pressure_kpa": 101.325,
+        "density_kg_m3": 0.7938627138039934,
+        "reynolds": 336.82431013348395,
+        "friction_factor": 0.19001003809563718,
+        "design_total_drop_kpa": 0.9008354882312126,
+        "outlet_pressure_kpa": 100.4241645117688,
+        "cumulative_design_total_drop_kpa": 0.9008354882312126,
+        "pressure_drop_pct_of_inlet": 0.8890555028188627,
+        "warnings": []
+      },
+      {
+        "inlet_pressure_kpa": 100.4241645117688,
+        "density_kg_m3": 0.786804833662092,
+        "reynolds": 336.82431013348395,
+        "friction_factor": 0.19001003809563718,
+        "design_total_drop_kpa": 1.3633743873616808,
+        "outlet_pressure_kpa": 99.0607901244071,
+        "cumulative_design_total_drop_kpa": 2.2642098755928934,
+        "pressure_drop_pct_of_inlet": 1.3576158626661075,
+        "warnings": []
+      }
+    ]
+  },
+  "root_cause_notes": [
+    {
+      "id": "empty_template_lines",
+      "finding": "XLS Final 只有 Line 1（C:E）填了输入；Lines 2–5（F:H / I:K / L:N / O:Q）输入列为空，结果列为 0 / #VALUE! / #DIV/0!，Line4 F14 显示 Incorrect Schedule No.，Line5 Q70 有孤立数字 5。",
+      "ruling": "Lines 2–5 登记为空模板证据，不做数值对账；不修改样本 xls。"
+    },
+    {
+      "id": "xls_outlet_section_value_error",
+      "finding": "XLS E85=IF(OR(C57,C58)=1,...,C17)，而 C57/C58 在无变径时返回空串 ⇒ OR 返回 #VALUE! ⇒ E85/E87/E94 均为 #VALUE!。无变径时本应 E85=C17（出口内径 = 入口内径）。",
+      "ruling": "service 按 E85=C17 推导出口流速/声速警告；E87/E94 的 #VALUE! 不在 PCS 复现范围。"
+    },
+    {
+      "id": "xls_gradient_rounded_constants",
+      "finding": "XLS T77=113.2·μ_cP·100·Q/(D⁴·ρ)、T76=625.3·f·100·Q²/(D⁵·ρ) 使用取整常数（精确 Darcy 换算约 1131768.48 / 6254394.05，偏差 +0.0205% / −0.0223%）。",
+      "ruling": "为逐位复现 Line1 锚点 0.0037534812 kPa/100 m，service 梯度按 XLS E77 常数原样计算；与 PCS 通用 calc_pressure_drop 的精确 Darcy 结果不混用。"
+    },
+    {
+      "id": "xls_laminar_threshold_2100",
+      "finding": "XLS E77/C76 层流判据为 Re<2100（64/Re），PCS 既有 calc_pressure_drop 为 2000/2320/4000 三态阈值。Line1 Re=336.8 深在层流区，无差异。",
+      "ruling": "登记口径差异；service 复用 calc_pressure_drop 取 f/Re/流态/confidence，但梯度按 XLS 2100 判据分支。"
+    },
+    {
+      "id": "xls_nps_table_anomalies",
+      "finding": "XLS T112:BK147 中 22\" 行 SCH10 ID=596.9 mm > OD 558.8 mm；SCH140 WT=47.625 mm 反推 OD=23.875 in ≠ 22\"。其余行与小口径 OD≠NPS 属正常。",
+      "ruling": "数据文件按 XLS 原样转录；不猜改。"
+    },
+    {
+      "id": "xls_roughness_display_inconsistent",
+      "finding": "XLS 粗糙度表 Stainless Steel 的 W 列显示 0.0406 mm 与 U 列 0.00015 ft（=0.04572 mm）不一致；公式 W90=VLOOKUP(...,T152:U157,2) 走 U 列 ft。",
+      "ruling": "service 按公式路径采用 ft×0.3048；显示列仅留作对照。"
+    },
+    {
+      "id": "design_margin_scope",
+      "finding": "XLS E80 = (E78/100)·D69 + E74 + E65 + E66：design margin 只乘摩擦梯度 E78（E77×1.2），静压头 E74 与自定义压降不受 margin 影响。",
+      "ruling": "service 保持同作用域。"
+    },
+    {
+      "id": "noise_limit_is_velocity",
+      "finding": "XLS E90=198.5·ρ^-0.506 的单位是 m/s，E95 比较 E79（入口流速，m/s）> E90 并输出 NOISE LIKELY。名称虽为 Noise Limit，语义是速度限值（类似 API 14E 噪声速度限），不是 dB(A) 计算。",
+      "ruling": "字段命名 noise_velocity_limit_m_s，比较用入口流速。"
+    }
+  ],
+  "out_of_scope": [
+    {
+      "id": "reducer_enlarger_eq_length",
+      "xls_refs": "V207:BC240（空表）、C57/C58/C64",
+      "reason": "变径/扩径当量长度表为空，且 E85/E87 因 OR(C57,C58) 返回 #VALUE!；service 不支持 reducer/expander 当量长度（EQ_LENGTH 默认映射抛 PressureDropInputError）。"
+    },
+    {
+      "id": "pipe_specs_pipe_class_override",
+      "xls_refs": "Pipe Specs sheet、X15:AA27",
+      "reason": "XLS 的 Pipe Specs 自定义管表/管 Class 覆盖（E15=User Input 还是 Pipe Class Defines Schedule）不实现；service 直接接收显式内径或 NPS/DN 查表。"
+    },
+    {
+      "id": "imperial_units",
+      "xls_refs": "E8 单位开关（1=Imp / 2=SI）",
+      "reason": "仅实现 SI 口径（XLS Line1 E8=2 对应 sheet）；英制输入/输出不实现。"
+    },
+    {
+      "id": "five_line_numeric_reconciliation",
+      "xls_refs": "Lines 2–5（F:H / I:K / L:N / O:Q）",
+      "reason": "Lines 2–5 为空模板，无输入与有效结果，无法逐线数值对账；仅登记观测证据。"
+    },
+    {
+      "id": "pressure_drop_item_semantics",
+      "xls_refs": "C65/C66/E65/E66",
+      "reason": "XLS 两个自定义压降项仅有单元格数值语义（SI 下直接 kPa），不推断其业务来源；service 以 pressure_drop_items_kpa 列表透传。"
+    },
+    {
+      "id": "xls_e94_sonic_warning",
+      "xls_refs": "E85/E87/E94",
+      "reason": "XLS E94 受 E85/E87 #VALUE! 影响无法求出有效警告；service 按无变径假设（E85=C17）计算出口流速并比较声速，属推导而非 XLS 缓存值复现。"
+    }
+  ]
+}

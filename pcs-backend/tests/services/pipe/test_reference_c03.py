@@ -10,7 +10,11 @@ fixture：tests/services/pipe/fixtures/reference_c03_erosion.json
    v_e、actual_v、is_erosion_safe + XLS 链上输出量（截面积、体积流量，测试内复算）。
 2. C 因子表（XLS Z31:Z34 假设区）vs service 默认 C（经公共 API 反解，不 import 私有 dict）。
 
-超出模块契约的 XLS 输出（压降→C-05、Salama & Venkatesh 冲蚀、GT 选型导出量等）
+批 6 扩展（extended_cases）：
+- API14E (SI)/(English) 压降（L21/L22）→ calc_api14e_pressure_drop；
+- Sal&Vent (SI) Salama & Venkatesh 冲蚀速度 + 压降（L25–L28）→
+  calc_salama_venkatesh_erosion_velocity。
+超出模块契约的 XLS 输出（Sal&Vent English 单位制常数、GT 选型导出量等）
 登记于 fixture out_of_scope，test_out_of_scope_registered 守卫登记不漂移。
 
 SPEC §5 分级：C-03 经验拟合级 rel≤1e-2；本批各 case 在门槛内收紧（fixture 注明理由）。
@@ -27,7 +31,11 @@ import pytest
 
 from app.services.pipe.two_phase_erosion import (
     Api14eErosionInput,
+    Api14ePressureDropInput,
+    SalamaVenkateshErosionInput,
     calc_api14e_erosion_velocity,
+    calc_api14e_pressure_drop,
+    calc_salama_venkatesh_erosion_velocity,
 )
 
 _FIXTURE_PATH = Path(__file__).parent / "fixtures" / "reference_c03_erosion.json"
@@ -110,6 +118,49 @@ def _assert_chain_quantities(case: dict, rel: float) -> None:
 
 
 # ---------------------------------------------------------------------------
+# 1b) 批 6 扩展：API 14E 压降 + Salama & Venkatesh 冲蚀速度
+# ---------------------------------------------------------------------------
+
+_EXT_IMPERIAL_KEYS = {"pressure_drop_psi_per_100ft"}
+
+
+def _extended_case_ids() -> list[str]:
+    return [c["id"] for c in REFERENCE["extended_cases"]]
+
+
+@pytest.mark.parametrize("case_id", _extended_case_ids())
+def test_reference_c03_extended_reconciliation(case_id: str) -> None:
+    """003 扩展量对账：API14E 压降 + Salama-Venkatesh 冲蚀速度/压降。"""
+    case = next(c for c in REFERENCE["extended_cases"] if c["id"] == case_id)
+    rel = case["tolerance"]["rel"]
+    fn = case["function"]
+    inputs = case["service_inputs"]
+    if fn == "calc_api14e_pressure_drop":
+        result = calc_api14e_pressure_drop(Api14ePressureDropInput(**inputs))
+    elif fn == "calc_salama_venkatesh_erosion_velocity":
+        result = calc_salama_venkatesh_erosion_velocity(
+            SalamaVenkateshErosionInput(**inputs)
+        )
+    else:  # pragma: no cover
+        raise AssertionError(f"未知 function={fn}")
+
+    for key, expected in case["expected"].items():
+        if key == "is_erosion_safe":
+            assert result.is_erosion_safe is expected, (
+                f"{case_id}: is_erosion_safe={result.is_erosion_safe}，XLS={expected}"
+            )
+            continue
+        if key in _EXT_IMPERIAL_KEYS:
+            assert result.imperial_conversion is not None
+            actual = result.imperial_conversion[key]
+        else:
+            actual = getattr(result, key)
+        assert actual == pytest.approx(expected, rel=rel), (
+            f"{case_id}.{key}: PCS={actual!r} vs XLS={expected!r}（rel 门槛 {rel}）"
+        )
+
+
+# ---------------------------------------------------------------------------
 # 2) C 因子表对账（XLS 假设区 Z31:Z34 vs service 默认值）
 # ---------------------------------------------------------------------------
 
@@ -167,11 +218,15 @@ def test_reference_c03_case_coverage_and_out_of_scope_ledger() -> None:
         "API14E (English)",
         "GT-format-API14E",
     }
+    assert {c["sheet"] for c in REFERENCE["extended_cases"]} >= {
+        "API14E (SI)",
+        "API14E (English)",
+        "Sal&Vent (SI)",
+    }
     registered = {o["id"] for o in REFERENCE["out_of_scope"]}
     assert registered == {
-        "pressure_drop",
-        "salama_venkatesh",
         "gt_min_pipe_id",
         "gt_other_outputs",
         "empty_sheets",
+        "salama_venkatesh_english_constants",
     }

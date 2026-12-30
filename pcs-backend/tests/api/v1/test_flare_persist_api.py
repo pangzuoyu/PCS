@@ -151,6 +151,39 @@ async def test_create_flare_result_endpoint_201(grant_actor_project, strict_clie
     assert data["input_json"] == {"tip_T": 300, "tip_P": 101325}
 
 
+@pytest.mark.parametrize("calc_type", ["DISPERSION", "NOISE"])
+async def test_create_flare_result_endpoint_201_dispersion_noise(
+    grant_actor_project, strict_client, sample_user_token, calc_type: str
+) -> None:
+    """扩散/噪声结果按 calc_type + input_json/output_json 保存并 round-trip。"""
+    body = _create_request_body(
+        calc_type=calc_type,
+        header_diameter_mm=None,
+        header_mach=None,
+        flare_tip_diameter_mm=None,
+        stack_height_m=None,
+        radiation_at_grade_kw_m2=None,
+        radiation_limit_kw_m2=None,
+        pass_=None,
+        input_json={"project_id": str(uuid.uuid4()), "calculation_mode": "exact"},
+        output_json={"formula_ref": "WS-CA-PR-026 Rev.1", "exact": {"plume_rise_m": 9.8}},
+    )
+    body.pop("pass", None)
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
+        "/api/v1/flare/results",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
+    assert r.status_code == 201, f"got {r.status_code}: {r.text}"
+    data = r.json()
+    assert data["calc_type"] == calc_type
+    assert data["input_json"] == body["input_json"]
+    assert data["output_json"] == body["output_json"]
+    assert data["record_hash"] and len(data["record_hash"]) == 16
+
+
 async def test_create_flare_result_endpoint_422_empty_tag(
     strict_client, sample_user_token
 ) -> None:

@@ -100,23 +100,23 @@ def pump_chain_body(
 def psv_body(*, source_stream_id: uuid.UUID) -> dict[str, Any]:
     """`POST /api/v1/psv/calculate` 的请求体（FIRE 场景）。
 
-    ⚠️ 参数是**工业级高压气体**（2 MPa / 700 K）—— 简化参数算出的面积
-    远超 `T_max` ⇒ 公式无解（与 `tests/api/v1/test_psv_api.py` 同款）。
+    火灾泄放量由 API 521 公式计算；小容器 + 高气化潜热使面积落在 API 526
+    孔口范围内，P_back 必须 < P_relief（与 `tests/api/v1/test_psv_api.py`
+    `_fire_body` 同款）。
     """
     return {
         "source_stream_id": str(source_stream_id),
         "relief_scenario": "FIRE",
         "scenario_params": {
-            "D_m": 1.0,
-            "H_m": 5.0,
+            "D_m": 0.3,
+            "H_m": 1.0,
             "liquid_level_fraction": 0.5,
             "environment_factor_F": 1.0,
-            "h_fg_j_per_kg": 350_000.0,
+            "h_fg_j_per_kg": 5_000_000.0,
         },
         "sizing_params": {
-            "relief_mass_flow_kgs": 0.005,
             "phase": "GAS",
-            "P_back_pa": 2_000_000.0,
+            "P_back_pa": 100_000.0,
             "P_set_pa": 200_000.0,
             "T_k": 700.0,
             "M_kg_per_mol": 0.018,

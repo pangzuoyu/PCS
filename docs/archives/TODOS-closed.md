@@ -12677,3 +12677,11 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 **证据**：`docs/ce-decisions/2026-12-17-open-item-rulings.md` §A6 及其后的「已知缺口」段
 · `pcs-frontend/src/pages/LoginPage.tsx`（只有 mock 表单）
 · `docs/RUNBOOK.md` §1.1「真后端通道 · mock 登录开关」的「已知缺口」注。
+
+### ✅ DONE —— TODO-358: `/pipe` 既有 `InputNumber addonAfter` 弃用告警（LOW）
+
+- **证据**：`pcs-frontend/src/pages/pipe/PipeComputePage.tsx` 的 `UnitNumberInput` 使用已弃用 `addonAfter`；批 B 浏览器回归控制台报 `[antd: InputNumber] addonAfter is deprecated`。
+- **来源**：批 B 回归发现（2026-12-30），非本批引入。
+- **影响**：仅控制台告警（warning-as-error），功能正常。
+- **修法**：改用 `Space.Compact` 或 `suffix`，待排期。
+- **关闭**（2026-12-30）：`PipeComputePage.tsx` `FittingRows` 与 `PumpComputePage.tsx` 的 `addonAfter="个"` 改为 `suffix="个"`，并移除 `NumField` 未使用的 `addonAfter` prop；全仓 `addonAfter` 0 命中。

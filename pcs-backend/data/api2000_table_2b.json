@@ -1,0 +1,211 @@
+{
+  "_comment": "API 2000 Table 2B（热呼吸/热呼出）27 档容量数据表 + 最佳拟合四次多项式列；来源 Worley WS-CA-PR-024 'Table' sheet（API 2000 5th Ed, Table 2B）。",
+  "_source": "Worley WS-CA-PR-024 'Table' sheet (A1 'Based on Table 2B from API 2000 - Requirements for Thermal Venting Capacity')",
+  "_units": {
+    "capacity_m3": "m³（储罐容量）",
+    "flows": "Nm³/h of air"
+  },
+  "_best_fit_polynomial_descending": {
+    "comment": "Table sheet C 列最佳拟合（四次）；按降幂列出",
+    "coefficients": [
+      -5.34188955944217e-15,
+      4.19242849216019e-10,
+      -1.18314273210868e-05,
+      0.205284593413403,
+      -10.3799049662412
+    ],
+    "variable": "capacity_m3",
+    "range_note": "XLS Calculation Sheet F34: capacity<=10→1.69, <=20→3.37, <=100→16.9, <=200→33.7, >200 用该四次式"
+  },
+  "rows": [
+    {
+      "capacity_m3": 0,
+      "inbreathing_table_nm3_h": 0.0,
+      "inbreathing_best_fit_nm3_h": -10.3799049662412,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 0.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 0.0
+    },
+    {
+      "capacity_m3": 10,
+      "inbreathing_table_nm3_h": 1.69,
+      "inbreathing_best_fit_nm3_h": -8.328241755649849,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 1.01,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1.69
+    },
+    {
+      "capacity_m3": 20,
+      "inbreathing_table_nm3_h": 3.37,
+      "inbreathing_best_fit_nm3_h": -6.2789423158134845,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 2.02,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 3.37
+    },
+    {
+      "capacity_m3": 100,
+      "inbreathing_table_nm3_h": 16.9,
+      "inbreathing_best_fit_nm3_h": 10.030658810548493,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 10.1,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 16.9
+    },
+    {
+      "capacity_m3": 200,
+      "inbreathing_table_nm3_h": 33.7,
+      "inbreathing_best_fit_nm3_h": 30.20710201936636,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 20.2,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 33.7
+    },
+    {
+      "capacity_m3": 300,
+      "inbreathing_table_nm3_h": 50.6,
+      "inbreathing_best_fit_nm3_h": 50.151920886505295,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 30.3,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 50.6
+    },
+    {
+      "capacity_m3": 500,
+      "inbreathing_table_nm3_h": 84.3,
+      "inbreathing_best_fit_nm3_h": 89.35660639824313,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 50.6,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 84.3
+    },
+    {
+      "capacity_m3": 700,
+      "inbreathing_table_nm3_h": 118.0,
+      "inbreathing_best_fit_nm3_h": 127.66442874540623,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 70.8,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 118.0
+    },
+    {
+      "capacity_m3": 1000,
+      "inbreathing_table_nm3_h": 169.0,
+      "inbreathing_best_fit_nm3_h": 183.48716208573154,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 101.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 169.0
+    },
+    {
+      "capacity_m3": 1500,
+      "inbreathing_table_nm3_h": 253.0,
+      "inbreathing_best_fit_nm3_h": 272.3141749816274,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 152.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 253.0
+    },
+    {
+      "capacity_m3": 2000,
+      "inbreathing_table_nm3_h": 337.0,
+      "inbreathing_best_fit_nm3_h": 356.1320451369947,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 202.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 337.0
+    },
+    {
+      "capacity_m3": 3000,
+      "inbreathing_table_nm3_h": 506.0,
+      "inbreathing_best_fit_nm3_h": 509.8778932587042,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 303.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 506.0
+    },
+    {
+      "capacity_m3": 3180,
+      "inbreathing_table_nm3_h": 536.0,
+      "inbreathing_best_fit_nm3_h": 535.7164848499481,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 388.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 536.0
+    },
+    {
+      "capacity_m3": 4000,
+      "inbreathing_table_nm3_h": 647.0,
+      "inbreathing_best_fit_nm3_h": 646.9196501725901,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 472.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 647.0
+    },
+    {
+      "capacity_m3": 5000,
+      "inbreathing_table_nm3_h": 787.0,
+      "inbreathing_best_fit_nm3_h": 769.3240542509548,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 537.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 787.0
+    },
+    {
+      "capacity_m3": 6000,
+      "inbreathing_table_nm3_h": 896.0,
+      "inbreathing_best_fit_nm3_h": 879.029638516675,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 602.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 896.0
+    },
+    {
+      "capacity_m3": 7000,
+      "inbreathing_table_nm3_h": 1003.0,
+      "inbreathing_best_fit_nm3_h": 977.8467306432004,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 646.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1003.0
+    },
+    {
+      "capacity_m3": 8000,
+      "inbreathing_table_nm3_h": 1077.0,
+      "inbreathing_best_fit_nm3_h": 1067.4574529545541,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 682.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1077.0
+    },
+    {
+      "capacity_m3": 9000,
+      "inbreathing_table_nm3_h": 1136.0,
+      "inbreathing_best_fit_nm3_h": 1149.4157224253327,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 726.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1136.0
+    },
+    {
+      "capacity_m3": 10000,
+      "inbreathing_table_nm3_h": 1210.0,
+      "inbreathing_best_fit_nm3_h": 1225.147250680706,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 807.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1210.0
+    },
+    {
+      "capacity_m3": 12000,
+      "inbreathing_table_nm3_h": 1345.0,
+      "inbreathing_best_fit_nm3_h": 1362.9919032987837,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 888.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1345.0
+    },
+    {
+      "capacity_m3": 14000,
+      "inbreathing_table_nm3_h": 1480.0,
+      "inbreathing_best_fit_nm3_h": 1489.8329968216137,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 969.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1480.0
+    },
+    {
+      "capacity_m3": 16000,
+      "inbreathing_table_nm3_h": 1615.0,
+      "inbreathing_best_fit_nm3_h": 1612.4608316711974,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 1047.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1615.0
+    },
+    {
+      "capacity_m3": 18000,
+      "inbreathing_table_nm3_h": 1745.0,
+      "inbreathing_best_fit_nm3_h": 1735.6144226787112,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 1126.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1745.0
+    },
+    {
+      "capacity_m3": 20000,
+      "inbreathing_table_nm3_h": 1877.0,
+      "inbreathing_best_fit_nm3_h": 1861.9814990845036,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 1307.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 1877.0
+    },
+    {
+      "capacity_m3": 25000,
+      "inbreathing_table_nm3_h": 2179.0,
+      "inbreathing_best_fit_nm3_h": 2191.086764532782,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 1378.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 2179.0
+    },
+    {
+      "capacity_m3": 30000,
+      "inbreathing_table_nm3_h": 2495.0,
+      "inbreathing_best_fit_nm3_h": 2492.499694142083,
+      "outbreathing_fp_gt_37p8_table_nm3_h": 1497.0,
+      "outbreathing_fp_lt_37p8_table_nm3_h": 2495.0
+    }
+  ]
+}

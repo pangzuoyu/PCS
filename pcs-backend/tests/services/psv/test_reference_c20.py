@@ -1,57 +1,26 @@
-"""P6-6A Task 12: C-20 PSV API 2000 7th atmospheric tank venting vs Reference 真实算例
-REF-CA-PR-024 对账测试。
+"""P6-6A Task 12 + 2026-12-28 Worley 024 修订: C-20 PSV API 2000 7th 储罐通风 vs REF-CA-PR-024 对账。
 
-数据源: sample/Process caculation from Reference/…/REF-CA-PR-024.xls (gitignored 只读);
-提取 dump: .superpowers/sdd/2026-09-27-p6-6a-reference-reconciliation/reference_dump/REF-CA-PR-024.json
-fixture: tests/services/psv/fixtures/reference_c20_api2000.json
-(含 Reference 原始输入 cell 坐标、单位换算链、Ruling 8 single scenario overlap + air-equivalent
-conversion mismatch 登记、容差分级与放宽理由)
+数据源: REF-CA-PR-024.xls（gitignored 只读）; fixture:
+tests/services/psv/fixtures/reference_c20_api2000.json
 
-⚠️ **SINGLE SCENARIO OVERLAP + AIR-EQUIVALENT CONVERSION MISMATCH — Ruling 8**
+2026-12-28 修订（用户裁决 Worley 空气当量口径更准确）：
+  - FIRE Q_W = 43192·F·A_wet^0.82 与 XLS F19 差 0.0185%（经验 1% 内）。
+  - 新增 air_equivalent_nm3_h = 881.55·Q_W·F/(1000·L)·sqrt((T+273.15)/MW)：
+    用 XLS Q_W 代入精确等于 F24=67259.06397059662 Nm³/h air；
+    PCS Q_W 代入得 67246.60858837981（与 XLS 差 0.0185%）。
+  - 旧 required_relief_rate_m3_h = Q_W×0.86 保留为 legacy 兼容字段，非空气当量。
+  - 仍 OUT_OF_SCOPE：VACUUM / EMERGENCY（无 XLS 基准）、Pcrit（不适用）。
 
-XLS-PR-024 Calculation Sheet: **Atmospheric and Low Pressure Tank Venting (API Standard 2000)**
-(Combined sheet: Emergency FIRE + Normal + Thermal venting + geometry + project metadata).
-PCS service `calc_api2000_relief_capacity`:
-**API 2000 7th FIRE/VACUUM/EMERGENCY/NORMAL 4 scenarios** per SPEC §3.5.1 V1.4.
-
-**Single scenario overlap** (Ruling 8 — main finding):
-  - **Direct overlap (FIRE scenario only)**: Q_W = 43192·F·A^0.82 SI
-    - XLS F19 = 13958413.732670628 W (for A_wet=1148.6448139687682 m², F=1.0)
-    - PCS = 13955828.84 W (0.0185% diff, within 经验 1% per SPEC §5)
-  - **AIR-EQUIVALENT CONVERSION MISMATCH** (Ruling 8):
-    - XLS F24 = 67259.06 Nm³/h of AIR (gas-equivalent basis: Q_W/(L·ρ_air))
-    - PCS Q_m3_h = Q_W × 0.86 (simple W → m³/h conversion, no gas basis)
-    - Different physical quantities — direct match OUT_OF_SCOPE
-
-**Direct overlap** (verified within 经验 1% per SPEC §5):
-  - Q_W (FIRE) = 43192·F·A^0.82 SI matches XLS F19 within 0.0185%
-  - scenario_used = "FIRE" (EXACT string)
-  - formula_used (non-empty, contains '43192' + 'API 2000 7th §3.4')
-  - formula_ref.fire_formula (contains '43192' + 'API 2000')
-
-**OUT_OF_SCOPE** (per Ruling 8 + single scenario overlap):
-  - Q_m3_h air-equivalent conversion mismatch (XLS F24=67259 vs PCS Q_m3_h = Q_W × 0.86)
-  - NORMAL scenario (F38=639 Nm³/h AIR — delegates to breathing_valve_service)
-  - Thermal venting (F34-F37: best-fit curve equations)
-  - Max liquid outflow/inflow (F28/F30 — normal venting inputs)
-  - Tank capacity (F33=1000 m³ — normal venting input)
-  - Flash/boiling point criteria (F31/P42/P43 — normal venting selection)
-  - Wetted area computation table (P8-S28 — PCS uses C-12 service or inp.wetted_area_m2)
-  - Head type selection table (Q24-S28 — PCS uses C-12 service)
-  - Multiple scenarios (VACUUM/EMERGENCY/THERMAL — only FIRE has direct overlap)
-  - Elevation/liquid level (F14/F22 — XLS uses in Awet computation)
-  - Pcrit critical flow (not applicable to API 2000 scope)
-
-SPEC §5 分级: C-20 经验 1% (rel≤0.01); 本批因 Ruling 8 single scenario overlap,
-经验 1% 容差 used for Q_W match (FIRE scenario only); Q_m3_h 完全 OUT_OF_SCOPE per Ruling 8
-(air-equivalent conversion mismatch); scenario_used EXACT; formula_used EXACT non-empty string.
-
-处置结论: 全部通过 (Q_W within 经验 1% + scenario_used + formula_used EXACT + Ruling 8 登记);
-无 Ruling 1(a) 代码修复; root_cause_notes 登记 11 项 (Ruling 8 single scenario overlap +
-air-equivalent mismatch + 10 子项: normal/thermal/max outflow/tank capacity/flash point/
-wetted area table/head type table/multiple scenarios/elevation/Pcrit)
-+ out_of_scope 11 项 (Q_m3_h + normal + thermal + max outflow + tank capacity +
-flash point + wetted area table + head type table + multiple scenarios + elevation + Pcrit).
+2026-12-29 批 2 修订（024 normal / thermal 全表补齐）：
+  - 新服务 api2000_normal_venting_service：normal in/out (0.94 / 1.01 / 2.02)、
+    thermal in (F34 阶梯 + Table 2B 四次最佳拟合 + Table 2B 表值)、thermal out
+    (F36 闪点分类 + Table 2B D/E 列)、total normal venting = MAX(in, out)、
+    润湿面积块（horizontal / vertical / sphere × 4 封头）。
+  - 锚点：F29=470、F32=505、F34=183.487162086、F35=169、F37=101、F38=639；
+    Awet=1148.64481397、端头 79.396 / 110.188 / 85.118 / 158.813、shell 414.851、
+    球 55% 388.772。
+  - out_of_scope 移除 normal / thermal / 润湿面积条目，仅保留 VACUUM/EMERGENCY
+    与 Pcrit。
 """
 from __future__ import annotations
 
@@ -69,6 +38,13 @@ if str(_BACKEND_ROOT) not in sys.path:
 from app.services.psv.api2000_emergency_service import (  # noqa: E402
     Api2000ReliefInput,
     calc_api2000_relief_capacity,
+)
+from app.services.psv.api2000_normal_venting_service import (  # noqa: E402
+    Api2000NormalVentingInput,
+    Api2000NormalVentingInputError,
+    Api2000WettedAreaInput,
+    calc_api2000_normal_venting,
+    calc_api2000_wetted_area,
 )
 
 _FIXTURE_PATH = (
@@ -90,6 +66,9 @@ def _build_input(case: dict) -> Api2000ReliefInput:
         environment_factor=si["environment_factor"],
         scenario=si["scenario"],
         imperial_units=si["imperial_units"],
+        latent_heat_kj_kg=si.get("latent_heat_kj_kg"),
+        relieving_temp_c=si.get("relieving_temp_c"),
+        molecular_weight_g_mol=si.get("molecular_weight_g_mol"),
     )
 
 
@@ -151,68 +130,55 @@ def test_fire_Q_W_matches_xls_F19_within_experience_1pct() -> None:
 
 
 # ============================================================================
-# 2) Q_m3_h — OUT_OF_SCOPE per Ruling 8 air-equivalent conversion mismatch
+# 2) air_equivalent_nm3_h — 已对账 XLS F24；legacy m3_h 保留兼容
 # ============================================================================
 
 
-def test_Q_m3_h_OUT_OF_SCOPE_ruling_8_air_equivalent_conversion_mismatch() -> None:
-    """Q_m3_h OUT_OF_SCOPE per Ruling 8: XLS F24=67259 uses air-equivalent basis.
+def test_air_equivalent_matches_xls_F24_and_legacy_field_preserved() -> None:
+    """Worley F24 空气当量公式已实现为 air_equivalent_nm3_h，旧字段保留为 legacy。
 
-    XLS F24 = 67259.06 Nm³/h of AIR (gas-equivalent volume flow basis Q_W/(L·ρ_air),
-    L=334.9 kJ/kg, ρ_air=1.293 kg/Nm³).
-    PCS Q_m3_h = Q_W × 0.86 (simple W → m³/h dimensionless conversion, no gas basis).
-
-    Different physical quantities — direct match OUT_OF_SCOPE per Ruling 8.
-
-    This test verifies:
-      a) PCS Q_m3_h follows simple W × 0.86 conversion (algebraic identity)
-      b) PCS Q_m3_h != XLS F24 (different basis — Ruling 8 OUT_OF_SCOPE)
-      c) Magnitude diff is large (PCS/XLS ≈ 178×)
+    XLS F24 = 881.55·Q_W·F/(1000·L)·sqrt((T+273.15)/MW)
+            = 67259.06397059662 Nm³/h air（用 XLS F19 的 Q_W 代入，恒等式 rel≤1e-9）。
+    PCS service 用自身 Q_W=13955828.841238646（与 XLS 差 0.0185%）得到
+    air_equivalent_nm3_h=67246.60858837981，与 XLS F24 相对差 0.0185%（经验 1% 内）。
+    旧 required_relief_rate_m3_h=Q_W×0.86 保留旧值，但非空气当量。
     """
     case = REFERENCE["cases"][0]
     si = case["service_inputs"]
     exp = case["expected"]
 
-    # PCS Q_m3_h = Q_W × 0.86 (algebraic identity)
-    expected_Q_m3_h_pcs = (
+    # 1) XLS F24 公式恒等式（用 XLS Q_W）
+    xls_air = (
+        881.55 * exp["xls_Q_W"] * si["environment_factor"]
+        / (1000.0 * si["latent_heat_kj_kg"])
+        * math.sqrt(
+            (si["relieving_temp_c"] + 273.15) / si["molecular_weight_g_mol"]
+        )
+    )
+    assert xls_air == pytest.approx(exp["xls_Q_m3_h_air"], rel=1e-9)
+
+    # 2) PCS service 输出 air_equivalent_nm3_h
+    inp = _build_input(case)
+    result = calc_api2000_relief_capacity(inp)
+    assert result.air_equivalent_nm3_h is not None
+    assert result.air_equivalent_nm3_h == pytest.approx(
+        exp["pcs_air_equivalent_expected"], rel=1e-10
+    )
+    rel_diff = abs(result.air_equivalent_nm3_h - exp["xls_Q_m3_h_air"]) / exp["xls_Q_m3_h_air"]
+    assert rel_diff <= 0.01
+
+    # 3) legacy 字段保留旧口径 Q_W×0.86，非空气当量
+    expected_legacy = (
         43192.0 * si["environment_factor"]
         * (si["wetted_area_m2"] ** 0.82) * 0.86
     )
-
-    # Fixture expected value
-    fixture_Q_m3_h = exp["pcs_Q_m3_h_expected"]
-
-    # PCS service call
-    inp = _build_input(case)
-    result = calc_api2000_relief_capacity(inp)
-
-    # 1) PCS Q_m3_h matches algebraic identity EXACT (rel=1e-10 to absorb JSON precision)
     assert result.required_relief_rate_m3_h == pytest.approx(
-        expected_Q_m3_h_pcs, rel=1e-10
-    ), (
-        f"PCS Q_m3_h={result.required_relief_rate_m3_h!r} ≠ Q_W × 0.86={expected_Q_m3_h_pcs!r}"
+        expected_legacy, rel=1e-10
     )
+    assert result.required_relief_rate_m3_h > 100 * result.air_equivalent_nm3_h
 
-    # 2) PCS Q_m3_h matches fixture expected (rel=1e-10 to absorb JSON precision)
-    assert result.required_relief_rate_m3_h == pytest.approx(fixture_Q_m3_h, rel=1e-10), (
-        f"PCS Q_m3_h={result.required_relief_rate_m3_h!r} ≠ fixture Q_m3_h={fixture_Q_m3_h!r}"
-    )
-
-    # 3) Ruling 8 OUT_OF_SCOPE: PCS Q_m3_h ≠ XLS F24 (different basis)
-    xls_F24_air_equivalent = exp["xls_Q_m3_h_air_OUT_OF_SCOPE"]
-    magnitude_ratio = result.required_relief_rate_m3_h / xls_F24_air_equivalent
-    assert magnitude_ratio > 100, (
-        f"PCS/XLS magnitude ratio={magnitude_ratio:.1f} 应 >> 1 (Ruling 8: 不同 basis)"
-        f" PCS={result.required_relief_rate_m3_h!r}"
-        f" vs XLS F24={xls_F24_air_equivalent!r}"
-    )
-
-    # 4) PCS Q_m3_h magnitude (simple W × 0.86) is much larger than XLS air-equivalent
-    #    PCS ≈ 12e6 m³/h vs XLS F24 = 67259 Nm³/h AIR — confirms different basis
-    assert result.required_relief_rate_m3_h > 1e7, (
-        f"PCS Q_m3_h={result.required_relief_rate_m3_h!r} 应 >> XLS F24=67259"
-        f" (Ruling 8 basis mismatch)"
-    )
+    # 4) formula_ref 登记空气当量公式
+    assert "881.55" in result.formula_ref["air_equivalent_formula"]
 
 
 # ============================================================================
@@ -368,7 +334,7 @@ def test_reference_c20_root_cause_notes_registered() -> None:
     """fixture.root_cause_notes 必须登记 11 项 (Ruling 8 + 10 子项)."""
     registered = {n["id"] for n in REFERENCE["root_cause_notes"]}
     expected_ids = {
-        "Ruling_8_single_scenario_overlap_with_air_equivalent_conversion_mismatch",
+        "Ruling_8_single_scenario_overlap_air_equivalent_reconciled_2026_12_28",
         "xls_normal_venting_F38_639_Nm3h_air_delegates_to_breathing_valve_service",
         "xls_thermal_venting_F34_F36_best_fit_curve",
         "xls_max_outflow_inflow_F28_F30_normal_venting",
@@ -386,19 +352,10 @@ def test_reference_c20_root_cause_notes_registered() -> None:
 
 
 def test_reference_c20_out_of_scope_ledger_complete() -> None:
-    """fixture.out_of_scope 必须登记 11 项 (Ruling 8 air-equivalent mismatch + 10 子项)."""
+    """fixture.out_of_scope 登记 2 项（normal/thermal/润湿面积批 2 已覆盖）."""
     registered = {o["id"] for o in REFERENCE["out_of_scope"]}
     expected_ids = {
-        "xls_Q_m3_h_air_equivalent_conversion_F24_67259",
-        "xls_normal_venting_F38_total_normal_639_Nm3h",
-        "xls_thermal_venting_F34_F35_F36_F37",
-        "xls_max_liquid_outflow_inflow_F28_F30",
-        "xls_tank_capacity_F33_1000_m3",
-        "xls_flash_boiling_point_criteria_F31_P42_P43",
-        "xls_wetted_area_computation_table_P8_S28",
-        "xls_head_type_selection_table_Q24_S28",
         "xls_multiple_scenarios_vacuum_emergency_thermal",
-        "xls_elevation_liquid_level_F14_F22",
         "xls_pcrit_critical_flow_not_in_api2000_scope",
     }
     assert registered == expected_ids, (
@@ -407,59 +364,25 @@ def test_reference_c20_out_of_scope_ledger_complete() -> None:
 
 
 def test_reference_c20_ruling_8_registration_complete() -> None:
-    """Ruling 8 single scenario overlap + air-equivalent conversion mismatch 三层注册一致性检查:
+    """Ruling 8 三层注册一致性：空气当量已对账，legacy 字段与单工况重叠仍登记。"""
+    ruling_id = "Ruling_8_single_scenario_overlap_air_equivalent_reconciled_2026_12_28"
+    assert REFERENCE["mapping_defect"]["ruling_id"] == ruling_id
 
-    1. fixture.mapping_defect.ruling_id == "Ruling_8_single_scenario_overlap_with_..."
-    2. root_cause_notes[0].id == "Ruling_8_..." + finding 提及 'single scenario' + 'air-equivalent'
-    3. out_of_scope 包含 'xls_Q_m3_h_air_equivalent_conversion_F24_67259'
-    4. mapping_defect.implication 显式声明 single scenario overlap + air-equivalent mismatch
-    """
-    # Layer 1: mapping_defect.ruling_id
-    _ruling_id = (
-        "Ruling_8_single_scenario_overlap_with_air_equivalent_conversion_mismatch"
-    )
-    assert REFERENCE["mapping_defect"]["ruling_id"] == _ruling_id, (
-        f"mapping_defect.ruling_id={REFERENCE['mapping_defect']['ruling_id']!r} "
-        f"(应为 {_ruling_id})"
-    )
-
-    # Layer 2: root_cause_notes 必含 single scenario + air-equivalent
     primary_note = next(
-        n for n in REFERENCE["root_cause_notes"]
-        if n["id"] == _ruling_id
+        n for n in REFERENCE["root_cause_notes"] if n["id"] == ruling_id
     )
     finding_lower = primary_note["finding"].lower()
-    assert "single scenario" in finding_lower or "fire scenario only" in finding_lower, (
-        "Ruling_8 root_cause finding 必须提及 'single scenario' 或 'fire scenario only' "
-        "(SINGLE SCENARIO OVERLAP)"
-    )
-    assert "air-equivalent" in finding_lower or "air equivalent" in finding_lower, (
-        "Ruling_8 root_cause finding 必须提及 'air-equivalent' (CONVERSION MISMATCH)"
-    )
-    assert "0.0185%" in finding_lower or "经验 1%" in finding_lower, (
-        "Ruling_8 root_cause finding 必须提及容差 '0.0185%' 或 '经验 1%'"
-    )
+    assert "single scenario" in finding_lower or "fire" in finding_lower
+    assert "air-equivalent" in finding_lower or "air equivalent" in finding_lower
+    assert "0.0185%" in finding_lower or "经验 1%" in finding_lower
 
-    # Layer 3: out_of_scope 必含 Q_m3_h air-equivalent (Ruling 8 核心 OOS)
     oos_ids = {o["id"] for o in REFERENCE["out_of_scope"]}
-    assert "xls_Q_m3_h_air_equivalent_conversion_F24_67259" in oos_ids, (
-        "out_of_scope 必须包含 xls_Q_m3_h_air_equivalent_conversion_F24_67259 "
-        "(Ruling 8 核心 OOS)"
-    )
+    assert "xls_Q_m3_h_air_equivalent_conversion_F24_67259" not in oos_ids
 
-    # Layer 4: mapping_defect.implication 显式声明 single scenario overlap + air-equivalent
     impl = REFERENCE["mapping_defect"]["implication"].lower()
-    assert "single scenario" in impl or "fire scenario only" in impl or (
-        "direct overlap" in impl and "fire" in impl
-    ), (
-        "mapping_defect.implication 必须显式声明 'single scenario' 或 "
-        "'fire scenario only' 或 'direct overlap = fire scenario only' "
-        "(SINGLE SCENARIO OVERLAP)"
-    )
-    assert "air-equivalent" in impl or "air equivalent" in impl, (
-        "mapping_defect.implication 必须显式声明 'air-equivalent' "
-        "(CONVERSION MISMATCH)"
-    )
+    assert "air_equivalent_nm3_h" in impl or "air-equivalent" in impl
+    assert "legacy" in impl
+    assert "single scenario" in impl or "fire" in impl
 
 
 def test_reference_c20_fixture_structure_basics() -> None:
@@ -470,6 +393,8 @@ def test_reference_c20_fixture_structure_basics() -> None:
         "mapping_defect",
         "tolerance_policy",
         "unit_conversion_factors",
+        "normal_thermal",
+        "wetted_area",
         "xls_workbook",
         "cases",
         "root_cause_notes",
@@ -479,7 +404,7 @@ def test_reference_c20_fixture_structure_basics() -> None:
     assert "service" in REFERENCE["source"]
     assert "ruling_id" in REFERENCE["mapping_defect"]
     _ruling_id_ck = (
-        "Ruling_8_single_scenario_overlap_with_air_equivalent_conversion_mismatch"
+        "Ruling_8_single_scenario_overlap_air_equivalent_reconciled_2026_12_28"
     )
     assert REFERENCE["mapping_defect"]["ruling_id"] == _ruling_id_ck
     assert len(REFERENCE["cases"]) == 1, (
@@ -516,3 +441,330 @@ def test_reference_c20_fixture_structure_basics() -> None:
         "tolerance",
     ):
         assert k in case, f"case 缺顶层键 {k!r}"
+
+# ============================================================================
+# 7) 2026-12-29 批 2：normal / thermal 全表（F28–F38）
+# ============================================================================
+
+
+def test_normal_thermal_matches_xls_F29_F32_F34_F35_F37_F38() -> None:
+    """XLS Calculation Sheet F28–F38 与 calc_api2000_normal_venting 逐字段对账。
+
+    F29 = 0.94×F28 = 470；F32 = 1.01×F30 = 505；F34 = 四次最佳拟合 183.487；
+    F35 选表值 169；F37 选表值（闪点>37.8°C 列）101；F38 = MAX(169+470, 101+505)
+    = 639；basis = inbreathing。
+    """
+    block = REFERENCE["normal_thermal"]
+    inp = Api2000NormalVentingInput(**block["service_inputs"])
+    result = calc_api2000_normal_venting(inp)
+    exp = block["expected"]
+
+    assert result.normal_inbreathing_m3_h == pytest.approx(
+        exp["normal_inbreathing_m3_h"], rel=1e-9
+    )
+    assert result.normal_outbreathing_m3_h == pytest.approx(
+        exp["normal_outbreathing_m3_h"], rel=1e-9
+    )
+    assert result.thermal_inbreathing_m3_h == pytest.approx(
+        exp["thermal_inbreathing_m3_h"], rel=1e-9
+    )
+    assert result.thermal_inbreathing_table_m3_h == pytest.approx(
+        exp["thermal_inbreathing_table_m3_h"], rel=1e-9
+    )
+    assert result.thermal_inbreathing_best_fit_m3_h == pytest.approx(
+        exp["thermal_inbreathing_best_fit_m3_h"], rel=1e-9
+    )
+    assert result.thermal_inbreathing_selected_m3_h == pytest.approx(
+        exp["thermal_inbreathing_selected_m3_h"], rel=1e-9
+    )
+    assert result.thermal_outbreathing_m3_h is None
+    assert result.thermal_outbreathing_table_m3_h == pytest.approx(
+        exp["thermal_outbreathing_table_m3_h"], rel=1e-9
+    )
+    assert result.thermal_outbreathing_selected_m3_h == pytest.approx(
+        exp["thermal_outbreathing_selected_m3_h"], rel=1e-9
+    )
+    assert result.total_normal_inbreathing_m3_h == pytest.approx(
+        exp["total_normal_inbreathing_m3_h"], rel=1e-9
+    )
+    assert result.total_normal_outbreathing_m3_h == pytest.approx(
+        exp["total_normal_outbreathing_m3_h"], rel=1e-9
+    )
+    assert result.total_normal_venting_m3_h == pytest.approx(
+        exp["total_normal_venting_m3_h"], rel=1e-9
+    )
+    assert result.total_normal_venting_basis == exp["total_normal_venting_basis"]
+
+    # fixture XLS 输出锚点
+    xls = block["xls_outputs"]
+    assert result.total_normal_venting_m3_h == pytest.approx(
+        xls["F38_total_normal_venting_Nm3h"], rel=1e-9
+    )
+    for key in (
+        "normal_inbreathing",
+        "normal_outbreathing",
+        "thermal_inbreathing",
+        "thermal_outbreathing",
+        "total_normal_venting",
+    ):
+        assert key in result.formula_ref
+
+
+def test_normal_thermal_best_fit_and_step_anchors() -> None:
+    """F34 阶梯 ≤200 与四次最佳拟合锚点；Table 2B 27 档含 3180 断点。"""
+    anchors = REFERENCE["normal_thermal"]["best_fit_polynomial_anchors"]
+    steps = REFERENCE["normal_thermal"]["f34_step_strap_anchors"]
+
+    # 0 m³：最佳拟合列 = -10.3799049662，F34 阶梯 = 1.69
+    r0 = calc_api2000_normal_venting(
+        Api2000NormalVentingInput(
+            tank_capacity_m3=0.0,
+            max_liquid_outflow_m3_h=0.0,
+            max_liquid_inflow_m3_h=0.0,
+        )
+    )
+    assert r0.thermal_inbreathing_best_fit_m3_h == pytest.approx(
+        anchors["capacity_0_m3"], rel=1e-9
+    )
+    assert r0.thermal_inbreathing_m3_h == pytest.approx(steps["10_m3"], rel=1e-9)
+
+    for cap, key in ((10.0, "10_m3"), (20.0, "20_m3"), (100.0, "100_m3"), (200.0, "200_m3")):
+        r = calc_api2000_normal_venting(
+            Api2000NormalVentingInput(
+                tank_capacity_m3=cap,
+                max_liquid_outflow_m3_h=0.0,
+                max_liquid_inflow_m3_h=0.0,
+            )
+        )
+        assert r.thermal_inbreathing_m3_h == pytest.approx(steps[key], rel=1e-9)
+
+    # 1000 m³：最佳拟合 183.48716208573154
+    r1000 = calc_api2000_normal_venting(
+        Api2000NormalVentingInput(
+            tank_capacity_m3=1000.0,
+            max_liquid_outflow_m3_h=0.0,
+            max_liquid_inflow_m3_h=0.0,
+        )
+    )
+    assert r1000.thermal_inbreathing_best_fit_m3_h == pytest.approx(
+        anchors["capacity_1000_m3"], rel=1e-9
+    )
+
+    # Table 2B 27 档 + 3180 m³ 断点
+    summary = REFERENCE["normal_thermal"]["table_2b_summary"]
+    rows_1000 = summary["capacity_1000_m3"]
+    assert r1000.thermal_inbreathing_table_m3_h == pytest.approx(
+        rows_1000["inbreathing_table_nm3_h"], rel=1e-9
+    )
+    assert r1000.thermal_outbreathing_table_m3_h == pytest.approx(
+        rows_1000["outbreathing_fp_gt_37p8_table_nm3_h"], rel=1e-9
+    )
+
+    r3180 = calc_api2000_normal_venting(
+        Api2000NormalVentingInput(
+            tank_capacity_m3=3180.0,
+            max_liquid_outflow_m3_h=0.0,
+            max_liquid_inflow_m3_h=0.0,
+        )
+    )
+    rows_3180 = summary["capacity_3180_m3"]
+    assert r3180.thermal_inbreathing_best_fit_m3_h == pytest.approx(
+        rows_3180["inbreathing_best_fit_nm3_h"], rel=1e-9
+    )
+    assert r3180.thermal_outbreathing_table_m3_h == pytest.approx(
+        rows_3180["outbreathing_fp_gt_37p8_table_nm3_h"], rel=1e-9
+    )
+
+
+def test_normal_thermal_flash_point_below_37p8_uses_2p02() -> None:
+    """FPBP=2（闪点<37.8°C）: normal out=2.02×流入，F36=F34，表列 E=B，basis=out。"""
+    result = calc_api2000_normal_venting(
+        Api2000NormalVentingInput(
+            tank_capacity_m3=1000.0,
+            max_liquid_outflow_m3_h=500.0,
+            max_liquid_inflow_m3_h=500.0,
+            flash_point_above_37p8_c=False,
+        )
+    )
+    assert result.normal_outbreathing_m3_h == pytest.approx(2.02 * 500.0, rel=1e-12)
+    assert result.thermal_outbreathing_m3_h == pytest.approx(
+        result.thermal_inbreathing_m3_h, rel=1e-12
+    )
+    assert result.thermal_outbreathing_table_m3_h == pytest.approx(
+        result.thermal_inbreathing_table_m3_h, rel=1e-12
+    )
+    assert result.total_normal_outbreathing_m3_h == pytest.approx(
+        1010.0 + 169.0, rel=1e-9
+    )
+    assert result.total_normal_venting_m3_h == pytest.approx(1179.0, rel=1e-9)
+    assert result.total_normal_venting_basis == "outbreathing"
+
+
+def test_normal_thermal_selected_overrides() -> None:
+    """用户选定值（XLS F35/F37）覆盖表值并参与 F38。"""
+    result = calc_api2000_normal_venting(
+        Api2000NormalVentingInput(
+            tank_capacity_m3=1000.0,
+            max_liquid_outflow_m3_h=500.0,
+            max_liquid_inflow_m3_h=500.0,
+            flash_point_above_37p8_c=True,
+            thermal_inbreathing_selected_m3_h=169.0,
+            thermal_outbreathing_selected_m3_h=101.0,
+        )
+    )
+    assert result.thermal_inbreathing_selected_m3_h == 169.0
+    assert result.thermal_outbreathing_selected_m3_h == 101.0
+    assert result.total_normal_venting_m3_h == pytest.approx(639.0, rel=1e-9)
+
+
+def test_normal_thermal_input_validation() -> None:
+    """负容量 / 负流量 / 负选定值 → Api2000NormalVentingInputError (422)。"""
+    bad_inputs = [
+        Api2000NormalVentingInput(-1.0, 0.0, 0.0),
+        Api2000NormalVentingInput(100.0, -1.0, 0.0),
+        Api2000NormalVentingInput(100.0, 0.0, -1.0),
+        Api2000NormalVentingInput(
+            100.0, 0.0, 0.0, thermal_inbreathing_selected_m3_h=-1.0
+        ),
+        Api2000NormalVentingInput(
+            100.0, 0.0, 0.0, thermal_outbreathing_selected_m3_h=-1.0
+        ),
+    ]
+    for inp in bad_inputs:
+        with pytest.raises(Api2000NormalVentingInputError):
+            calc_api2000_normal_venting(inp)
+
+
+# ============================================================================
+# 8) 2026-12-29 批 2：润湿面积块（horizontal / vertical / sphere）
+# ============================================================================
+
+
+def test_wetted_area_horizontal_matches_xls_F18_and_head_table() -> None:
+    """卧式罐 H=5000/Ø15000/L=25000: F18=T22=1148.6448；四封头端头 S25–S28。"""
+    block = REFERENCE["wetted_area"]
+    xls = block["xls_outputs"]
+    base_inputs = block["service_inputs"]
+
+    result = calc_api2000_wetted_area(Api2000WettedAreaInput(**base_inputs))
+    assert result.wetted_area_m2 == pytest.approx(
+        xls["T22_horizontal_wetted_m2"], rel=1e-9
+    )
+    assert result.wetted_area_m2 == pytest.approx(1148.6448139687682, rel=1e-9)
+    assert result.shell_wetted_area_m2 == pytest.approx(
+        xls["R16_shell_m2"], rel=1e-9
+    )
+    assert result.total_75pct_m2 == pytest.approx(
+        xls["R20_75pct_total_m2"], rel=1e-9
+    )
+    assert result.head_wetted_area_m2 == pytest.approx(
+        xls["S25_flat_head_m2"], rel=1e-9
+    )
+    assert result.wetted_to_9140_m2 == pytest.approx(
+        414.85098651589783 + 79.3960047113421, rel=1e-9
+    )
+    assert result.method == "75% of total surface area"
+
+    head_cases = (
+        ("FLAT", xls["S25_flat_head_m2"]),
+        ("SEMI_ELLIPSOIDAL", xls["S26_semi_ellipsoidal_head_m2"]),
+        ("TORISPHERICAL", xls["S27_torispherical_head_m2"]),
+        ("HEMISPHERICAL", xls["S28_hemispherical_head_m2"]),
+    )
+    for head_type, expected_head in head_cases:
+        params = dict(base_inputs)
+        params["head_type"] = head_type
+        r = calc_api2000_wetted_area(Api2000WettedAreaInput(**params))
+        assert r.head_wetted_area_m2 == pytest.approx(expected_head, rel=1e-9), (
+            f"head_type={head_type}"
+        )
+        # 三种非平封头的 75% 总表面积均应超过 9140 高度内表面积
+        assert r.wetted_area_m2 == pytest.approx(0.75 * (
+            math.pi * 15000.0 * 25000.0 / 1e6
+            + 2.0 * (
+                math.pi * (15000.0 / 1000.0) ** 2 / 4.0
+                if head_type == "FLAT"
+                else (
+                    math.pi / 2.0 * (15000.0 / 1000.0) ** 2
+                    if head_type == "HEMISPHERICAL"
+                    else {
+                        "SEMI_ELLIPSOIDAL": 1.09,
+                        "TORISPHERICAL": 0.842,
+                    }[head_type] * (15000.0 / 1000.0) ** 2
+                )
+            )
+        ), rel=1e-9)
+
+
+def test_wetted_area_vertical_and_sphere_anchors() -> None:
+    """立式 Y15 与球形 AC15/AC16/AE18 锚点。"""
+    block = REFERENCE["wetted_area"]
+    xls = block["xls_outputs"]
+
+    vertical = calc_api2000_wetted_area(
+        Api2000WettedAreaInput(
+            tank_type="VERTICAL",
+            diameter_mm=15000.0,
+            shell_length_mm=25000.0,
+            elevation_mm=5000.0,
+            base_exposed_pct=0.0,
+        )
+    )
+    # tan+H=30000 >= 9140 → π·D·(9140-H)/1e6
+    assert vertical.wetted_area_m2 == pytest.approx(
+        math.pi * 15000.0 * (9140.0 - 5000.0) / 1e6, rel=1e-12
+    )
+    assert vertical.wetted_area_m2 == pytest.approx(195.09290378792616, rel=1e-9)
+
+    sphere = calc_api2000_wetted_area(
+        Api2000WettedAreaInput(
+            tank_type="SPHERE",
+            diameter_mm=15000.0,
+            shell_length_mm=0.0,
+            elevation_mm=5000.0,
+        )
+    )
+    assert sphere.sphere_55pct_m2 == pytest.approx(
+        xls["AC16_sphere_55pct_m2"], rel=1e-9
+    )
+    assert sphere.wetted_to_9140_m2 == pytest.approx(
+        xls["AC15_sphere_to_9140_m2"], rel=1e-9
+    )
+    assert sphere.wetted_area_m2 == pytest.approx(
+        xls["AE18_sphere_wetted_m2"], rel=1e-9
+    )
+    assert sphere.method == "55% of total surface area"
+
+    # 球体完全在 9140 mm 以内 → AC15 = π·(diam/1000)²
+    sphere_low = calc_api2000_wetted_area(
+        Api2000WettedAreaInput(
+            tank_type="SPHERE",
+            diameter_mm=5000.0,
+            shell_length_mm=0.0,
+            elevation_mm=0.0,
+        )
+    )
+    assert sphere_low.wetted_to_9140_m2 == pytest.approx(
+        math.pi * 5.0**2, rel=1e-12
+    )
+    assert sphere_low.sphere_55pct_m2 == pytest.approx(0.55 * math.pi * 5.0**2, rel=1e-12)
+    assert sphere_low.wetted_area_m2 == pytest.approx(math.pi * 5.0**2, rel=1e-12)
+    assert sphere_low.method == "surface area to 9140 mm above grade"
+
+
+def test_wetted_area_input_validation() -> None:
+    """非法几何输入 → Api2000NormalVentingInputError (422)。"""
+    bad_inputs = [
+        Api2000WettedAreaInput("HORIZONTAL", 0.0, 1000.0, 0.0),
+        Api2000WettedAreaInput("HORIZONTAL", 1000.0, 0.0, 0.0),
+        Api2000WettedAreaInput("VERTICAL", 1000.0, 1000.0, -1.0),
+        Api2000WettedAreaInput("VERTICAL", 1000.0, 1000.0, 0.0, base_exposed_pct=101.0),
+    ]
+    for inp in bad_inputs:
+        with pytest.raises(Api2000NormalVentingInputError):
+            calc_api2000_wetted_area(inp)
+    # 球罐不需要 shell_length
+    ok_sphere = calc_api2000_wetted_area(
+        Api2000WettedAreaInput("SPHERE", 5000.0, 0.0, 0.0)
+    )
+    assert ok_sphere.wetted_area_m2 > 0

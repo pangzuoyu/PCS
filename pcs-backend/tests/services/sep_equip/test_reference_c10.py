@@ -13,9 +13,9 @@ fixture：tests/services/sep_equip/fixtures/reference_c10_three_phase.json
 2. 几何量独立复算（test_chain_quantities）：Q = m_dot/ρ 三相逐项
    + V_total = π·D²/4·L + 2·π·D³/24（2:1 椭圆封头）。
 
-超出模块契约的 XLS 输出（Souders-Brown K/Vmax/CSA 段→C-08、nozzle sizing→
-P5-3 nozzle、仪表控制高度表 9×11 → 仪表工程设计、slug volume 动态分析）
-登记于 fixture out_of_scope，test_out_of_scope_registered 守卫登记不漂移。
+批 5 扩展后，Souders-Brown K/Vmax/CSA、nozzle sizing、11 段仪表间距表、
+油/水单独停留时间与 slug 控制容积占比均已由 service 输出并对账
+（expected.extended_expected），out_of_scope 清零并由守卫测试保持。
 
 SPEC §5 分级：C-10 经验拟合级 rel≤1e-2；本批各字段在门槛内收紧（mass/ρ 严格代数
 1e-3）或放宽（combined vs separate RT 0.1；几何 2e-2；气 RT 0.05）。
@@ -177,6 +177,83 @@ def test_reference_c10_imperial_units_output() -> None:
 
 
 # ---------------------------------------------------------------------------
+# 2b) 批 5 扩展对账：油/水 RT + Souders-Brown + 喷嘴 + 11 段仪表表 + slug
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("case_id", _case_ids())
+def test_reference_c10_extended_reconciliation(case_id: str) -> None:
+    """扩展输出逐项对账（XLS r38-r75），容差 1e-5（见 extended_all）。"""
+    case = next(c for c in REFERENCE["cases"] if c["id"] == case_id)
+    ext = case["expected"]["extended_expected"]
+    rel_ext = case["per_field_tolerance"]["extended_all"]["rel"]
+    result = calc_three_phase_separator(
+        ThreePhaseSeparatorInput(**case["service_inputs"])
+    )
+
+    for key in (
+        "oil_residence_time_min",
+        "water_residence_time_min",
+        "souders_brown_vmax_m_s",
+        "gas_csa_min_m2",
+        "gas_csa_actual_m2",
+        "nozzle_inlet_min_id_m",
+        "nozzle_vapour_outlet_min_id_m",
+        "nozzle_oil_outlet_min_id_m",
+        "nozzle_water_outlet_min_id_m",
+        "slug_percent_of_control_volume",
+    ):
+        actual = getattr(result, key)
+        assert actual == pytest.approx(ext[key], rel=rel_ext), (
+            f"{case_id}.{key}: PCS={actual!r} vs XLS={ext[key]!r}"
+        )
+    assert list(result.gas_flow_warnings) == ext["gas_flow_warnings"]
+
+    assert len(result.instrument_spacing) == len(ext["instrument_spacing"]) == 11
+    for actual_row, exp_row in zip(
+        result.instrument_spacing, ext["instrument_spacing"]
+    ):
+        assert actual_row.segment == exp_row["segment"]
+        assert actual_row.phase == exp_row["phase"]
+        for key in (
+            "required_control_time_min",
+            "min_control_height_m",
+            "calc_control_height_m",
+            "cumulative_height_m",
+            "control_volume_m3",
+            "calc_residence_time_min",
+            "diff_min",
+        ):
+            a = getattr(actual_row, key)
+            e = exp_row[key]
+            if e is None:
+                assert a is None, f"{exp_row['segment']}.{key} 应为 None"
+            else:
+                assert a == pytest.approx(e, rel=rel_ext), (
+                    f"{exp_row['segment']}.{key}: PCS={a!r} vs XLS={e!r}"
+                )
+
+
+def test_reference_c10_extended_requires_ladder_geometry() -> None:
+    """非卧式或堰高不满足 11 段阶梯时，扩展表为空且油/水 RT/slug 为 None。"""
+    case = next(
+        c for c in REFERENCE["cases"] if c["id"] == "reference_pr011_3phase_horizontal"
+    )
+    si_inputs = dict(case["service_inputs"])
+    si_inputs["weir_height_m"] = 0.5
+    result = calc_three_phase_separator(
+        ThreePhaseSeparatorInput(**si_inputs)
+    )
+    assert result.instrument_spacing == ()
+    assert result.oil_residence_time_min is None
+    assert result.water_residence_time_min is None
+    assert result.slug_percent_of_control_volume is None
+    # Souders-Brown 与喷嘴仍可计算
+    assert result.souders_brown_vmax_m_s > 0
+    assert result.nozzle_inlet_min_id_m > 0
+
+
+# ---------------------------------------------------------------------------
 # 3) 对账范围守卫：1 工况 sheet 全覆盖 + 超范围量登记不漂移
 # ---------------------------------------------------------------------------
 
@@ -185,19 +262,11 @@ def test_reference_c10_case_coverage_and_out_of_scope_ledger() -> None:
     """fixture 必须覆盖 XLS 全部 1 sheet（Separator），且超范围量登记齐全。
 
     - 工况 sheet：Separator（1 sheet aggregate）须覆盖；
-    - 5 项超范围量（Souders-Brown / nozzle / 仪表控制高度 / slug / 2-phase vs 3-phase mapping）
-      必须登记 out_of_scope，防后续 fixture 演进时静默丢失。
+    - 批 5 后原 5 项超范围量已全部覆盖，out_of_scope 必须为空。
     """
     assert {c["sheet"] for c in REFERENCE["cases"]} == {"Separator"}
     registered = {o["id"] for o in REFERENCE["out_of_scope"]}
-    expected_ids = {
-        "souders_brown_gas_csa_check",
-        "nozzle_sizing",
-        "instrument_spacing_table",
-        "slug_volume_check",
-        "xls_2phase_vs_service_3phase_mapping",
-    }
-    assert registered == expected_ids
+    assert registered == set()
 
 
 # ---------------------------------------------------------------------------

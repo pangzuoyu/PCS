@@ -461,6 +461,52 @@ class Case:
 #: ⇒ ⇒ ⇒ **守卫根本没跑** ⇒ ⇒ ⇒ 越权断言变成 no-op。
 PATH_PARAM_OVERRIDES: dict[str, str] = {}
 
+#: **请求体条件必填字段**的覆盖（schema 的 `required` 表达不了，由
+#: `model_validator` 按 `calculation_mode` 校验）⇒ ⇒ ⇒ 不补齐就是 **422**
+#: ⇒ ⇒ ⇒ 422 发生在框架层 ⇒ ⇒ ⇒ 守卫根本没跑 ⇒ ⇒ ⇒ 越权断言变 no-op。
+#: 目前仅 flare legacy 模式需要。
+BODY_FIELD_OVERRIDES: dict[str, dict[str, Any]] = {
+    "/flare/header-sizing": {
+        "relief_mass_flow_kgs": 1.0,
+        "avg_temperature_k": 300.0,
+        "avg_pressure_pa": 101325.0,
+        "mw_kg_kmol": 20.0,
+        "specific_heat_ratio": 1.2,
+    },
+    "/flare/kod-sizing": {
+        "vapor_mass_flow_kgs": 1.0,
+        "vapor_density_kg_m3": 1.0,
+        "liquid_density_kg_m3": 800.0,
+        "header_pressure_pa": 101325.0,
+        "seal_pot_pressure_pa": 101325.0,
+    },
+    "/flare/stack-design": {
+        "total_heat_release_mw": 10.0,
+        "q_radiated_mw": 5.0,
+        "receptor_distance_m": 50.0,
+    },
+    "/flare/tip": {
+        "header_diameter_m": 0.3,
+        "mw_kg_kmol": 20.0,
+        "tip_temperature_k": 400.0,
+        "tip_pressure_pa": 101325.0,
+        "specific_heat_ratio": 1.2,
+    },
+    "/flare/dispersion": {
+        "gas_release_rate_kg_s": 1.0,
+        "molecular_weight_kg_kmol": 20.0,
+        "release_height_m": 10.0,
+        "wind_speed_m_s": 3.0,
+        "pasquill_stability_class": "D",
+        "ambient_temperature_k": 298.0,
+        "downwind_distance_m": 100.0,
+    },
+    "/flare/noise": {
+        "flame_power_kw": 1000.0,
+        "receiver_distance_m": 100.0,
+    },
+}
+
 
 def _init_path_param_overrides() -> None:
     from app.services.calc_lineage import RECORD_TYPE_REGISTRY
@@ -561,6 +607,9 @@ def _build_cases() -> tuple[list[Case], list[tuple[str, str]]]:
                             uuid.NAMESPACE_DNS, f"matrix-{row['method']}-{row['path']}"
                         )
                     )
+                extra = BODY_FIELD_OVERRIDES.get(row["path"])
+                if extra and body is not None:
+                    body.update({k: v for k, v in extra.items() if k in props})
                 break
         if not has_project_id:
             # ⚠️ **请求里没有 `project_id`** ⇒ ⇒ ⇒ 项目从**记录**反查

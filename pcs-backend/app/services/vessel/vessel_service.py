@@ -931,25 +931,19 @@ def _head_partial_wetted_area_horizontal(
 ) -> float:
     """HORIZONTAL cylinder 封头润湿面积（**两端之和**），数值积分实现。
 
-    与体积不同：润湿面积 = 液面接触的曲面面积（不是体积）。
-    算法（与 _head_partial_volume_horizontal 同思路，沿 z 轴积分）：
-        s(z) = 沿母线长度元素（ds）
-        A_seg_in_contact(z) = 沿液面方向的圆弧长 × ds（投影）
-        A_single = ∫_{z_min}^{0} (接触弧长) ds
-        A_two_heads = 2 × A_single
+    润湿面积 = 液面以下封头曲面面积。以 θ 参数化母线（r = R·sinθ，
+    θ∈[0, π/2]，θ=0 为封头 apex，θ=π/2 为切线面），截面圆上液相润湿弧长
+    乘以母线弧长元素 ds = R·√(cos²θ + (b/R)²·sin²θ) dθ，再对 θ 积分并乘 2
+    （两端封头）。该参数化在 apex（r→0）与切线面处均无奇异性。
 
     Args:
         head_type: 封头类型
         D_m: cylinder 直径（m）
         H_m: 液位深度（m）
-        n_points: 数值积分点数
+        n_points: 数值积分区间数（梯形积分取 n_points+1 点）
 
     Returns:
         两端封头润湿面积之和（m²）
-
-    Note:
-        工程简化：HEMI 卧式封头单端润湿面积 ≈ 2πR·H（球冠侧面积，与 V 部分填充的几何对称性）。
-        2:1 / TORI 走完整数值积分（与体积同思路）。
     """
     R = D_m / 2.0
 
@@ -961,17 +955,10 @@ def _head_partial_wetted_area_horizontal(
         # 满 fill：润湿面积 = 2 × A_full_head（与体积 V_full 边界对称）
         return 2.0 * _head_full_area(D_m, head_type)
 
-    # 封头几何参数（r(z) 函数 + 轴向深度 b）
     if head_type == "HEMISPHERICAL":
         b = R
-
-        def r_of_z(z: float) -> float:
-            return math.sqrt(max(0.0, R**2 - z**2))
     elif head_type == "2:1_ELLIPTICAL":
         b = R / 2.0
-
-        def r_of_z(z: float) -> float:
-            return R * math.sqrt(max(0.0, 1.0 - (z / b) ** 2))
     elif head_type == "TORISPHERICAL":
         raise NotImplementedError(
             "TORISPHERICAL 卧式封头润湿面积需工艺侧按 ASME VIII-1 UG-32 提供参数化；"
@@ -980,45 +967,31 @@ def _head_partial_wetted_area_horizontal(
     else:
         raise VesselInputError(f"未知的 head_type: {head_type!r}")
 
-    # 数值积分：接触弧长 × ds（沿 z 轴）
-    # ds = √(1 + (dr/dz)²) dz（封头母线长度元素）
-    # 接触弧长（z 截面圆被液面截到下方） = 2·r·arccos((r-h)/r)（h ≤ r 时）
-    # 简化：直接用 _circular_segment_area_r_h 公式的弧长版本
-    if H_m >= R:
-        z_min = -b
-    else:
-        z_min = -math.sqrt(H_m * (2.0 * R - H_m))
-        if z_min < -b:
-            z_min = -b
-
-    z_arr = [_lerp(z_min, 0.0, i / (n_points - 1)) for i in range(n_points)]
-    s_arr: list[float] = []
-    for idx, z in enumerate(z_arr):
-        r = r_of_z(z)
+    dtheta = (math.pi / 2.0) / n_points
+    total = 0.0
+    prev_val: float | None = None
+    for i in range(n_points + 1):
+        theta = (math.pi / 2.0) * i / n_points
+        r = R * math.sin(theta)
         if r <= 1e-12:
-            s_arr.append(0.0)
-            continue
-        h = -R + H_m + r
-        if h <= 0:
-            s_arr.append(0.0)
-            continue
-        # 接触弧长（z 截面圆与液面相交的弧长）
-        if h >= 2.0 * r:
-            arc_len = 2.0 * _PI * r  # 整圆
+            arc_len = 0.0
         else:
-            cos_a = max(-1.0, min(1.0, (r - h) / r))
-            arc_len = 2.0 * r * math.acos(cos_a)
-        # ds（沿 z 轴）：dz 已知（z_arr 步长）
-        dz = z_arr[idx + 1] - z if idx + 1 < len(z_arr) else 0.0
-        # 简化：用 Δz 近似 ds（母线 dr/dz 影响 <1%，工程可接受）
-        s_arr.append(arc_len * abs(dz) if idx + 1 < len(z_arr) else 0.0)
-
-    # 修整：去掉最后一点（Δz=0）
-    if s_arr and s_arr[-1] == 0.0:
-        s_arr.pop()
-
-    A_single = _trapz(s_arr, z_arr[: len(s_arr)])
-    return 2.0 * A_single
+            h = H_m - R + r
+            if h <= 0:
+                arc_len = 0.0
+            elif h >= 2.0 * r:
+                arc_len = 2.0 * _PI * r
+            else:
+                cos_a = max(-1.0, min(1.0, (r - h) / r))
+                arc_len = 2.0 * r * math.acos(cos_a)
+        ds_dtheta = R * math.sqrt(
+            math.cos(theta) ** 2 + (b / R) ** 2 * math.sin(theta) ** 2
+        )
+        val = arc_len * ds_dtheta
+        if prev_val is not None:
+            total += 0.5 * (prev_val + val) * dtheta
+        prev_val = val
+    return 2.0 * total
 
 
 def _validate_geometry_input(

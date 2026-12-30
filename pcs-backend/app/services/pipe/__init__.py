@@ -15,6 +15,17 @@
 - pipe_chain_persist：P4-2-5 链式压降落库 + outlet_stream 收口
   （piping_results + create_outlet_stream PIPE_CALCULATED）
 """
+from app.services.pipe._line_sizing import (
+    LineSizingInput,
+    LineSizingResult,
+    NpsPipeDimensions,
+    calc_line_sizing,
+    calc_linked_lines,
+    lookup_dn_dimensions,
+    lookup_equivalent_length,
+    lookup_nps_dimensions,
+    lookup_pipe_roughness,
+)
 from app.services.pipe.pipe_chain_persist import persist_pipe_chain_result
 from app.services.pipe.pipe_chain_service import (
     FluidPhase,
@@ -56,6 +67,9 @@ __all__ = [
     "FlowPattern",
     "FlowRegime3",
     "FluidPhase",
+    "LineSizingInput",
+    "LineSizingResult",
+    "NpsPipeDimensions",
     "PipeChainInput",
     "PipeChainInputError",
     "PipeChainResult",
@@ -71,10 +85,16 @@ __all__ = [
     "TwoPhaseInputError",
     "TwoPhaseResult",
     "calc_chain",
+    "calc_line_sizing",
+    "calc_linked_lines",
     "calc_pressure_drop",
     "calc_two_phase",
     "get_fitting_k",
     "load_fittings_k_default",
+    "lookup_dn_dimensions",
+    "lookup_equivalent_length",
+    "lookup_nps_dimensions",
+    "lookup_pipe_roughness",
     "persist_pipe_chain_result",
     "persist_two_phase_result",
 ]

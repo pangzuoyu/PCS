@@ -29,11 +29,12 @@ residence_time_s）。sizing_spec=None 时保持 V1.0 兼容（不写 6 列）�
 """
 from __future__ import annotations
 
+import dataclasses
 import uuid
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,6 +49,10 @@ from app.services.exceptions import PcsError
 from app.services.vessel import vessel_persist
 from app.services.vessel.two_phase_separator_sizing_service import (
     TwoPhaseSeparatorSizingInput,
+)
+from app.services.vessel.vertical_two_phase_separator_service import (
+    VerticalTwoPhaseSeparatorInput,
+    calc_vertical_two_phase_separator,
 )
 from app.services.vessel.vessel_service import (
     VesselHydraulicsInput,
@@ -197,6 +202,105 @@ class CalculateResultResponse(BaseModel):
     )
 
 
+class VerticalTwoPhaseSeparatorRequest(BaseModel):
+    """POST /vessel/vertical-two-phase-separator/sizing 请求体（WS-CA-PR-008，SI）。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    oil_mass_flow_kg_h: float = Field(..., description="油质量流量 (kg/h)")
+    vapour_standard_flow_m3_h: float = Field(
+        ..., description="气相标准体积流量 (std m³/h)"
+    )
+    water_mass_flow_kg_h: float = Field(..., description="水质量流量 (kg/h)")
+    vapour_molecular_weight_kg_kmol: float = Field(
+        ..., description="气相分子量 (kg/kmol)"
+    )
+    oil_density_kg_m3: float = Field(..., description="油密度 (kg/m³)")
+    vapour_density_kg_m3: float = Field(..., description="气相密度 (kg/m³)")
+    water_density_kg_m3: float = Field(..., description="水密度 (kg/m³)")
+    standard_temperature_c: float = Field(15.6, description="标准状态温度 (°C)")
+    standard_pressure_kpa: float = Field(101.325, description="标准状态压力 (kPa)")
+
+    k_factor_m_s: float = Field(0.3, description="Souders-Brown K 因子 (m/s)")
+    slug_capacity_m3: float = Field(0.5, description="所需 slug 容量 (m³)")
+    manual_diameter_mm: float | None = Field(
+        None, description="手动指定直径 (mm)；None 时自动 ROUNDUP 到 10 mm"
+    )
+    demister_installed: bool = Field(True, description="是否设置除雾器")
+    lah_to_lahh_min: float = Field(1.0, description="LAH→LAHH 持液时间 (min)")
+    lal_to_lah_min: float = Field(3.0, description="LAL→LAH 持液时间 (min)")
+    lall_to_lal_min: float = Field(1.0, description="LALL→LAL 持液时间 (min)")
+
+    min_demister_to_top_tangent_mm: float = Field(150.0, description="除雾器至顶切线最小高度 (mm)")
+    min_demister_allowance_mm: float = Field(150.0, description="除雾器 allowance (mm)")
+    min_inlet_to_demister_mm: float = Field(600.0, description="入口至除雾器最小高度 (mm)")
+    min_inlet_to_top_no_demister_mm: float = Field(900.0, description="无除雾器入口至顶切线最小高度 (mm)")
+    min_lah_to_lahh_mm: float = Field(150.0, description="LAH→LAHH 最小高度 (mm)")
+    min_half_holdup_mm: float = Field(200.0, description="半持液段最小高度 (mm)")
+    min_lall_to_lal_mm: float = Field(150.0, description="LALL→LAL 最小高度 (mm)")
+    min_lahh_to_inlet_mm: float = Field(300.0, description="LAHH→入口最小高度 (mm)")
+    bottom_to_lall_mm: float = Field(300.0, description="BTL→LALL 高度 (mm)")
+
+    inlet_device_rmv2_limit: float = Field(1500.0, description="入口喷嘴 rmV² 限值")
+    vapour_outlet_rmv2_limit: float = Field(3750.0, description="气相出口 rvVv² 限值")
+    liquid_outlet_velocity_limit_m_s: float = Field(1.0, description="液相出口速度限值 (m/s)")
+    inlet_nozzle_specified_min_id_mm: float = Field(500.0, description="入口喷嘴指定最小 ID (mm)")
+    vapour_outlet_specified_min_id_mm: float = Field(400.0, description="气相出口指定最小 ID (mm)")
+    liquid_outlet_specified_min_id_mm: float = Field(100.0, description="液相出口指定最小 ID (mm)")
+
+
+class VerticalTwoPhaseSeparatorResultResponse(BaseModel):
+    """WS-CA-PR-008 立式两相分离器计算结果（SI 单位）。"""
+
+    vapour_mass_flow_kg_h: float
+    vapour_standard_flow_m3_h: float
+    vapour_vol_flow_m3_h: float
+    oil_vol_flow_m3_h: float
+    water_vol_flow_m3_h: float
+    vapour_vol_flow_m3_s: float
+    mixed_liquid_vol_flow_m3_s: float
+    mixed_liquid_density_kg_m3: float
+    mixture_inlet_density_kg_m3: float
+    sqrt_density_ratio: float
+    max_allowable_velocity_m_s: float
+    required_vapour_area_m2: float
+    vapour_handling_diameter_mm: float
+    diameter_used_mm: float
+    vessel_cross_section_m2: float
+    actual_k_m_s: float
+    height_demister_to_top_tangent_mm: float | None
+    demister_allowance_mm: float | None
+    height_inlet_to_top_mm: float
+    inlet_nozzle_allowance_mm: float
+    height_lahh_to_inlet_mm: float
+    height_lah_to_lahh_mm: float
+    height_nll_to_lah_mm: float
+    height_lal_to_nll_mm: float
+    height_lall_to_lal_mm: float
+    height_btl_to_lall_mm: float
+    total_liquid_height_mm: float
+    total_tan_tan_height_mm: float
+    l_over_d_ratio: float
+    slug_volume_pct_control: float
+    slug_volume_warning: bool
+    inlet_nozzle_required_velocity_m_s: float
+    inlet_nozzle_min_id_mm: float
+    inlet_nozzle_selected_id_mm: float
+    vapour_outlet_required_velocity_m_s: float
+    vapour_outlet_min_id_mm: float
+    vapour_outlet_selected_id_mm: float
+    liquid_outlet_required_velocity_m_s: float
+    liquid_outlet_min_id_mm: float
+    liquid_outlet_selected_id_mm: float
+    formula_ref: dict[str, str]
+
+
+class VerticalTwoPhaseSeparatorResponse(BaseModel):
+    """POST /vessel/vertical-two-phase-separator/sizing 响应体。"""
+
+    result: VerticalTwoPhaseSeparatorResultResponse
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -320,5 +424,24 @@ async def save_vessel_result(
         outlet_stream_id=data["outlet_stream_id"],
         outlet_stream_name=data["outlet_stream_name"],
     )
+
+@router.post(
+    "/vertical-two-phase-separator/sizing",
+    response_model=VerticalTwoPhaseSeparatorResponse,
+)
+async def vertical_two_phase_separator_sizing(
+    req: VerticalTwoPhaseSeparatorRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> VerticalTwoPhaseSeparatorResponse:
+    """POST /api/v1/vessel/vertical-two-phase-separator/sizing：008 立式两相分离器（纯计算）。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    try:
+        result = calc_vertical_two_phase_separator(
+            VerticalTwoPhaseSeparatorInput(**req.model_dump())
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return VerticalTwoPhaseSeparatorResponse(result=dataclasses.asdict(result))
+
 
 __all__ = ["router"]

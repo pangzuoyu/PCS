@@ -21,10 +21,10 @@ from __future__ import annotations
 
 import dataclasses
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
@@ -47,6 +47,10 @@ from app.services.pump.pump_chain_service import (
 )
 from app.services.pump.pump_chain_service import (
     calc_pump_chain as _calc_pump_chain,
+)
+from app.services.pump.pump_sizing_service import (
+    PumpSizingInput,
+    calc_pump_sizing,
 )
 from app.services.pump.pump_system_service import (
     PumpSystemInput,
@@ -126,6 +130,86 @@ class PumpSystemInputRequest(BaseModel):
     )
     design_margin_head_pct: float = 0.0
     target_velocity_m_s: float = 3.0
+
+
+class PumpSizingSummaryRequest(BaseModel):
+    """POST /pump/sizing-summary 请求体（WS-CA-PR-015 泵选型汇总，SI 单位）。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fluid_density_kg_m3: float = Field(..., description="流体密度 (kg/m³)")
+    fluid_viscosity_cp: float = Field(..., description="流体动力粘度 (cP)")
+    vapor_pressure_kpa: float = Field(..., description="最大温度下饱和蒸气压 (kPa abs)")
+    suction_vessel_pressure_kpa: float = Field(..., description="吸入容器压力 (kPa abs)")
+    discharge_vessel_pressure_kpa: float = Field(..., description="排出容器压力 (kPa abs)")
+    flow_m3_h: float | None = Field(None, description="正常体积流量 (m³/h)，与质量流量二选一")
+    mass_flow_kg_h: float | None = Field(None, description="正常质量流量 (kg/h)，与体积流量二选一")
+    design_flow_margin_pct: float = Field(0.0, description="流量设计裕量 (%)")
+    fluid_temperature_c: float | None = Field(None, description="流体温度 (°C)")
+    suction_liquid_level_m: float = Field(0.0, description="吸入液面标高 (m)")
+    discharge_liquid_level_m: float = Field(0.0, description="排出液面标高 (m)")
+    pump_centre_elevation_m: float = Field(0.0, description="泵中心线标高 (m)")
+    suction_equipment_dp_kpa: float = Field(0.0, description="吸入侧设备压降 (kPa)")
+    suction_line_dp_kpa: float = Field(0.0, description="吸入侧管线/管件压降 (kPa)")
+    npsh_design_margin_m: float = Field(0.0, description="NPSH 设计裕量 (m 液柱)")
+    npsh_required_m: float | None = Field(None, description="必需 NPSH (m 液柱)")
+    discharge_density_kg_m3: float | None = Field(
+        None, description="排出侧静压用密度 (kg/m³)；None 时用流体密度"
+    )
+    discharge_equipment_dp_kpa: float = Field(0.0, description="排出侧设备压降 (kPa)")
+    discharge_flow_element_dp_kpa: float = Field(0.0, description="流量元件压降 (kPa)")
+    discharge_line_dp_kpa: float = Field(0.0, description="排出侧管线/管件压降 (kPa)")
+    discharge_control_valve_allowance_kpa: float = Field(
+        0.0, description="控制阀压降 allowance (kPa)"
+    )
+    discharge_design_margin_kpa: float = Field(0.0, description="排出侧扬程设计裕量 (kPa)")
+    pump_speed_rpm: float = Field(1500.0, description="泵转速 (rpm)")
+    pump_efficiency: float | None = Field(
+        None, description="泵效率 (0~1)；None 时用 select_pump 效率估算"
+    )
+    number_of_stages: int = Field(1, description="级数")
+    impeller_diameter_mm: float | None = Field(None, description="叶轮直径 (mm)")
+
+
+class PumpSizingResultResponse(BaseModel):
+    """WS-CA-PR-015 泵选型汇总结果（015 表全部计算列）。"""
+
+    normal_flow_m3_h: float
+    design_flow_m3_h: float
+    design_flow_m3_s: float
+    suction_static_head_kpa: float
+    suction_pressure_kpa: float
+    suction_head_m: float
+    npsh_available_kpa: float
+    npsh_available_m: float
+    npsh_design_margin_kpa: float
+    npsh_available_design_kpa: float
+    npsh_available_design_m: float
+    npsh_required_m: float | None
+    npsh_margin_to_required_m: float | None
+    npsh_check_result: Literal["PASS", "FAIL"]
+    discharge_static_head_kpa: float
+    discharge_pressure_kpa: float
+    discharge_head_m: float
+    differential_pressure_kpa: float
+    differential_pressure_bar: float
+    differential_head_m: float
+    hydraulic_power_kw: float
+    pump_efficiency: float
+    estimated_power_kw: float
+    number_of_stages: int
+    specific_speed_si: float
+    specific_speed_class: str
+    pump_type: str
+    api610_type: str
+    impeller_diameter_mm: float | None
+    formula_ref: dict[str, str]
+
+
+class PumpSizingSummaryResponse(BaseModel):
+    """POST /pump/sizing-summary 响应体。"""
+
+    result: PumpSizingResultResponse
 
 
 class CalcChainRequest(BaseModel):
@@ -382,6 +466,23 @@ async def _compute_pump_chain(
         raise _to_http(e) from e
     chain_res.system = system_res
     return chain_inp, chain_res
+
+
+@router.post(
+    "/sizing-summary",
+    response_model=PumpSizingSummaryResponse,
+)
+async def pump_sizing_summary(
+    req: PumpSizingSummaryRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> PumpSizingSummaryResponse:
+    """POST /api/v1/pump/sizing-summary：WS-CA-PR-015 泵选型汇总（纯计算，不落库）。"""
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    try:
+        result = calc_pump_sizing(PumpSizingInput(**req.model_dump()))
+    except PcsError as e:
+        raise _to_http(e) from e
+    return PumpSizingSummaryResponse(result=dataclasses.asdict(result))
 
 
 @router.post(

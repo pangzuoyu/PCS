@@ -1,7 +1,7 @@
 {
   "_comment": "P6-4 T2 C-08 两相分离器 sizing 黄金 fixture（喷嘴动量校核边界；SPEC §3.4.2 V1.2 + REF-CA-PR-010 §5.1）。小动量限值（inlet 50 / outlet 30 kg·m/s²）→ 较大喷嘴 ID；强公式段 <0.1%。",
   "_expected_values_formula": {
-    "stage5_nozzle": "ID_min = √(4m² / (π × N × ρ_mix)); N=50/30 kg·m/s²（小动量限值 → 较大 ID）",
+    "stage5_nozzle": "v = √(N / ρ); ID_min = √(4·Q / (π × v))（入口 Q_total+ρ_mix，出口 Q_gas+ρ_gas；N=50/30 kg·m/s²）",
     "stage3_souders_brown": "Vmax = K × √((ρL − ρV) / ρV)",
     "stage5_control": "H_c = t_c × Q_total_volumetric_m3_h / (3600 × CSA)"
   },
@@ -38,8 +38,8 @@
         "vmax_m_s": 0.5223,
         "csa_min_m2": 0.1043,
         "csa_actual_m2": 1.7671,
-        "nozzle_inlet_min_id_m": 0.0442,
-        "nozzle_outlet_min_id_m": 0.0571,
+        "nozzle_inlet_min_id_m": 0.2234,
+        "nozzle_outlet_min_id_m": 0.2042,
         "control_height_m": 0.6704,
         "control_volume_m3": 7.9522,
         "residence_time_s": 167.8179,

@@ -429,6 +429,25 @@ async def test_drain_orifice_size_post_success(strict_client, sample_user_token)
     assert resp["beta_ratio"] == pytest.approx(0.2593, rel=2e-3)
     assert "formula_ref" in resp
     assert "fluid_density" in resp["formula_ref"]
+    assert resp["ftp_family"] == "GBT308"
+    assert set(resp["results_by_family"]) == {"GBT308", "ISO5167"}
+
+
+@pytest.mark.asyncio
+async def test_drain_orifice_size_post_margin_returns_dual_results(
+    strict_client, sample_user_token
+):
+    """安全裕量 / 目标容量输入通过 API 生效，同时返回两族解。"""
+    r = await strict_client.post(
+        "/api/v1/restriction/drain-orifice/size",
+        json=_drain_size_body(safety_margin_pct=40.0),
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
+    assert r.status_code == 200, r.text
+    resp = r.json()
+    assert resp["orifice_diameter_m"] == pytest.approx(0.0151, rel=1e-2)
+    assert set(resp["results_by_family"]) == {"GBT308", "ISO5167"}
+    assert resp["results_by_family"]["ISO5167"]["ftp_family"] == "ISO5167"
 
 
 @pytest.mark.asyncio
@@ -535,7 +554,7 @@ async def test_drain_orifice_size_openapi_contract(strict_client):
         "relief_flow_kg_s", "compressibility_z", "molecular_weight_kg_kmol",
         "pipe_diameter_m", "specific_heat_ratio", "specific_gravity",
         "discharge_coefficient", "initial_d_m", "tol", "max_iter",
-        "imperial_units",
+        "imperial_units", "safety_margin_pct", "target_mass_flow_kg_s",
     ):
         assert field in req_props, (
             f"DrainOrificeSizeRequest 缺字段 {field}: {list(req_props)}"
@@ -549,7 +568,7 @@ async def test_drain_orifice_size_openapi_contract(strict_client):
         "orifice_diameter_m", "orifice_area_m2", "beta_ratio", "ftp_factor",
         "y_cr_sqrt", "critical_pressure_ratio", "actual_pressure_ratio",
         "is_choked", "iterations", "converged", "residual_kg_s",
-        "formula_ref",
+        "formula_ref", "ftp_family", "results_by_family",
     ):
         assert field in resp_props, (
             f"DrainOrificeSizeResponse 缺字段 {field}: {list(resp_props)}"

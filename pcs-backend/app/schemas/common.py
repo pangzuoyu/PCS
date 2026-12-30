@@ -100,9 +100,9 @@ class HeatingValueCalcRequest(BaseModel):
 
 
 class FlueGasComposition(PayloadBase):
-    """烟气体积分数（各组分摩尔分数；归一化和 = 1）。
+    """全烟气体积分数（各组分摩尔分数；归一化和 = 1）。
 
-    ⚠️ **键集 = `app/services/common_service.py:402` 实际构造的 5 个键**
+    ⚠️ **键集 = `common_service.py` 实际构造的 5 个键**
     ⇒ ⇒ ⇒ 之前是 `dict[str, float]` ⇒ OpenAPI 里**没有 properties**
     ⇒ ⇒ ⇒ 前端拿不到「有哪些组分」⇒ ⇒ ⇒ 只能手写索引签名。
     """
@@ -114,20 +114,42 @@ class FlueGasComposition(PayloadBase):
     O2: float = Field(..., ge=0, le=1, description="氧气摩尔分数")
 
 
+class CombustionProductsComposition(PayloadBase):
+    """燃烧产物体积分数（不含空气 N2 与过量 O2，对齐 WORLEY WS-CA-PR-006
+    F117–F123；8 键）。
+
+    产物 = CO2 + H2O + SO2 + 燃料 N2 + 惰性直通 He / Ar / Cl2 / HCl。
+    """
+
+    CO2: float = Field(..., ge=0, le=1, description="二氧化碳摩尔分数")
+    H2O: float = Field(..., ge=0, le=1, description="水蒸气摩尔分数")
+    SO2: float = Field(..., ge=0, le=1, description="二氧化硫摩尔分数")
+    N2: float = Field(..., ge=0, le=1, description="燃料氮生成的氮气摩尔分数")
+    Cl2: float = Field(..., ge=0, le=1, description="氯气摩尔分数（惰性直通）")
+    He: float = Field(..., ge=0, le=1, description="氦气摩尔分数（惰性直通）")
+    HCl: float = Field(..., ge=0, le=1, description="氯化氢摩尔分数（惰性直通）")
+    Ar: float = Field(..., ge=0, le=1, description="氩气摩尔分数（惰性直通）")
+
+
 class HeatingValueCalcResponse(BaseModel):
     """气体热值计算响应（C-06 / spec §3.2.3.6）。
 
-    业务（GPSA FIG. 23-2 + API 5B6 公式法）：
+    业务（WORLEY WS-CA-PR-006 + GPSA FIG. 23-2 + API 5B6 公式法）：
 
     - ``feed_mw_kg_per_kmol`` 进料平均分子量（kg/kmol）；
     - ``hhv_mj_per_sm3`` 高位热值（MJ/sm³，60°F 14.696 psia 标准条件）；
     - ``hhv_btu_per_scf`` 高位热值（BTU/SCF，与 sm³ 同基准条件）；
     - ``lhv_mj_per_sm3`` / ``lhv_btu_per_scf`` 同上 LHV 版；
     - ``stoichiometric_air_sm3_per_sm3`` 化学计量空气（sm³ 空气 / sm³ 燃料）；
-    - ``flue_gas_sm3_per_sm3`` 完全燃烧烟气（sm³ 烟气 / sm³ 燃料）；
-    - ``flue_gas_composition`` 烟气体积分数 dict（CO2 / H2O / SO2 / N2 / O2）；
-    - ``flue_gas_mw_kg_per_kmol`` 烟气平均分子量；
-    - ``formula_ref`` CAS → 数据来源标记（GPSA FIG. 23-2 / API 5B6 / MENDELEEV_FALLBACK）。
+    - ``flue_gas_sm3_per_sm3`` **全烟气**体积（含空气 N2 与过量 O2）；
+    - ``flue_gas_composition`` 全烟气体积分数 dict（CO2 / H2O / SO2 / N2 / O2）；
+    - ``flue_gas_mw_kg_per_kmol`` **全烟气**平均分子量（含空气 N2 与过量 O2）；
+    - ``combustion_products_sm3_per_sm3`` 燃烧产物体积（不含空气 N2 与过量 O2，
+      对齐 XLS F112）；
+    - ``combustion_products_mw_kg_per_kmol`` 燃烧产物平均分子量（对齐 XLS F125）；
+    - ``combustion_products_composition`` 燃烧产物体积分数（8 键，对齐 XLS F117–F123）；
+    - ``formula_ref`` CAS → 数据来源标记（WORLEY_WS_CA_PR_006 / GPSA FIG. 23-2 /
+      API 5B6 / MENDELEEV_FALLBACK）。
     """
 
     feed_mw_kg_per_kmol: float = Field(
@@ -156,19 +178,31 @@ class HeatingValueCalcResponse(BaseModel):
     )
     flue_gas_sm3_per_sm3: float = Field(
         ...,
-        description="完全燃烧烟气体积（sm³ 烟气 / sm³ 燃料）",
+        description="完全燃烧烟气体积（sm³ 烟气 / sm³ 燃料；含空气 N2 与过量 O2）",
     )
     flue_gas_composition: FlueGasComposition = Field(
         ...,
-        description="烟气体积分数（CO2 / H2O / SO2 / N2 / O2；归一化和=1）",
+        description="全烟气体积分数（CO2 / H2O / SO2 / N2 / O2；归一化和=1）",
     )
     flue_gas_mw_kg_per_kmol: float = Field(
         ...,
-        description="烟气平均分子量（kg/kmol）",
+        description="全烟气平均分子量（kg/kmol；含空气 N2 与过量 O2）",
+    )
+    combustion_products_sm3_per_sm3: float = Field(
+        ...,
+        description="燃烧产物体积（sm³ 产物 / sm³ 燃料；不含空气 N2 与过量 O2）",
+    )
+    combustion_products_mw_kg_per_kmol: float = Field(
+        ...,
+        description="燃烧产物平均分子量（kg/kmol；不含空气 N2 与过量 O2）",
+    )
+    combustion_products_composition: CombustionProductsComposition = Field(
+        ...,
+        description="燃烧产物体积分数（CO2/H2O/SO2/N2/Cl2/He/HCl/Ar；归一化和=1）",
     )
     formula_ref: dict[str, str] = Field(
         ...,
-        description="CAS → 数据来源标记；GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK",
+        description="CAS → 数据来源标记；WORLEY_WS_CA_PR_006 / GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK",
     )
 
 
@@ -235,7 +269,10 @@ class HeatingValueResultResponse(BaseModel):
     flue_gas_composition: FlueGasComposition | None = Field(
         None, description="烟气体积分数（CO2 / H2O / SO2 / N2 / O2）"
     )
-    flue_gas_mw_kg_per_kmol: float | None = Field(None, description="烟气平均分子量 kg/kmol")
+    flue_gas_mw_kg_per_kmol: float | None = Field(
+        None,
+        description="全烟气平均分子量 kg/kmol（含空气 N2 与过量 O2；历史行口径可能为旧值）",
+    )
     formula_ref: dict[str, str] | None = Field(
         None, description="CAS → 数据来源标记"
     )

@@ -19,6 +19,11 @@ V1 简化输出：
 - recommended_size_inches（基于能力选择 2"/3"/4"/6"/8"/10"/12"）
 
 formula_ref 结构化（F-09）：API_2000 + 7th + §5.4
+
+组合入口：calc_breathing_valve_from_normal_venting 接收 024 normal/thermal 输入，
+取 total_normal_inbreathing/outbreathing 作为需求流量（thermal_breathing_factor
+固定 1.0，防双重放大）；结果带 required_inbreath_m3h / required_outbreath_m3h /
+capacity_sufficient（超出 12" 回落时 False）。
 """
 from __future__ import annotations
 
@@ -26,6 +31,11 @@ from dataclasses import dataclass
 from typing import Final, Literal
 
 from app.services.exceptions import PcsError
+from app.services.psv.api2000_normal_venting_service import (
+    Api2000NormalVentingInput,
+    Api2000NormalVentingResult,
+    calc_api2000_normal_venting,
+)
 
 # ---------- 类型别名 ----------
 
@@ -96,6 +106,17 @@ class BreathingValveResult:
     inbreath_capacity_m3h: float
     outbreath_capacity_m3h: float
     formula_ref: BreathingValveFormulaRef
+    required_inbreath_m3h: float = 0.0
+    required_outbreath_m3h: float = 0.0
+    capacity_sufficient: bool = True
+
+
+@dataclass(frozen=True)
+class BreathingValveSelectionResult:
+    """024 normal/thermal 通风量 → 呼吸阀选型的组合结果。"""
+
+    venting: Api2000NormalVentingResult
+    valve: BreathingValveResult
 
 
 # ---------- 异常 ----------
@@ -139,8 +160,9 @@ def calc_breathing_valve_api2000(inp: BreathingValveInput) -> BreathingValveResu
             selected_out_cap = out_cap
             break
 
+    capacity_sufficient = selected is not None
     if selected is None:
-        # 超出最大尺寸 → 选 12"
+        # 超出最大尺寸 → 选 12"（capacity_sufficient=False 提示能力不足）
         selected = "12"
         selected_in_cap = _API2000_SIZE_TABLE[-1][1]
         selected_out_cap = _API2000_SIZE_TABLE[-1][2]
@@ -156,7 +178,32 @@ def calc_breathing_valve_api2000(inp: BreathingValveInput) -> BreathingValveResu
             version="7th",
             clause="§5.4",
         ),
+        required_inbreath_m3h=required_in,
+        required_outbreath_m3h=required_out,
+        capacity_sufficient=capacity_sufficient,
     )
+
+
+def calc_breathing_valve_from_normal_venting(
+    venting_input: Api2000NormalVentingInput,
+    P_design_pa: float,
+) -> BreathingValveSelectionResult:
+    """024 normal/thermal 通风量 → 呼吸阀选型组合入口。
+
+    inbreath ← total_normal_inbreathing_m3_h；
+    outbreath ← total_normal_outbreathing_m3_h；
+    thermal_breathing_factor 固定 1.0（thermal 已含在 totals 中，再乘会双重放大）。
+    """
+    venting = calc_api2000_normal_venting(venting_input)
+    valve = calc_breathing_valve_api2000(
+        BreathingValveInput(
+            inbreath_flow_m3h=venting.total_normal_inbreathing_m3_h,
+            outbreath_flow_m3h=venting.total_normal_outbreathing_m3_h,
+            P_design_pa=P_design_pa,
+            thermal_breathing_factor=1.0,
+        )
+    )
+    return BreathingValveSelectionResult(venting=venting, valve=valve)
 
 
 # ---------- 校验 ----------
@@ -190,6 +237,8 @@ __all__ = [
     "BreathingValveFormulaRef",
     "BreathingValveInput",
     "BreathingValveResult",
+    "BreathingValveSelectionResult",
     "calc_breathing_valve_api2000",
+    "calc_breathing_valve_from_normal_venting",
     "PsvBreathingValveInputError",
 ]

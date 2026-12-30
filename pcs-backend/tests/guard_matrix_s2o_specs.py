@@ -40,8 +40,8 @@ def _psv_specs() -> list[S2Spec]:
             "body": {
                 "relief_scenario": "FIRE",
                 "scenario_params": {
-                    "D_m": 1.0,
-                    "H_m": 5.0,
+                    "D_m": 0.1,
+                    "H_m": 0.2,
                     "liquid_level_fraction": 0.5,
                     "environment_factor_F": 1.0,
                     "h_fg_j_per_kg": 350_000.0,
@@ -49,7 +49,7 @@ def _psv_specs() -> list[S2Spec]:
                 "sizing_params": {
                     "relief_mass_flow_kgs": 0.005,
                     "phase": "GAS",
-                    "P_back_pa": 2_000_000.0,
+                    "P_back_pa": 100_000.0,
                     "P_set_pa": 200_000.0,
                     "T_k": 700.0,
                     "M_kg_per_mol": 0.018,

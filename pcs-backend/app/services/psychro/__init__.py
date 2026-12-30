@@ -43,10 +43,14 @@ from app.services.psychro.glycol_dehydration_service import (  # P6-5 Task C1 (C
 from app.services.psychro.hydrate_inhibition_service import (  # P6-5 Task C2 (C-18)
     HydrateInhibitionError,
     HydrateInhibitionInput,
+    HydrateInhibitionInverseInput,
+    HydrateInhibitionInverseResult,
     HydrateInhibitionResult,
+    HydrateInhibitorType,
     InhibitorModel,
     InhibitorType,
     calc_hydrate_inhibition,
+    calc_hydrate_inhibition_inverse,
 )
 from app.services.psychro.psychro_persist_service import (  # P6-2 Task 26
     PsychroPersistInputError,
@@ -55,6 +59,12 @@ from app.services.psychro.psychro_persist_service import (  # P6-2 Task 26
     save_psychro_result,
     soft_delete_psychro_result,
     update_psychro_result,
+)
+from app.services.psychro.natural_gas_water_content_service import (  # WS-CA-PR-019 补齐
+    NaturalGasWaterContentInput,
+    NaturalGasWaterContentInputError,
+    NaturalGasWaterContentResult,
+    calc_natural_gas_water_content,
 )
 from app.services.psychro.saturation_water_content_service import (  # P6-4 Task 4 (C-17)
     SaturationWaterContentInput,
@@ -80,6 +90,11 @@ __all__ = [
     "SaturationWaterContentResult",
     "calc_saturation_water_content",
     "calc_saturation_water_content_metric",
+    # WS-CA-PR-019 补齐 — 天然气饱和水含量（Behr/Kazim + GPSA 酸气项）
+    "NaturalGasWaterContentInput",
+    "NaturalGasWaterContentInputError",
+    "NaturalGasWaterContentResult",
+    "calc_natural_gas_water_content",
     # P6-5 Task C1 (C-16) — TEG/DEG 甘醇脱水 service（接触塔设计）
     "GlycolDehydrationError",
     "GlycolDehydrationInput",
@@ -94,8 +109,12 @@ __all__ = [
     # P6-5 Task C2 (C-18) — 水合物抑制 service（Hammerschmidt + 注入率）
     "HydrateInhibitionError",
     "HydrateInhibitionInput",
+    "HydrateInhibitionInverseInput",
+    "HydrateInhibitionInverseResult",
     "HydrateInhibitionResult",
+    "HydrateInhibitorType",
     "InhibitorModel",  # P6-6B T8 — Hammerschmidt/Nielsen 双模型枚举
     "InhibitorType",
     "calc_hydrate_inhibition",
+    "calc_hydrate_inhibition_inverse",
 ]

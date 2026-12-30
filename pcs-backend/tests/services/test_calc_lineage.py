@@ -84,6 +84,9 @@ def test_registry_contains_all_calc_record_types() -> None:
     BEDD 导入批扩展为 24 类（+BeddRevision —— BEDD / BOD 版本审批）。
     COMMON 热值保存批扩展为 25 类（+HeatingValueResult —— 气体热值结果保存）。
     公用工程校审批扩展为 27 类（+UtilityHeatExchange / +UtilityEnergySummary）。
+    PSV 批 A 扩展为 32 类（+BreathingValveResult / +Api2000NormalVentingResult /
+    +Api2000WettedAreaResult / +Api2000EmergencyResult / +As1210OverpressureResult）。
+    PIPE 批 B 扩展为 44 类（+12 张管道扩展计算结果表）。
     """
     assert set(RECORD_TYPE_REGISTRY) == {
         "PipingResult",
@@ -126,6 +129,25 @@ def test_registry_contains_all_calc_record_types() -> None:
         "HeatingValueResult",
         "UtilityHeatExchange",
         "UtilityEnergySummary",
+        # PSV 批 A 新增（2026-12-30）
+        "BreathingValveResult",
+        "Api2000NormalVentingResult",
+        "Api2000WettedAreaResult",
+        "Api2000EmergencyResult",
+        "As1210OverpressureResult",
+        # PIPE 批 B 新增（2026-12-30）：12 张管道扩展计算结果表
+        "LineSizingResult",
+        "LinkedLineSizingResult",
+        "EatonHoldupResult",
+        "CunliffeSlugCatcherResult",
+        "Api14eErosionResult",
+        "Api14ePressureDropResult",
+        "SalamaVenkateshErosionResult",
+        "Api14ePipeSizeResult",
+        "Api14ePipeChainResult",
+        "BeggsBrillHoldupResult",
+        "WallThicknessSeamlessResult",
+        "WallThicknessWeldedResult",
     }
 
 

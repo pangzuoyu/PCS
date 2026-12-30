@@ -684,18 +684,10 @@ def test_column_height_ft_with_vapsump_within_5pct_xls_e54(case_id: str) -> None
 
 
 @pytest.mark.parametrize("case_id", _case_ids())
-def test_reboiler_duty_btu_hr_placeholder_documented_residual_against_xls_e80(
+def test_reboiler_duty_btu_hr_positive_and_latent_dominant(
     case_id: str,
 ) -> None:
-    """Q_reboiler = (m_TEG·Cp·ΔT + m_H2O·Cp·ΔT + m_H2O·ΔH_vap) / 24 [BTU/hr] (placeholder)。
-
-    PCS placeholder ~1.86e6 BTU/hr (Cp_TEG=0.55, Cp_water=1.0, ΔT=30°F, ΔH_vap=1000 BTU/lb)
-    vs XLS E80=4.96e6 BTU/hr (rel 62% — OPEN-P6-6A-9.4 quest P6-6B 接管真 TEG 物性)。
-
-    选项 B 采用 (brief): 移除 XLS 直接对账, 仅验证 PCS 公式 self-consistent + sensible + latent
-    (m_water × ΔH_vap 主导) — 与 T1 R=1 fix test_reboiler_duty_placeholder_documented_residual
-    _against_xls_e80 同源模式。
-    """
+    """Reboiler Duty 主项检查（sensible + latent 主导，正值）；精确对账见下一条。"""
     case = next(c for c in REFERENCE["cases"] if c["id"] == case_id)
     inp = _build_xls_input(case)
     r = calc_glycol_dehydration(inp)
@@ -713,11 +705,42 @@ def test_reboiler_duty_btu_hr_placeholder_documented_residual_against_xls_e80(
         f"{case_id}: Q_reboiler={q!r} < m_water·ΔH_vap 90% threshold "
         f"({expected_dominant * 0.9!r})"
     )
-    # XLS E80 仅作 stakeholder ref (残差登记)
+    # XLS E80 基准值登记
     xls_expected = case["xls_expected_out_of_scope_full_system"]["reboiler_duty_btu_hr"]
     assert xls_expected == pytest.approx(4961599.65, rel=1e-6), (
         f"{case_id}: fixture.xls_expected.reboiler_duty_btu_hr={xls_expected!r} ≠ 4.96e6"
     )
+
+
+# ---------------------------------------------------------------------------
+# Test 15b: reboiler_duty_btu_hr — exact XLS E80 reconciliation
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("case_id", _case_ids())
+def test_reboiler_duty_btu_hr_exact_matches_xls_e80(case_id: str) -> None:
+    """XLS REF-PR-018 E80=4,961,599.65 BTU/hr 精确对账（rel≤1e-9）。
+
+    以 XLS 精确输入（E57=390°F、E58=250°F、E42=3.5 gal/lb、E29=0.99384265）
+    驱动 E60–E80 五段式：E77 显热 3,510,752.43 + E78 TEG 损失潜热 447,901.63
+    + E79 水蒸发潜热 1,002,945.59 = E80 4,961,599.646 Btu/hr。
+    """
+    case = next(c for c in REFERENCE["cases"] if c["id"] == case_id)
+    inp = _build_xls_input(
+        case,
+        reboiler_temperature_f=390.0,
+        glycol_entering_temperature_f=250.0,
+        teg_circulation_rate_gal_lb=3.5,
+        lean_glycol_concentration=0.9938426532875744,
+    )
+    r = calc_glycol_dehydration(inp)
+    q = r.reboiler_duty_btu_hr
+    assert q is not None
+    xls_expected = case["xls_expected_out_of_scope_full_system"]["reboiler_duty_btu_hr"]
+    assert q == pytest.approx(xls_expected, rel=1e-9), (
+        f"{case_id}: PCS Q_reboiler={q!r} ≠ XLS E80={xls_expected!r}"
+    )
+    assert r.reboiler_duty_kw == pytest.approx(q * 0.000293071, rel=1e-12)
 
 
 # ---------------------------------------------------------------------------

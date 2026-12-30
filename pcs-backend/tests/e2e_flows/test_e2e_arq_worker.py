@@ -125,12 +125,14 @@ async def arq_worker(e2e_client, redis_reachable):
         retry_jobs=False,
     )
     task = _asyncio.create_task(worker.main())
-    # ⚠️ **等 worker 真的连上 Redis**（`main()` 的第一步是建连接池）
-    # ⇒ ⇒ ⇒ 否则「入队 → 消费」可能发生在 worker 就绪之前 ⇒ ⇒ ⇒ 偶发红。
+
+    # ⚠️ **等 worker 真的连上 Redis + 跑完 on_startup**（进入 poll 循环前）
     deadline = time.monotonic() + 10.0
-    while worker._pool is None and time.monotonic() < deadline:
+    while "session_factory" not in worker.ctx and time.monotonic() < deadline:
+        if task.done():
+            raise AssertionError(f"ARQ worker 启动失败：{task.exception()!r}")
         await _asyncio.sleep(0.05)
-    assert worker._pool is not None, "ARQ worker 10 秒内没连上 Redis"
+    assert "session_factory" in worker.ctx, "ARQ worker 10 秒内没就绪"
     try:
         yield worker
     finally:

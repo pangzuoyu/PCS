@@ -240,8 +240,19 @@ function buildSaveRequest(
         output_json: { ...ctx.response },
       } as FlareResultCreateRequest;
     case 'dispersion':
+      return {
+        ...base,
+        calc_type: 'DISPERSION',
+        input_json: { ...ctx.request },
+        output_json: { ...ctx.response },
+      } as FlareResultCreateRequest;
     case 'noise':
-      throw new Error('扩散/噪声计算暂不支持保存结果');
+      return {
+        ...base,
+        calc_type: 'NOISE',
+        input_json: { ...ctx.request },
+        output_json: { ...ctx.response },
+      } as FlareResultCreateRequest;
   }
 }
 
@@ -570,7 +581,6 @@ export function FlareComputePage({
   const handleSave = async () => {
     if (savedInfo) return savedInfo;
     if (!result) return null;
-    if (result.kind === 'dispersion' || result.kind === 'noise') return null;
     if (!effectiveProjectId || !effectiveWorkspaceId) {
       setError('请先选择项目和工作区，再保存计算结果');
       return null;
@@ -975,8 +985,7 @@ export function FlareComputePage({
   };
 
   const autoFields = autoFill?.fields ? Object.entries(autoFill.fields) : [];
-  const canPersist =
-    result !== null && result.kind !== 'dispersion' && result.kind !== 'noise';
+  const canPersist = result !== null;
 
   return (
     <div data-testid="flare-page">

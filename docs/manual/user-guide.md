@@ -187,7 +187,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
   | `/pipe-net` | **管网**（Pipe Network）= 管线的连接关系 |
 
 - **详细功能**：
-  - **管道计算 `/pipe`**：选择 `CHECKED` 物流，填写管道号（必填）、起点、终点、P&ID 参考；几何条件含长度、粗糙度、许用压降；设计条件含设计压力/温度、腐蚀余量、管道等级；绝热/伴热含绝热代号与厚度。结果卡展示管径（mm）、壁厚（mm）、流速（m/s）、压降（kPa）、流型；两相流时额外给出两相流型、持液率等参数，并支持「写回」到记录。
+  - **管道计算 `/pipe`**：选择 `CHECKED` 物流，填写管道号（必填）、起点、终点、P&ID 参考；几何条件含长度、粗糙度、许用压降；设计条件含设计压力/温度、腐蚀余量、管道等级；绝热/伴热含绝热代号与厚度。结果卡展示管径（mm）、壁厚（mm）、流速（m/s）、压降（kPa）、流型；两相流时额外给出两相流型、持液率等参数，并支持「写回」到记录。输入区另有「扩展计算」页签（6 组子页签）：管线（单相管线选型 / 串联管线逐段计算，串联管线每段一行记录，位号自动加 `-01`/`-02` 后缀）、Eaton-Cunliffe（Eaton 持液率 / Cunliffe 段塞捕集器）、两相冲刷（API 14E 冲刷流速 / API 14E 压降 / Salama-Venkatesh 冲刷流速）、两相尺寸（API 14E 管径 / API 14E 串联管径）、Beggs-Brill 持液率、壁厚（无缝管 / 焊接管，带「查许用应力」按钮调材料许用应力接口填入 `S_MPa`）；各入口均支持计算（只算不落库）、保存结果（位号唯一，撞号提示 409）与记录表格，保存后可逐条提交校审。
   - **管道等级 `/pipe-class`**：维护等级号、材料标准、壁厚（如 Sch 40 / 按 DN 分档 / Sch 160）、DN 范围、设计压力（MPa）、设计温度（°C）、腐蚀余量（mm）及发布/审批状态；支持新建、编辑、导入、导出。
   - **管线清单 `/pipe/line-list`**：提供 **BASIC（12 列）**与 **DETAIL（45 列）**两种列集，按流体名、管道级别筛选；展示管道号、尺寸、材料等级、介质代号/名称、相态、流体分类、毒性级别、管道级别、设计压力/温度等。
   - **管网拓扑 `/pipe-net`**：以节点（tag/名称/类型/坐标）和管道边（pipe_no/from/to）描述连接关系；支持校验、导出/导入 JSON、后续接入 React Flow 画布 + dagre 自动布局 + 环路检测高亮。
@@ -221,6 +221,11 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
   - **结果与追溯**：按项目标准（API / AS 等）计算泄放面积与选型；页面顶部可切换标准与 BASIC（≤25 列）/DETAIL（完整）结果视图；可保存为计算记录并走签署。
   - **标准廓线 `/psv/standard-profile`**：维护项目级 PSV 标准配置（profile_code、discipline、is_default、生效时间、`standard_refs_json`、`approval_json`）；按标准规格查泄放能力表。
 - **两个页面**：计算页 `/psv` · **标准廓线** `/psv/standard-profile`（标准规格的泄放能力表）。
+- **新增计算页**：
+  - <a id="route-/psv/breathing-valve"></a>`/psv/breathing-valve`：呼吸阀选型（API 2000）—— 同一页面按工况分 4 个 Tab：呼吸阀选型（024 normal/thermal → 阀尺寸、能力校核；12" 回落显示「能力不足」）· API 2000 正常/热呼吸 · 润湿面积 · API 2000 紧急泄放（手填润湿面积或几何块二选一）；各 Tab 独立计算/保存/记录列表/提交校审。
+  - <a id="route-/psv/as1210-overpressure"></a>`/psv/as1210-overpressure`：AS 1210/1797 超压（容量口径三选一：sizing / fire_case / 取大）。
+  - <a id="route-/psv/api2000-normal-venting"></a>`/psv/api2000-normal-venting`：旧路由，已合并 ⇒ 重定向到 `/psv/breathing-valve?tab=normal-venting`（API 2000 正常呼吸 Tab）。
+  - <a id="route-/psv/api2000-emergency"></a>`/psv/api2000-emergency`：旧路由，已合并 ⇒ 重定向到 `/psv/breathing-valve?tab=emergency`（API 2000 紧急泄放 Tab）。
 - ⚠️ **标准廓线**是查表（不是算）⇒ ⇒ ⇒ 标准外的口径要选**自定义** ⇒ ⇒ ⇒ ⚠️ 别把两者混用。
 
 ### 3.6 VESSEL 容器（<a id="route-/vessel"></a>`/vessel`）
@@ -252,14 +257,19 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 ![CV 控制阀计算](../images/screenshots/cv.png)
 
-- **是什么**：控制阀口径计算（**IEC 60534-2-1**）⇒ ⇒ ⇒ 含**液体 / 气体 / 噪音 SIL**。
+- **是什么**：控制阀口径计算（**IEC 60534-2-1**，默认 `standard_profile_code=IEC_60534`）⇒ ⇒ ⇒ 含**液体 / 气体 / 噪音 SIL**。
 - **详细功能**：
   - **输入**：选择源物流（`outlet.upstream_stream_id` 锚点）和流体相态；公共参数为体积流量 Q（m³/h）或标况体积流量 Q（N·m³/h）、阀前绝压 P1（Pa）、阀后绝压 P2（Pa）、入口温度 T1（K）。
   - **液体分支**：相对密度 SG、压差 dP（bar）、蒸汽压 Pv（Pa，阻塞判定）、临界压力 Pc（Pa，阻塞判定）、压力恢复系数 FL（默认 0.9）、入口压力恢复系数等（按页面展示）。
   - **气体分支**：分子量 M（kg/kmol）、压缩因子 Z、绝热指数 γ、压差 dP（Pa）、临界压差比 xT（典型 0.4~0.8）、上游压力/温度等。
   - **输出**：计算 Cv、标准系列选定 Cv、噪音 dB(A)（IEC 60534-8-3）、阻塞流/空化/闪蒸判定、Masonelian fl 修正系数、闪蒸蒸汽量（kg/s）及近似/适用性说明。
+  - **判定口径**：阻塞流（`choked`）与空化/闪蒸相互独立；液体在阻塞流工况下仍会继续判定 `cavitation`/`flashing`，二者可与 `choked=true` 同时成立（如 `WS-CA-PR-028` 液体工况 `Pv=P1=105 bara`、`P2=37.6 bara`：`choked=true, flashing=true`）。
 - ⚠️ **闪蒸修正**（Masonelian fl）会改口径 ⇒ ⇒ ⇒
   ⇒ ⇒ ⇒ 页面上给的**修正后**结果才是最终值。
+- ⚠️ **与 Masonelian 样表（`WS-CA-PR-028.xls`）的差异**：
+  - 样表液相采用 Masonelian 经验式（输入 `kg/h`、`bara`、`SG`、`Cf`，输出 `DP/DPs/Cf²·DPs/0.5·Cf²·P1` 与 `Cv`）；PCS 液相采用 IEC 60534-2-1（输入 `Q_m3h`/`SG`/`dP_bar`/`FL`/`FF`/`Pv`/`Pc`/`P1_pa`）。液相 `Cf` 可近似按 `FL` 映射，`Cv` 仅因 Kv→Cv 换算常数（`1.16` vs `1.15628`）相差约 `-0.29%`。
+  - 样表气相采用 `kg/h`、`SG`、`Cf` 的质量流量式；PCS 气相采用 IEC 的 `Q_Nm3h`/`M`/`Z`/`gamma`/`xT`。`Cf` 不能直接当作 `xT`；按默认 `gamma=1.4`、`xT=0.7` 试算，与样表结果相差约 `-7%`，需按阀门实际 `xT` 或厂家口径核对。
+  - 样表展示的 `DP/DPs/Cf²·DPs/0.5·Cf²·P1` 等中间量当前未由 PCS API/页面单独返回；PCS 额外提供 `choked/cavitation/flashing`、噪音、Masonelian `fl`、`Cv_selected` 等字段。
 
 ### 3.9 UTIL 公用工程（<a id="route-/util/cooling-water"></a>`/util/cooling-water` <a id="route-/util/energy-summary"></a>`/util/energy-summary`）
 

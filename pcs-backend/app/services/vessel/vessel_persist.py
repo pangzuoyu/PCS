@@ -15,6 +15,10 @@ P6-4 T2 扩展（C-08 V1.2 重写）：
 - 落库时填充 vessel_results 6 列 sizing（vmax_m_s / csa_min_m2 /
   csa_actual_m2 / nozzle_min_id_m / control_height_m / residence_time_s）
 - sizing_spec_input=None 时保持 V1.0 兼容（6 列 nullable 全部 NULL）
+- ⚠️ 2026-12-29（Worley 010 对照批 1）：喷嘴 ID 公式原地改为 XLS 口径
+  v=√(N/ρ)、ID=√(4Q/(πv)) ⇒ `nozzle_min_id_m` / `c08_nozzle_inlet_id_m`
+  语义变为修正后的入口最小内径（旧值为量纲缺陷的 m² 量级）。**无迁移、
+  不回填历史行**：旧记录保留旧值，新计算落新值。
 
 input_json 双轨（ADR-0032 V1.1 决策 6）+ P6-4 T2 三轨：
   - sizing_input: VesselSizingInput dict（vessel_type + 物性 + 流量 + K 因子）

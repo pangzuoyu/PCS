@@ -24,6 +24,12 @@ from app.services.pump.pump_service import (
     PumpSelectionResult,
     select_pump,
 )
+from app.services.pump.pump_sizing_service import (
+    PumpSizingInput,
+    PumpSizingInputError,
+    PumpSizingResult,
+    calc_pump_sizing,
+)
 
 __all__ = [
     "NPSHaInput",
@@ -39,6 +45,10 @@ __all__ = [
     "PumpInput",
     "PumpInputError",
     "PumpSelectionResult",
+    "PumpSizingInput",
+    "PumpSizingInputError",
+    "PumpSizingResult",
+    "calc_pump_sizing",
     "calc_npsha",
     "calc_pump_chain",
     "interpolate_curve",

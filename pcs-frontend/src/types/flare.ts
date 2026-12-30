@@ -39,7 +39,7 @@ import type { components } from './api';
 // 枚举 / 字面量
 // ---------------------------------------------------------------------------
 
-/** FLARE_SYS 计算类型（FlareSystemResult.calc_type 取值）：RELIEF_SUMMARY / HEADER_SIZING / KOD_SIZING / STACK_HEIGHT / RADIATION / FLARE_TIP（C-07 String(32) 锁定）。 */
+/** FLARE_SYS 计算类型（FlareSystemResult.calc_type 取值）：RELIEF_SUMMARY / HEADER_SIZING / KOD_SIZING / STACK_HEIGHT / RADIATION / FLARE_TIP / DISPERSION / NOISE（C-07 String(32) 锁定）。 */
 export type FlareResultCalcType =
   | 'RELIEF_SUMMARY'
   | 'HEADER_SIZING'

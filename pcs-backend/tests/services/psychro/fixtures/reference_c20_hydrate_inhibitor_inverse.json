@@ -1,0 +1,104 @@
+{
+  "source": {
+    "workbook": "WS-CA-PR-020.xls",
+    "sheet": "Hydrate Inhibition",
+    "formula_cells": {
+      "G53_hammerschmidt_wt_pct": "=100*G50*H37/(G49*0.555555555555556+H37*G50)",
+      "I53_nielsen_wt_pct": "=(1-EXP(H37/-72))*G50/((1-EXP(H37/-72))*G50+EXP(H37/-72)*18)*100",
+      "E58_flow": "=IF(AND(E39=2,G53<=20),E56*G53/(E55-G53),IF(AND(E39=2,G53>20),E56*I53/(E55-I53),E56*G53/(E55-G53)))"
+    },
+    "xls_inhibitor_table_E41_G46": {
+      "1": {"name": "Ethylene Glycol", "K": 4000.0, "M": 62.07},
+      "2": {"name": "Methanol", "K": 2335.0, "M": 32.04},
+      "3": {"name": "Ethanol", "K": 2335.0, "M": 46.07},
+      "4": {"name": "Isopropanol", "K": 2335.0, "M": 60.10},
+      "5": {"name": "Propylene Glycol", "K": 3590.0, "M": 76.10},
+      "6": {"name": "Diethylene Glycol", "K": 4370.0, "M": 106.10}
+    },
+    "notes": [
+      "XLS EG/DEG 的 K（4000/4370）与 PCS 正算文献表（EG=2220/DEG=2335）不同；反算按 WS-CA-PR-020 原表对齐，可用 hammerschmidt_k_override 覆盖。",
+      "选择器仅 Methanol 且 Hammerschmidt W >20 wt% 时使用 Nielsen，其他抑制剂始终用 Hammerschmidt。",
+      "gpd 使用 PCS _INHIBITOR_DENSITY_LB_PER_GAL 风格密度：MEOH=6.63/EG=9.26/DEG=9.36；XLS 未输出 gpd。"
+    ]
+  },
+  "tolerance": 1e-9,
+  "cases": [
+    {
+      "id": "xls_methanol_nielsen",
+      "xls_inputs": {
+        "H37_required_depression_c": 12.0,
+        "E39_selected_inhibitor_index": 2,
+        "E55_inlet_methanol_wt_pct": 100.0,
+        "E56_free_water_kg_hr": 122.5,
+        "G49_K_used": 2335.0,
+        "G50_M": 32.04
+      },
+      "service_inputs": {
+        "required_depression_c": 12.0,
+        "free_water_flow_kg_hr": 122.5,
+        "hydrate_inhibitor_type": "MEOH",
+        "inlet_inhibitor_concentration_wt_pct": 100.0
+      },
+      "expected": {
+        "hammerschmidt_k": 2335.0,
+        "inhibitor_mw": 32.04,
+        "hammerschmidt_inhibitor_wt_pct": 22.862549321718983,
+        "nielsen_inhibitor_wt_pct": 24.404012664115445,
+        "selected_inhibitor_wt_pct": 24.404012664115445,
+        "selected_model": "NIELSEN",
+        "inhibitor_injection_rate_kg_hr": 39.54563802535408,
+        "inhibitor_injection_rate_lb_hr": 87.18320818618717,
+        "inhibitor_injection_rate_gpd": 315.5953237509038,
+        "free_water_flow_kg_hr": 122.5,
+        "total_solution_flow_kg_hr": 162.0456380253541,
+        "solution_inhibitor_wt_pct": 24.404012664115445
+      }
+    },
+    {
+      "id": "methanol_low_depression_hammerschmidt",
+      "service_inputs": {
+        "required_depression_c": 5.0,
+        "free_water_flow_kg_hr": 122.5,
+        "hydrate_inhibitor_type": "MEOH",
+        "inlet_inhibitor_concentration_wt_pct": 100.0
+      },
+      "expected": {
+        "hammerschmidt_k": 2335.0,
+        "inhibitor_mw": 32.04,
+        "hammerschmidt_inhibitor_wt_pct": 10.992010246401552,
+        "nielsen_inhibitor_wt_pct": 11.347852986745199,
+        "selected_inhibitor_wt_pct": 10.992010246401552,
+        "selected_model": "HAMMERSCHMIDT",
+        "inhibitor_injection_rate_kg_hr": 15.128094218415402,
+        "inhibitor_injection_rate_lb_hr": 33.351738739396794,
+        "inhibitor_injection_rate_gpd": 120.73027597971691,
+        "free_water_flow_kg_hr": 122.5,
+        "total_solution_flow_kg_hr": 137.6280942184154,
+        "solution_inhibitor_wt_pct": 10.992010246401552
+      }
+    },
+    {
+      "id": "ethylene_glycol_uses_hammerschmidt",
+      "service_inputs": {
+        "required_depression_c": 12.0,
+        "free_water_flow_kg_hr": 122.5,
+        "hydrate_inhibitor_type": "EG",
+        "inlet_inhibitor_concentration_wt_pct": 100.0
+      },
+      "expected": {
+        "hammerschmidt_k": 4000.0,
+        "inhibitor_mw": 62.07,
+        "hammerschmidt_inhibitor_wt_pct": 25.10361914291576,
+        "nielsen_inhibitor_wt_pct": 38.47634794407242,
+        "selected_inhibitor_wt_pct": 25.10361914291576,
+        "selected_model": "HAMMERSCHMIDT",
+        "inhibitor_injection_rate_kg_hr": 41.059304999999966,
+        "inhibitor_injection_rate_lb_hr": 90.52027264043875,
+        "inhibitor_injection_rate_gpd": 234.6097779017851,
+        "free_water_flow_kg_hr": 122.5,
+        "total_solution_flow_kg_hr": 163.55930499999997,
+        "solution_inhibitor_wt_pct": 25.10361914291576
+      }
+    }
+  ]
+}

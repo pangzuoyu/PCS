@@ -633,7 +633,7 @@ class FlareResultCreateRequest(BaseModel):
     - tag_number: 位号（TaggedRecordMixin NOT NULL；项目内唯一）
     - standard_profile_code: 项目标准（默认 "API_521"；C-07 String(16) 锁定）
     - calc_type: 计算类型（RELIEF_SUMMARY/HEADER_SIZING/KOD_SIZING/STACK_HEIGHT/
-      RADIATION/FLARE_TIP；String(32) NOT NULL）
+      RADIATION/FLARE_TIP/DISPERSION/NOISE；String(32) NOT NULL）
     - sign_status: 签审状态（默认 DRAFT）
 
     18 业务字段（FlareSystemResult __table__ 排除 PK + mixin 字段）：
@@ -668,7 +668,10 @@ class FlareResultCreateRequest(BaseModel):
         ...,
         min_length=1,
         max_length=32,
-        description="计算类型（RELIEF_SUMMARY/HEADER_SIZING/KOD_SIZING/STACK_HEIGHT/RADIATION/FLARE_TIP）",
+        description=(
+            "计算类型（RELIEF_SUMMARY/HEADER_SIZING/KOD_SIZING/STACK_HEIGHT/"
+            "RADIATION/FLARE_TIP/DISPERSION/NOISE）"
+        ),
     )
     sign_status: str = Field(
         "DRAFT",

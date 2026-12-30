@@ -49,6 +49,48 @@ def test_header_exact_matches_sample_ws_ca_pr_002() -> None:
     assert all(s.length_m == pytest.approx(600 / 9, abs=1e-9) for s in r.sections)
 
 
+def test_header_exact_matches_sample_ws_ca_pr_002_english() -> None:
+    """WS-CA-PR-002 CompFlo-English 样例（4 in / 800 ft / 2 MMscfd / 121 psia）。
+
+    XLS J31/J32/J33/J34 与明细行 48 自洽（单段 800 ft）；样表 SI 页 C33/C34
+    汇总与 9 段明细不一致的问题不在本测试范围（样本只读，不改源文件）。
+    """
+    r = calc_header_exact(
+        HeaderExactInput(
+            pipe_inner_diameter_mm=4 * 25.4,
+            pipe_roughness_mm=0.0018 * 25.4,
+            pipe_length_m=800 * 0.3048,
+            std_gas_flow_sm3_d=2e6 / 35.3147,
+            pressure_kpa_abs=121 / 0.145038,
+            mw_kg_kmol=22.77,
+            gas_temperature_c=(100 - 32) * 5 / 9,
+            gas_viscosity_cp=0.012,
+            specific_heat_ratio=1.217,
+        )
+    )
+    # 对齐 XLS English 页缓存值（英制→SI→英制换算回读）
+    assert r.reynolds_number == pytest.approx(658_120.4592659216, rel=1e-12)
+    assert r.friction_factor == pytest.approx(0.01721980028688586, rel=1e-12)
+    assert r.pressure_drop_kpa * 0.145038 == pytest.approx(2.383270464319054, rel=1e-12)
+    assert r.outlet_pressure_kpa_abs * 0.145038 == pytest.approx(
+        118.61672953568095, rel=1e-12
+    )
+    assert r.inlet_compressibility == pytest.approx(0.966838233694882, rel=1e-12)
+    assert r.outlet_compressibility == pytest.approx(0.9674984640197817, rel=1e-12)
+    assert r.inlet_density_kg_m3 * 0.062428 == pytest.approx(
+        0.47445833428573236, rel=1e-6
+    )
+    assert r.outlet_density_kg_m3 * 0.062428 == pytest.approx(
+        0.4647957916248344, rel=1e-6
+    )
+    assert r.sonic_velocity_m_s / 0.3048 == pytest.approx(1220.0079209517, rel=1e-9)
+    assert r.actual_velocity_inlet_m_s / 0.3048 == pytest.approx(
+        33.55513969861228, rel=1e-9
+    )
+    assert len(r.sections) == 1
+    assert r.sections[0].length_m / 0.3048 == pytest.approx(800.0, rel=1e-12)
+
+
 def test_header_exact_rejects_invalid_input() -> None:
     with pytest.raises(PcsError):
         calc_header_exact(

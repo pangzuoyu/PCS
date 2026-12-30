@@ -1,0 +1,30 @@
+{
+  "_comment": "Worley WS-CA-PR-014 Table 1（流体）/ Table 2（管材）可选参考查表。仅作 caller 参考，不参与 pipe_material 校验——SurgePressureInput.pipe_material 仍只接受 pipe_e_modulus 表的 API 5L / ASTM 等级（否则 422）。",
+  "_source": "Worley 16.3 Standard Calculation WS-CA-PR-014 .xls, sheet 'PIPELINE SURGE PRESSURE', Table 1 (B42:O47) & Table 2 (V42:AA49); 原表注明 HTFS (Heat Transfer and Fluid Flow Service) Handbook, Section FM12, Table 1, 1990",
+  "_units": {
+    "bulk_modulus_mn_m2": "MN/m² (= 1e6 Pa)",
+    "density_kg_m3": "kg/m³",
+    "sonic_velocity_m_s": "m/s",
+    "youngs_modulus_gn_m2": "GN/m² (= 1e9 Pa)",
+    "poisson_ratio": "-"
+  },
+  "_range_encoding": "每项为 [min, max]；原表点值记为 [v, v]。",
+  "table_1_liquids": [
+    {"liquid": "Acetone", "bulk_modulus_mn_m2": [1122.0, 1122.0], "density_kg_m3": [790.0, 790.0], "sonic_velocity_m_s": [1192.0, 1192.0]},
+    {"liquid": "Methanol", "bulk_modulus_mn_m2": [1000.0, 1000.0], "density_kg_m3": [791.0, 791.0], "sonic_velocity_m_s": [1123.0, 1123.0]},
+    {"liquid": "Ethanol", "bulk_modulus_mn_m2": [1080.0, 1080.0], "density_kg_m3": [789.0, 789.0], "sonic_velocity_m_s": [1170.0, 1170.0]},
+    {"liquid": "Toluene", "bulk_modulus_mn_m2": [1532.0, 1532.0], "density_kg_m3": [866.0, 866.0], "sonic_velocity_m_s": [1330.0, 1330.0]},
+    {"liquid": "Mineral Oils", "bulk_modulus_mn_m2": [1500.0, 1900.0], "density_kg_m3": [863.0, 886.0], "sonic_velocity_m_s": [1300.0, 1480.0]},
+    {"liquid": "Water", "bulk_modulus_mn_m2": [2193.0, 2193.0], "density_kg_m3": [998.0, 998.0], "sonic_velocity_m_s": [1482.0, 1482.0]}
+  ],
+  "table_2_materials": [
+    {"material": "Cast Iron", "youngs_modulus_gn_m2": [90.0, 160.0], "poisson_ratio": [0.25, 0.3]},
+    {"material": "Steel", "youngs_modulus_gn_m2": [200.0, 210.0], "poisson_ratio": [0.28, 0.3]},
+    {"material": "Concrete", "youngs_modulus_gn_m2": [20.0, 30.0], "poisson_ratio": [0.15, 0.15]},
+    {"material": "PVC", "youngs_modulus_gn_m2": [2.3, 3.3], "poisson_ratio": [0.5, 0.5]},
+    {"material": "GRP", "youngs_modulus_gn_m2": [50.0, 50.0], "poisson_ratio": [0.35, 0.35]},
+    {"material": "Aluminium", "youngs_modulus_gn_m2": [69.0, 69.0], "poisson_ratio": [0.33, 0.33]},
+    {"material": "Titanium", "youngs_modulus_gn_m2": [103.0, 103.0], "poisson_ratio": [0.34, 0.34]},
+    {"material": "Fibre Cement", "youngs_modulus_gn_m2": [24.0, 24.0], "poisson_ratio": [0.17, 0.17]}
+  ]
+}

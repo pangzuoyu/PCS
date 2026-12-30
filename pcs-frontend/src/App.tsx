@@ -1,4 +1,4 @@
-import { RouterProvider, createBrowserRouter } from 'react-router-dom';
+import { Navigate, RouterProvider, createBrowserRouter } from 'react-router-dom';
 
 import ErrorBoundary from './components/ErrorBoundary';
 import RequireAuth from './components/RequireAuth';
@@ -44,6 +44,8 @@ import {
   PropertySearchRoute,
   PsvRoute,
   PsvStandardProfileRoute,
+  BreathingValveRoute,
+  As1210OverpressureRoute,
   PumpRoute,
   SaturationWaterContentRoute,
   SepEquipRoute,
@@ -145,6 +147,11 @@ const router = createBrowserRouter([
       { path: 'sep-equip', element: <SepEquipRoute /> },
       { path: 'psv', element: <PsvRoute /> },
       { path: 'psv/standard-profile', element: <PsvStandardProfileRoute /> },
+      { path: 'psv/breathing-valve', element: <BreathingValveRoute /> },
+      // 批 A 合并页（旧路由重定向 ⇒ 直达对应 Tab）
+      { path: 'psv/api2000-normal-venting', element: <Navigate to="/psv/breathing-valve?tab=normal-venting" replace /> },
+      { path: 'psv/api2000-emergency', element: <Navigate to="/psv/breathing-valve?tab=emergency" replace /> },
+      { path: 'psv/as1210-overpressure', element: <As1210OverpressureRoute /> },
       { path: 'heat', element: <HeatRoute /> },
 
       // P8 REPORT_BUILDER

@@ -44,7 +44,7 @@
       "L24": {"label": "Young's modulus (E, Table 2)", "value": 207.0, "unit": "GN/m²"},
       "L25": {"label": "Poisson's Ratio (μ, Table 2)", "value": 0.3, "unit": "—"},
       "AF25": {"label": "Pipe Configuration", "value": 2.0, "options": "1=anchored upstream only / 2=anchored throughout / 3=expansion joints"},
-      "AF26": {"label": "Constant (B = C₁)", "value": 0.91, "unit": "—", "_formula": "C₁ = 1 - μ² = 1 - 0.3² = 0.91"}
+      "AF26": {"label": "Constant (B = C₁)", "value": 0.91, "unit": "—", "_formula": "=IF(AND(AF18=\"yes\",AF25=1),1-L25/2,IF(AND(AF18=\"yes\",AF25=2),1-L25^2,IF(AND(AF18=\"yes\",AF25=3),1,IF(AND(AF18=\"no\",AF25=1),(2*AF15*(1+L25)/AF14)+AF14*(1-L25/2)/(AF14+AF15),IF(AND(AF18=\"no\",AF25=2),(2*AF15*(1+L25)/AF14)+AF14*(1-L25^2)/(AF14+AF15),IF(AND(AF18=\"no\",AF25=3),(2*AF15*(1+L25)/AF14)+AF14/(AF14+AF15),1))))))"}
     },
     "calculated_block": {
       "range": "L28-L33",
@@ -56,10 +56,10 @@
       "L33": {"label": "Max surge pressure (Pi)", "value": 25.17868024005141, "unit": "bar", "_formula": "Pi = ρ·c·v = 998 × 1302.4134 × 1.9371068 / 1e5"}
     },
     "tables": {
-      "_doc": "Table 1（流体物性）+ Table 2（材料物性）作为 XLS 信息参考；service 不接收表查询，由 caller 直接传 ρ/K/E 入参。",
+      "_doc": "Table 1（流体物性）+ Table 2（材料物性）落 data/surge_reference_tables.json 作可选参考查表（批 7）；service 仍由 caller 直接传 ρ/K/E 入参，pipe_material 只接受 pipe_e_modulus 表等级。",
       "table_1_liquids": "B42-O47（Acetone/Methanol/Ethanol/Toluene/Mineral Oils/Water 各 Bulk Modulus / Density / Sonic Velocity）",
       "table_2_materials": "V42-AA49（Cast Iron/Steel/Concrete/PVC/GRP/Aluminium/Titanium/Fibre Cement 各 Young's modulus / Poisson's ratio）",
-      "table_2_steel_e_gn_m2": "200-210（XLS L24=207 取中段；PCS service 硬编码 200）"
+      "table_2_steel_e_gn_m2": "200-210（XLS L24=207 取中段；PCS service pipe_material='X65' 走 pipe_e_modulus 表 206.8428 GPa）"
     }
   },
   "cases": [
@@ -80,12 +80,13 @@
         "AF26_C1": {"label": "Anchor Coefficient (C₁)", "value": 0.91, "unit": "—", "_formula": "C₁ = 1 - μ² = 1 - 0.09"},
         "L17_m3_per_hr": {"label": "Fluid Flowrate (Q)", "value": 1008.0, "unit": "m³/hr", "_note": "派生 v = Q/(π·D²/4)/3600"},
         "L30_derived_v_m_s": {"label": "Velocity of fluid (v, XLS derived)", "value": 1.9371067997122686, "unit": "m/s"},
-        "AF18_check": {"label": "Is t < d/25?", "value": "Yes", "_note": "Reference 内部 cross-check；非 service 契约"}
+        "AF18_check": {"label": "Is t < d/25?", "value": "Yes", "_note": "薄壁判据（t=14 < 429/25=17.16）；决定 AF26 走薄壁三分支（批 7 已实现为 is_thin_walled）"}
       },
       "xls_aggregate_outputs": {
         "L31_wave_speed_m_s": {"label": "Wave Celerity (c)", "value": 1302.4133992422635, "unit": "m/s"},
         "L32_pipe_period_s": {"label": "Pipe Period (tc)", "value": 1.0503577441662488, "unit": "s"},
         "L33_surge_pressure_bar": {"label": "Max Surge Pressure (Pi)", "value": 25.17868024005141, "unit": "bar"},
+        "A36_warning": {"label": "Slow closing warning", "value": "None", "_formula": "=IF(AF17<L32,\"None\",\"Spreadsheet will overestimate Surge Pressure for Valve closure time (ts) > Pipe Period (tc)\")"},
         "AF18_is_joukowsky": {"label": "Is ts < tc?", "value": "ts=1.0 < tc=1.05 → Joukowsky applicable"}
       },
       "service_inputs": {
@@ -106,7 +107,11 @@
         "critical_close_time_s": 1.0504487625411753,
         "is_joukowsky_applicable": true,
         "formula_ref_expected_keys": ["wave_speed", "joukowsky", "critical_close_time"],
-        "imperial_conversion_expected": null
+        "imperial_conversion_expected": null,
+        "anchor_coefficient_b": 0.91,
+        "is_thin_walled": true,
+        "is_slow_closing": false,
+        "warning": null
       },
       "xls_tautology_expected": {
         "_doc": "Wylie-Streeter 公式独立手算（E_xls=207e9）→ a_xls=1302.4134 m/s 复现 XLS L31；证明 XLS 公式解释正确（与 service 实现同构，仅 E 取值不同）。P6-6B T3 起 E_pcs（X65）=206.8428 GPa 与 E_xls=207 GPa 差 ≈ 0.076%。",
@@ -140,12 +145,58 @@
           "rel": null,
           "level": "字段完整性（dict 键存在性）",
           "reason": "service 必须返回 3 键：wave_speed / joukowsky / critical_close_time，与 SPEC §3.2.3.3 公式契约一致"
+        },
+        "anchor_coefficient_b": {
+          "rel": 1e-12,
+          "level": "XLS AF26 精确值",
+          "reason": "薄壁 + config 2 → 1-μ²=0.91（默认选项，数值不变）"
+        },
+        "is_thin_walled": {
+          "rel": null,
+          "level": "布尔断言",
+          "reason": "XLS AF18：t=14 < d/25=17.16 → Yes"
+        },
+        "is_slow_closing": {
+          "rel": null,
+          "level": "布尔断言",
+          "reason": "XLS A36：ts=1.0 < tc=1.05 → False（无警告）"
+        },
+        "warning": {
+          "rel": null,
+          "level": "字段完整性",
+          "reason": "ts < tc → warning None"
         }
       },
       "tolerance": {
         "rel": 0.001,
         "level": "SPEC §5 强公式 1e-3（标准档，无放宽）",
         "reason": "P6-6B T3 起 PCS service pipe_material='X65' 走 pipe_e_modulus CONFIG 表（API 5L X65 = 30e6 psi = 206.8428 GPa），与 XLS L24 E=207 GPa 差 ≈ 0.076%（远低于 0.1% 强公式容差）；恢复 SPEC §5 标准容差，不再需要放宽"
+      },
+      "config_option_cases": [
+        {
+          "id": "config_1_anchored_upstream_only",
+          "xls_af25": 1,
+          "expected_b": 0.85,
+          "expected_wave_speed_m_s": 1312.209071679851,
+          "expected_surge_pressure_pa": 2536805.3371643727,
+          "expected_critical_close_time_s": 1.0425167982177772,
+          "_note": "薄壁 opt1 B=1-μ/2=0.85；PCS E=X65 206.8428 GPa"
+        },
+        {
+          "id": "config_3_expansion_joints",
+          "xls_af25": 3,
+          "expected_b": 1.0,
+          "expected_wave_speed_m_s": 1287.849818029592,
+          "expected_surge_pressure_pa": 2489713.2342343037,
+          "expected_critical_close_time_s": 1.0622356588853177,
+          "_note": "薄壁 opt3 B=1.0；PCS E=X65 206.8428 GPa"
+        }
+      ],
+      "slow_closing_case": {
+        "valve_close_time_s": 1.1,
+        "expected_is_slow_closing": true,
+        "expected_is_joukowsky_applicable": false,
+        "expected_warning": "Spreadsheet will overestimate Surge Pressure for Valve closure time (ts) > Pipe Period (tc)"
       }
     }
   ],
@@ -159,33 +210,18 @@
       "id": "xls_v_derivation",
       "finding": "XLS L30 v=1.9371067997122686 m/s 系由 Q=1008 m³/hr（XLS L17）+ D=0.429 m（XLS AF14）派生：v = Q/(π·D²/4)/3600 = 1008/((π·0.429²/4)·3600)。service 接口直接接收 flow_velocity_m_s 为输入，不派生——本 fixture.service_inputs.flow_velocity_m_s = 1.9371067997122686 直传（XLS L30 原值 bit-for-bit），属 pass-through 字段，无公式变体。",
       "ruling": "Ruling 1(b) 接口口径——XLS 在 cell 内派生，service 由 caller 派生；非代码缺陷；fixture 显式登记 XLS L30 派生链以防未来接口扩展时漂移"
+    },
+    {
+      "id": "formula_recovery_batch_07",
+      "finding": "批 0/批 7 恢复 014 公式文本：AF18=IF(AF15<(AF14/25),\"Yes\",\"No\") 是薄壁判据（t < d/25），非慢关阀判据；慢关阀由 A36=IF(ts<tc,\"None\",\"Spreadsheet will overestimate Surge Pressure for Valve closure time (ts) > Pipe Period (tc)\") 定义（ts >= tc 时警告）。AF26 B 按薄壁/厚壁 × config 1/2/3 分支（薄壁 opt2=1-μ²=0.91 与旧硬编码 C1 一致；其余选项与厚壁公式已实现）。Table 1/2 落 data/surge_reference_tables.json 作可选参考查表，pipe_material 仍只接受 pipe_e_modulus 表等级。",
+      "ruling": "批 7 实施——config_option 默认 2（默认 anchor 不变），新增 is_thin_walled / is_slow_closing / warning / anchor_coefficient_b 输出；out_of_scope 仅保留 xls_imperial_unit_display。"
     }
   ],
   "out_of_scope": [
     {
-      "id": "xls_slow_closure_moc_check",
-      "xls_refs": "AF18 'Is t < d/25?' → 'Yes'（Reference 内部 cross-check，非 service 契约）",
-      "reason": "service is_joukowsky_applicable 走 MOC 边界 ts < 2L/a，与 XLS t < d/25 单点检查口径不同（XLS 用经验阈值 d/25 防瞬时关阀，service 用物理 tc=2L/a）。ts=1.0 < tc=1.0545 → service True，与 XLS Yes 一致但不属对账"
-    },
-    {
-      "id": "xls_table_1_liquid_properties",
-      "xls_refs": "XLS Table 1 (B42-O47) 流体 Bulk Modulus / Density / Sonic Velocity 表（Acetone/Methanol/Ethanol/Toluene/Mineral Oils/Water 6 行）",
-      "reason": "service 接口直接接收 K 与 ρ 输入（caller 查表），无表查询逻辑。XLS 仅当 ρ/K 来源于 Table 1 时走服务侧自查找——本 case K=2.193 GPa、ρ=998 kg/m³ 对应 Water 行（XLS F47=2193, K47=998），属 caller 责任"
-    },
-    {
-      "id": "xls_table_2_material_properties",
-      "xls_refs": "XLS Table 2 (V42-AA49) 材料 Young's modulus / Poisson's ratio 表（8 行材质：Cast Iron/Steel/Concrete/PVC/GRP/Aluminium/Titanium/Fibre Cement）",
-      "reason": "P6-6B T3 起 service pipe_material 枚举走 pipe_e_modulus CONFIG 表（API 5L X42/X52/X65/X70/X80 + ASTM A106 A106-B + ASTM A335 A335-P11/A335-P22 共 8 项管材等级），已覆盖 XLS Table 2 的 Steel 范围 200-210 GPa；Table 2 余项（Cast Iron/Concrete/GRP/Aluminium/Titanium/Fibre Cement）非管材等级（多为非金属/特殊合金），未纳入 pipe_e_modulus（适用 pipe_net 浪涌压力管线场景）。登记 out_of_scope 防 fixture 演进时静默丢失"
-    },
-    {
       "id": "xls_imperial_unit_display",
       "xls_refs": "XLS 整张 sheet 单位 SI（L14 kg/m³ / L16 GN·m⁻² / AF14 mm / Q30 m/s / Q33 bar）",
       "reason": "service imperial_units=True 时输出 wave_speed_ft_s / surge_pressure_psi / critical_close_time_s 三键双单位（_PA_PER_PSI=6894.76, _M_PER_FT=0.3048），XLS 全 SI 无 imperial 显示——本 case imperial_units=False 不走双单位路径"
-    },
-    {
-      "id": "xls_config_options_1_3",
-      "xls_refs": "XLS U22-U25 + AF25 Pipe Configuration 三选项（1=anchored upstream only / 2=anchored throughout / 3=expansion joints）",
-      "reason": "XLS 通过 AF25=2 + AF26=0.91 走两端锚固（C₁=1-μ²）；service _C1_ANCHOR_COEFF=0.91 硬编码两端锚固。未实现 configuration 1/3（C₁=1-ν/2-... / 1.0）—— 属 P6-7+ 扩展"
     }
   ]
 }

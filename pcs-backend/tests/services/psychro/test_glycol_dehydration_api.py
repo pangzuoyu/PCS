@@ -5,7 +5,7 @@ POST /api/v1/psychro/glycol-dehydration/calculate 端到端契约测试
 
 - 11 cases 涵盖：
   - 2 happy path（TEG / TEG + acid gas → acid_gas_corrected=True）
-  - 1 DEG 拒绝（v5.1 Ruling 5：FULL system 仅 TEG）
+  - 1 DEG partial（R5 2b：通用子步有值，无来源子步 None + reason）
   - 1 M-3 闭环：缺 T/P 时 dewpoint=None + dewpoint_unavailable_reason 填值
   - 7 个 validation 422（Pydantic Field bounds + service 拒绝）
   - 1 ACL：DESIGNER 通过 / VIEWER 拒绝
@@ -14,7 +14,7 @@ POST /api/v1/psychro/glycol-dehydration/calculate 端到端契约测试
 设计要点：
 - ACL：DESIGNER 通过；缺 auth / VIEWER 拒绝（401/403）
 - 不依赖 pcs_test 库（in-memory SQLite；不走 DB）
-- DEG / 缺 T/P / 越界 flooding_c_sb 等边界：service 抛 GlycolDehydrationError
+- 缺 T/P / 越界 flooding_c_sb 等边界：service 抛 GlycolDehydrationError
   → _to_http → 422 envelope；端点契约层验证
 """
 from __future__ import annotations
@@ -152,24 +152,38 @@ async def test_happy_path_tegs_with_acid_gas_200_acid_gas_corrected_true(
     assert "acid_gas_correction" in data["formula_ref"]
 
 
-async def test_deg_raises_422(strict_client, sample_user_token) -> None:
-    """DEG → 422（v5.1 Ruling 5：FULL system 仅 TEG）。
-
-    GlycolDehydrationError → _to_http → 422 envelope。
-    """
-    body = _baseline_body(glycol_type="DEG")
+async def test_deg_partial_200_with_reasons(
+    strict_client, sample_user_token
+) -> None:
+    """DEG → 200 partial（R5 2b）：通用子步有值，无来源子步 None + reason。"""
+    body = _baseline_body(glycol_type="DEG", hetp_ft=2.0)
     r = await strict_client.post(
         "/api/v1/psychro/glycol-dehydration/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
-    assert r.status_code == 422, f"got {r.status_code}: {r.text}"
-    # envelope 验证（具体 code 字段由 CorePcsError 提供；不强制字段名）
-    body_json = r.json()
-    assert "GLYCOL_DEHYDRATION_INPUT_ERROR" in r.text or any(
-        "DEG" in str(v) or "FULL" in str(v)
-        for v in (body_json.values() if isinstance(body_json, dict) else [])
-    )
+    assert r.status_code == 200, f"got {r.status_code}: {r.text}"
+    data = r.json()
+    assert data["glycol_type"] == "DEG"
+    assert data["n_tray_minimum"] == 5
+    assert data["column_height_ft"] is not None
+    assert data["number_of_transfer_units"] is not None
+    assert data["mass_h2o_removed_lb_s"] is not None
+    assert data["teg_loss_gpd"] is None
+    assert data["teg_loss_unavailable_reason"]
+    assert data["column_diameter_full_in"] is None
+    assert data["column_diameter_full_unavailable_reason"]
+    assert data["column_csa_ft2"] is None
+    assert data["reboiler_duty_btu_hr"] is None
+    assert data["reboiler_duty_kw"] is None
+    assert data["reboiler_duty_unavailable_reason"]
+    assert data["stripping_gas_rate_scf_gal"] is None
+    assert data["stripping_gas_unavailable_reason"]
+    assert data["lean_glycol_concentration_wt_pct"] is None
+    assert data["lean_glycol_concentration_unavailable_reason"]
+    assert data["water_dewpoint_f"] is None
+    assert data["deg_parameters_unverified"] is True
+    assert any(w.startswith("DEG_PARAMETERS_UNVERIFIED") for w in data["warnings"])
 
 
 async def test_missing_t_p_dewpoint_none_with_reason(

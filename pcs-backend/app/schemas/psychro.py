@@ -551,6 +551,55 @@ class SaturationWaterContentRequest(BaseModel):
     )
 
 
+class NaturalGasWaterContentRequest(BaseModel):
+    """天然气饱和水含量请求（POST /psychro/natural-gas-water-content/calculate）。
+
+    对齐 WS-CA-PR-019：温度 °C、压力 kPa、CO2/H2S mol%。
+    内部转 XLS 的 °F / psia：``T_F=(9/5)*T_C+32``、``P_psia=(P_kPa/100)*14.50377``。
+    """
+
+    temperature_c: float = Field(
+        ..., gt=-273.15, description="天然气温度 °C（XLS 限值 15.6~148.9°C）"
+    )
+    pressure_kpa: float = Field(
+        ..., gt=0, description="绝对压力 kPa（XLS 限值 20.7~137.9 bar abs）"
+    )
+    co2_mol_pct: float = Field(
+        0.0, ge=0, le=100, description="CO2 浓度 mol%"
+    )
+    h2s_mol_pct: float = Field(
+        0.0, ge=0, le=100, description="H2S 浓度 mol%"
+    )
+
+
+class NaturalGasWaterContentResponse(BaseModel):
+    """天然气饱和水含量响应（POST /psychro/natural-gas-water-content/calculate）。"""
+
+    water_content_lb_per_mmscf_wet_gas: float = Field(
+        ..., description="饱和水含量 lb/MMscf wet gas（XLS F29）"
+    )
+    water_content_mg_per_sm3_wet_gas: float = Field(
+        ..., description="饱和水含量 mg/Sm³ wet gas（XLS F30）"
+    )
+    hydrocarbon_water_content_lb_per_mmscf: float = Field(
+        ..., description="烃类基质项 lb/MMscf（Behr 或 Kazim）"
+    )
+    co2_water_content_lb_per_mmscf: float = Field(
+        ..., description="CO2 项 lb/MMscf（XLS GPSA_20_8）"
+    )
+    h2s_water_content_lb_per_mmscf: float = Field(
+        ..., description="H2S 项 lb/MMscf（XLS GPSA_20_9）"
+    )
+    temperature_f: float = Field(..., description="换算温度 °F")
+    pressure_psia: float = Field(..., description="换算绝对压力 psia")
+    correlation: str = Field(..., description="烃类相关式分支：BEHR / KAZIM")
+    temperature_in_range: bool = Field(..., description="温度是否在 60~300°F")
+    pressure_in_range: bool = Field(..., description="压力是否在 300~2000 psia")
+    acid_gas_in_range: bool = Field(..., description="CO2+H2S 是否 ≤40 mol%")
+    warnings: list[str] = Field(..., description="XLS 限值检查警告列表")
+    formula_ref: dict[str, str] = Field(..., description="公式溯源标记")
+
+
 class SaturationWaterContentResponse(BaseModel):
     """饱和水含量响应（POST /psychro/saturation-water-content/calculate）。
 
@@ -731,6 +780,12 @@ class GlycolDehydrationRequest(BaseModel):
         le=450.0,
         description="再沸器温度 °F（T1 完整焓平衡 + T4 GPSA Fig 20-4 用；默认 400.0；300~450）",
     )
+    glycol_entering_temperature_f: float = Field(
+        250.0,
+        ge=60.0,
+        le=450.0,
+        description="进入再沸器甘醇温度 °F（XLS E58；默认 250.0；60~450）",
+    )
     teg_circulation_rate_gal_lb: float | None = Field(
         None,
         gt=0,
@@ -762,8 +817,8 @@ class GlycolDehydrationResponse(BaseModel):
     is_tray_count_ok: bool = Field(
         ..., description="实际塔盘数 ≥ N_min（bool）"
     )
-    teg_loss_gpd: float = Field(
-        ..., description="TEG 损失 gal/day（GPSA 经验 0.5 × Q）"
+    teg_loss_gpd: float | None = Field(
+        None, description="TEG 损失 gal/day（GPSA 经验 0.5 × Q）；DEG 无来源时为 None"
     )
     contactor_diameter_in: float = Field(
         ..., description="接触塔直径 inch（GPSA 经验 + L/V 修正）"
@@ -795,9 +850,9 @@ class GlycolDehydrationResponse(BaseModel):
         None,
         description="汽提气率 SCF/gal TEG（GPSA §20.4 Eq.20-5）",
     )
-    column_diameter_full_in: float = Field(
-        ...,
-        description="接触塔全径 inch（K=7.1187 单点标定 ADR-0045 Rev A）",
+    column_diameter_full_in: float | None = Field(
+        None,
+        description="接触塔全径 inch（K=7.1187 单点标定 ADR-0045 Rev A）；DEG 无标定为 None",
     )
     column_height_ft: float = Field(
         ...,
@@ -809,11 +864,12 @@ class GlycolDehydrationResponse(BaseModel):
     mass_h2o_removed_lb_s: float = Field(
         ..., description="脱水速率 lb/s"
     )
-    reboiler_duty_btu_hr: float = Field(
-        ..., description="再沸器负荷 BTU/hr（简式焓平衡 3 项）"
+    reboiler_duty_btu_hr: float | None = Field(
+        None,
+        description="再沸器负荷 BTU/hr（TEG 完整焓平衡）；DEG 无来源时为 None",
     )
-    column_csa_ft2: float = Field(
-        ..., description="截面积 ft²"
+    column_csa_ft2: float | None = Field(
+        None, description="截面积 ft²；DEG 无全径标定时为 None"
     )
     dewpoint_unavailable_reason: str | None = Field(
         None,
@@ -840,6 +896,13 @@ class GlycolDehydrationResponse(BaseModel):
         default_factory=list,
         description="工艺未对账 warning 列表（如 TEG_CIRCULATION_RATE_UNVERIFIED 等）",
     )
+    # R5 2b — DEG 无来源子步 None + 原因（TEG 全为 None/False）
+    teg_loss_unavailable_reason: str | None = None
+    column_diameter_full_unavailable_reason: str | None = None
+    reboiler_duty_unavailable_reason: str | None = None
+    stripping_gas_unavailable_reason: str | None = None
+    lean_glycol_concentration_unavailable_reason: str | None = None
+    deg_parameters_unverified: bool = False
 
 
 # ============================================================================
@@ -939,6 +1002,69 @@ class HydrateInhibitionInput(BaseModel):
     )
 
 
+_HydrateInhibitorType = Literal[
+    "MEOH", "EG", "DEG", "ETHANOL", "IPA", "PG"
+]
+
+
+class HydrateInhibitionInverseRequest(BaseModel):
+    """水合物抑制剂反算请求（POST /psychro/hydrate-inhibition/inverse/calculate）。"""
+
+    required_depression_c: float = Field(
+        ..., gt=0, description="所需水合物生成温降 °C"
+    )
+    free_water_flow_kg_hr: float = Field(
+        ..., gt=0, description="自由水流量 kg/hr"
+    )
+    hydrate_inhibitor_type: _HydrateInhibitorType = Field(
+        "MEOH", description="抑制剂（WS-CA-PR-020 E41:G46）"
+    )
+    inlet_inhibitor_concentration_wt_pct: float = Field(
+        100.0, gt=0, le=100, description="入口抑制剂浓度 wt%"
+    )
+    hammerschmidt_k_override: float | None = Field(
+        None, gt=0, description="可选 Hammerschmidt K 覆盖值"
+    )
+
+
+class HydrateInhibitionInverseResponse(BaseModel):
+    """水合物抑制剂反算响应（WS-CA-PR-020 公式）。"""
+
+    required_depression_c: float = Field(..., description="所需温降 °C")
+    hydrate_inhibitor_type: str = Field(..., description="抑制剂类型")
+    hammerschmidt_k: float = Field(..., description="实际使用 K 因子")
+    inhibitor_mw: float = Field(..., description="抑制剂分子量 g/mol")
+    hammerschmidt_inhibitor_wt_pct: float = Field(
+        ..., description="Hammerschmidt 反算质量分数 wt%（XLS G53）"
+    )
+    nielsen_inhibitor_wt_pct: float = Field(
+        ..., description="Nielsen 反算质量分数 wt%（XLS I53）"
+    )
+    selected_inhibitor_wt_pct: float = Field(
+        ..., description="按 XLS 选择器选用的质量分数 wt%"
+    )
+    selected_model: Literal["HAMMERSCHMIDT", "NIELSEN"] = Field(
+        ..., description="选用公式"
+    )
+    inhibitor_injection_rate_kg_hr: float = Field(
+        ..., description="抑制剂注入质量流量 kg/hr（XLS E58）"
+    )
+    inhibitor_injection_rate_lb_hr: float = Field(
+        ..., description="抑制剂注入质量流量 lb/hr"
+    )
+    inhibitor_injection_rate_gpd: float = Field(
+        ..., description="抑制剂注入体积流量 gpd"
+    )
+    free_water_flow_kg_hr: float = Field(..., description="自由水流量 kg/hr")
+    total_solution_flow_kg_hr: float = Field(
+        ..., description="自由水 + 抑制剂总溶液流量 kg/hr"
+    )
+    solution_inhibitor_wt_pct: float = Field(
+        ..., description="混合后抑制剂质量分数 wt%"
+    )
+    formula_ref: dict[str, str] = Field(..., description="公式溯源标记")
+
+
 __all__ = [
     # 6 calc 子项
     "HumidityRatioRequest",
@@ -956,6 +1082,8 @@ __all__ = [
     # 饱和水含量（P6-4 Task 4 / C-17 显式水含量）
     "SaturationWaterContentRequest",
     "SaturationWaterContentResponse",
+    "NaturalGasWaterContentRequest",
+    "NaturalGasWaterContentResponse",
     # P6-6A-6 (Ruling 5 closure, v4) FULL 甘醇脱水系统
     "GlycolDehydrationRequest",
     "GlycolDehydrationResponse",
@@ -968,4 +1096,6 @@ __all__ = [
     "HydrateGasComponent",
     "HydrateGasComposition",
     "HydrateInhibitionInput",
+    "HydrateInhibitionInverseRequest",
+    "HydrateInhibitionInverseResponse",
 ]

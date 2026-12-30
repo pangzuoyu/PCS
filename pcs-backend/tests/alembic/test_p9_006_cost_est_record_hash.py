@@ -86,7 +86,10 @@ def test_every_record_hash_column_in_the_repo_has_the_same_shape():
     # ⚠️ **BEDD 导入批**：+bedd_revisions（BEDD / BOD 版本审批）⇒ ⇒ 27 → 28。
     # ⚠️ **公用工程/变工况批**：+utility_energy_summary +utility_heat_exchange
     #   （提交校审流程 7d9cbf3c/566badbf）⇒ ⇒ 28 → 31。
-    assert len(shapes) == 31, f"应有 31 张表带 record_hash，实为 {len(shapes)}：{sorted(shapes)}"
+    # ⚠️ **PSV 批 A**：+5 张 PSV 结果表（BreathingValve / Api2000NormalVenting /
+    #   Api2000WettedArea / Api2000Emergency / As1210Overpressure）⇒ ⇒ 31 → 36。
+    # ⚠️ **PIPE 批 B**：+12 张管道扩展计算结果表 ⇒ ⇒ 36 → 48。
+    assert len(shapes) == 48, f"应有 48 张表带 record_hash，实为 {len(shapes)}：{sorted(shapes)}"
     assert set(shapes.values()) == {(64, False)}, (
         f"record_hash 列形状不一致：{ {k: v for k, v in shapes.items() if v != (64, False)} }"
     )

@@ -45,6 +45,23 @@ const RECORD_TYPE_LABEL: Record<string, string> = {
   HeatingValueResult: '气体热值',
   HeatResult: '换热器',
   UtilityHeatExchange: '公用工程换热',
+  BreathingValveResult: '呼吸阀选型',
+  Api2000NormalVentingResult: 'API2000 正常呼吸',
+  Api2000WettedAreaResult: 'API2000 润湿面积',
+  Api2000EmergencyResult: 'API2000 紧急泄放',
+  As1210OverpressureResult: 'AS1210 超压',
+  LineSizingResult: '单相管线水力计算',
+  LinkedLineSizingResult: '串联管线水力计算',
+  EatonHoldupResult: 'Eaton 持液率',
+  CunliffeSlugCatcherResult: 'Cunliffe 集液器',
+  Api14eErosionResult: 'API14E 冲蚀速度',
+  Api14ePressureDropResult: 'API14E 压降',
+  SalamaVenkateshErosionResult: 'Salama-Venkatesh 冲蚀速度',
+  Api14ePipeSizeResult: 'API14E 最小管径',
+  Api14ePipeChainResult: 'API14E 选径链',
+  BeggsBrillHoldupResult: 'Beggs-Brill 持液率',
+  WallThicknessSeamlessResult: '无缝管壁厚',
+  WallThicknessWeldedResult: '焊接管壁厚',
 };
 
 const ROLE_LABEL: Record<string, string> = {

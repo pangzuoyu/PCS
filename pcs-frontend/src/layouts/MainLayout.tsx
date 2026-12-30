@@ -154,6 +154,8 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           { key: '/vessel', label: '容器计算' },
           { key: '/sep-equip', label: '分离设备' },
           { key: '/psv', label: '安全阀' },
+          { key: '/psv/breathing-valve', label: '呼吸阀选型' },
+          { key: '/psv/as1210-overpressure', label: 'AS1210 超压' },
           { key: '/heat', label: '换热器' },
           { key: '/cv', label: '控制阀' },
           { key: '/psychro/saturation-water-content', label: '饱和水含量' },

@@ -56,6 +56,7 @@ from __future__ import annotations
 
 import enum
 import logging
+import math
 from dataclasses import dataclass, field
 from typing import Final, Literal
 
@@ -431,11 +432,189 @@ def calc_hydrate_inhibition(
     )
 
 
+# WS-CA-PR-020（E41:G46）抑制剂表：K（°F 标度）/ M（g/mol）/ 密度（lb/gal）
+# 注意：XLS 的 EG/DEG K 与 PCS 正算文献表（_HAMMERSCHMIDT_K）不同，
+# 反算默认按 XLS 原表对齐；需要其他文献 K 时用 hammerschmidt_k_override。
+_XLS_020_INHIBITORS: Final[dict[str, tuple[float, float, float]]] = {
+    "EG": (4000.0, 62.07, 9.26),
+    "MEOH": (2335.0, 32.04, 6.63),
+    "ETHANOL": (2335.0, 46.07, 6.58),
+    "IPA": (2335.0, 60.10, 6.56),
+    "PG": (3590.0, 76.10, 8.65),
+    "DEG": (4370.0, 106.10, 9.36),
+}
+
+HydrateInhibitorType = Literal[
+    "MEOH", "EG", "DEG", "ETHANOL", "IPA", "PG"
+]
+_KG_TO_LB = 2.20462262185
+
+
+@dataclass(frozen=True)
+class HydrateInhibitionInverseInput:
+    """水合物抑制剂反算输入（对齐 WS-CA-PR-020）。"""
+
+    required_depression_c: float
+    free_water_flow_kg_hr: float
+    hydrate_inhibitor_type: HydrateInhibitorType = "MEOH"
+    inlet_inhibitor_concentration_wt_pct: float = 100.0
+    hammerschmidt_k_override: float | None = None
+
+
+@dataclass(frozen=True)
+class HydrateInhibitionInverseResult:
+    """水合物抑制剂反算结果。
+
+    H37 温降 + E56 自由水流量 + E55 入口浓度 → 所需抑制剂质量分数
+    （Hammerschmidt G53 / Nielsen I53 / XLS 选择器）与注入流量 E58。
+    """
+
+    required_depression_c: float
+    hydrate_inhibitor_type: HydrateInhibitorType
+    hammerschmidt_k: float
+    inhibitor_mw: float
+    hammerschmidt_inhibitor_wt_pct: float
+    nielsen_inhibitor_wt_pct: float
+    selected_inhibitor_wt_pct: float
+    selected_model: Literal["HAMMERSCHMIDT", "NIELSEN"]
+    inhibitor_injection_rate_kg_hr: float
+    inhibitor_injection_rate_lb_hr: float
+    inhibitor_injection_rate_gpd: float
+    free_water_flow_kg_hr: float
+    total_solution_flow_kg_hr: float
+    solution_inhibitor_wt_pct: float
+    formula_ref: dict[str, str]
+
+
+def calc_hydrate_inhibition_inverse(
+    inp: HydrateInhibitionInverseInput,
+) -> HydrateInhibitionInverseResult:
+    """037/020 反算：由目标温降求抑制剂质量分数与注入流量。
+
+    复用 XLS 公式：
+      Hammerschmidt G53 = 100*M*dT/(K*(5/9)+dT*M)
+      Nielsen I53 = (1-exp(-dT/72))*M / ((1-exp(-dT/72))*M
+                    + exp(-dT/72)*18) * 100
+      选择器 E58：仅 Methanol 且 Hammerschmidt W >20 wt% 时用 Nielsen，
+      其他情况用 Hammerschmidt。
+      注入流量 = 自由水流量 * W / (入口浓度 - W)。
+    """
+    if inp.required_depression_c <= 0:
+        raise HydrateInhibitionError("required_depression_c 必须 > 0")
+    if inp.free_water_flow_kg_hr <= 0:
+        raise HydrateInhibitionError("free_water_flow_kg_hr 必须 > 0")
+    if not (
+        0.0
+        < inp.inlet_inhibitor_concentration_wt_pct
+        <= 100.0
+    ):
+        raise HydrateInhibitionError(
+            "inlet_inhibitor_concentration_wt_pct 必须在 (0, 100] wt%"
+        )
+    if (
+        inp.hammerschmidt_k_override is not None
+        and inp.hammerschmidt_k_override <= 0
+    ):
+        raise HydrateInhibitionError("hammerschmidt_k_override 必须 > 0")
+
+    xls_k, mw, rho_lb_gal = _XLS_020_INHIBITORS[
+        inp.hydrate_inhibitor_type
+    ]
+    k = (
+        inp.hammerschmidt_k_override
+        if inp.hammerschmidt_k_override is not None
+        else xls_k
+    )
+    dt = inp.required_depression_c
+
+    # G53：Hammerschmidt 反解（XLS 用 K°F 与 (5/9)*dT_C 配对）
+    hammerschmidt_wt_pct = 100.0 * mw * dt / (
+        k * 0.555555555555556 + dt * mw
+    )
+
+    # I53：Nielsen 指数式（dT 取 °C，常数 72/18 按 XLS 原文）
+    exp_term = math.exp(-dt / 72.0)
+    nielsen_wt_pct = (
+        (1.0 - exp_term) * mw
+        / ((1.0 - exp_term) * mw + exp_term * 18.0)
+        * 100.0
+    )
+
+    # E58：XLS 分支 —— 仅 Methanol 且 G53 > 20 时切换 Nielsen
+    use_nielsen = (
+        inp.hydrate_inhibitor_type == "MEOH"
+        and hammerschmidt_wt_pct > 20.0
+    )
+    selected_wt_pct = (
+        nielsen_wt_pct if use_nielsen else hammerschmidt_wt_pct
+    )
+    selected_model: Literal["HAMMERSCHMIDT", "NIELSEN"] = (
+        "NIELSEN" if use_nielsen else "HAMMERSCHMIDT"
+    )
+
+    if selected_wt_pct >= inp.inlet_inhibitor_concentration_wt_pct:
+        raise HydrateInhibitionError(
+            "目标温降所需抑制剂质量分数 "
+            f"({selected_wt_pct:.6g} wt%) 必须小于入口浓度 "
+            f"({inp.inlet_inhibitor_concentration_wt_pct:.6g} wt%)"
+        )
+
+    injection_kg_hr = (
+        inp.free_water_flow_kg_hr
+        * selected_wt_pct
+        / (inp.inlet_inhibitor_concentration_wt_pct - selected_wt_pct)
+    )
+    injection_lb_hr = injection_kg_hr * _KG_TO_LB
+    injection_gpd = injection_lb_hr * 24.0 / rho_lb_gal
+    total_solution_kg_hr = inp.free_water_flow_kg_hr + injection_kg_hr
+    solution_wt_pct = injection_kg_hr / total_solution_kg_hr * 100.0
+
+    return HydrateInhibitionInverseResult(
+        required_depression_c=dt,
+        hydrate_inhibitor_type=inp.hydrate_inhibitor_type,
+        hammerschmidt_k=k,
+        inhibitor_mw=mw,
+        hammerschmidt_inhibitor_wt_pct=hammerschmidt_wt_pct,
+        nielsen_inhibitor_wt_pct=nielsen_wt_pct,
+        selected_inhibitor_wt_pct=selected_wt_pct,
+        selected_model=selected_model,
+        inhibitor_injection_rate_kg_hr=injection_kg_hr,
+        inhibitor_injection_rate_lb_hr=injection_lb_hr,
+        inhibitor_injection_rate_gpd=injection_gpd,
+        free_water_flow_kg_hr=inp.free_water_flow_kg_hr,
+        total_solution_flow_kg_hr=total_solution_kg_hr,
+        solution_inhibitor_wt_pct=solution_wt_pct,
+        formula_ref={
+            "hammerschmidt": (
+                "G53: W=100*M*dT/(K*(5/9)+dT*M) [WS-CA-PR-020 G53]"
+            ),
+            "nielsen": (
+                "I53: W=(1-exp(-dT/72))*M/"
+                "((1-exp(-dT/72))*M+exp(-dT/72)*18)*100 [WS-CA-PR-020 I53]"
+            ),
+            "selector": (
+                "E58: Methanol 且 G53>20 wt% 用 Nielsen I53，否则 Hammerschmidt G53"
+            ),
+            "injection_rate": (
+                "E58: Q_inhib=F_free*W/(C_in-W) [WS-CA-PR-020 E58]"
+            ),
+            "properties": (
+                "K/M/rho 取 WS-CA-PR-020 E41:G46；EG/DEG 的 K 与 PCS 正算"
+                "文献表不同，可用 hammerschmidt_k_override 覆盖"
+            ),
+        },
+    )
+
+
 __all__ = [
     "HydrateInhibitionError",
     "HydrateInhibitionInput",
     "HydrateInhibitionResult",
+    "HydrateInhibitionInverseInput",
+    "HydrateInhibitionInverseResult",
+    "HydrateInhibitorType",
     "InhibitorModel",
     "InhibitorType",
     "calc_hydrate_inhibition",
+    "calc_hydrate_inhibition_inverse",
 ]

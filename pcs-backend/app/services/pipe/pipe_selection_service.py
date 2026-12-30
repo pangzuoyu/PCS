@@ -12,8 +12,10 @@
 """
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Final, NamedTuple
 
 from app.services.pipe.sizing_service import (
@@ -237,6 +239,94 @@ def resolve_pipe_size(dn: int, schedule: str | None = None) -> PipeSizeResolutio
         ),
         schedule_label="STD" if used_standard else normalized,
         wall_source="standard" if used_standard else "pipe_class",
+    )
+
+
+# ---------------------------------------------------------------------------
+# NPS 管表（ASME B36.10，WS-CA-PR-005 管表区 L25:Z57）
+# ---------------------------------------------------------------------------
+
+_NPS_TABLE_PATH: Final[Path] = (
+    Path(__file__).resolve().parents[3] / "data" / "pipe_dimensions_nps.json"
+)
+_NPS_TABLE_CACHE: list[dict[str, Any]] | None = None
+
+
+class NpsPipeResolution(NamedTuple):
+    table_index: int
+    nominal_size_in: str
+    od_mm: float
+    wall_thickness_mm: float
+    inner_diameter_mm: float
+    schedule_label: str
+    wall_source: str
+
+
+def _load_nps_table() -> list[dict[str, Any]]:
+    global _NPS_TABLE_CACHE
+    if _NPS_TABLE_CACHE is None:
+        raw = json.loads(_NPS_TABLE_PATH.read_text(encoding="utf-8"))
+        _NPS_TABLE_CACHE = list(raw["rows"])
+    return _NPS_TABLE_CACHE
+
+
+def _normalize_nps(raw: str | int | float) -> str:
+    return str(raw).strip().strip("\"'").replace(" ", "")
+
+
+def resolve_nps_pipe(
+    nominal_size_in: str | int | float,
+    schedule: str,
+) -> NpsPipeResolution:
+    """按 NPS 名义尺寸 + schedule 解析 OD/壁厚/内径（英制管表）。
+
+    优先复用公制表 ``PIPE_OD_MM`` / ``resolve_pipe_size``（当 OD 匹配且壁厚一致），
+    其余英制组合回退到 ``data/pipe_dimensions_nps.json``。
+    """
+    target = _normalize_nps(nominal_size_in)
+    row = next(
+        (r for r in _load_nps_table() if _normalize_nps(r["nominal_size_in"]) == target),
+        None,
+    )
+    if row is None:
+        raise ValueError(f"未知 NPS 名义尺寸: {nominal_size_in!r}")
+    normalized = _normalize_schedule(schedule)
+    walls: dict[str, float] = row["walls_mm"]
+    nps_wall = walls.get(normalized) if normalized else walls.get("STD")
+    if nps_wall is None:
+        raise ValueError(
+            f"NPS {nominal_size_in!r} 无 {schedule!r} 壁厚（可用: {sorted(walls)}）"
+        )
+    od_mm = float(row["od_mm"])
+    label = normalized or "STD"
+    matching_dns = [
+        dn for dn, od in PIPE_OD_MM.items() if abs(od - od_mm) < 1e-6
+    ]
+    if matching_dns:
+        res = resolve_pipe_size(matching_dns[0], label)
+        if (
+            res.wall_source == "pipe_class"
+            and res.wall_thickness_mm is not None
+            and abs(res.wall_thickness_mm - nps_wall) < 1e-6
+            and res.inner_diameter_mm is not None
+        ):
+            return NpsPipeResolution(
+                table_index=int(row["table_index"]),
+                nominal_size_in=target,
+                od_mm=res.od_mm or od_mm,
+                wall_thickness_mm=res.wall_thickness_mm,
+                inner_diameter_mm=res.inner_diameter_mm,
+                schedule_label=label,
+                wall_source="pipe_selection_service",
+            )
+    return NpsPipeResolution(
+        table_index=int(row["table_index"]),
+        nominal_size_in=target,
+        od_mm=od_mm,
+        wall_thickness_mm=nps_wall,
+        inner_diameter_mm=_round2(od_mm - 2 * nps_wall),
+        schedule_label=label,
+        wall_source="nps_table",
     )
 
 
@@ -510,12 +600,14 @@ __all__ = [
     "PIPE_WALL_BY_SCHEDULE",
     "STANDARD_DN_LIST",
     "PipeFlowConditions",
+    "NpsPipeResolution",
     "PipeSizeResolution",
     "PipeSizingCandidate",
     "PipeSizingOutcome",
     "allowed_dns_for_pipe_class",
     "derive_flow_conditions",
     "evaluate_candidate",
+    "resolve_nps_pipe",
     "resolve_pipe_size",
     "schedule_map_from_json",
     "size_by_dp",

@@ -12,13 +12,18 @@ import { http, HttpResponse } from 'msw';
 
 import type { components } from '../types/api';
 
-import { requireMockRole } from './auth';
+import { requireMockRole, resolveMockActor } from './auth';
 import { bindRecordMatrix } from './signatureMatrices';
 import {
   beddApprovalStep,
   beddPendingApprovalItems,
   beddSubmitApproval,
 } from './domains/contract';
+import {
+  advanceMockApproval,
+  mockPendingApprovalItems,
+  submitMockApproval,
+} from './domains/approvalStore';
 import { USER_ALICE, VERSION_2, newMockUuid } from './seed/ids';
 import { createdProjects } from './seed/projects';
 
@@ -448,9 +453,11 @@ export const signFlowHandlers = [
     ]);
     if (denied) return denied;
     const projectId = new URL(request.url).searchParams.get('project_id');
-    const items = beddPendingApprovalItems().filter(
-      (item) => !projectId || item.project_id === projectId,
-    );
+    const actor = resolveMockActor(request);
+    const items = [
+      ...beddPendingApprovalItems(),
+      ...mockPendingApprovalItems(projectId, actor?.role ?? null),
+    ].filter((item) => !projectId || item.project_id === projectId);
     return HttpResponse.json({ items, total: items.length });
   }),
 
@@ -467,6 +474,11 @@ export const signFlowHandlers = [
         { status: 404 },
       );
     }
+    const tracked = submitMockApproval(
+      String(params['module']),
+      String(params['record_id']),
+    );
+    if (tracked) return HttpResponse.json(tracked);
     const body: SubmitApprovalResponse = {
       record_type: String(params['module']),
       record_id: String(params['record_id']),
@@ -484,8 +496,8 @@ export const signFlowHandlers = [
     if (!isAuthed(request)) {
       return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
     }
+    const payload = (await request.json().catch(() => ({}))) as { decision?: string };
     if (String(params['module']) === 'BeddRevision') {
-      const payload = (await request.json().catch(() => ({}))) as { decision?: string };
       const bedd = beddApprovalStep(String(params['record_id']), payload?.decision);
       if (bedd) return HttpResponse.json(bedd);
       return HttpResponse.json(
@@ -493,6 +505,12 @@ export const signFlowHandlers = [
         { status: 404 },
       );
     }
+    const tracked = advanceMockApproval(
+      String(params['module']),
+      String(params['record_id']),
+      payload?.decision,
+    );
+    if (tracked) return HttpResponse.json(tracked);
     const body: ApprovalStepResponse = {
       record_type: String(params['module']),
       record_id: String(params['record_id']),

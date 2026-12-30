@@ -123,11 +123,14 @@ class Fitting:
     Attributes:
         type: 管件类型（Crane TP-410 分类）
         K: 显式局部阻力系数；None 时按 type 查默认 K 值表
+        eq_length_key: 001 当量长度表 key（仅 `_line_sizing` 的
+            EQ_LENGTH 模式使用；None 时按 type 默认映射）
     """
 
     type: FittingType
     K: float | None = None
     quantity: int = 1
+    eq_length_key: str | None = None
 
 
 @dataclass(frozen=True)
