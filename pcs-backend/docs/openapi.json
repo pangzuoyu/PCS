@@ -10144,6 +10144,1262 @@
         }
       }
     },
+    "/api/v1/pipe-net/surge-pressure/calculate": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Calculate Surge Pressure",
+        "description": "POST /api/v1/pipe-net/surge-pressure/calculate（只算）。",
+        "operationId": "calculate_surge_pressure_api_v1_pipe_net_surge_pressure_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurgePressureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgePressureCalcResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipe-net/surge-pressure/results": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Save Surge Pressure",
+        "description": "POST /api/v1/pipe-net/surge-pressure/results：重算并落库。",
+        "operationId": "save_surge_pressure_api_v1_pipe_net_surge_pressure_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurgePressureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgePressureResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "List Surge Pressure Results",
+        "description": "GET /api/v1/pipe-net/surge-pressure/results。",
+        "operationId": "list_surge_pressure_results_api_v1_pipe_net_surge_pressure_results_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgePressureResultListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipe-net/surge-pressure/reference": {
+      "get": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Get Surge Pressure Reference",
+        "description": "GET /api/v1/pipe-net/surge-pressure/reference（参考表）。",
+        "operationId": "get_surge_pressure_reference_api_v1_pipe_net_surge_pressure_reference_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeReferenceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sep-equip/three-phase-separator/calculate": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Calculate Three Phase Separator",
+        "description": "POST /api/v1/sep-equip/three-phase-separator/calculate（只算）。",
+        "operationId": "calculate_three_phase_separator_api_v1_sep_equip_three_phase_separator_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreePhaseSeparatorRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreePhaseSeparatorCalcResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sep-equip/three-phase-separator/results": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Save Three Phase Separator",
+        "description": "POST /api/v1/sep-equip/three-phase-separator/results：重算并落库。",
+        "operationId": "save_three_phase_separator_api_v1_sep_equip_three_phase_separator_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreePhaseSeparatorRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreePhaseSeparatorResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "List Three Phase Separator Results",
+        "description": "GET /api/v1/sep-equip/three-phase-separator/results。",
+        "operationId": "list_three_phase_separator_results_api_v1_sep_equip_three_phase_separator_results_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreePhaseSeparatorResultListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cv/as-2360-limit/calculate": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Calculate As 2360 Limit",
+        "description": "POST /api/v1/cv/as-2360-limit/calculate（只算）。",
+        "operationId": "calculate_as_2360_limit_api_v1_cv_as_2360_limit_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/As2360LimitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/As2360LimitCalcResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cv/as-2360-limit/results": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Save As 2360 Limit",
+        "description": "POST /api/v1/cv/as-2360-limit/results：重算并落库。",
+        "operationId": "save_as_2360_limit_api_v1_cv_as_2360_limit_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/As2360LimitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/As2360LimitResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "List As 2360 Limit Results",
+        "description": "GET /api/v1/cv/as-2360-limit/results。",
+        "operationId": "list_as_2360_limit_results_api_v1_cv_as_2360_limit_results_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/As2360LimitResultListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cv/as-2360-sizing/calculate": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Calculate As 2360 Sizing",
+        "description": "POST /api/v1/cv/as-2360-sizing/calculate（只算）。",
+        "operationId": "calculate_as_2360_sizing_api_v1_cv_as_2360_sizing_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/As2360SizingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/As2360SizingCalcResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cv/as-2360-sizing/results": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Save As 2360 Sizing",
+        "description": "POST /api/v1/cv/as-2360-sizing/results：重算并落库。",
+        "operationId": "save_as_2360_sizing_api_v1_cv_as_2360_sizing_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/As2360SizingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/As2360SizingResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "List As 2360 Sizing Results",
+        "description": "GET /api/v1/cv/as-2360-sizing/results。",
+        "operationId": "list_as_2360_sizing_results_api_v1_cv_as_2360_sizing_results_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/As2360SizingResultListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/restriction/hem/calculate": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Calculate Restriction Hem",
+        "description": "POST /api/v1/restriction/hem/calculate（只算）。",
+        "operationId": "calculate_restriction_hem_api_v1_restriction_hem_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestrictionHemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictionHemCalcResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/restriction/hem/results": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Save Restriction Hem",
+        "description": "POST /api/v1/restriction/hem/results：重算并落库。",
+        "operationId": "save_restriction_hem_api_v1_restriction_hem_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestrictionHemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictionHemResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "List Restriction Hem Results",
+        "description": "GET /api/v1/restriction/hem/results。",
+        "operationId": "list_restriction_hem_results_api_v1_restriction_hem_results_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictionHemResultListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cool-tower/tower-curve/calculate": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Calculate Tower Curve",
+        "description": "POST /api/v1/cool-tower/tower-curve/calculate（只算）。",
+        "operationId": "calculate_tower_curve_api_v1_cool_tower_tower_curve_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TowerCurveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerCurveCalcResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cool-tower/tower-curve/results": {
+      "post": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "Save Tower Curve",
+        "description": "POST /api/v1/cool-tower/tower-curve/results：重算并落库。",
+        "operationId": "save_tower_curve_api_v1_cool_tower_tower_curve_results_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TowerCurveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerCurveResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "batch-c-calc"
+        ],
+        "summary": "List Tower Curve Results",
+        "description": "GET /api/v1/cool-tower/tower-curve/results。",
+        "operationId": "list_tower_curve_results_api_v1_cool_tower_tower_curve_results_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerCurveResultListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/pipe-net/solve": {
       "post": {
         "tags": [
@@ -36502,6 +37758,1100 @@
         "title": "As1210OverpressureResultResponse",
         "description": "超压结果记录（POST/GET /psv/as1210-overpressure/results）。"
       },
+      "As2360LimitCalcResponse": {
+        "properties": {
+          "orifice_diameter_in": {
+            "type": "number",
+            "title": "Orifice Diameter In",
+            "description": "孔板直径 in"
+          },
+          "is_limit_applicable": {
+            "type": "boolean",
+            "title": "Is Limit Applicable",
+            "description": "Limit 适用"
+          },
+          "sonic_velocity_m_s": {
+            "type": "number",
+            "title": "Sonic Velocity M S",
+            "description": "声速 m/s"
+          },
+          "critical_pressure_ratio": {
+            "type": "number",
+            "title": "Critical Pressure Ratio",
+            "description": "临界压比"
+          },
+          "actual_pressure_ratio": {
+            "type": "number",
+            "title": "Actual Pressure Ratio",
+            "description": "实际压比"
+          },
+          "is_choked": {
+            "type": "boolean",
+            "title": "Is Choked",
+            "description": "是否阻塞流"
+          },
+          "warning_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning Message",
+            "description": "警告"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion",
+            "description": "英制换算"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orifice_diameter_in",
+          "is_limit_applicable",
+          "sonic_velocity_m_s",
+          "critical_pressure_ratio",
+          "actual_pressure_ratio",
+          "is_choked",
+          "formula_ref"
+        ],
+        "title": "As2360LimitCalcResponse",
+        "description": "AS 2360.1.1 Limit 计算结果。"
+      },
+      "As2360LimitRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Tag Number",
+            "description": "位号（项目内唯一）"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态（默认 DRAFT）",
+            "default": "DRAFT"
+          },
+          "orifice_diameter_m": {
+            "type": "number",
+            "title": "Orifice Diameter M",
+            "description": "孔板直径 m"
+          },
+          "inlet_pressure_kpa": {
+            "type": "number",
+            "title": "Inlet Pressure Kpa",
+            "description": "入口压力 kPa"
+          },
+          "outlet_pressure_kpa": {
+            "type": "number",
+            "title": "Outlet Pressure Kpa",
+            "description": "出口压力 kPa"
+          },
+          "fluid_density_kg_m3": {
+            "type": "number",
+            "title": "Fluid Density Kg M3",
+            "description": "流体密度 kg/m³"
+          },
+          "gas_specific_heat_ratio": {
+            "type": "number",
+            "title": "Gas Specific Heat Ratio",
+            "description": "绝热指数 k"
+          },
+          "mass_flow_kg_s": {
+            "type": "number",
+            "title": "Mass Flow Kg S",
+            "description": "质量流量 kg/s"
+          },
+          "imperial_units": {
+            "type": "boolean",
+            "title": "Imperial Units",
+            "description": "英制双单位输出",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "orifice_diameter_m",
+          "inlet_pressure_kpa",
+          "outlet_pressure_kpa",
+          "fluid_density_kg_m3",
+          "gas_specific_heat_ratio",
+          "mass_flow_kg_s"
+        ],
+        "title": "As2360LimitRequest",
+        "description": "AS 2360.1.1 Limit 请求。"
+      },
+      "As2360LimitResultListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/As2360LimitResultResponse"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "结果列表"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "命中条数"
+          },
+          "skip": {
+            "type": "integer",
+            "title": "Skip",
+            "description": "分页偏移"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "分页上限"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "skip",
+          "limit"
+        ],
+        "title": "As2360LimitResultListResponse",
+        "description": "AS 2360.1.1 Limit 结果列表。"
+      },
+      "As2360LimitResultResponse": {
+        "properties": {
+          "orifice_diameter_in": {
+            "type": "number",
+            "title": "Orifice Diameter In",
+            "description": "孔板直径 in"
+          },
+          "is_limit_applicable": {
+            "type": "boolean",
+            "title": "Is Limit Applicable",
+            "description": "Limit 适用"
+          },
+          "sonic_velocity_m_s": {
+            "type": "number",
+            "title": "Sonic Velocity M S",
+            "description": "声速 m/s"
+          },
+          "critical_pressure_ratio": {
+            "type": "number",
+            "title": "Critical Pressure Ratio",
+            "description": "临界压比"
+          },
+          "actual_pressure_ratio": {
+            "type": "number",
+            "title": "Actual Pressure Ratio",
+            "description": "实际压比"
+          },
+          "is_choked": {
+            "type": "boolean",
+            "title": "Is Choked",
+            "description": "是否阻塞流"
+          },
+          "warning_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning Message",
+            "description": "警告"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion",
+            "description": "英制换算"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "title": "Tag Number",
+            "description": "位号"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash",
+            "description": "record_hash（16 hex）"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "创建时间"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "更新时间"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "as_2360_limit_results.as_2360_limit_id（PK）"
+          },
+          "orifice_diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orifice Diameter M",
+            "description": "入参：孔板直径 m"
+          },
+          "inlet_pressure_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inlet Pressure Kpa",
+            "description": "入参：入口压力 kPa"
+          },
+          "outlet_pressure_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outlet Pressure Kpa",
+            "description": "入参：出口压力 kPa"
+          },
+          "fluid_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fluid Density Kg M3",
+            "description": "入参：流体密度 kg/m³"
+          },
+          "gas_specific_heat_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas Specific Heat Ratio",
+            "description": "入参：绝热指数"
+          },
+          "mass_flow_kg_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Flow Kg S",
+            "description": "入参：质量流量 kg/s"
+          },
+          "imperial_units": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Units",
+            "description": "入参：英制输出"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orifice_diameter_in",
+          "is_limit_applicable",
+          "sonic_velocity_m_s",
+          "critical_pressure_ratio",
+          "actual_pressure_ratio",
+          "is_choked",
+          "formula_ref",
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "sign_status",
+          "created_at",
+          "id"
+        ],
+        "title": "As2360LimitResultResponse",
+        "description": "AS 2360.1.1 Limit 结果记录。"
+      },
+      "As2360SizingCalcResponse": {
+        "properties": {
+          "beta_ratio": {
+            "type": "number",
+            "title": "Beta Ratio",
+            "description": "直径比 β"
+          },
+          "expansion_factor": {
+            "type": "number",
+            "title": "Expansion Factor",
+            "description": "膨胀系数 ε"
+          },
+          "reynolds_number": {
+            "type": "number",
+            "title": "Reynolds Number",
+            "description": "雷诺数"
+          },
+          "discharge_coefficient": {
+            "type": "number",
+            "title": "Discharge Coefficient",
+            "description": "流出系数 C"
+          },
+          "orifice_diameter_m": {
+            "type": "number",
+            "title": "Orifice Diameter M",
+            "description": "孔板直径 m"
+          },
+          "orifice_diameter_mm": {
+            "type": "number",
+            "title": "Orifice Diameter Mm",
+            "description": "孔板直径 mm"
+          },
+          "orifice_diameter_in": {
+            "type": "number",
+            "title": "Orifice Diameter In",
+            "description": "孔板直径 in"
+          },
+          "pressure_loss_pa": {
+            "type": "number",
+            "title": "Pressure Loss Pa",
+            "description": "压力损失 Pa"
+          },
+          "pressure_loss_kpa": {
+            "type": "number",
+            "title": "Pressure Loss Kpa",
+            "description": "压力损失 kPa"
+          },
+          "max_velocity_m_s": {
+            "type": "number",
+            "title": "Max Velocity M S",
+            "description": "最大流速 m/s"
+          },
+          "sonic_velocity_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sonic Velocity M S",
+            "description": "声速 m/s"
+          },
+          "pressure_ratio_t": {
+            "type": "number",
+            "title": "Pressure Ratio T",
+            "description": "压比 τ"
+          },
+          "relative_tapping_l1": {
+            "type": "number",
+            "title": "Relative Tapping L1",
+            "description": "相对取压距离 L1"
+          },
+          "relative_tapping_l2": {
+            "type": "number",
+            "title": "Relative Tapping L2",
+            "description": "相对取压距离 L2"
+          },
+          "is_limit_applicable": {
+            "type": "boolean",
+            "title": "Is Limit Applicable",
+            "description": "Limit 适用"
+          },
+          "critical_pressure_ratio": {
+            "type": "number",
+            "title": "Critical Pressure Ratio",
+            "description": "临界压比"
+          },
+          "is_choked": {
+            "type": "boolean",
+            "title": "Is Choked",
+            "description": "是否阻塞流"
+          },
+          "limits_checklist": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Limits Checklist",
+            "description": "限值检查清单"
+          },
+          "iterations": {
+            "type": "integer",
+            "title": "Iterations",
+            "description": "迭代次数"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion",
+            "description": "英制换算"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          }
+        },
+        "type": "object",
+        "required": [
+          "beta_ratio",
+          "expansion_factor",
+          "reynolds_number",
+          "discharge_coefficient",
+          "orifice_diameter_m",
+          "orifice_diameter_mm",
+          "orifice_diameter_in",
+          "pressure_loss_pa",
+          "pressure_loss_kpa",
+          "max_velocity_m_s",
+          "pressure_ratio_t",
+          "relative_tapping_l1",
+          "relative_tapping_l2",
+          "is_limit_applicable",
+          "critical_pressure_ratio",
+          "is_choked",
+          "limits_checklist",
+          "iterations",
+          "formula_ref"
+        ],
+        "title": "As2360SizingCalcResponse",
+        "description": "AS 2360.1.1 Sizing 计算结果。"
+      },
+      "As2360SizingRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Tag Number",
+            "description": "位号（项目内唯一）"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态（默认 DRAFT）",
+            "default": "DRAFT"
+          },
+          "mass_flow_kg_s": {
+            "type": "number",
+            "title": "Mass Flow Kg S",
+            "description": "质量流量 kg/s"
+          },
+          "inlet_pressure_kpa": {
+            "type": "number",
+            "title": "Inlet Pressure Kpa",
+            "description": "入口压力 kPa"
+          },
+          "differential_pressure_kpa": {
+            "type": "number",
+            "title": "Differential Pressure Kpa",
+            "description": "差压 kPa"
+          },
+          "dynamic_viscosity_pa_s": {
+            "type": "number",
+            "title": "Dynamic Viscosity Pa S",
+            "description": "动力黏度 Pa·s"
+          },
+          "pipe_inside_diameter_m": {
+            "type": "number",
+            "title": "Pipe Inside Diameter M",
+            "description": "管道内径 m"
+          },
+          "fluid_density_kg_m3": {
+            "type": "number",
+            "title": "Fluid Density Kg M3",
+            "description": "流体密度 kg/m³"
+          },
+          "gas_specific_heat_ratio": {
+            "type": "number",
+            "title": "Gas Specific Heat Ratio",
+            "description": "绝热指数 k"
+          },
+          "fluid_type": {
+            "type": "string",
+            "title": "Fluid Type",
+            "description": "流体类型 Gas/Liquid",
+            "default": "Gas"
+          },
+          "tapping_type": {
+            "type": "string",
+            "title": "Tapping Type",
+            "description": "取压方式 Flange/Corner",
+            "default": "Flange"
+          },
+          "imperial_units": {
+            "type": "boolean",
+            "title": "Imperial Units",
+            "description": "英制双单位输出",
+            "default": false
+          },
+          "max_iterations": {
+            "type": "integer",
+            "title": "Max Iterations",
+            "description": "最大迭代次数",
+            "default": 100
+          },
+          "tolerance": {
+            "type": "number",
+            "title": "Tolerance",
+            "description": "收敛容差",
+            "default": 1e-12
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "mass_flow_kg_s",
+          "inlet_pressure_kpa",
+          "differential_pressure_kpa",
+          "dynamic_viscosity_pa_s",
+          "pipe_inside_diameter_m",
+          "fluid_density_kg_m3",
+          "gas_specific_heat_ratio"
+        ],
+        "title": "As2360SizingRequest",
+        "description": "AS 2360.1.1 Sizing 请求。"
+      },
+      "As2360SizingResultListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/As2360SizingResultResponse"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "结果列表"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "命中条数"
+          },
+          "skip": {
+            "type": "integer",
+            "title": "Skip",
+            "description": "分页偏移"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "分页上限"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "skip",
+          "limit"
+        ],
+        "title": "As2360SizingResultListResponse",
+        "description": "AS 2360.1.1 Sizing 结果列表。"
+      },
+      "As2360SizingResultResponse": {
+        "properties": {
+          "beta_ratio": {
+            "type": "number",
+            "title": "Beta Ratio",
+            "description": "直径比 β"
+          },
+          "expansion_factor": {
+            "type": "number",
+            "title": "Expansion Factor",
+            "description": "膨胀系数 ε"
+          },
+          "reynolds_number": {
+            "type": "number",
+            "title": "Reynolds Number",
+            "description": "雷诺数"
+          },
+          "discharge_coefficient": {
+            "type": "number",
+            "title": "Discharge Coefficient",
+            "description": "流出系数 C"
+          },
+          "orifice_diameter_m": {
+            "type": "number",
+            "title": "Orifice Diameter M",
+            "description": "孔板直径 m"
+          },
+          "orifice_diameter_mm": {
+            "type": "number",
+            "title": "Orifice Diameter Mm",
+            "description": "孔板直径 mm"
+          },
+          "orifice_diameter_in": {
+            "type": "number",
+            "title": "Orifice Diameter In",
+            "description": "孔板直径 in"
+          },
+          "pressure_loss_pa": {
+            "type": "number",
+            "title": "Pressure Loss Pa",
+            "description": "压力损失 Pa"
+          },
+          "pressure_loss_kpa": {
+            "type": "number",
+            "title": "Pressure Loss Kpa",
+            "description": "压力损失 kPa"
+          },
+          "max_velocity_m_s": {
+            "type": "number",
+            "title": "Max Velocity M S",
+            "description": "最大流速 m/s"
+          },
+          "sonic_velocity_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sonic Velocity M S",
+            "description": "声速 m/s"
+          },
+          "pressure_ratio_t": {
+            "type": "number",
+            "title": "Pressure Ratio T",
+            "description": "压比 τ"
+          },
+          "relative_tapping_l1": {
+            "type": "number",
+            "title": "Relative Tapping L1",
+            "description": "相对取压距离 L1"
+          },
+          "relative_tapping_l2": {
+            "type": "number",
+            "title": "Relative Tapping L2",
+            "description": "相对取压距离 L2"
+          },
+          "is_limit_applicable": {
+            "type": "boolean",
+            "title": "Is Limit Applicable",
+            "description": "Limit 适用"
+          },
+          "critical_pressure_ratio": {
+            "type": "number",
+            "title": "Critical Pressure Ratio",
+            "description": "临界压比"
+          },
+          "is_choked": {
+            "type": "boolean",
+            "title": "Is Choked",
+            "description": "是否阻塞流"
+          },
+          "limits_checklist": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Limits Checklist",
+            "description": "限值检查清单"
+          },
+          "iterations": {
+            "type": "integer",
+            "title": "Iterations",
+            "description": "迭代次数"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion",
+            "description": "英制换算"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "title": "Tag Number",
+            "description": "位号"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash",
+            "description": "record_hash（16 hex）"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "创建时间"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "更新时间"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "as_2360_sizing_results.as_2360_sizing_id（PK）"
+          },
+          "mass_flow_kg_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Flow Kg S",
+            "description": "入参：质量流量 kg/s"
+          },
+          "inlet_pressure_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inlet Pressure Kpa",
+            "description": "入参：入口压力 kPa"
+          },
+          "differential_pressure_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Differential Pressure Kpa",
+            "description": "入参：差压 kPa"
+          },
+          "dynamic_viscosity_pa_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dynamic Viscosity Pa S",
+            "description": "入参：动力黏度 Pa·s"
+          },
+          "pipe_inside_diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipe Inside Diameter M",
+            "description": "入参：管道内径 m"
+          },
+          "fluid_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fluid Density Kg M3",
+            "description": "入参：流体密度 kg/m³"
+          },
+          "gas_specific_heat_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas Specific Heat Ratio",
+            "description": "入参：绝热指数"
+          },
+          "fluid_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fluid Type",
+            "description": "入参：流体类型"
+          },
+          "tapping_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tapping Type",
+            "description": "入参：取压方式"
+          },
+          "imperial_units": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Units",
+            "description": "入参：英制输出"
+          },
+          "max_iterations": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Iterations",
+            "description": "入参：最大迭代次数"
+          },
+          "tolerance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance",
+            "description": "入参：收敛容差"
+          }
+        },
+        "type": "object",
+        "required": [
+          "beta_ratio",
+          "expansion_factor",
+          "reynolds_number",
+          "discharge_coefficient",
+          "orifice_diameter_m",
+          "orifice_diameter_mm",
+          "orifice_diameter_in",
+          "pressure_loss_pa",
+          "pressure_loss_kpa",
+          "max_velocity_m_s",
+          "pressure_ratio_t",
+          "relative_tapping_l1",
+          "relative_tapping_l2",
+          "is_limit_applicable",
+          "critical_pressure_ratio",
+          "is_choked",
+          "limits_checklist",
+          "iterations",
+          "formula_ref",
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "sign_status",
+          "created_at",
+          "id"
+        ],
+        "title": "As2360SizingResultResponse",
+        "description": "AS 2360.1.1 Sizing 结果记录。"
+      },
       "AssetResponse": {
         "properties": {
           "asset_id": {
@@ -55208,6 +57558,93 @@
         "title": "ImportHtriResponse",
         "description": "POST /heat/import-htri 响应。"
       },
+      "InstrumentSpacingRowResponse": {
+        "properties": {
+          "segment": {
+            "type": "string",
+            "title": "Segment",
+            "description": "区段"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase",
+            "description": "相态"
+          },
+          "required_control_time_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Control Time Min",
+            "description": "要求控制时间 min"
+          },
+          "min_control_height_m": {
+            "type": "number",
+            "title": "Min Control Height M",
+            "description": "最小控制高度 m"
+          },
+          "calc_control_height_m": {
+            "type": "number",
+            "title": "Calc Control Height M",
+            "description": "计算控制高度 m"
+          },
+          "cumulative_height_m": {
+            "type": "number",
+            "title": "Cumulative Height M",
+            "description": "累积高度 m"
+          },
+          "control_volume_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Volume M3",
+            "description": "控制体积 m³"
+          },
+          "calc_residence_time_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc Residence Time Min",
+            "description": "计算停留时间 min"
+          },
+          "diff_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff Min",
+            "description": "差值 min"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment",
+          "phase",
+          "min_control_height_m",
+          "calc_control_height_m",
+          "cumulative_height_m"
+        ],
+        "title": "InstrumentSpacingRowResponse",
+        "description": "仪表间距表单行。"
+      },
       "IssuanceMatrixBindingOut": {
         "properties": {
           "doc_type": {
@@ -69205,6 +71642,307 @@
         "title": "RestrictionDataSheet",
         "description": "`restriction_results.data_sheet_json` —— SUP-013 §2.1（7 顶层键）。\n\n⚠️ 结构名 = `restriction_orifice_datasheet_json`（DICT-007 §2.1 枚举），\n**列名仍是 `data_sheet_json`**（ALL-003 V3.3 §3.1 的映射）⇒ 列名 ≠ 结构名。"
       },
+      "RestrictionHemCalcResponse": {
+        "properties": {
+          "G_hem_kg_s": {
+            "type": "number",
+            "title": "G Hem Kg S",
+            "description": "HEM 流量 kg/s"
+          },
+          "rho_hem_kg_m3": {
+            "type": "number",
+            "title": "Rho Hem Kg M3",
+            "description": "均相密度 kg/m³"
+          },
+          "F_t": {
+            "type": "number",
+            "title": "F T",
+            "description": "Moody 滑脱因子"
+          },
+          "x_vapor_outlet": {
+            "type": "number",
+            "title": "X Vapor Outlet",
+            "description": "出口气相分率"
+          }
+        },
+        "type": "object",
+        "required": [
+          "G_hem_kg_s",
+          "rho_hem_kg_m3",
+          "F_t",
+          "x_vapor_outlet"
+        ],
+        "title": "RestrictionHemCalcResponse",
+        "description": "限制装置 HEM 计算结果。"
+      },
+      "RestrictionHemRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Tag Number",
+            "description": "位号（项目内唯一）"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态（默认 DRAFT）",
+            "default": "DRAFT"
+          },
+          "Cd": {
+            "type": "number",
+            "title": "Cd",
+            "description": "流出系数 Cd"
+          },
+          "A_m2": {
+            "type": "number",
+            "title": "A M2",
+            "description": "节流面积 m²"
+          },
+          "dP_pa": {
+            "type": "number",
+            "title": "Dp Pa",
+            "description": "压差 Pa"
+          },
+          "rho_l_kg_m3": {
+            "type": "number",
+            "title": "Rho L Kg M3",
+            "description": "液相密度 kg/m³"
+          },
+          "rho_v_kg_m3": {
+            "type": "number",
+            "title": "Rho V Kg M3",
+            "description": "气相密度 kg/m³"
+          },
+          "x_vapor_outlet": {
+            "type": "number",
+            "title": "X Vapor Outlet",
+            "description": "出口气相分率"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "Cd",
+          "A_m2",
+          "dP_pa",
+          "rho_l_kg_m3",
+          "rho_v_kg_m3",
+          "x_vapor_outlet"
+        ],
+        "title": "RestrictionHemRequest",
+        "description": "限制装置 HEM 请求。"
+      },
+      "RestrictionHemResultListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RestrictionHemResultResponse"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "结果列表"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "命中条数"
+          },
+          "skip": {
+            "type": "integer",
+            "title": "Skip",
+            "description": "分页偏移"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "分页上限"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "skip",
+          "limit"
+        ],
+        "title": "RestrictionHemResultListResponse",
+        "description": "限制装置 HEM 结果列表。"
+      },
+      "RestrictionHemResultResponse": {
+        "properties": {
+          "G_hem_kg_s": {
+            "type": "number",
+            "title": "G Hem Kg S",
+            "description": "HEM 流量 kg/s"
+          },
+          "rho_hem_kg_m3": {
+            "type": "number",
+            "title": "Rho Hem Kg M3",
+            "description": "均相密度 kg/m³"
+          },
+          "F_t": {
+            "type": "number",
+            "title": "F T",
+            "description": "Moody 滑脱因子"
+          },
+          "x_vapor_outlet": {
+            "type": "number",
+            "title": "X Vapor Outlet",
+            "description": "出口气相分率"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "title": "Tag Number",
+            "description": "位号"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash",
+            "description": "record_hash（16 hex）"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "创建时间"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "更新时间"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "restriction_hem_results.restriction_hem_id（PK）"
+          },
+          "Cd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cd",
+            "description": "入参：流出系数"
+          },
+          "A_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A M2",
+            "description": "入参：节流面积 m²"
+          },
+          "dP_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dp Pa",
+            "description": "入参：压差 Pa"
+          },
+          "rho_l_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho L Kg M3",
+            "description": "入参：液相密度 kg/m³"
+          },
+          "rho_v_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho V Kg M3",
+            "description": "入参：气相密度 kg/m³"
+          }
+        },
+        "type": "object",
+        "required": [
+          "G_hem_kg_s",
+          "rho_hem_kg_m3",
+          "F_t",
+          "x_vapor_outlet",
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "sign_status",
+          "created_at",
+          "id"
+        ],
+        "title": "RestrictionHemResultResponse",
+        "description": "限制装置 HEM 结果记录。"
+      },
       "ReversalDecisionRequest": {
         "properties": {
           "decision": {
@@ -76709,6 +79447,648 @@
         "title": "SubmitApprovalResponse",
         "description": "提交结果。"
       },
+      "SurgeLiquidReferenceRow": {
+        "properties": {
+          "liquid": {
+            "type": "string",
+            "title": "Liquid",
+            "description": "流体名称"
+          },
+          "bulk_modulus_mn_m2": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bulk Modulus Mn M2",
+            "description": "体积模量 [min,max] MN/m²"
+          },
+          "density_kg_m3": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Density Kg M3",
+            "description": "密度 [min,max] kg/m³"
+          },
+          "sonic_velocity_m_s": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Sonic Velocity M S",
+            "description": "声速 [min,max] m/s"
+          }
+        },
+        "type": "object",
+        "required": [
+          "liquid",
+          "bulk_modulus_mn_m2",
+          "density_kg_m3",
+          "sonic_velocity_m_s"
+        ],
+        "title": "SurgeLiquidReferenceRow",
+        "description": "Table 1 流体参考行。"
+      },
+      "SurgeMaterialReferenceRow": {
+        "properties": {
+          "material": {
+            "type": "string",
+            "title": "Material",
+            "description": "管材名称"
+          },
+          "youngs_modulus_gn_m2": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Youngs Modulus Gn M2",
+            "description": "弹性模量 [min,max] GN/m²"
+          },
+          "poisson_ratio": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Poisson Ratio",
+            "description": "泊松比 [min,max]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "material",
+          "youngs_modulus_gn_m2",
+          "poisson_ratio"
+        ],
+        "title": "SurgeMaterialReferenceRow",
+        "description": "Table 2 管材参考行。"
+      },
+      "SurgePressureCalcResponse": {
+        "properties": {
+          "wave_speed_m_s": {
+            "type": "number",
+            "title": "Wave Speed M S",
+            "description": "波速 m/s"
+          },
+          "surge_pressure_pa": {
+            "type": "number",
+            "title": "Surge Pressure Pa",
+            "description": "浪涌压力 Pa"
+          },
+          "critical_close_time_s": {
+            "type": "number",
+            "title": "Critical Close Time S",
+            "description": "临界关阀时间 s"
+          },
+          "is_joukowsky_applicable": {
+            "type": "boolean",
+            "title": "Is Joukowsky Applicable",
+            "description": "Joukowsky 适用"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion",
+            "description": "英制换算"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          },
+          "anchor_coefficient_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Coefficient B",
+            "description": "锚固系数 B"
+          },
+          "is_thin_walled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Thin Walled",
+            "description": "是否薄壁"
+          },
+          "is_slow_closing": {
+            "type": "boolean",
+            "title": "Is Slow Closing",
+            "description": "是否缓闭",
+            "default": false
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning",
+            "description": "警告"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wave_speed_m_s",
+          "surge_pressure_pa",
+          "critical_close_time_s",
+          "is_joukowsky_applicable",
+          "formula_ref"
+        ],
+        "title": "SurgePressureCalcResponse",
+        "description": "浪涌压力计算结果。"
+      },
+      "SurgePressureRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Tag Number",
+            "description": "位号（项目内唯一）"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态（默认 DRAFT）",
+            "default": "DRAFT"
+          },
+          "fluid_density_kg_m3": {
+            "type": "number",
+            "title": "Fluid Density Kg M3",
+            "description": "流体密度 kg/m³"
+          },
+          "fluid_bulk_modulus_pa": {
+            "type": "number",
+            "title": "Fluid Bulk Modulus Pa",
+            "description": "流体体积模量 Pa"
+          },
+          "pipe_diameter_m": {
+            "type": "number",
+            "title": "Pipe Diameter M",
+            "description": "管内径 m"
+          },
+          "flow_velocity_m_s": {
+            "type": "number",
+            "title": "Flow Velocity M S",
+            "description": "流速 m/s"
+          },
+          "valve_close_time_s": {
+            "type": "number",
+            "title": "Valve Close Time S",
+            "description": "关阀时间 s"
+          },
+          "pipe_length_m": {
+            "type": "number",
+            "title": "Pipe Length M",
+            "description": "管长 m",
+            "default": 1000.0
+          },
+          "wall_thickness_m": {
+            "type": "number",
+            "title": "Wall Thickness M",
+            "description": "壁厚 m",
+            "default": 0.0
+          },
+          "pipe_material": {
+            "type": "string",
+            "title": "Pipe Material",
+            "description": "管材等级",
+            "default": "X65"
+          },
+          "imperial_units": {
+            "type": "boolean",
+            "title": "Imperial Units",
+            "description": "英制双单位输出",
+            "default": false
+          },
+          "config_option": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "title": "Config Option",
+            "description": "锚固配置 1/2/3",
+            "default": 2
+          },
+          "poisson_ratio": {
+            "type": "number",
+            "title": "Poisson Ratio",
+            "description": "泊松比 μ",
+            "default": 0.3
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "fluid_density_kg_m3",
+          "fluid_bulk_modulus_pa",
+          "pipe_diameter_m",
+          "flow_velocity_m_s",
+          "valve_close_time_s"
+        ],
+        "title": "SurgePressureRequest",
+        "description": "浪涌压力请求。"
+      },
+      "SurgePressureResultListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SurgePressureResultResponse"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "结果列表"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "命中条数"
+          },
+          "skip": {
+            "type": "integer",
+            "title": "Skip",
+            "description": "分页偏移"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "分页上限"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "skip",
+          "limit"
+        ],
+        "title": "SurgePressureResultListResponse",
+        "description": "浪涌压力结果列表。"
+      },
+      "SurgePressureResultResponse": {
+        "properties": {
+          "wave_speed_m_s": {
+            "type": "number",
+            "title": "Wave Speed M S",
+            "description": "波速 m/s"
+          },
+          "surge_pressure_pa": {
+            "type": "number",
+            "title": "Surge Pressure Pa",
+            "description": "浪涌压力 Pa"
+          },
+          "critical_close_time_s": {
+            "type": "number",
+            "title": "Critical Close Time S",
+            "description": "临界关阀时间 s"
+          },
+          "is_joukowsky_applicable": {
+            "type": "boolean",
+            "title": "Is Joukowsky Applicable",
+            "description": "Joukowsky 适用"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion",
+            "description": "英制换算"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          },
+          "anchor_coefficient_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Coefficient B",
+            "description": "锚固系数 B"
+          },
+          "is_thin_walled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Thin Walled",
+            "description": "是否薄壁"
+          },
+          "is_slow_closing": {
+            "type": "boolean",
+            "title": "Is Slow Closing",
+            "description": "是否缓闭",
+            "default": false
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning",
+            "description": "警告"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "title": "Tag Number",
+            "description": "位号"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash",
+            "description": "record_hash（16 hex）"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "创建时间"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "更新时间"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "surge_pressure_results.surge_pressure_id（PK）"
+          },
+          "fluid_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fluid Density Kg M3",
+            "description": "入参：流体密度 kg/m³"
+          },
+          "fluid_bulk_modulus_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fluid Bulk Modulus Pa",
+            "description": "入参：体积模量 Pa"
+          },
+          "pipe_diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipe Diameter M",
+            "description": "入参：管内径 m"
+          },
+          "flow_velocity_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Velocity M S",
+            "description": "入参：流速 m/s"
+          },
+          "valve_close_time_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valve Close Time S",
+            "description": "入参：关阀时间 s"
+          },
+          "pipe_length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipe Length M",
+            "description": "入参：管长 m"
+          },
+          "wall_thickness_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Thickness M",
+            "description": "入参：壁厚 m"
+          },
+          "pipe_material": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipe Material",
+            "description": "入参：管材等级"
+          },
+          "imperial_units": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Units",
+            "description": "入参：英制输出"
+          },
+          "config_option": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Option",
+            "description": "入参：锚固配置"
+          },
+          "poisson_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poisson Ratio",
+            "description": "入参：泊松比"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wave_speed_m_s",
+          "surge_pressure_pa",
+          "critical_close_time_s",
+          "is_joukowsky_applicable",
+          "formula_ref",
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "sign_status",
+          "created_at",
+          "id"
+        ],
+        "title": "SurgePressureResultResponse",
+        "description": "浪涌压力结果记录。"
+      },
+      "SurgeReferenceResponse": {
+        "properties": {
+          "liquids": {
+            "items": {
+              "$ref": "#/components/schemas/SurgeLiquidReferenceRow"
+            },
+            "type": "array",
+            "title": "Liquids",
+            "description": "流体参考表"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/SurgeMaterialReferenceRow"
+            },
+            "type": "array",
+            "title": "Materials",
+            "description": "管材参考表"
+          }
+        },
+        "type": "object",
+        "required": [
+          "liquids",
+          "materials"
+        ],
+        "title": "SurgeReferenceResponse",
+        "description": "浪涌参考表。"
+      },
       "SystemSettingBatchIn": {
         "properties": {
           "settings": {
@@ -77114,6 +80494,804 @@
         "title": "ThermosiphonCalculateResponse",
         "description": "POST /api/v1/thermosiphon/calculate 响应体（200）。\n\n字段对齐 service 层 ThermosiphonCirculationResult（frozen dataclass）。"
       },
+      "ThreePhaseSeparatorCalcResponse": {
+        "properties": {
+          "oil_vol_rate_m3_d": {
+            "type": "number",
+            "title": "Oil Vol Rate M3 D",
+            "description": "油体积流量 m³/d"
+          },
+          "water_vol_rate_m3_d": {
+            "type": "number",
+            "title": "Water Vol Rate M3 D",
+            "description": "水体积流量 m³/d"
+          },
+          "gas_vol_rate_m3_d": {
+            "type": "number",
+            "title": "Gas Vol Rate M3 D",
+            "description": "气体积流量 m³/d"
+          },
+          "oil_water_interface_m": {
+            "type": "number",
+            "title": "Oil Water Interface M",
+            "description": "油水界面 m"
+          },
+          "weir_height_required_m": {
+            "type": "number",
+            "title": "Weir Height Required M",
+            "description": "所需堰高 m"
+          },
+          "liquid_residence_time_min": {
+            "type": "number",
+            "title": "Liquid Residence Time Min",
+            "description": "液相停留时间 min"
+          },
+          "gas_residence_time_s": {
+            "type": "number",
+            "title": "Gas Residence Time S",
+            "description": "气相停留时间 s"
+          },
+          "is_residence_time_ok": {
+            "type": "boolean",
+            "title": "Is Residence Time Ok",
+            "description": "停留时间是否满足"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3",
+            "description": "总容积 m³"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion",
+            "description": "英制换算"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          },
+          "oil_residence_time_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oil Residence Time Min",
+            "description": "油相停留时间 min"
+          },
+          "water_residence_time_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Residence Time Min",
+            "description": "水相停留时间 min"
+          },
+          "souders_brown_vmax_m_s": {
+            "type": "number",
+            "title": "Souders Brown Vmax M S",
+            "description": "Souders-Brown 最大气速 m/s"
+          },
+          "gas_csa_min_m2": {
+            "type": "number",
+            "title": "Gas Csa Min M2",
+            "description": "气相最小截面积 m²"
+          },
+          "gas_csa_actual_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas Csa Actual M2",
+            "description": "气相实际截面积 m²"
+          },
+          "gas_flow_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gas Flow Warnings",
+            "description": "气相流警告"
+          },
+          "nozzle_inlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Inlet Min Id M",
+            "description": "入口接管最小内径 m"
+          },
+          "nozzle_vapour_outlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Vapour Outlet Min Id M",
+            "description": "气相出口接管最小内径 m"
+          },
+          "nozzle_oil_outlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Oil Outlet Min Id M",
+            "description": "油出口接管最小内径 m"
+          },
+          "nozzle_water_outlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Water Outlet Min Id M",
+            "description": "水出口接管最小内径 m"
+          },
+          "instrument_spacing": {
+            "items": {
+              "$ref": "#/components/schemas/InstrumentSpacingRowResponse"
+            },
+            "type": "array",
+            "title": "Instrument Spacing",
+            "description": "仪表间距表"
+          },
+          "slug_percent_of_control_volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug Percent Of Control Volume",
+            "description": "段塞占控制容积 %"
+          }
+        },
+        "type": "object",
+        "required": [
+          "oil_vol_rate_m3_d",
+          "water_vol_rate_m3_d",
+          "gas_vol_rate_m3_d",
+          "oil_water_interface_m",
+          "weir_height_required_m",
+          "liquid_residence_time_min",
+          "gas_residence_time_s",
+          "is_residence_time_ok",
+          "total_volume_m3",
+          "formula_ref",
+          "souders_brown_vmax_m_s",
+          "gas_csa_min_m2",
+          "gas_flow_warnings",
+          "nozzle_inlet_min_id_m",
+          "nozzle_vapour_outlet_min_id_m",
+          "nozzle_oil_outlet_min_id_m",
+          "nozzle_water_outlet_min_id_m",
+          "instrument_spacing"
+        ],
+        "title": "ThreePhaseSeparatorCalcResponse",
+        "description": "三相分离器计算结果。"
+      },
+      "ThreePhaseSeparatorRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Tag Number",
+            "description": "位号（项目内唯一）"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态（默认 DRAFT）",
+            "default": "DRAFT"
+          },
+          "vessel_shape": {
+            "type": "string",
+            "enum": [
+              "VERTICAL",
+              "HORIZONTAL",
+              "SPHERICAL"
+            ],
+            "title": "Vessel Shape",
+            "description": "容器型式"
+          },
+          "diameter_m": {
+            "type": "number",
+            "title": "Diameter M",
+            "description": "直径 m"
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M",
+            "description": "长度 m"
+          },
+          "head_type": {
+            "type": "string",
+            "enum": [
+              "HEMISPHERICAL",
+              "2:1_ELLIPTICAL",
+              "TORISPHERICAL",
+              "FLAT"
+            ],
+            "title": "Head Type",
+            "description": "封头类型"
+          },
+          "oil_mass_rate_kg_d": {
+            "type": "number",
+            "title": "Oil Mass Rate Kg D",
+            "description": "油质量流量 kg/d"
+          },
+          "water_mass_rate_kg_d": {
+            "type": "number",
+            "title": "Water Mass Rate Kg D",
+            "description": "水质量流量 kg/d"
+          },
+          "gas_mass_rate_kg_d": {
+            "type": "number",
+            "title": "Gas Mass Rate Kg D",
+            "description": "气质量流量 kg/d"
+          },
+          "oil_density_kg_m3": {
+            "type": "number",
+            "title": "Oil Density Kg M3",
+            "description": "油密度 kg/m³"
+          },
+          "water_density_kg_m3": {
+            "type": "number",
+            "title": "Water Density Kg M3",
+            "description": "水密度 kg/m³"
+          },
+          "gas_density_kg_m3": {
+            "type": "number",
+            "title": "Gas Density Kg M3",
+            "description": "气密度 kg/m³"
+          },
+          "weir_height_m": {
+            "type": "number",
+            "title": "Weir Height M",
+            "description": "堰高 m"
+          },
+          "oil_water_interface_target_m": {
+            "type": "number",
+            "title": "Oil Water Interface Target M",
+            "description": "油水界面目标 m"
+          },
+          "imperial_units": {
+            "type": "boolean",
+            "title": "Imperial Units",
+            "description": "英制双单位输出",
+            "default": false
+          },
+          "weir_distance_from_outlet_m": {
+            "type": "number",
+            "title": "Weir Distance From Outlet M",
+            "description": "堰距出口 m",
+            "default": 0.0
+          },
+          "slug_volume_m3": {
+            "type": "number",
+            "title": "Slug Volume M3",
+            "description": "段塞体积 m³",
+            "default": 0.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "vessel_shape",
+          "diameter_m",
+          "length_m",
+          "head_type",
+          "oil_mass_rate_kg_d",
+          "water_mass_rate_kg_d",
+          "gas_mass_rate_kg_d",
+          "oil_density_kg_m3",
+          "water_density_kg_m3",
+          "gas_density_kg_m3",
+          "weir_height_m",
+          "oil_water_interface_target_m"
+        ],
+        "title": "ThreePhaseSeparatorRequest",
+        "description": "三相分离器请求。"
+      },
+      "ThreePhaseSeparatorResultListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ThreePhaseSeparatorResultResponse"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "结果列表"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "命中条数"
+          },
+          "skip": {
+            "type": "integer",
+            "title": "Skip",
+            "description": "分页偏移"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "分页上限"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "skip",
+          "limit"
+        ],
+        "title": "ThreePhaseSeparatorResultListResponse",
+        "description": "三相分离器结果列表。"
+      },
+      "ThreePhaseSeparatorResultResponse": {
+        "properties": {
+          "oil_vol_rate_m3_d": {
+            "type": "number",
+            "title": "Oil Vol Rate M3 D",
+            "description": "油体积流量 m³/d"
+          },
+          "water_vol_rate_m3_d": {
+            "type": "number",
+            "title": "Water Vol Rate M3 D",
+            "description": "水体积流量 m³/d"
+          },
+          "gas_vol_rate_m3_d": {
+            "type": "number",
+            "title": "Gas Vol Rate M3 D",
+            "description": "气体积流量 m³/d"
+          },
+          "oil_water_interface_m": {
+            "type": "number",
+            "title": "Oil Water Interface M",
+            "description": "油水界面 m"
+          },
+          "weir_height_required_m": {
+            "type": "number",
+            "title": "Weir Height Required M",
+            "description": "所需堰高 m"
+          },
+          "liquid_residence_time_min": {
+            "type": "number",
+            "title": "Liquid Residence Time Min",
+            "description": "液相停留时间 min"
+          },
+          "gas_residence_time_s": {
+            "type": "number",
+            "title": "Gas Residence Time S",
+            "description": "气相停留时间 s"
+          },
+          "is_residence_time_ok": {
+            "type": "boolean",
+            "title": "Is Residence Time Ok",
+            "description": "停留时间是否满足"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3",
+            "description": "总容积 m³"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion",
+            "description": "英制换算"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          },
+          "oil_residence_time_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oil Residence Time Min",
+            "description": "油相停留时间 min"
+          },
+          "water_residence_time_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Residence Time Min",
+            "description": "水相停留时间 min"
+          },
+          "souders_brown_vmax_m_s": {
+            "type": "number",
+            "title": "Souders Brown Vmax M S",
+            "description": "Souders-Brown 最大气速 m/s"
+          },
+          "gas_csa_min_m2": {
+            "type": "number",
+            "title": "Gas Csa Min M2",
+            "description": "气相最小截面积 m²"
+          },
+          "gas_csa_actual_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas Csa Actual M2",
+            "description": "气相实际截面积 m²"
+          },
+          "gas_flow_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gas Flow Warnings",
+            "description": "气相流警告"
+          },
+          "nozzle_inlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Inlet Min Id M",
+            "description": "入口接管最小内径 m"
+          },
+          "nozzle_vapour_outlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Vapour Outlet Min Id M",
+            "description": "气相出口接管最小内径 m"
+          },
+          "nozzle_oil_outlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Oil Outlet Min Id M",
+            "description": "油出口接管最小内径 m"
+          },
+          "nozzle_water_outlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Water Outlet Min Id M",
+            "description": "水出口接管最小内径 m"
+          },
+          "instrument_spacing": {
+            "items": {
+              "$ref": "#/components/schemas/InstrumentSpacingRowResponse"
+            },
+            "type": "array",
+            "title": "Instrument Spacing",
+            "description": "仪表间距表"
+          },
+          "slug_percent_of_control_volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug Percent Of Control Volume",
+            "description": "段塞占控制容积 %"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "title": "Tag Number",
+            "description": "位号"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash",
+            "description": "record_hash（16 hex）"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "创建时间"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "更新时间"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "three_phase_separator_results.three_phase_separator_id（PK）"
+          },
+          "vessel_shape": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Shape",
+            "description": "入参：容器型式"
+          },
+          "diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter M",
+            "description": "入参：直径 m"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length M",
+            "description": "入参：长度 m"
+          },
+          "head_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Type",
+            "description": "入参：封头类型"
+          },
+          "oil_mass_rate_kg_d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oil Mass Rate Kg D",
+            "description": "入参：油质量流量 kg/d"
+          },
+          "water_mass_rate_kg_d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Mass Rate Kg D",
+            "description": "入参：水质量流量 kg/d"
+          },
+          "gas_mass_rate_kg_d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas Mass Rate Kg D",
+            "description": "入参：气质量流量 kg/d"
+          },
+          "oil_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oil Density Kg M3",
+            "description": "入参：油密度 kg/m³"
+          },
+          "water_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Density Kg M3",
+            "description": "入参：水密度 kg/m³"
+          },
+          "gas_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas Density Kg M3",
+            "description": "入参：气密度 kg/m³"
+          },
+          "weir_height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weir Height M",
+            "description": "入参：堰高 m"
+          },
+          "oil_water_interface_target_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oil Water Interface Target M",
+            "description": "入参：油水界面目标 m"
+          },
+          "imperial_units": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Units",
+            "description": "入参：英制输出"
+          },
+          "weir_distance_from_outlet_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weir Distance From Outlet M",
+            "description": "入参：堰距出口 m"
+          },
+          "slug_volume_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug Volume M3",
+            "description": "入参：段塞体积 m³"
+          }
+        },
+        "type": "object",
+        "required": [
+          "oil_vol_rate_m3_d",
+          "water_vol_rate_m3_d",
+          "gas_vol_rate_m3_d",
+          "oil_water_interface_m",
+          "weir_height_required_m",
+          "liquid_residence_time_min",
+          "gas_residence_time_s",
+          "is_residence_time_ok",
+          "total_volume_m3",
+          "formula_ref",
+          "souders_brown_vmax_m_s",
+          "gas_csa_min_m2",
+          "gas_flow_warnings",
+          "nozzle_inlet_min_id_m",
+          "nozzle_vapour_outlet_min_id_m",
+          "nozzle_oil_outlet_min_id_m",
+          "nozzle_water_outlet_min_id_m",
+          "instrument_spacing",
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "sign_status",
+          "created_at",
+          "id"
+        ],
+        "title": "ThreePhaseSeparatorResultResponse",
+        "description": "三相分离器结果记录。"
+      },
       "TodoListResponse": {
         "properties": {
           "items": {
@@ -77213,6 +81391,263 @@
         ],
         "title": "TokenResponse",
         "description": "JWT token 响应（POST /auth/login 响应体）。\n\n业务：access_token + refresh_token（bearer 类型）；role + username 同步返回\n（前端省去再调 /me 取角色）。"
+      },
+      "TowerCurveCalcResponse": {
+        "properties": {
+          "kav_l": {
+            "type": "number",
+            "title": "Kav L",
+            "description": "冷却数 KaV/L"
+          },
+          "curve_source": {
+            "type": "string",
+            "title": "Curve Source",
+            "description": "曲线来源"
+          },
+          "formula_ref": {
+            "type": "string",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kav_l",
+          "curve_source",
+          "formula_ref"
+        ],
+        "title": "TowerCurveCalcResponse",
+        "description": "冷却塔特性曲线计算结果。"
+      },
+      "TowerCurveRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Tag Number",
+            "description": "位号（项目内唯一）"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态（默认 DRAFT）",
+            "default": "DRAFT"
+          },
+          "c": {
+            "type": "number",
+            "title": "C",
+            "description": "塔特性系数"
+          },
+          "m": {
+            "type": "number",
+            "title": "M",
+            "description": "指数"
+          },
+          "l_g_ratio": {
+            "type": "number",
+            "title": "L G Ratio",
+            "description": "水气比 L/G"
+          },
+          "curve_source": {
+            "type": "string",
+            "enum": [
+              "CTI",
+              "MANUFACTURER"
+            ],
+            "title": "Curve Source",
+            "description": "曲线来源",
+            "default": "CTI"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "c",
+          "m",
+          "l_g_ratio"
+        ],
+        "title": "TowerCurveRequest",
+        "description": "冷却塔特性曲线请求。"
+      },
+      "TowerCurveResultListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TowerCurveResultResponse"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "结果列表"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "命中条数"
+          },
+          "skip": {
+            "type": "integer",
+            "title": "Skip",
+            "description": "分页偏移"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "分页上限"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "skip",
+          "limit"
+        ],
+        "title": "TowerCurveResultListResponse",
+        "description": "冷却塔特性曲线结果列表。"
+      },
+      "TowerCurveResultResponse": {
+        "properties": {
+          "kav_l": {
+            "type": "number",
+            "title": "Kav L",
+            "description": "冷却数 KaV/L"
+          },
+          "curve_source": {
+            "type": "string",
+            "title": "Curve Source",
+            "description": "曲线来源"
+          },
+          "formula_ref": {
+            "type": "string",
+            "title": "Formula Ref",
+            "description": "公式溯源"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "工作区 ID"
+          },
+          "tag_number": {
+            "type": "string",
+            "title": "Tag Number",
+            "description": "位号"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "签审状态 9 态"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash",
+            "description": "record_hash（16 hex）"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "创建时间"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "更新时间"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "tower_curve_results.tower_curve_id（PK）"
+          },
+          "c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "C",
+            "description": "入参：塔特性系数"
+          },
+          "m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "M",
+            "description": "入参：指数"
+          },
+          "l_g_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "L G Ratio",
+            "description": "入参：水气比 L/G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kav_l",
+          "curve_source",
+          "formula_ref",
+          "project_id",
+          "workspace_id",
+          "tag_number",
+          "sign_status",
+          "created_at",
+          "id"
+        ],
+        "title": "TowerCurveResultResponse",
+        "description": "冷却塔特性曲线结果记录。"
       },
       "TransitionRequest": {
         "properties": {

@@ -107,7 +107,8 @@ def test_table_count(inspector):
     #   （气体热值计算落库）= 112
     # 2026-12-30 p10_043 新增 PSV 批 A 5 张结果表 = 117
     # 2026-12-30 p10_044 新增 PIPE 批 B 12 张结果表 = 129
-    assert len(tables) == 129, f"expected 129 incl. alembic_version, got {len(tables)}"
+    # 2026-12-30 p10_045 新增批 C 6 张结果表 = 135
+    assert len(tables) == 135, f"expected 135 incl. alembic_version, got {len(tables)}"
     # P5-0-1b T1 新增 thermosiphon_circulation_results（SUP-010 §3.5 热虹吸循环
     #   安装高度）= 93 incl. alembic_version。
     #   （2026-10-05 起该值改为 101, 见下方 8 张表的说明。）

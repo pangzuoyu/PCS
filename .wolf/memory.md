@@ -9851,3 +9851,84 @@
 | 18:44 | Edited pcs-frontend/playwright.config.ts | "VITE_ENABLE_MOCK=false np" → "VITE_ENABLE_MOCK=false np" | ~26 |
 | 18:49 | Created pcs-frontend/.pw-qa.config.ts | — | ~157 |
 | 18:51 | Edited pcs-frontend/e2e/approval_flow.spec.ts | inline fix | ~18 |
+| 19:09 | Created pcs-backend/app/schemas/batch_c_calc.py | — | ~6198 |
+| 19:10 | Created pcs-backend/alembic/versions/p10_045_batch_c_calc_results.py | — | ~4570 |
+| 19:10 | Created pcs-backend/app/services/batch_c_calc_persist.py | — | ~3695 |
+| 19:11 | Created pcs-backend/app/api/v1/batch_c_calc.py | — | ~6652 |
+| 19:12 | Created pcs-backend/tests/api/v1/test_batch_c_calc_api.py | — | ~2446 |
+| 19:14 | Created pcs-frontend/src/api/batchCCalcTypes.ts | — | ~900 |
+| 19:14 | Created pcs-frontend/src/api/batchCCalc.ts | — | ~1698 |
+| 19:14 | Created pcs-frontend/src/api/restriction.ts | — | ~224 |
+| 19:15 | Created pcs-frontend/src/pages/pipe_net/SurgePressurePage.tsx | — | ~4908 |
+| 19:15 | Created pcs-frontend/src/pages/sep_equip/ThreePhaseSeparatorPage.tsx | — | ~5926 |
+| 19:16 | Created pcs-frontend/src/pages/cv/As2360Page.tsx | — | ~8566 |
+| 19:17 | Created pcs-frontend/src/pages/restriction/RestrictionPage.tsx | — | ~11593 |
+| 19:17 | Edited pcs-frontend/src/pages/restriction/RestrictionPage.tsx | removed 3 lines | ~6 |
+| 19:17 | Edited pcs-frontend/src/pages/restriction/RestrictionPage.tsx | 5→1 lines | ~21 |
+| 19:18 | Created pcs-frontend/src/pages/cool_tower/TowerCurvePage.tsx | — | ~2956 |
+| 19:18 | Edited pcs-frontend/src/App.tsx | 2→3 lines | ~12 |
+| 19:18 | Edited pcs-frontend/src/App.tsx | 2→6 lines | ~37 |
+| 19:18 | Edited pcs-frontend/src/App.tsx | 2→4 lines | ~57 |
+| 19:18 | Edited pcs-frontend/src/App.tsx | 1→5 lines | ~74 |
+| 19:18 | Edited pcs-frontend/src/App.tsx | 1→3 lines | ~42 |
+| 19:18 | Edited pcs-frontend/src/App.tsx | 1→3 lines | ~45 |
+| 19:18 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added 5 import(s) | ~114 |
+| 19:18 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified As1210OverpressureRoute() | ~161 |
+| 19:18 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 1→2 lines | ~31 |
+| 19:18 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 1→3 lines | ~48 |
+| 19:18 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 1→2 lines | ~27 |
+| 19:18 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 1→2 lines | ~35 |
+| 19:18 | Edited pcs-frontend/src/api/records.ts | expanded (+6 lines) | ~54 |
+| 19:18 | Edited pcs-frontend/src/pages/records/PendingApprovalsPage.tsx | expanded (+6 lines) | ~72 |
+| 19:19 | Created pcs-frontend/src/mocks/domains/batchCCalc.ts | — | ~6025 |
+| 19:19 | Edited pcs-frontend/src/mocks/handlers.ts | added 1 import(s) | ~33 |
+| 19:19 | Edited pcs-frontend/src/mocks/handlers.ts | 2→4 lines | ~29 |
+| 19:20 | Created pcs-frontend/tests/pages/pipe_net/SurgePressurePage.test.tsx | — | ~1335 |
+| 19:20 | Created pcs-frontend/tests/pages/sep_equip/ThreePhaseSeparatorPage.test.tsx | — | ~964 |
+| 19:20 | Created pcs-frontend/tests/pages/cv/As2360Page.test.tsx | — | ~1408 |
+| 19:20 | Created pcs-frontend/tests/pages/cool_tower/TowerCurvePage.test.tsx | — | ~848 |
+| 19:20 | Created pcs-frontend/tests/pages/restriction/RestrictionPage.test.tsx | — | ~1847 |
+| 19:21 | Edited pcs-frontend/e2e/real_backend_route_sweep.spec.ts | 1→2 lines | ~37 |
+| 19:21 | Edited pcs-frontend/e2e/real_backend_route_sweep.spec.ts | 1→3 lines | ~58 |
+| 19:21 | Edited pcs-frontend/e2e/real_backend_route_sweep.spec.ts | 1→3 lines | ~47 |
+| 19:22 | Edited pcs-frontend/src/mocks/domains/batchCCalc.ts | 1→6 lines | ~32 |
+| 19:22 | Edited pcs-frontend/src/pages/cool_tower/TowerCurvePage.tsx | 5→4 lines | ~23 |
+| 19:22 | Edited pcs-frontend/src/pages/cool_tower/TowerCurvePage.tsx | inline fix | ~15 |
+| 19:22 | Edited pcs-frontend/src/pages/cool_tower/TowerCurvePage.tsx | 2→1 lines | ~22 |
+| 19:22 | Edited pcs-frontend/src/pages/cv/As2360Page.tsx | 3→2 lines | ~6 |
+| 19:22 | Edited pcs-frontend/src/pages/cv/As2360Page.tsx | inline fix | ~17 |
+| 19:22 | Edited pcs-frontend/src/pages/restriction/RestrictionPage.tsx | inline fix | ~14 |
+| 19:22 | Edited pcs-frontend/src/pages/restriction/RestrictionPage.tsx | 4→4 lines | ~48 |
+| 19:22 | Edited pcs-frontend/tests/pages/restriction/RestrictionPage.test.tsx | CSS: stream_id, stream_id | ~37 |
+| 19:22 | Edited pcs-frontend/src/mocks/domains/batchCCalc.ts | modified metaFields() | ~70 |
+| 19:23 | Edited pcs-frontend/tests/pages/pipe_net/SurgePressurePage.test.tsx | 1→3 lines | ~30 |
+| 19:23 | Edited pcs-frontend/tests/pages/pipe_net/SurgePressurePage.test.tsx | CSS: unmount | ~33 |
+| 19:23 | Edited pcs-frontend/tests/pages/pipe_net/SurgePressurePage.test.tsx | 3→4 lines | ~36 |
+| 19:23 | Edited pcs-frontend/tests/pages/pipe_net/SurgePressurePage.test.tsx | unmount() → unmount2() | ~8 |
+| 19:24 | Edited pcs-frontend/tests/pages/pipe_net/SurgePressurePage.test.tsx | "SP-001" → "SURGE-001" | ~9 |
+| 19:24 | Edited pcs-frontend/tests/pages/pipe_net/SurgePressurePage.test.tsx | inline fix | ~21 |
+| 20:09 | Edited pcs-backend/alembic/versions/p10_045_batch_c_calc_results.py | modified _tables() | ~330 |
+| 20:09 | Edited pcs-backend/tests/alembic/test_p9_006_cost_est_record_hash.py | 2→4 lines | ~80 |
+| 20:09 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 5→10 lines | ~87 |
+| 20:10 | Edited scripts/check_vocab_consistency.py | expanded (+6 lines) | ~114 |
+| 20:10 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | 130 → 131 | ~7 |
+| 20:10 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | 119 → 120 | ~6 |
+| 20:10 | Edited docs/manual/user-guide.md | 1→2 lines | ~66 |
+| 20:10 | Edited docs/manual/user-guide.md | 1→5 lines | ~223 |
+| 20:10 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+12 lines) | ~223 |
+| 21:01 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md | — | ~1423 |
+| 21:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→6 lines | ~80 |
+| 21:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→3 lines | ~40 |
+| 21:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→4 lines | ~53 |
+| 21:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+6 lines) | ~113 |
+| 21:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 3→5 lines | ~71 |
+| 21:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→6 lines | ~84 |
+| 21:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→2 lines | ~27 |
+| 21:16 | Session end: 1438 writes across 411 files (qa-report-pcs-frontend-2026-12-19-batch5.md, 2026-12-19-open-item-rulings.md, test_recalc_content_recovery.py, test_change_impact_manual_restore_equipment.py, test_cia_scan_stale_all_modules.py) | 893 reads | ~1490826 tok |
+
+## Session: 2026-12-30 21:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:48 | Edited CHANGELOG.md | expanded (+8 lines) | ~250 |
+| 21:48 | Edited pcs-backend/CHANGELOG.md | 3→4 lines | ~126 |

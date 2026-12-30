@@ -89,7 +89,9 @@ def test_every_record_hash_column_in_the_repo_has_the_same_shape():
     # ⚠️ **PSV 批 A**：+5 张 PSV 结果表（BreathingValve / Api2000NormalVenting /
     #   Api2000WettedArea / Api2000Emergency / As1210Overpressure）⇒ ⇒ 31 → 36。
     # ⚠️ **PIPE 批 B**：+12 张管道扩展计算结果表 ⇒ ⇒ 36 → 48。
-    assert len(shapes) == 48, f"应有 48 张表带 record_hash，实为 {len(shapes)}：{sorted(shapes)}"
+    # ⚠️ **批 C**：+6 张结果表（SurgePressure / ThreePhaseSeparator /
+    #   As2360Limit / As2360Sizing / RestrictionHem / TowerCurve）⇒ ⇒ 48 → 54。
+    assert len(shapes) == 54, f"应有 54 张表带 record_hash，实为 {len(shapes)}：{sorted(shapes)}"
     assert set(shapes.values()) == {(64, False)}, (
         f"record_hash 列形状不一致：{ {k: v for k, v in shapes.items() if v != (64, False)} }"
     )

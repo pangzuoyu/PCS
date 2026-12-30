@@ -70,6 +70,12 @@ import { OpenChannelComputePage } from './open_channel/OpenChannelComputePage';
 import { CostEstComputePage } from './cost_est/CostEstComputePage';
 import { BreathingValveHubPage } from './psv/BreathingValveHubPage';
 import { As1210OverpressurePage } from './psv/As1210OverpressurePage';
+// 批 C 页面
+import { SurgePressurePage } from './pipe_net/SurgePressurePage';
+import { ThreePhaseSeparatorPage } from './sep_equip/ThreePhaseSeparatorPage';
+import { As2360Page } from './cv/As2360Page';
+import { RestrictionPage } from './restriction/RestrictionPage';
+import { TowerCurvePage } from './cool_tower/TowerCurvePage';
 import { ApprovalPanelPage, type PendingApproval } from './config/ApprovalPanelPage';
 import { AssetListPage } from './config/AssetListPage';
 import { CoefficientTableEditorPage, type CoefficientRow } from './config/CoefficientTableEditorPage';
@@ -1380,6 +1386,23 @@ export function BreathingValveRoute(): JSX.Element {
 }
 export function As1210OverpressureRoute(): JSX.Element {
   return <As1210OverpressurePage />;
+}
+
+// === 批 C：浪涌 / 三相分离器 / AS 2360 / 限制装置 / 塔曲线 ===
+export function SurgePressureRoute(): JSX.Element {
+  return <SurgePressurePage />;
+}
+export function ThreePhaseSeparatorRoute(): JSX.Element {
+  return <ThreePhaseSeparatorPage />;
+}
+export function As2360Route(): JSX.Element {
+  return <As2360Page />;
+}
+export function RestrictionRoute(): JSX.Element {
+  return <RestrictionPage />;
+}
+export function TowerCurveRoute(): JSX.Element {
+  return <TowerCurvePage />;
 }
 
 // === P5-4 HEAT ===

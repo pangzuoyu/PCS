@@ -49,6 +49,8 @@ from app.models.calc import (
     Api2000NormalVentingResult,
     Api2000WettedAreaResult,
     As1210OverpressureResult,
+    As2360LimitResult,
+    As2360SizingResult,
     BeggsBrillHoldupResult,
     BreathingValveResult,
     ColumnSizingResult,
@@ -72,10 +74,14 @@ from app.models.calc import (
     PsychroResult,
     PumpResult,
     ReliefResult,
+    RestrictionHemResult,
     RestrictionResult,
     SalamaVenkateshErosionResult,
+    SurgePressureResult,
     SepEquipResult,
     ThermosiphonCirculationResult,
+    ThreePhaseSeparatorResult,
+    TowerCurveResult,
     TwoPhaseResult,
     VesselResult,
     WallThicknessSeamlessResult,
@@ -222,6 +228,13 @@ RECORD_TYPE_REGISTRY: dict[str, type] = {
     "BeggsBrillHoldupResult": BeggsBrillHoldupResult,
     "WallThicknessSeamlessResult": WallThicknessSeamlessResult,
     "WallThicknessWeldedResult": WallThicknessWeldedResult,
+    # 批 C · 其余五个模块（6 入口 · 6 张结果表）
+    "SurgePressureResult": SurgePressureResult,
+    "ThreePhaseSeparatorResult": ThreePhaseSeparatorResult,
+    "As2360LimitResult": As2360LimitResult,
+    "As2360SizingResult": As2360SizingResult,
+    "RestrictionHemResult": RestrictionHemResult,
+    "TowerCurveResult": TowerCurveResult,
 }
 
 # record_hash 截断长度（16 hex = 64 bit，与 cia_engine._CONTENT_HASH_PREFIX 一致）

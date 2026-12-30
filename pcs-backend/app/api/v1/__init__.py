@@ -4,6 +4,7 @@ from app.api.v1.admin_users import router as admin_users_router  # P9A-ADM-001/0
 from app.api.v1.ai import router as ai_router  # P10-A · SPEC §3.1.2 AI 预留（5 端点，一律 501）
 from app.api.v1.audit import router as audit_router  # F-P2-009 Sprint 3 / Issue 7
 from app.api.v1.auth import router as auth_router
+from app.api.v1.batch_c_calc import router as batch_c_calc_router  # 批 C · 其余五模块 19 端点
 from app.api.v1.bedd import router as bedd_router  # P10-H · T2（TODO-195）BEDD 文档
 from app.api.v1.change_impact import router as change_impact_router
 from app.api.v1.checklist import router as checklist_router
@@ -86,6 +87,7 @@ api_router.include_router(config_router)
 api_router.include_router(pipe_classes_router)
 api_router.include_router(pipe_router)
 api_router.include_router(pipe_calc_router)  # 批 B · 管道扩展计算 36 端点
+api_router.include_router(batch_c_calc_router)  # 批 C · 浪涌/三相/AS2360/HEM/塔曲线 19 端点
 api_router.include_router(pipe_net_router)
 api_router.include_router(pump_router)
 api_router.include_router(stream_symbols_router)

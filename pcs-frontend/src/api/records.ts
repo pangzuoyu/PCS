@@ -81,7 +81,13 @@ export type RecordActionModule =
   | 'Api14ePipeChainResult'
   | 'BeggsBrillHoldupResult'
   | 'WallThicknessSeamlessResult'
-  | 'WallThicknessWeldedResult';
+  | 'WallThicknessWeldedResult'
+  | 'SurgePressureResult'
+  | 'ThreePhaseSeparatorResult'
+  | 'As2360LimitResult'
+  | 'As2360SizingResult'
+  | 'RestrictionHemResult'
+  | 'TowerCurveResult';
 
 /**
  * 并发基线（SPEC §6.21 P9A-LCK-006）。

@@ -19,6 +19,11 @@
  */
 import { test, expect, type Page } from './fixtures';
 
+// mock seed 的交付物 id（src/mocks/seed/ids.ts 的 DELIVERABLE_1 / DELIVERABLE_2）
+const DELIVERABLE_1 = '00000000-0000-0000-0000-000000000401';
+const DELIVERABLE_2 = '00000000-0000-0000-0000-000000000402';
+const VERSION_2 = '00000000-0000-0000-0000-000000000601';
+
 async function loginAs(page: Page, username: string): Promise<void> {
   await page.goto('/login');
   // ⚠️ dev 下 app **等 MSW service worker 就绪才渲染**（main.tsx 的 bootstrap）
@@ -44,10 +49,10 @@ test.describe('交付物级签署写面（T8）', () => {
     await expect(row).toBeVisible();
 
     // ⚠️ 「签发」对**已有版本**的交付物**禁用**（后端会 409）
-    await expect(row.getByTestId('deliverable-issue-d-2')).toBeDisabled();
+    await expect(row.getByTestId(`deliverable-issue-${DELIVERABLE_2}`)).toBeDisabled();
 
     // 「签署」⇒ 弹窗显示**矩阵的下一步**
-    await row.getByTestId('deliverable-sign-d-2').click();
+    await row.getByTestId(`deliverable-sign-${DELIVERABLE_2}`).click();
     const nextStep = page.getByTestId('sign-next-step');
     await expect(nextStep).toBeVisible();
     // ⚠️ 矩阵（版本冻结快照）的第 1 步 = CHECKER ⇒ 显示的必须是它
@@ -62,7 +67,7 @@ test.describe('交付物级签署写面（T8）', () => {
     const body = request.postDataJSON() as Record<string, unknown>;
     expect(body.step_index).toBe(1);
     expect(body.decision).toBe('SIGN');
-    expect(body.version_id).toBe('v-2');
+    expect(body.version_id).toBe(VERSION_2);
   });
 
   test('签发：无版本的交付物可签发（有版本的禁用）', async ({ page }) => {
@@ -75,7 +80,7 @@ test.describe('交付物级签署写面（T8）', () => {
     const row = page.locator('tr', { hasText: '泵计算书' });
     await expect(row).toBeVisible();
 
-    const issueButton = row.getByTestId('deliverable-issue-d-1');
+    const issueButton = row.getByTestId(`deliverable-issue-${DELIVERABLE_1}`);
     await expect(issueButton).toBeEnabled();
 
     await issueButton.click();

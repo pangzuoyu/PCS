@@ -169,8 +169,8 @@ def test_record_type_registry_count_is_10():
     **COMMON 热值保存批修订**：+HeatingValueResult → 25 类（气体热值保存/校审）。
     **公用工程校审批修订**：+UtilityHeatExchange / +UtilityEnergySummary → 27 类。
     """
-    assert len(RECORD_TYPE_REGISTRY) == 44, (
-        f"REGISTRY 应 44 类（批 A PSV +5 · 批 B PIPE +12），"
+    assert len(RECORD_TYPE_REGISTRY) == 50, (
+        f"REGISTRY 应 50 类（批 A PSV +5 · 批 B PIPE +12 · 批 C +6），"
         f"实际 {len(RECORD_TYPE_REGISTRY)}: {list(RECORD_TYPE_REGISTRY.keys())}"
     )
 

@@ -51,6 +51,7 @@ import { flashHandlers } from "./domains/flash";
 import { calcModuleHandlers } from "./domains/calcModules";
 import { psvCalcHandlers } from "./domains/psvCalc";
 import { pipeCalcHandlers } from "./domains/pipeCalc";
+import { batchCCalcHandlers } from "./domains/batchCCalc";
 
 import { authHandlers } from "./domains/auth";
 import { streamHandlers } from "./domains/streams";
@@ -121,6 +122,8 @@ export const handlers = [
   ...psvCalcHandlers,
   // PIPE 批 B 十二入口（calculate / results POST / results GET）均在契约里。
   ...pipeCalcHandlers,
+  // 批 C 六入口 + 参考表 + restriction 既有端点均在契约里 ⇒ 放契约组。
+  ...batchCCalcHandlers,
 ];
 
 /** 契约端点（参与 OpenAPI drift 校验）：meta 5 端点 + 签署矩阵 + 变更单。 */

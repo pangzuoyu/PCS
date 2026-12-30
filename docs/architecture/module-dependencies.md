@@ -58,6 +58,7 @@ graph LR
 | `api.v1.ai.routes` | `app.api.v1` · `app.core.ai_cidr` · `app.core.ai_errors` · `app.core.config` · `app.core.errors` · `app.db.session` · `app.schemas.ai` · `app.services.system_setting_service` |
 | `api.v1.audit` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.models.system` · `app.schemas.audit` |
 | `api.v1.auth` | `app.core.errors` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` · `app.services.ldap_client` · `app.services.token_issuer` · `app.services.user_status_service` |
+| `api.v1.batch_c_calc` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.batch_c_calc` · `app.services.batch_c_calc_persist` · `app.services.cool_tower` · `app.services.cv` · `app.services.exceptions` · `app.services.pipe_net` · `app.services.sep_equip` |
 | `api.v1.bedd` | `app.api.v1` · `app.db.session` · `app.models.bedd` · `app.models.project` · `app.schemas.bedd` · `app.services.bedd_import` · `app.services.bedd_version_service` · `app.services.exceptions` |
 | `api.v1.change_impact` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.services.calc_lineage` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.lineage` · `app.services.state_machine` |
 | `api.v1.checklist` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.schemas.checklist` · `app.services.checklist_service` |
@@ -183,6 +184,7 @@ graph LR
 | `services.ai.arq_queue` | `app.core.config` · `app.core.task_names` |
 | `services.atmosphere` | `app.models.calc` · `app.models.project` · `app.services.calc_lineage` · `app.services.pressure_unit` |
 | `services.audit_service` | `app.core.enums` · `app.models.system` |
+| `services.batch_c_calc_persist` | `app.core.enums` · `app.models.calc` · `app.services.calc_lineage` · `app.services.cool_tower` · `app.services.cv` · `app.services.exceptions` · `app.services.pipe_net` · `app.services.restriction` · `app.services.sep_equip` |
 | `services.bedd_import` | `app.schemas.bedd` · `app.services.bedd_import_rules` · `app.services.exceptions` |
 | `services.bedd_import_rules` | `app.schemas.bedd` |
 | `services.bedd_utility_streams` | `app.core.enums` · `app.models.project` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.stream_service` |

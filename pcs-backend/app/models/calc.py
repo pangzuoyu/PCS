@@ -2418,3 +2418,383 @@ class WallThicknessWeldedResult(TaggedRecordMixin, RecordMixin, Base):
             name="uq_wall_thickness_welded_results_tag_per_project",
         ),
     )
+
+
+# ---------------------------------------------------------------------------
+# 批 C · 其余五个模块（6 张结果表）
+# ---------------------------------------------------------------------------
+
+
+class SurgePressureResult(TaggedRecordMixin, RecordMixin, Base):
+    """PIPE_NET 浪涌压力结果（surge_pressure_results 表，批 C）。"""
+
+    __tablename__ = "surge_pressure_results"
+    surge_pressure_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    calc_type: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="PIPE_NET_SURGE_PRESSURE",
+        comment="计算类型（PIPE_NET_SURGE_PRESSURE）",
+    )
+    # 入参
+    fluid_density_kg_m3: Mapped[float | None] = mapped_column(
+        Float, comment="入参：流体密度 kg/m³"
+    )
+    fluid_bulk_modulus_pa: Mapped[float | None] = mapped_column(
+        Float, comment="入参：体积模量 Pa"
+    )
+    pipe_diameter_m: Mapped[float | None] = mapped_column(Float, comment="入参：管内径 m")
+    flow_velocity_m_s: Mapped[float | None] = mapped_column(Float, comment="入参：流速 m/s")
+    valve_close_time_s: Mapped[float | None] = mapped_column(Float, comment="入参：关阀时间 s")
+    pipe_length_m: Mapped[float | None] = mapped_column(Float, comment="入参：管长 m")
+    wall_thickness_m: Mapped[float | None] = mapped_column(Float, comment="入参：壁厚 m")
+    pipe_material: Mapped[str | None] = mapped_column(String(20), comment="入参：管材等级")
+    imperial_units: Mapped[bool | None] = mapped_column(Boolean, comment="入参：英制输出")
+    config_option: Mapped[int | None] = mapped_column(Integer, comment="入参：锚固配置 1/2/3")
+    poisson_ratio: Mapped[float | None] = mapped_column(Float, comment="入参：泊松比")
+    # 结果
+    wave_speed_m_s: Mapped[float | None] = mapped_column(Float, comment="波速 m/s")
+    surge_pressure_pa: Mapped[float | None] = mapped_column(Float, comment="浪涌压力 Pa")
+    critical_close_time_s: Mapped[float | None] = mapped_column(
+        Float, comment="临界关阀时间 s"
+    )
+    is_joukowsky_applicable: Mapped[bool | None] = mapped_column(
+        Boolean, comment="Joukowsky 适用"
+    )
+    imperial_conversion: Mapped[dict | None] = mapped_column(JSONB, comment="英制换算")
+    formula_ref: Mapped[dict | None] = mapped_column(JSONB, comment="公式溯源")
+    anchor_coefficient_b: Mapped[float | None] = mapped_column(
+        Float, comment="锚固系数 B"
+    )
+    is_thin_walled: Mapped[bool | None] = mapped_column(Boolean, comment="是否薄壁")
+    is_slow_closing: Mapped[bool | None] = mapped_column(Boolean, comment="是否缓闭")
+    warning: Mapped[str | None] = mapped_column(String(500), comment="警告")
+    input_json: Mapped[dict | None] = mapped_column(JSONB, comment="入参快照")
+    output_json: Mapped[dict | None] = mapped_column(JSONB, comment="出参快照")
+
+    __table_args__ = (
+        Index("ix_surge_pressure_results_created_at", "created_at"),
+        UniqueConstraint(
+            "project_id", "tag_number",
+            name="uq_surge_pressure_results_tag_per_project",
+        ),
+    )
+
+
+class ThreePhaseSeparatorResult(TaggedRecordMixin, RecordMixin, Base):
+    """三相分离器结果（three_phase_separator_results 表，批 C）。"""
+
+    __tablename__ = "three_phase_separator_results"
+    three_phase_separator_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    calc_type: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="SEP_THREE_PHASE_SEPARATOR",
+        comment="计算类型（SEP_THREE_PHASE_SEPARATOR）",
+    )
+    # 入参
+    vessel_shape: Mapped[str | None] = mapped_column(String(16), comment="入参：容器型式")
+    diameter_m: Mapped[float | None] = mapped_column(Float, comment="入参：直径 m")
+    length_m: Mapped[float | None] = mapped_column(Float, comment="入参：长度 m")
+    head_type: Mapped[str | None] = mapped_column(String(24), comment="入参：封头类型")
+    oil_mass_rate_kg_d: Mapped[float | None] = mapped_column(
+        Float, comment="入参：油质量流量 kg/d"
+    )
+    water_mass_rate_kg_d: Mapped[float | None] = mapped_column(
+        Float, comment="入参：水质量流量 kg/d"
+    )
+    gas_mass_rate_kg_d: Mapped[float | None] = mapped_column(
+        Float, comment="入参：气质量流量 kg/d"
+    )
+    oil_density_kg_m3: Mapped[float | None] = mapped_column(
+        Float, comment="入参：油密度 kg/m³"
+    )
+    water_density_kg_m3: Mapped[float | None] = mapped_column(
+        Float, comment="入参：水密度 kg/m³"
+    )
+    gas_density_kg_m3: Mapped[float | None] = mapped_column(
+        Float, comment="入参：气密度 kg/m³"
+    )
+    weir_height_m: Mapped[float | None] = mapped_column(Float, comment="入参：堰高 m")
+    oil_water_interface_target_m: Mapped[float | None] = mapped_column(
+        Float, comment="入参：油水界面目标 m"
+    )
+    imperial_units: Mapped[bool | None] = mapped_column(Boolean, comment="入参：英制输出")
+    weir_distance_from_outlet_m: Mapped[float | None] = mapped_column(
+        Float, comment="入参：堰距出口 m"
+    )
+    slug_volume_m3: Mapped[float | None] = mapped_column(Float, comment="入参：段塞体积 m³")
+    # 结果
+    oil_vol_rate_m3_d: Mapped[float | None] = mapped_column(
+        Float, comment="油体积流量 m³/d"
+    )
+    water_vol_rate_m3_d: Mapped[float | None] = mapped_column(
+        Float, comment="水体积流量 m³/d"
+    )
+    gas_vol_rate_m3_d: Mapped[float | None] = mapped_column(
+        Float, comment="气体积流量 m³/d"
+    )
+    oil_water_interface_m: Mapped[float | None] = mapped_column(
+        Float, comment="油水界面 m"
+    )
+    weir_height_required_m: Mapped[float | None] = mapped_column(
+        Float, comment="所需堰高 m"
+    )
+    liquid_residence_time_min: Mapped[float | None] = mapped_column(
+        Float, comment="液相停留时间 min"
+    )
+    gas_residence_time_s: Mapped[float | None] = mapped_column(
+        Float, comment="气相停留时间 s"
+    )
+    is_residence_time_ok: Mapped[bool | None] = mapped_column(
+        Boolean, comment="停留时间是否满足"
+    )
+    total_volume_m3: Mapped[float | None] = mapped_column(Float, comment="总容积 m³")
+    imperial_conversion: Mapped[dict | None] = mapped_column(JSONB, comment="英制换算")
+    formula_ref: Mapped[dict | None] = mapped_column(JSONB, comment="公式溯源")
+    oil_residence_time_min: Mapped[float | None] = mapped_column(
+        Float, comment="油相停留时间 min"
+    )
+    water_residence_time_min: Mapped[float | None] = mapped_column(
+        Float, comment="水相停留时间 min"
+    )
+    souders_brown_vmax_m_s: Mapped[float | None] = mapped_column(
+        Float, comment="Souders-Brown 最大气速 m/s"
+    )
+    gas_csa_min_m2: Mapped[float | None] = mapped_column(Float, comment="气相最小截面积 m²")
+    gas_csa_actual_m2: Mapped[float | None] = mapped_column(
+        Float, comment="气相实际截面积 m²"
+    )
+    gas_flow_warnings: Mapped[list | None] = mapped_column(JSONB, comment="气相流警告")
+    nozzle_inlet_min_id_m: Mapped[float | None] = mapped_column(
+        Float, comment="入口接管最小内径 m"
+    )
+    nozzle_vapour_outlet_min_id_m: Mapped[float | None] = mapped_column(
+        Float, comment="气相出口接管最小内径 m"
+    )
+    nozzle_oil_outlet_min_id_m: Mapped[float | None] = mapped_column(
+        Float, comment="油出口接管最小内径 m"
+    )
+    nozzle_water_outlet_min_id_m: Mapped[float | None] = mapped_column(
+        Float, comment="水出口接管最小内径 m"
+    )
+    instrument_spacing: Mapped[list | None] = mapped_column(JSONB, comment="仪表间距表")
+    slug_percent_of_control_volume: Mapped[float | None] = mapped_column(
+        Float, comment="段塞占控制容积 %"
+    )
+    input_json: Mapped[dict | None] = mapped_column(JSONB, comment="入参快照")
+    output_json: Mapped[dict | None] = mapped_column(JSONB, comment="出参快照")
+
+    __table_args__ = (
+        Index("ix_three_phase_separator_results_created_at", "created_at"),
+        UniqueConstraint(
+            "project_id", "tag_number",
+            name="uq_three_phase_separator_results_tag_per_project",
+        ),
+    )
+
+
+class As2360LimitResult(TaggedRecordMixin, RecordMixin, Base):
+    """AS 2360.1.1 Limit 结果（as_2360_limit_results 表，批 C）。"""
+
+    __tablename__ = "as_2360_limit_results"
+    as_2360_limit_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    calc_type: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="CV_AS_2360_LIMIT",
+        comment="计算类型（CV_AS_2360_LIMIT）",
+    )
+    # 入参
+    orifice_diameter_m: Mapped[float | None] = mapped_column(
+        Float, comment="入参：孔板直径 m"
+    )
+    inlet_pressure_kpa: Mapped[float | None] = mapped_column(
+        Float, comment="入参：入口压力 kPa"
+    )
+    outlet_pressure_kpa: Mapped[float | None] = mapped_column(
+        Float, comment="入参：出口压力 kPa"
+    )
+    fluid_density_kg_m3: Mapped[float | None] = mapped_column(
+        Float, comment="入参：流体密度 kg/m³"
+    )
+    gas_specific_heat_ratio: Mapped[float | None] = mapped_column(
+        Float, comment="入参：绝热指数 k"
+    )
+    mass_flow_kg_s: Mapped[float | None] = mapped_column(
+        Float, comment="入参：质量流量 kg/s"
+    )
+    imperial_units: Mapped[bool | None] = mapped_column(Boolean, comment="入参：英制输出")
+    # 结果
+    orifice_diameter_in: Mapped[float | None] = mapped_column(
+        Float, comment="孔板直径 in"
+    )
+    is_limit_applicable: Mapped[bool | None] = mapped_column(
+        Boolean, comment="Limit 适用"
+    )
+    sonic_velocity_m_s: Mapped[float | None] = mapped_column(Float, comment="声速 m/s")
+    critical_pressure_ratio: Mapped[float | None] = mapped_column(
+        Float, comment="临界压比"
+    )
+    actual_pressure_ratio: Mapped[float | None] = mapped_column(Float, comment="实际压比")
+    is_choked: Mapped[bool | None] = mapped_column(Boolean, comment="是否阻塞流")
+    warning_message: Mapped[str | None] = mapped_column(String(500), comment="警告")
+    imperial_conversion: Mapped[dict | None] = mapped_column(JSONB, comment="英制换算")
+    formula_ref: Mapped[dict | None] = mapped_column(JSONB, comment="公式溯源")
+    input_json: Mapped[dict | None] = mapped_column(JSONB, comment="入参快照")
+    output_json: Mapped[dict | None] = mapped_column(JSONB, comment="出参快照")
+
+    __table_args__ = (
+        Index("ix_as_2360_limit_results_created_at", "created_at"),
+        UniqueConstraint(
+            "project_id", "tag_number",
+            name="uq_as_2360_limit_results_tag_per_project",
+        ),
+    )
+
+
+class As2360SizingResult(TaggedRecordMixin, RecordMixin, Base):
+    """AS 2360.1.1 Sizing 结果（as_2360_sizing_results 表，批 C）。"""
+
+    __tablename__ = "as_2360_sizing_results"
+    as_2360_sizing_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    calc_type: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="CV_AS_2360_SIZING",
+        comment="计算类型（CV_AS_2360_SIZING）",
+    )
+    # 入参
+    mass_flow_kg_s: Mapped[float | None] = mapped_column(
+        Float, comment="入参：质量流量 kg/s"
+    )
+    inlet_pressure_kpa: Mapped[float | None] = mapped_column(
+        Float, comment="入参：入口压力 kPa"
+    )
+    differential_pressure_kpa: Mapped[float | None] = mapped_column(
+        Float, comment="入参：差压 kPa"
+    )
+    dynamic_viscosity_pa_s: Mapped[float | None] = mapped_column(
+        Float, comment="入参：动力黏度 Pa·s"
+    )
+    pipe_inside_diameter_m: Mapped[float | None] = mapped_column(
+        Float, comment="入参：管道内径 m"
+    )
+    fluid_density_kg_m3: Mapped[float | None] = mapped_column(
+        Float, comment="入参：流体密度 kg/m³"
+    )
+    gas_specific_heat_ratio: Mapped[float | None] = mapped_column(
+        Float, comment="入参：绝热指数 k"
+    )
+    fluid_type: Mapped[str | None] = mapped_column(String(30), comment="入参：流体类型")
+    tapping_type: Mapped[str | None] = mapped_column(String(30), comment="入参：取压方式")
+    imperial_units: Mapped[bool | None] = mapped_column(Boolean, comment="入参：英制输出")
+    max_iterations: Mapped[int | None] = mapped_column(Integer, comment="入参：最大迭代次数")
+    tolerance: Mapped[float | None] = mapped_column(Float, comment="入参：收敛容差")
+    # 结果
+    beta_ratio: Mapped[float | None] = mapped_column(Float, comment="直径比 β")
+    expansion_factor: Mapped[float | None] = mapped_column(Float, comment="膨胀系数 ε")
+    reynolds_number: Mapped[float | None] = mapped_column(Float, comment="雷诺数")
+    discharge_coefficient: Mapped[float | None] = mapped_column(Float, comment="流出系数 C")
+    orifice_diameter_m: Mapped[float | None] = mapped_column(Float, comment="孔板直径 m")
+    orifice_diameter_mm: Mapped[float | None] = mapped_column(Float, comment="孔板直径 mm")
+    orifice_diameter_in: Mapped[float | None] = mapped_column(Float, comment="孔板直径 in")
+    pressure_loss_pa: Mapped[float | None] = mapped_column(Float, comment="压力损失 Pa")
+    pressure_loss_kpa: Mapped[float | None] = mapped_column(Float, comment="压力损失 kPa")
+    max_velocity_m_s: Mapped[float | None] = mapped_column(Float, comment="最大流速 m/s")
+    sonic_velocity_m_s: Mapped[float | None] = mapped_column(Float, comment="声速 m/s")
+    pressure_ratio_t: Mapped[float | None] = mapped_column(Float, comment="压比 τ")
+    relative_tapping_l1: Mapped[float | None] = mapped_column(Float, comment="相对取压距离 L1")
+    relative_tapping_l2: Mapped[float | None] = mapped_column(Float, comment="相对取压距离 L2")
+    is_limit_applicable: Mapped[bool | None] = mapped_column(
+        Boolean, comment="Limit 适用"
+    )
+    critical_pressure_ratio: Mapped[float | None] = mapped_column(
+        Float, comment="临界压比"
+    )
+    is_choked: Mapped[bool | None] = mapped_column(Boolean, comment="是否阻塞流")
+    limits_checklist: Mapped[dict | None] = mapped_column(JSONB, comment="限值检查清单")
+    iterations: Mapped[int | None] = mapped_column(Integer, comment="迭代次数")
+    imperial_conversion: Mapped[dict | None] = mapped_column(JSONB, comment="英制换算")
+    formula_ref: Mapped[dict | None] = mapped_column(JSONB, comment="公式溯源")
+    input_json: Mapped[dict | None] = mapped_column(JSONB, comment="入参快照")
+    output_json: Mapped[dict | None] = mapped_column(JSONB, comment="出参快照")
+
+    __table_args__ = (
+        Index("ix_as_2360_sizing_results_created_at", "created_at"),
+        UniqueConstraint(
+            "project_id", "tag_number",
+            name="uq_as_2360_sizing_results_tag_per_project",
+        ),
+    )
+
+
+class RestrictionHemResult(TaggedRecordMixin, RecordMixin, Base):
+    """限制装置 HEM 结果（restriction_hem_results 表，批 C）。"""
+
+    __tablename__ = "restriction_hem_results"
+    restriction_hem_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    calc_type: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="RESTRICTION_HEM",
+        comment="计算类型（RESTRICTION_HEM）",
+    )
+    # 入参（x_vapor_outlet 同时是入参与透传结果，单列）
+    Cd: Mapped[float | None] = mapped_column(Float, comment="入参：流出系数 Cd")
+    A_m2: Mapped[float | None] = mapped_column(Float, comment="入参：节流面积 m²")
+    dP_pa: Mapped[float | None] = mapped_column(Float, comment="入参：压差 Pa")
+    rho_l_kg_m3: Mapped[float | None] = mapped_column(
+        Float, comment="入参：液相密度 kg/m³"
+    )
+    rho_v_kg_m3: Mapped[float | None] = mapped_column(
+        Float, comment="入参：气相密度 kg/m³"
+    )
+    x_vapor_outlet: Mapped[float | None] = mapped_column(
+        Float, comment="出口气相分率（入参透传）"
+    )
+    # 结果
+    G_hem_kg_s: Mapped[float | None] = mapped_column(Float, comment="HEM 流量 kg/s")
+    rho_hem_kg_m3: Mapped[float | None] = mapped_column(Float, comment="均相密度 kg/m³")
+    F_t: Mapped[float | None] = mapped_column(Float, comment="Moody 滑脱因子")
+    input_json: Mapped[dict | None] = mapped_column(JSONB, comment="入参快照")
+    output_json: Mapped[dict | None] = mapped_column(JSONB, comment="出参快照")
+
+    __table_args__ = (
+        Index("ix_restriction_hem_results_created_at", "created_at"),
+        UniqueConstraint(
+            "project_id", "tag_number",
+            name="uq_restriction_hem_results_tag_per_project",
+        ),
+    )
+
+
+class TowerCurveResult(TaggedRecordMixin, RecordMixin, Base):
+    """冷却塔特性曲线结果（tower_curve_results 表，批 C）。"""
+
+    __tablename__ = "tower_curve_results"
+    tower_curve_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    calc_type: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="COOL_TOWER_TOWER_CURVE",
+        comment="计算类型（COOL_TOWER_TOWER_CURVE）",
+    )
+    # 入参（curve_source 同时是入参与透传结果，单列）
+    c: Mapped[float | None] = mapped_column(Float, comment="入参：塔特性系数")
+    m: Mapped[float | None] = mapped_column(Float, comment="入参：指数")
+    l_g_ratio: Mapped[float | None] = mapped_column(Float, comment="入参：水气比 L/G")
+    curve_source: Mapped[str | None] = mapped_column(String(16), comment="曲线来源")
+    # 结果
+    kav_l: Mapped[float | None] = mapped_column(Float, comment="冷却数 KaV/L")
+    formula_ref: Mapped[str | None] = mapped_column(String(100), comment="公式溯源")
+    input_json: Mapped[dict | None] = mapped_column(JSONB, comment="入参快照")
+    output_json: Mapped[dict | None] = mapped_column(JSONB, comment="出参快照")
+
+    __table_args__ = (
+        Index("ix_tower_curve_results_created_at", "created_at"),
+        UniqueConstraint(
+            "project_id", "tag_number",
+            name="uq_tower_curve_results_tag_per_project",
+        ),
+    )

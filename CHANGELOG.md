@@ -4,6 +4,14 @@
 
 ---
 
+## [剩余模块计算接 API / 落库 / 前端] — 批 C · 2026-12-30
+
+- `pcs-backend`：新增 `app/api/v1/batch_c_calc.py`（6 入口 × 计算 POST / 结果 POST 201 / 列表 GET 共 18 端点：`/pipe-net/surge-pressure`、`/sep-equip/three-phase-separator`、`/cv/as-2360-limit`、`/cv/as-2360-sizing`、`/restriction/hem`、`/cool-tower/tower-curve`，另加静态参考表 `GET /pipe-net/surge-pressure/reference`）、`app/schemas/batch_c_calc.py`、`app/services/batch_c_calc_persist.py`（经 `finalize_calc_record` 落库）、迁移 `p10_045_batch_c_calc_results.py`（6 张结果表）；`RECORD_TYPE_REGISTRY` 增 6 个入口。
+- `pcs-frontend`：新增 `src/api/batchCCalc.ts` + `batchCCalcTypes.ts` + `restriction.ts`；新增 5 页（`SurgePressurePage` / `ThreePhaseSeparatorPage` / `As2360Page` / `RestrictionPage` / `TowerCurvePage`）及路由/菜单/records/mock；类型由 `npm run api:gen` 重新生成。
+- 文档：用户手册补 5 条路由锚点；`scripts/check_vocab_consistency.py` 登记 6 个 `calc_type`；`docs/architecture/module-dependencies.md` 重新生成。
+
+---
+
 ## [管道扩展计算接 API / 落库 / 前端] — 批 B · 2026-12-30
 
 - `pcs-backend`：新增 `app/api/v1/pipe_calc.py`（12 入口 × 计算 POST / 结果 POST 201 / 列表 GET，共 36 端点，前缀 `/api/v1/pipe/<prefix>`）、`app/schemas/pipe_calc.py`、`app/services/pipe/pipe_calc_persist.py`（经 `finalize_calc_record` 落库，位号 `(project_id, tag_number)` 唯一，撞号 409 `PIPE_TAG_CONFLICT`；串联管线每段一行，`tag_number = 用户位号-01/-02…`）、迁移 `p10_044_pipe_calc_results.py`（12 张平铺 typed 列结果表）；`RECORD_TYPE_REGISTRY` 增 12 个入口。

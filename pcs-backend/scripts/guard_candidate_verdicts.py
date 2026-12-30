@@ -667,4 +667,9 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "**用户作用域**（自己的工作区 · SYSTEM_ADMIN 才看别人的）",
     ),
+    # ---- 批 C · 浪涌参考表（1）· 静态数据 --------------------------------
+    "GET /pipe-net/surge-pressure/reference": (
+        NO_GUARD_NEEDED,
+        "**静态参考表**（液体体积模量/密度/声速与管材参数区间）· 无项目数据",
+    ),
 }

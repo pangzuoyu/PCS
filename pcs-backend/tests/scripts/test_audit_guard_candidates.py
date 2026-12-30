@@ -59,7 +59,7 @@ from scripts.guard_candidate_verdicts import (
 #: `POST /psychro/hydrate-inhibition/inverse/calculate`、
 #: `POST /pump/sizing-summary`、`POST /vessel/vertical-two-phase-separator/sizing`
 #: ⇒ 纯计算不落库 ⇒ 判成 `NO_GUARD_NEEDED` ⇒ 判定表 125 → **130**。
-VERDICT_BASELINE = 130
+VERDICT_BASELINE = 131
 
 #: **真缺口**条数的棘轮上限（**批 S2i 实测 = 0** · 批 S2h 是 3 ⇒ 全是 `locks`
 #: ⇒ ⇒ ⇒ 批 S2i 修完 ⇒ ⇒ ⇒ **归零** ⇒ ⇒ ⇒ 将来涨 1 条就是**新缺口**）。
@@ -96,7 +96,7 @@ REAL_GAP_MAX = 0
 #:
 #: ⚠️ **Worley 16.3 补齐批的 +5**：5 个纯计算新端点（见 VERDICT_BASELINE 注释）
 #: ⇒ 候选 114 → **119**（均为 `NO_GUARD_NEEDED`，不是守卫被删）。
-CANDIDATE_MAX = 119
+CANDIDATE_MAX = 120
 
 
 def test_candidates_and_verdicts_are_in_sync() -> None:

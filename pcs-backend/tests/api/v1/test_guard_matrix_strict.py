@@ -86,7 +86,11 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/checklist/projects/{project_id}"),
         ("GET", "/checklist/projects/{project_id}/completeness"),
         ("GET", "/cool-tower/results"),
+        # 批 C（2026-12-30）：后端-only 计算接 API 的 6 入口 × 3 端点。
+        ("GET", "/cool-tower/tower-curve/results"),
         ("GET", "/cost-est/results"),
+        ("GET", "/cv/as-2360-limit/results"),
+        ("GET", "/cv/as-2360-sizing/results"),
         ("GET", "/deliverables"),
         ("GET", "/equipment-deletion-audit"),
         ("GET", "/equipment-list"),
@@ -95,6 +99,7 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/filtration/results"),
         ("GET", "/flare/results"),
         ("GET", "/open-channel/results"),
+        ("GET", "/pipe-net/surge-pressure/results"),
         ("GET", "/projects/{project_id}"),
         ("GET", "/projects/{project_id}/bedd"),
         ("GET", "/projects/{project_id}/bedd/revisions"),
@@ -112,6 +117,8 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/projects/{project_id}/streams"),
         ("GET", "/projects/{project_id}/version-sequence"),
         ("GET", "/psychro/results"),
+        ("GET", "/restriction/hem/results"),
+        ("GET", "/sep-equip/three-phase-separator/results"),
         ("GET", "/util/energy-summary"),
         ("GET", "/util/fuel-gas-items"),
         ("GET", "/util/gas-media-items"),
@@ -124,6 +131,12 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/cool-tower/merkel"),
         ("POST", "/common/heating-value/results"),
         ("POST", "/cool-tower/results"),
+        ("POST", "/cool-tower/tower-curve/calculate"),
+        ("POST", "/cool-tower/tower-curve/results"),
+        ("POST", "/cv/as-2360-limit/calculate"),
+        ("POST", "/cv/as-2360-limit/results"),
+        ("POST", "/cv/as-2360-sizing/calculate"),
+        ("POST", "/cv/as-2360-sizing/results"),
         ("POST", "/filtration/ergun/calculate"),
         ("POST", "/filtration/results"),
         ("POST", "/filtration/ruth-constant-pressure/calculate"),
@@ -141,6 +154,8 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/open-channel/results"),
         ("POST", "/open-channel/section/calculate"),
         ("POST", "/pipe-codes/generate"),
+        ("POST", "/pipe-net/surge-pressure/calculate"),
+        ("POST", "/pipe-net/surge-pressure/results"),
         ("POST", "/pipe-codes/validate"),
         ("POST", "/projects/{project_id}/bedd/import/preview"),
         ("POST", "/projects/{project_id}/bedd/revisions"),
@@ -159,6 +174,10 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/psychro/results"),
         ("POST", "/psychro/saturation-water-content/calculate"),
         ("POST", "/report/generate"),
+        ("POST", "/restriction/hem/calculate"),
+        ("POST", "/restriction/hem/results"),
+        ("POST", "/sep-equip/three-phase-separator/calculate"),
+        ("POST", "/sep-equip/three-phase-separator/results"),
         ("POST", "/util/aggregate"),
         ("POST", "/util/energy-summary/aggregate"),
         ("POST", "/util/fuel-gas-items"),
@@ -923,8 +942,8 @@ def test_positive_cases_never_shrink() -> None:
     ⇒ ⇒ ⇒ `GET /projects/{project_id}/imports/excel/template` 补了项目守卫
     ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
     """
-    assert len(POSITIVE_CASES) >= 74, (
-        f"正向对照从 74 条变成了 {len(POSITIVE_CASES)} 条 ⇒ ⇒ "
+    assert len(POSITIVE_CASES) >= 92, (
+        f"正向对照从 92 条变成了 {len(POSITIVE_CASES)} 条 ⇒ ⇒ "
         f"「永远拒绝」的端点可能悄悄进来了 ⇒ ⇒ 补回或写清理由"
     )
 

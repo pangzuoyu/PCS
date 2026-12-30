@@ -87,6 +87,7 @@ def test_registry_contains_all_calc_record_types() -> None:
     PSV 批 A 扩展为 32 类（+BreathingValveResult / +Api2000NormalVentingResult /
     +Api2000WettedAreaResult / +Api2000EmergencyResult / +As1210OverpressureResult）。
     PIPE 批 B 扩展为 44 类（+12 张管道扩展计算结果表）。
+    批 C 扩展为 50 类（+6 张结果表）。
     """
     assert set(RECORD_TYPE_REGISTRY) == {
         "PipingResult",
@@ -148,6 +149,13 @@ def test_registry_contains_all_calc_record_types() -> None:
         "BeggsBrillHoldupResult",
         "WallThicknessSeamlessResult",
         "WallThicknessWeldedResult",
+        # 批 C 新增（2026-12-30）：其余五模块 6 张结果表
+        "SurgePressureResult",
+        "ThreePhaseSeparatorResult",
+        "As2360LimitResult",
+        "As2360SizingResult",
+        "RestrictionHemResult",
+        "TowerCurveResult",
     }
 
 

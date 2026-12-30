@@ -270,6 +270,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
   - 样表液相采用 Masonelian 经验式（输入 `kg/h`、`bara`、`SG`、`Cf`，输出 `DP/DPs/Cf²·DPs/0.5·Cf²·P1` 与 `Cv`）；PCS 液相采用 IEC 60534-2-1（输入 `Q_m3h`/`SG`/`dP_bar`/`FL`/`FF`/`Pv`/`Pc`/`P1_pa`）。液相 `Cf` 可近似按 `FL` 映射，`Cv` 仅因 Kv→Cv 换算常数（`1.16` vs `1.15628`）相差约 `-0.29%`。
   - 样表气相采用 `kg/h`、`SG`、`Cf` 的质量流量式；PCS 气相采用 IEC 的 `Q_Nm3h`/`M`/`Z`/`gamma`/`xT`。`Cf` 不能直接当作 `xT`；按默认 `gamma=1.4`、`xT=0.7` 试算，与样表结果相差约 `-7%`，需按阀门实际 `xT` 或厂家口径核对。
   - 样表展示的 `DP/DPs/Cf²·DPs/0.5·Cf²·P1` 等中间量当前未由 PCS API/页面单独返回；PCS 额外提供 `choked/cavitation/flashing`、噪音、Masonelian `fl`、`Cv_selected` 等字段。
+- **AS 2360 页面** <a id="route-/cv/as-2360"></a>`/cv/as-2360`：分「限制压差」「控制阀选型」两个页签（AS 2360.1.1），各自支持计算、保存与提交校审。
 
 ### 3.9 UTIL 公用工程（<a id="route-/util/cooling-water"></a>`/util/cooling-water` <a id="route-/util/energy-summary"></a>`/util/energy-summary`）
 
@@ -303,6 +304,10 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 | **设备表** | <a id="route-/equipment-list"></a>`/equipment-list` | 全项目设备台账：按来源、状态筛选，展示位号、类型、名称、描述、厂家、型号、来源、采购状态、安装位置、设备状态、签署状态、同步状态；支持查看/编辑设备、导出、进入发布；`CHECKED` 后来源变更会**自动同步**到设备台账，待重算/未签审状态会在发布前被拦截。 |
 | **设备表发布** | <a id="route-/equipment-list/publish"></a>`/equipment-list/publish` | 发布设备一览表（**等扫描完成** 或 **显式声明接受窗口期** ⇒ 见 §3.10.3）；页面展示发布前预览计数（设备总数、同步中、待重算、未签审、来源未知）和声明表单；发布后生成交付物编号/版本/签署状态。 |
 | **分离设备** | <a id="route-/sep-equip"></a>`/sep-equip` | 分离设备计算：选择 `CHECKED` 物流和设备类型（旋风分离器、丝网除沫器、重力沉降器、叶片分离器、纤维分离器），输入几何参数与入口流量、密度、黏度、颗粒密度、圈数、计算方法（Lapple (GPSA) / Swift / Barth），输出分离效率/尺寸等结果。 |
+| **三相分离器** | <a id="route-/sep-equip/three-phase-separator"></a>`/sep-equip/three-phase-separator` | 三相分离器尺寸计算：输入油/气/水流量与物性、停留时间、内件间距等参数，输出筒体直径/长度、内件间距与校核清单；支持保存与提交校审。 |
+| **浪涌压力** | <a id="route-/pipe-net/surge-pressure"></a>`/pipe-net/surge-pressure` | 管道浪涌（水锤）压力计算：可选液体/管材参考物性自动填入，输入管长、管径、壁厚、流速、关闭时间等，输出浪涌压力与最大压力；支持保存与提交校审。 |
+| **限制装置** | <a id="route-/restriction"></a>`/restriction` | 限制装置计算页：分「限制装置计算」「排污孔板 Sizing」「HEM 两相排放」三个页签；限制装置计算需选源物流并含闪蒸结果，各入口支持计算/保存（HEM 支持提交校审）。 |
+| **冷却塔特性曲线** | <a id="route-/cool-tower/tower-curve"></a>`/cool-tower/tower-curve` | 冷却塔特性曲线（KaV/L）计算：输入塔特性系数 c、指数 m、水气比 L/G 与曲线来源，输出冷却数 KaV/L 及公式溯源；支持保存与提交校审。 |
 | **物性** | <a id="route-/common/properties"></a>`/common/properties` | 组分物性检索：输入关键字按 name / formula / CAS 查询物性数据。 |
 | **许用应力** | <a id="route-/common/stress"></a>`/common/stress` | 材料许用应力查询：输入材料牌号与温度，返回许用应力。 |
 | **热值** | <a id="route-/common/heating-value"></a>`/common/heating-value` | 气体热值计算（C-06 / GPSA FIG. 23-2 + API 5B6）：添加组分（CAS、名称、摩尔分数）及过量空气百分比（0=化学计量）；摩尔分数不要求和为 1（service 自动归一化）；输出热值结果。 |

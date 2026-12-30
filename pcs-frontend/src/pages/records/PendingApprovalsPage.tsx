@@ -62,6 +62,12 @@ const RECORD_TYPE_LABEL: Record<string, string> = {
   BeggsBrillHoldupResult: 'Beggs-Brill 持液率',
   WallThicknessSeamlessResult: '无缝管壁厚',
   WallThicknessWeldedResult: '焊接管壁厚',
+  SurgePressureResult: '浪涌压力',
+  ThreePhaseSeparatorResult: '三相分离器',
+  As2360LimitResult: 'AS2360 Limit',
+  As2360SizingResult: 'AS2360 Sizing',
+  RestrictionHemResult: '限制装置 HEM',
+  TowerCurveResult: '冷却塔特性曲线',
 };
 
 const ROLE_LABEL: Record<string, string> = {

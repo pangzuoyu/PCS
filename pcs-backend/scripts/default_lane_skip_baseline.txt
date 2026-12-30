@@ -1,4 +1,16 @@
-469
+487
+# 487（2026-12-30 · 后端-only 计算接 API 批 C · 其余 5 模块）：**+18 = 新增的 18 个受守卫端点**
+#    ⇒ ⇒ ⇒ **全部是「加覆盖」** ⇒ ⇒ ⇒ **不是**「有用例从跑过变成跳过」的退化。
+#    批 C 新增 6 个入口 × 3 端点（POST calculate / POST results / GET results）：
+#      /pipe-net/surge-pressure · /sep-equip/three-phase-separator
+#      · /cv/as-2360-limit · /cv/as-2360-sizing · /restriction/hem
+#      · /cool-tower/tower-curve
+#    重新生成 `docs/openapi.json` 后，`test_guard_matrix_strict.py::_build_cases()`
+#    的 S1 矩阵自动纳入这 18 个端点 ⇒ 它们还没进 `POSITIVE_CASES`
+#    ⇒ ⇒ ⇒ 「有权 ⇒ 非 404」那条按设计 skip（「暂未纳入正向对照：未登记」）
+#    ⇒ ⇒ ⇒ 实测「未登记」分组合计 **94**（其中本批 18 条 ⇒ 批前 76）；⚠️ 「无权 ⇒ 404」那条**没有 skip**
+#    ⇒ ⇒ ⇒ 它们**真跑了**（守卫已被验证）⇒ 缺的是正向对照种子。
+#    实测：**9090 passed / 487 skipped / 9 failed**（2026-12-30 · 首跑；9 failed 全为批 C 棘轮/文档守卫未同步，已修）。
 # 469（2026-12-30 · 后端-only 计算接 API 批 B · PIPE 6 模块）：**+36 = 新增的 36 个受守卫端点**
 #    ⇒ ⇒ ⇒ **全部是「加覆盖」** ⇒ ⇒ ⇒ **不是**「有用例从跑过变成跳过」的退化。
 #    批 B 新增 12 个入口 × 3 端点（POST calculate / POST results / GET results）：

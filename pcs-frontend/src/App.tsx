@@ -16,6 +16,7 @@ import {
   CodeFormatRoute,
   CoefficientEditorRoute,
   CvRoute,
+  As2360Route,
   FlashRoute,
   FormulaEditorRoute,
   HeatRoute,
@@ -46,6 +47,10 @@ import {
   PsvStandardProfileRoute,
   BreathingValveRoute,
   As1210OverpressureRoute,
+  SurgePressureRoute,
+  ThreePhaseSeparatorRoute,
+  RestrictionRoute,
+  TowerCurveRoute,
   PumpRoute,
   SaturationWaterContentRoute,
   SepEquipRoute,
@@ -140,11 +145,17 @@ const router = createBrowserRouter([
       { path: 'pipe', element: <PipeRoute /> },
       { path: 'pipe/line-list', element: <PipeLineListRoute /> },
       { path: 'pipe-net', element: <PipeNetRoute /> },
+      // 批 C · 浪涌压力
+      { path: 'pipe-net/surge-pressure', element: <SurgePressureRoute /> },
       { path: 'pump', element: <PumpRoute /> },
 
       // 设备计算（P5）
       { path: 'vessel', element: <VesselRoute /> },
       { path: 'sep-equip', element: <SepEquipRoute /> },
+      // 批 C · 三相分离器
+      { path: 'sep-equip/three-phase-separator', element: <ThreePhaseSeparatorRoute /> },
+      // 批 C · 限制装置（三 Tab）
+      { path: 'restriction', element: <RestrictionRoute /> },
       { path: 'psv', element: <PsvRoute /> },
       { path: 'psv/standard-profile', element: <PsvStandardProfileRoute /> },
       { path: 'psv/breathing-valve', element: <BreathingValveRoute /> },
@@ -168,10 +179,14 @@ const router = createBrowserRouter([
 
       // 设备计算（P6-5 前端补课：CV + PSYCHRO 饱和水含量）
       { path: 'cv', element: <CvRoute /> },
+      // 批 C · AS 2360.1.1 控制阀（Limit / Sizing）
+      { path: 'cv/as-2360', element: <As2360Route /> },
       { path: 'psychro/saturation-water-content', element: <SaturationWaterContentRoute /> },
 
       // 设备计算（批 R · TODO-270：冷却塔 Merkel 冷却数）
       { path: 'cool-tower/merkel', element: <MerkelRoute /> },
+      // 批 C · 冷却塔特性曲线
+      { path: 'cool-tower/tower-curve', element: <TowerCurveRoute /> },
 
       // 工艺计算补齐：火炬系统 / 过滤 / 明渠 / 成本估算
       { path: 'flare', element: <FlareRoute /> },
