@@ -38,4 +38,4 @@
 - ⚠️ 默认车道 skip 预算 = **487**（批 C +18 守卫端点；`scripts/default_lane_skip_baseline.txt`）。
 - ⚠️ 真实后端模式下 `page.goto`/硬刷新会掉 `/login` ⇒ 浏览器回归走 `/login` 登录后 SPA pushState/菜单导航。
 - ⚠️ PG 与 E2E 互斥；入口只有 `scripts/pytest_pg.sh` / `pytest_e2e.sh`；不 `git checkout --detach`。
-- 尚未解决：批 C 18 个受守卫端点尚未登记进 `POSITIVE_CASES`（同批 A/B 口径，属加覆盖项）；批 C 已提交（`36902bf3`）。
+- 批 C 18 个受守卫端点已登记进 `POSITIVE_CASES`（实测 18 passed；skip 基线 487 → 469）；批 C 已提交（`36902bf3`）。
