@@ -142,4 +142,7 @@ def test_known_xls_cross_wiring_defect_is_registered() -> None:
     result = calc_natural_gas_water_content(
         NaturalGasWaterContentInput(50.0, 10000.0, 11.0, 3.0)
     )
-    assert "cross-wired" in result.formula_ref["known_defect"]
+    ref = result.formula_ref
+    assert "corrected" in ref["known_defect"]
+    assert "20-9" in ref["co2_component"]
+    assert "20-8" in ref["h2s_component"]

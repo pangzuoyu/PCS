@@ -16,8 +16,8 @@
 calc_type 与 FlashResult.calc_type 一一映射（8 种）：
 PT_FLASH / PH_FLASH / PS_FLASH / SATURATION / BUBBLE_P / BUBBLE_T / DEW_P / DEW_T
 
-method 字段：当前为占位 stub 实现，记为 "RAOULT_WAGNER"（P4-1-2 物性包），
-native 物性包替换后由 build_thermo 返回 class 名覆盖。
+method 字段：物性引擎标记 "THERMO_0.6.1"（由 build_thermo 选择 thermo 0.6.1
+PRMIX / SRKMIX / NRTL，或 CoolProp 6.6.0 水物性后端）。
 
 不做：
 - 不写 record_hash 之外的审计列（只经 calc_lineage.finalize_calc_record）
@@ -49,9 +49,9 @@ from app.services.flash.flash_service import (
 from app.services.flash.thermo_factory import build_thermo
 from app.services.outlet_stream import create_outlet_stream
 
-# P4-1-2 物性包：Wagner + Raoult + Rachford-Rice 解析
-_FORMULA_VERSION = "Fv1.0-flash-stub"
-_METHOD_DEFAULT = "RAOULT_WAGNER"
+# 物性引擎：thermo 0.6.1（PRMIX/SRKMIX/NRTL）+ CoolProp 6.6.0（水）
+_FORMULA_VERSION = "Fv2.0-thermo-0.6.1"
+_METHOD_DEFAULT = "THERMO_0.6.1"
 
 # calc_type → 是否产生 outlet 流（SATURATION 纯组分，无源流组成更新）
 _OUTLET_CALC_TYPES: frozenset[str] = frozenset(
@@ -269,7 +269,7 @@ async def persist_pt_flash(
 
     result = PT_FLASH(zs, T_K, P_Pa, thermo)
 
-    # P4-1-4：PT_FLASH 隐式产出 H/S（占位 thermo 模型）；写入 record + 反向回写
+    # P4-1-4：PT_FLASH 隐式产出 H/S（thermo 0.6.1 物性模型）；写入 record + 反向回写
     h_calc = thermo.H_PT(
         zs, T_K, P_Pa, result.vapor_fraction, result.y_vapor, result.x_liquid
     )

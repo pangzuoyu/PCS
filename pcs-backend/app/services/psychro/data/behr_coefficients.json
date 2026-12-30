@@ -69,12 +69,10 @@
   },
   "xls_reference_pr018_target": {
     "T_F": 120, "P_psia": 1000, "W_lb_per_mmscf": 103.91,
-    "note": "high acid gas (CO2+H2S=5%) shifts curve up vs GPSA Fig 20-2 baseline; v5 Linear placeholder reproduces only ~25% of correction; residual 25.8% unexplained — XLS 工况含 8 列酸气 + 6% 盐度或非线性基线，P6-6B 接管真 Wichert-Aziz"
+    "note": "high acid gas (CO2+H2S=5%) shifts curve up vs GPSA Fig 20-2 baseline; 酸气修正统一用 Wichert-Aziz (1972), high_acid baseline 2026-10-31 标定残差 1.27% vs 103.91"
   },
-  "acid_gas_correction_linear_placeholder_v5": {
-    "form": "W_corr = W_baseline * (1 + 0.024*co2_mol_pct + 0.018*h2s_mol_pct)",
-    "co2_coef": 0.024,
-    "h2s_coef": 0.018,
-    "source": "[LINEAR_PLACEHOLDER, NON-WICHERT-AZIZ, P6-6B PICKUP] — 真 Wichert-Aziz: ε = 120·[(y_CO2+y_H2S)^0.9 − (y_CO2+y_H2S)^1.6] + 15·(y_H2S^0.5 − y_H2S^4); W_corr = W_baseline × (1+ε/100)"
+  "acid_gas_correction_wichert_aziz": {
+    "form": "W_corr = W_baseline * (1 + epsilon/100); epsilon = 120*((y_CO2+y_H2S)^0.9 - (y_CO2+y_H2S)^1.6) + 15*(y_H2S^0.5 - y_H2S^4)",
+    "source": "Wichert & Aziz (1972) HP 51(4) 119-122 (general / high_acid 共用)"
   }
 }

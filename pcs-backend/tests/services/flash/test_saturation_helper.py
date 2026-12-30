@@ -1,13 +1,7 @@
-"""P6-4 Task 4 (C-17) flash/saturation_helper stub 单元测试。
-
-按 V1.2 D2 决策：
-
-- stub 范围：仅 GOLDEN_FIXTURE 10 点 + cross-check ≤1%；不实施完整 flash 算法
-- 接口冻结（V1.2 锁定）：verify_saturation_w 签名作为 D7 契约
-- 完整 flash 算法（P6-18 范围）：PR/SRK + NRTL 活度模型
+"""flash/saturation_helper 单元测试。
 
 测试覆盖：
-- stub 入口（flash_saturation_water_content）：直调 chedl_wrapper
+- flash_saturation_water_content：委托 psychro 生产服务（CoolProp HAPropsSI）
 - GOLDEN_FIXTURE 查表（get_golden_saturation_w_kg_kg）：10 点命中
 - cross-check ≤ 1%（verify_saturation_w）：10 点全部 pass
 - fixture 不存在的 (T, P) → None（skip 语义）
@@ -68,20 +62,20 @@ def test_get_golden_saturation_w_kg_kg_lookup() -> None:
     ) is None
 
 
-def test_flash_saturation_water_content_stub() -> None:
-    """flash stub 直调 chedl_wrapper.humid_air_humidity_ratio(T, 1.0, P)。
+def test_flash_saturation_water_content_delegates_production() -> None:
+    """flash 接口委托 psychro 生产服务（RH=1.0，ASHRAE RP-1845）。
 
-    当前 stub（V1.2 D2 placeholder）= RH=1.0 直调；完整算法 P6-18。
+    与 POST /psychro/saturation-water-content/calculate 同一算法路径。
     """
     w = flash_saturation_water_content(temperature_c=25.0)
     assert abs(w - 0.020173) < 1e-3  # ASHRAE Table 1
 
 
 def test_verify_saturation_w_cross_check_all_pass() -> None:
-    """cross-check ≤ 1%：10 点全部 pass（flash stub 输出 = RH=1.0 直调）。
+    """cross-check ≤ 1%：flash 输出 = 生产服务 RH=1.0 结果。
 
-    容差 = 1%（V1.2 D2 明确）；实际 flash stub 与 ASHRAE 黄金差异 << 1%
-    （同一 CoolProp 调用路径，差异仅来自 fixture 数值舍入）。
+    容差 = 1%；与 ASHRAE 黄金差异 << 1%（同一 CoolProp 调用路径，
+    差异仅来自 fixture 数值舍入）。
     """
     w_flash = flash_saturation_water_content(temperature_c=25.0)
     passed, golden = verify_saturation_w(

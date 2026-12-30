@@ -269,7 +269,7 @@ graph LR
 | `services.flash` | `app.services.flash` |
 | `services.flash.flash_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_entry` · `app.services.calc_lineage` · `app.services.component_name_resolver` · `app.services.exceptions` · `app.services.flash` · `app.services.outlet_stream` |
 | `services.flash.flash_service` | `app.services.exceptions` · `app.services.flash` |
-| `services.flash.saturation_helper` | `app.services.chedl_wrapper` |
+| `services.flash.saturation_helper` | `app.services.psychro` |
 | `services.flash.thermo_factory` | `app.services.exceptions` |
 | `services.formula_engine` | `app.services.exceptions` |
 | `services.formula_service` | `app.models.config_domain` · `app.services.formula_engine` |

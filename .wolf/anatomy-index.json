@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-30T14:11:47.853Z",
-    "fileCount": 2527,
+    "lastScanned": "2026-12-30T14:21:59.812Z",
+    "fileCount": 2528,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "55263b8c6ae2d22cc2df519bddf60023ddae9da88b81140a0244e66fc00825cd",
-    "storeUpdatedAt": "2026-12-30T14:11:47.869Z",
-    "rootHash": "3c1c285459a14728"
+    "renderedHash": "ec9953e25d2df8af1d73bc5632c9fa6908fece78644752671e5b9f9ea26085cd",
+    "storeUpdatedAt": "2026-12-30T14:21:59.829Z",
+    "rootHash": "a38aa25e6703d93b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12344,10 +12344,10 @@
     "README.md": {
       "description": "Project documentation",
       "tokens": 7191,
-      "hash": "c7d30ecf65b126b1",
+      "hash": "7613768433e56815",
       "size": 48194,
-      "mtimeMs": 1798639901973.8406,
-      "updatedAt": "2026-12-30T14:11:42.036Z",
+      "mtimeMs": 1798640440681.9778,
+      "updatedAt": "2026-12-30T14:20:40.737Z",
       "source": "hook"
     },
     "TODOS.md": {
@@ -66980,95 +66980,102 @@
     },
     "pcs-backend/app/schemas/cool_tower.py": {
       "description": "COOL_TOWER Pydantic 请求/响应模型。",
-      "tokens": 4669,
-      "hash": "183e83464a19a8a3",
-      "size": 20227,
-      "mtimeMs": 1796862035479.6633,
-      "updatedAt": "2026-12-10T00:20:35.532Z",
+      "tokens": 5110,
+      "hash": "a2fa8952724a6e00",
+      "size": 22297,
+      "mtimeMs": 1798640433216.88,
+      "updatedAt": "2026-12-30T14:20:33.273Z",
       "source": "hook",
       "symbols": [
         {
           "name": "HeatLoadAggregatorRequest",
           "kind": "class",
-          "startLine": 32,
-          "endLine": 54,
+          "startLine": 33,
+          "endLine": 55,
           "tokens": 210
+        },
+        {
+          "name": "ExchangerCategories",
+          "kind": "class",
+          "startLine": 56,
+          "endLine": 75,
+          "tokens": 186
         },
         {
           "name": "HeatLoadAggregatorResponse",
           "kind": "class",
-          "startLine": 55,
-          "endLine": 77,
-          "tokens": 200
+          "startLine": 76,
+          "endLine": 98,
+          "tokens": 201
         },
         {
           "name": "FanPowerRequest",
           "kind": "class",
-          "startLine": 78,
-          "endLine": 100,
+          "startLine": 99,
+          "endLine": 121,
           "tokens": 188
         },
         {
           "name": "FanPowerResponse",
           "kind": "class",
-          "startLine": 101,
-          "endLine": 117,
-          "tokens": 109
+          "startLine": 122,
+          "endLine": 138,
+          "tokens": 112
         },
         {
           "name": "WaterBalanceRequest",
           "kind": "class",
-          "startLine": 118,
-          "endLine": 148,
+          "startLine": 139,
+          "endLine": 169,
           "tokens": 263
         },
         {
           "name": "WaterBalanceResponse",
           "kind": "class",
-          "startLine": 149,
-          "endLine": 171,
+          "startLine": 170,
+          "endLine": 192,
           "tokens": 204
         },
         {
           "name": "MerkelRequest",
           "kind": "class",
-          "startLine": 172,
-          "endLine": 201,
-          "tokens": 274
+          "startLine": 193,
+          "endLine": 228,
+          "tokens": 315
         },
         {
           "name": "MerkelResponse",
           "kind": "class",
-          "startLine": 202,
-          "endLine": 232,
-          "tokens": 258
+          "startLine": 229,
+          "endLine": 279,
+          "tokens": 450
         },
         {
           "name": "CoolTowerResultCreateRequest",
           "kind": "class",
-          "startLine": 233,
-          "endLine": 317,
+          "startLine": 280,
+          "endLine": 364,
           "tokens": 986
         },
         {
           "name": "CoolTowerResultUpdateRequest",
           "kind": "class",
-          "startLine": 318,
-          "endLine": 354,
+          "startLine": 365,
+          "endLine": 401,
           "tokens": 438
         },
         {
           "name": "CoolTowerResultResponse",
           "kind": "class",
-          "startLine": 355,
-          "endLine": 448,
+          "startLine": 402,
+          "endLine": 495,
           "tokens": 1034
         },
         {
           "name": "CoolTowerResultListResponse",
           "kind": "class",
-          "startLine": 449,
-          "endLine": 477,
+          "startLine": 496,
+          "endLine": 524,
           "tokens": 242
         }
       ]
@@ -97368,11 +97375,11 @@
     },
     "pcs-backend/app/services/psychro/natural_gas_water_content_service.py": {
       "description": "天然气饱和水含量 service（对齐 WS-CA-PR-019）。",
-      "tokens": 2226,
-      "hash": "f6f517dabad68cad",
-      "size": 8352,
-      "mtimeMs": 1798464273984.7314,
-      "updatedAt": "2026-12-28T13:24:34.042Z",
+      "tokens": 2224,
+      "hash": "6ed3c4052b0df4ab",
+      "size": 8357,
+      "mtimeMs": 1798640438348.9473,
+      "updatedAt": "2026-12-30T14:20:38.400Z",
       "source": "hook",
       "symbols": [
         {
@@ -98798,25 +98805,25 @@
     },
     "pcs-backend/app/services/common_service.py": {
       "description": "CommonService — 物性查询 + 许用应力插值 + 介质安全数据 + 气体热值（P3.3 + P6-4 / spec §3.2.3）。",
-      "tokens": 11385,
-      "hash": "2a3f246df74dedbb",
-      "size": 42982,
-      "mtimeMs": 1798503125994.6147,
-      "updatedAt": "2026-12-29T00:12:06.053Z",
+      "tokens": 11529,
+      "hash": "ea8cc56c1b42d4c3",
+      "size": 43835,
+      "mtimeMs": 1798640519758.0623,
+      "updatedAt": "2026-12-30T14:21:59.812Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CommonService",
           "kind": "class",
-          "startLine": 73,
-          "endLine": 739,
-          "tokens": 9962
+          "startLine": 83,
+          "endLine": 752,
+          "tokens": 9978
         },
         {
           "name": "HeatingValueResult",
           "kind": "class",
-          "startLine": 740,
-          "endLine": 775,
+          "startLine": 753,
+          "endLine": 788,
           "tokens": 461
         }
       ]
@@ -99448,74 +99455,74 @@
     },
     "pcs-backend/app/services/pipe/_line_sizing/line_sizing.py": {
       "description": "Worley WS-CA-PR-001 单相管线水力计算（SI 口径）。",
-      "tokens": 5529,
-      "hash": "de200b2ed0365dc8",
-      "size": 21268,
-      "mtimeMs": 1798532977529.5168,
-      "updatedAt": "2026-12-29T08:29:37.587Z",
+      "tokens": 5671,
+      "hash": "9a09ff0c9e62460c",
+      "size": 22150,
+      "mtimeMs": 1798640431555.8582,
+      "updatedAt": "2026-12-30T14:20:31.617Z",
       "source": "hook",
       "symbols": [
         {
           "name": "LineSizingInput",
           "kind": "class",
-          "startLine": 79,
-          "endLine": 135,
+          "startLine": 89,
+          "endLine": 145,
           "tokens": 605
         },
         {
           "name": "LineSizingResult",
           "kind": "class",
-          "startLine": 136,
-          "endLine": 172,
+          "startLine": 146,
+          "endLine": 182,
           "tokens": 328
         },
         {
           "name": "_resolve_geometry",
           "kind": "fn",
-          "startLine": 173,
-          "endLine": 225,
+          "startLine": 183,
+          "endLine": 235,
           "tokens": 536
         },
         {
           "name": "_resolve_density",
           "kind": "fn",
-          "startLine": 226,
-          "endLine": 259,
+          "startLine": 236,
+          "endLine": 269,
           "tokens": 340
         },
         {
           "name": "_resolve_flow",
           "kind": "fn",
-          "startLine": 260,
-          "endLine": 280,
+          "startLine": 270,
+          "endLine": 290,
           "tokens": 237
         },
         {
           "name": "_fittings_eq_length",
           "kind": "fn",
-          "startLine": 281,
-          "endLine": 337,
+          "startLine": 291,
+          "endLine": 347,
           "tokens": 582
         },
         {
           "name": "_calc_line",
           "kind": "fn",
-          "startLine": 338,
-          "endLine": 512,
-          "tokens": 1738
+          "startLine": 348,
+          "endLine": 524,
+          "tokens": 1767
         },
         {
           "name": "calc_line_sizing",
           "kind": "fn",
-          "startLine": 513,
-          "endLine": 522,
+          "startLine": 525,
+          "endLine": 534,
           "tokens": 78
         },
         {
           "name": "calc_linked_lines",
           "kind": "fn",
-          "startLine": 523,
-          "endLine": 555,
+          "startLine": 535,
+          "endLine": 567,
           "tokens": 318
         }
       ]
@@ -103554,6 +103561,45 @@
       "mtimeMs": 1798639885082.0989,
       "updatedAt": "2026-12-30T14:11:25.139Z",
       "source": "hook"
+    },
+    "pcs-backend/app/services/cool_tower/fan_power.py": {
+      "description": "COOL_TOWER 风机功率计算（§3.2.4.6）。",
+      "tokens": 824,
+      "hash": "305354bd1117f22a",
+      "size": 3443,
+      "mtimeMs": 1798640432503.8706,
+      "updatedAt": "2026-12-30T14:20:32.560Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "FanPowerInput",
+          "kind": "class",
+          "startLine": 32,
+          "endLine": 48,
+          "tokens": 110
+        },
+        {
+          "name": "FanPowerResult",
+          "kind": "class",
+          "startLine": 49,
+          "endLine": 60,
+          "tokens": 61
+        },
+        {
+          "name": "FanPowerInputError",
+          "kind": "class",
+          "startLine": 61,
+          "endLine": 71,
+          "tokens": 57
+        },
+        {
+          "name": "calc_fan_power",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 121,
+          "tokens": 388
+        }
+      ]
     }
   }
 }

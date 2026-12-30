@@ -52565,7 +52565,7 @@
           "formula_ref": {
             "type": "string",
             "title": "Formula Ref",
-            "description": "公式溯源标记（API_521_§3.2.4.6）"
+            "description": "公式溯源标记（API_CTI_1492_§3.2.4.6）"
           }
         },
         "type": "object",
@@ -52574,7 +52574,7 @@
           "formula_ref"
         ],
         "title": "FanPowerResponse",
-        "description": "风机功率响应（POST /cool-tower/fan-power）。\n\n字段：\n- p_fan_kw: 风机功率 kW\n- formula_ref: 公式溯源标记 \"API_521_§3.2.4.6\""
+        "description": "风机功率响应（POST /cool-tower/fan-power）。\n\n字段：\n- p_fan_kw: 风机功率 kW\n- formula_ref: 公式溯源标记 \"API_CTI_1492_§3.2.4.6\""
       },
       "FiltrationCreateRequest": {
         "properties": {

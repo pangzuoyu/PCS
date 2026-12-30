@@ -124,12 +124,12 @@ class FanPowerResponse(BaseModel):
 
     字段：
     - p_fan_kw: 风机功率 kW
-    - formula_ref: 公式溯源标记 "API_521_§3.2.4.6"
+    - formula_ref: 公式溯源标记 "API_CTI_1492_§3.2.4.6"
     """
 
     p_fan_kw: float = Field(..., description="风机功率 kW")
     formula_ref: str = Field(
-        ..., description="公式溯源标记（API_521_§3.2.4.6）"
+        ..., description="公式溯源标记（API_CTI_1492_§3.2.4.6）"
     )
 
 

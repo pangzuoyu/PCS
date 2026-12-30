@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T14:11:47.853Z
-> Files: 2527 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T14:21:59.812Z
+> Files: 2528 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1896,7 +1896,7 @@
 - `calc_results.py` — A6 计算链结果载荷 schema（`TODO-039` / `TODO-355`）。 (~2788 tok)
 - `common.py` — COMMON API schemas（Pydantic v2；P3.3 / spec §3.2.3）。 (~2853 tok)
 - `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1194 tok)
-- `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~4669 tok)
+- `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~5110 tok)
 - `cost_est.py` — COST_EST Pydantic 请求/响应模型（SPEC §3.2.8 P6-3 Task 36）。 (~3384 tok)
 - `cv.py` — 调节阀 Cv 计算 Pydantic schema（P6-1 Task 10 / SPEC §3.2.1 / P6-1.5 C-07）。 (~2218 tok)
 - `data_sheet.py` — PCS-DICT-007 数据表子结构（批 4b · `TODO-026`）。 (~1963 tok)
@@ -1955,7 +1955,7 @@
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12830 tok)
 - `chedl_wrapper.py` — ChEDL 包装层（F-13-2 落地 + V1.9 GSTACK P0 修正）。 (~14227 tok)
 - `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~11216 tok)
-- `common_service.py` — CommonService — 物性查询 + 许用应力插值 + 介质安全数据 + 气体热值（P3.3 + P6-4 / spec §3.2.3）。 (~11385 tok)
+- `common_service.py` — CommonService — 物性查询 + 许用应力插值 + 介质安全数据 + 气体热值（P3.3 + P6-4 / spec §3.2.3）。 (~11529 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1393 tok)
 - `component_name_resolver.py` — 组分名 → 规范名 + CAS（Excel / .out 导入共用）。 (~620 tok)
 - `config_contract.py` — 配置 / 模板治理面 —— **跨语言契约快照**（裁决实施批 G · `TODO-326`）。 (~1390 tok)
@@ -2018,6 +2018,7 @@
 ## pcs-backend/app/services/cool_tower/
 
 - `cool_tower_persist_service.py` — COOL_TOWER CoolingTowerResult ORM 落库 service。 (~5816 tok)
+- `fan_power.py` — COOL_TOWER 风机功率计算（§3.2.4.6）。 (~824 tok)
 
 ## pcs-backend/app/services/cost_est/
 
@@ -2096,7 +2097,7 @@
 ## pcs-backend/app/services/pipe/_line_sizing/
 
 - `__init__.py` — WS-CA-PR-001 单相管线水力计算子包（001 口径扩展）。 (~288 tok)
-- `line_sizing.py` — Worley WS-CA-PR-001 单相管线水力计算（SI 口径）。 (~5529 tok)
+- `line_sizing.py` — Worley WS-CA-PR-001 单相管线水力计算（SI 口径）。 (~5671 tok)
 - `tables.py` — Worley WS-CA-PR-001 单相管线参考表查表（管表 / 当量长度 / 粗糙度）。 (~2526 tok)
 
 ## pcs-backend/app/services/pipe_net/
@@ -2128,7 +2129,7 @@
 - `__init__.py` — PSYCHRO 湿空气计算 service（§3.2.5 P6-PSY-001）。 (~1237 tok)
 - `glycol_dehydration_service.py` — TEG/DEG 甘醇脱水 service 主入口（P6-5 C-16 / P6-6A-6 / SPEC §3.9.1 V1.1）。 (~10543 tok)
 - `hydrate_inhibition_service.py` — 水合物抑制（SPEC §3.9.4 V1.8）。 (~6013 tok)
-- `natural_gas_water_content_service.py` — 天然气饱和水含量 service（对齐 WS-CA-PR-019）。 (~2226 tok)
+- `natural_gas_water_content_service.py` — 天然气饱和水含量 service（对齐 WS-CA-PR-019）。 (~2224 tok)
 - `psychro_persist_service.py` — PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。 (~3458 tok)
 
 ## pcs-backend/app/services/psychro/_glycol_dehydration/

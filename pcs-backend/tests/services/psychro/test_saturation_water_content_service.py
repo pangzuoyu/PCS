@@ -295,15 +295,15 @@ def test_input_validation_rejects_absolute_zero_and_zero_pressure() -> None:
 
 
 # ============================================================================
-# 9. flash stub cross-check（D2 cross-check ≤ 1%）
+# 9. flash saturation_helper cross-check（≤ 1%）
 # ============================================================================
 
 
 def test_flash_saturation_helper_cross_check() -> None:
-    """flash stub cross-check vs ASHRAE 黄金 fixture ≤ 1%。
+    """flash saturation_helper cross-check vs ASHRAE 黄金 fixture ≤ 1%。
 
-    D2 决策：flash/saturation_helper.py stub 端 verify_saturation_w
-    接口与 GOLDEN_FIXTURE 对账；10 点全部 pass。
+    saturation_helper 委托生产服务，verify_saturation_w 与 GOLDEN_FIXTURE
+    对账；10 点全部 pass。
     """
     from app.services.flash import (
         flash_saturation_water_content,
@@ -319,7 +319,7 @@ def test_flash_saturation_helper_cross_check() -> None:
             pressure_kpa=point["pressure_kpa"],
         )
         assert golden is not None
-        # flash stub 输出
+        # flash 端输出（委托生产服务）
         w_flash = flash_saturation_water_content(
             temperature_c=point["temperature_c"],
             pressure_kpa=point["pressure_kpa"],

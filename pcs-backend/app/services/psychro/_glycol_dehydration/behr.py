@@ -9,7 +9,7 @@ P6-9-PICKUP-5 5C（REF-P6-8-2）自 ``glycol_dehydration_service.py`` 拆出。
   - ``_bilinear_interp_behr`` — grid 双线性插值（越界 clamp + 标记）
   - ``_calc_behr_water_content_lb_per_mmscf`` — 高 T 段查表 + 低 T 段 Bukacek
     1990 延伸 + 酸气修正（W，lb water / MMscf dry gas）
-  - ``_correct_behr_for_acid_gas`` — general baseline 线性酸气 placeholder
+  - ``_correct_behr_for_acid_gas`` — Wichert-Aziz 酸气修正（general / high_acid 共用）
 
 与 ``dewpoint``（反函数方向）、``reboilers``（再沸器 / 汽提气）**互不依赖**，
 三者共同由 ``glycol_dehydration_service`` 单向引用（无循环依赖）。
@@ -47,9 +47,6 @@ _BEHR_MIX_LOW_T: Final[tuple[float, float, float, float]] = (
 )
 _BEHR_T_BOUNDARY_F: Final[float] = 60.0
 
-# P6-6A-6 v5.1 — Acid gas linear correction placeholder coefficients (H-1 落实)
-_ACID_GAS_CO2_COEF: Final[float] = 0.024
-_ACID_GAS_H2S_COEF: Final[float] = 0.018
 
 
 @dataclass(frozen=True)
@@ -150,35 +147,22 @@ def _bilinear_interp_behr(
 def _correct_behr_for_acid_gas(
     w_baseline: float, co2_mol_pct: float, h2s_mol_pct: float,
 ) -> float:
-    """Linear acid gas correction placeholder (NON-Wichert-Aziz).
+    """Wichert-Aziz (1972) 酸气修正（general / high_acid 统一口径）。
 
-    ⚠️ 本函数**不是** Wichert-Aziz 公式 —— Wichert-Aziz 是非线性形式（reference）:
         ε = 120 × [(y_CO2+y_H2S)^0.9 − (y_CO2+y_H2S)^1.6]
             + 15 × (y_H2S^0.5 − y_H2S^4)
         W_corr = W_baseline × (1 + ε/100)
 
-    本函数是**线性 placeholder**（v5 plan 阶段占位）:
-        W_corr = W_baseline × (1 + 0.024·co2_mol_pct + 0.018·h2s_mol_pct)
-
-    与 XLS REF-PR-018 E20=103.91 对照:
-        GPSA baseline (120°F, 1000 psia) = 70
-        线性修正 +5% 酸气 = 70 × 1.102 = 77.1
-        残差 = (103.91 − 77.1)/103.91 = 25.8% 未解释
-
-    XLS REF-PR-018 E20 残差可能来自:
-        (a) XLS 用不同 baseline（非 GPSA Fig 20-2）
-        (b) XLS 工况含额外酸气/盐度
-        (c) XLS 内部用非线性 Wichert-Aziz
-
-    P6-6B 工艺工程师接管真 Wichert-Aziz + XLS 残差根因。
-
-    Source: [LINEAR_PLACEHOLDER, NON-WICHERT-AZIZ, P6-6B PICKUP]
-    Range: co2/h2s ∈ [0, 100] mol%
+    y 为摩尔分数（mol% / 100）。Source: Wichert & Aziz (1972) HP 51(4) 119-122。
+    Range: co2_mol_pct / h2s_mol_pct ∈ [0, 100]。
     """
-    return w_baseline * (
-        1.0 + _ACID_GAS_CO2_COEF * co2_mol_pct
-        + _ACID_GAS_H2S_COEF * h2s_mol_pct
+    y_sum = (co2_mol_pct + h2s_mol_pct) / 100.0
+    y_h2s = h2s_mol_pct / 100.0
+    epsilon = (
+        120.0 * (y_sum ** 0.9 - y_sum ** 1.6)
+        + 15.0 * (y_h2s ** 0.5 - y_h2s ** 4)
     )
+    return w_baseline * (1.0 + epsilon / 100.0)
 
 
 def _calc_behr_water_content_lb_per_mmscf(
@@ -196,11 +180,11 @@ def _calc_behr_water_content_lb_per_mmscf(
 
       T >= 60°F 段: grid 查表 + 双线性插值
       T < 60°F 段: Bukacek 1990 Table 3 延伸 (OPEN-P6-6A-9.4 已闭环)
-      Acid gas correction:
-        general   → Linear placeholder (向后兼容, 既有 _correct_behr_for_acid_gas)
-        high_acid → 真 Wichert-Aziz (T2 工艺室 2026-10-31 闭合 OPEN-P6-6A-9.5,
-                    ε = 120·[(y_CO2+y_H2S)^0.9 − (y_CO2+y_H2S)^1.6]
-                        + 15·(y_H2S^0.5 − y_H2S^4))
+      Acid gas correction（general / high_acid 统一口径）:
+        Wichert-Aziz (1972):
+          ε = 120·[(y_CO2+y_H2S)^0.9 − (y_CO2+y_H2S)^1.6]
+              + 15·(y_H2S^0.5 − y_H2S^4)
+          W_corr = W_baseline × (1 + ε/100)
 
     XLS REF-PR-018 E20=103.91 验证 (high_acid baseline):
         W_baseline(120°F, 1000 psia) = 93.5 lb/MMscf (v3 grid 直接读出)
@@ -210,7 +194,7 @@ def _calc_behr_water_content_lb_per_mmscf(
     Source: pcs-backend/data/behr_coefficients.json v3 (工艺室 2026-09-29 交付)
             GPSA Engineering Data Book 13th Ed §20.4 Fig 20-2
             Bukacek (1990) "Water content of natural gas" (low-T extension)
-            Wichert & Aziz (1972) HP 51(4) 119-122 (high_acid acid gas correction)
+            Wichert & Aziz (1972) HP 51(4) 119-122 (acid gas correction)
 
     NOT Behr (1981) primary 原文 — 适用于 natural gas (sg 0.6).
     PRIVATE helper (_ 前缀 + 不入 __all__), **不**与 calc_saturation_water_content 互调
@@ -249,19 +233,9 @@ def _calc_behr_water_content_lb_per_mmscf(
                 "BEHR_GRID_EXTRAPOLATED: T/P out of validity domain; clamp to nearest grid"
             )
 
-    # Acid gas correction
+    # Acid gas correction（general / high_acid 统一用 Wichert-Aziz）
     acid_gas_applied = (co2_mol_pct > 0) or (h2s_mol_pct > 0)
     if not acid_gas_applied:
         return (w_baseline, warnings)
-    if baseline == "high_acid":
-        # 真 Wichert-Aziz (OPEN-P6-6A-9.5)
-        y_sum = (co2_mol_pct + h2s_mol_pct) / 100.0
-        y_h2s = h2s_mol_pct / 100.0
-        epsilon = (
-            120.0 * (y_sum ** 0.9 - y_sum ** 1.6)
-            + 15.0 * (y_h2s ** 0.5 - y_h2s ** 4)
-        )
-        return (w_baseline * (1.0 + epsilon / 100.0), warnings)
-    # general baseline: 保持线性 placeholder (向后兼容, 既有 _correct_behr_for_acid_gas)
     w_corr = _correct_behr_for_acid_gas(w_baseline, co2_mol_pct, h2s_mol_pct)
     return (w_corr, warnings)

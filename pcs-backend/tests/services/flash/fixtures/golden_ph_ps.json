@@ -1,19 +1,25 @@
 {
-  "_comment": "P4-1-2 step 2：PH/PS roundtrip golden fixture。H/S 来自 step2 占位模型（理想液体 + 理想气体 + Raoult K）。固化时间：2026-09-14。",
+  "_comment": "P4-1-2：PH/PS roundtrip golden fixture。H/S 来自 thermo 0.6.1 PRMIX 物性包。",
   "ph_flash_roundtrip": {
-    "zs": [0.3, 0.7],
+    "zs": [
+      0.3,
+      0.7
+    ],
     "T_K": 335.0,
     "P_Pa": 1000000.0,
-    "H_target_J_per_mol": 38936.6399554745,
-    "tolerance": 1e-3,
-    "notes": "首次固化来源：thermo.H_PT（占位模型：理想液体 + 理想气体）计算 PT_FLASH(335K, 1MPa) 状态下的总焓。H = (1-vfrac)*sum(x_i*Cpl_i)*T + vfrac*sum(y_i*Cpg_i)*T。测试目的：PH_FLASH 反向 roundtrip 精度 1e-3 Pa。"
+    "H_target_J_per_mol": -10313.32920772388,
+    "tolerance": 0.001,
+    "notes": "thermo 0.6.1 PRMIX（ChemSep PR kij）在 335K/1MPa 状态的总焓（J/mol）；PH_FLASH 反解 P 精度 1e-3 Pa。"
   },
   "ps_flash_roundtrip": {
-    "zs": [0.3, 0.7],
+    "zs": [
+      0.3,
+      0.7
+    ],
     "T_K": 335.0,
-    "vfrac_target": 0.32173367261838093,
-    "S_target_J_per_mol_K": 640.6634100593175,
-    "tolerance": 1e-6,
-    "notes": "首次固化来源：vfrac 来自 step1 固化（PT_FLASH 335K/1MPa）；S 来自 thermo.S_PT（占位模型：理想液体 S=Cpl*ln(T) + 理想气体 S=Cpg*ln(T)-R*ln(P*y)）。测试目的：PS_FLASH 反向 roundtrip 精度 1e-6 vfrac。"
+    "vfrac_target": 0.2756312007693826,
+    "S_target_J_per_mol_K": -42.21332022020158,
+    "tolerance": 1e-06,
+    "notes": "thermo 0.6.1 PRMIX（ChemSep PR kij）在 335K/1MPa 状态的总熵（J/mol/K）；PS_FLASH 反解 P 精度 1e-3 Pa。"
   }
 }

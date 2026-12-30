@@ -118,8 +118,7 @@ async def test_happy_path_tegs_with_acid_gas_200_acid_gas_corrected_true(
     """TEG + acid gas（CO2=10%, H2S=5%）→ 200 + acid_gas_corrected=True。
 
     v4 新增（H-1）：co2_mol_pct 或 h2s_mol_pct > 0 → acid_gas_corrected=True。
-    Behr dewpoint 计算触发 acid gas 校正（线性 placeholder；P6-6B 接管真
-    Wichert-Aziz）。
+    Behr dewpoint 计算触发 Wichert-Aziz 酸气校正。
     """
     body = _baseline_body(
         # 高 outlet=12 + 高 P=2500 psia 让 dewpoint > 60°F 避免 T<60°F

@@ -40,8 +40,9 @@
 - 算法族差异：见下节与 `calc_pressure_drop` 的差异登记。
 
 与 PCS 既有 `calc_pressure_drop` 的差异（口径登记）：
-- XLS 层流阈值 2100（C76），PCS 既有 3 态阈值 2000/2320/4000；
-  Line 1 Re=336.8 远在层流区，无影响。
+- 层流阈值统一按 PCS `calc_pressure_drop` 的 `flow_regime`（Re<2000 层流，
+  2000~4000 过渡，>4000 湍流）；XLS C76 用 2100，Line 1 Re=336.8 深在层流区，
+  两口径结果无差异。
 - XLS E85/E87/E94 因 `OR(C57,C58)` 空串返回 #VALUE!（无变径时本应等于入口
   ID / 入口流速 / 无警告）；本服务按 `E85=C17` 推导出口 ID 与流速，并在
   fixture `root_cause_notes` 登记。
@@ -410,15 +411,17 @@ def _calc_line(
     # 与精确 Darcy 换算常数 1131768 / 6254394 相差 ±0.02%，按 001 原样复现）。
     # 层流分支 E77=T77*100=113.2·μ_cP·10000·m_h/(D_mm⁴·ρ)；
     # 湍流分支 E77=T76*100=625.3·f·10000·m_h²/(D_mm⁵·ρ)。
+    # 流态判据统一复用 calc_pressure_drop 的 flow_regime（Re<2000 层流），
+    # 不再单独使用 XLS C76 的 2100。
     if m_h == 0.0:
         gradient = 0.0
-    elif reynolds > 2100.0:
+    elif core.flow_regime == "LAMINAR":
         gradient = (
-            625.3 * f * 10000.0 * m_h ** 2 / (d_mm ** 5 * rho)
+            113.2 * inp.viscosity_cp * 10000.0 * m_h / (d_mm ** 4 * rho)
         )
     else:
         gradient = (
-            113.2 * inp.viscosity_cp * 10000.0 * m_h / (d_mm ** 4 * rho)
+            625.3 * f * 10000.0 * m_h ** 2 / (d_mm ** 5 * rho)
         )
 
     area_m2 = math.pi * d_m ** 2 / 4.0

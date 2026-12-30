@@ -7,7 +7,7 @@
 
 1. **全 64 化合物 aggregate 快照回归**：service 返回与 fixture 快照逐字段一致
    （含全烟气与燃烧产物两个口径）。
-2. **XLS F96~F125 直接对账**：经换算因子（15°C vs 60°F、0.21 vs 0.20946）后
+2. **XLS F96~F125 直接对账**：经换算因子（15°C vs 60°F；理论空气 O2 分数已统一 0.20946）后
    rel=1e-3；锚点 F96/F100/F101/F104/F105/F108/F112/F117~F123/F125。
 3. **逐化合物表对账**：64 行 MW/HHV/LHV/原子数/来源逐条核对，2dp 反算
    rel=2e-3（水 2.47 MJ/kg 舍入主导）。
@@ -133,7 +133,7 @@ def test_reference_c06_xls_aggregate_reconciliation() -> None:
         xls["lhv_btu_per_scf"], rel=rel
     ), "F105 NHV Btu/scf"
 
-    # 理论空气 O2 分数 0.21 (PCS) vs 0.20946 (XLS)
+    # 理论空气 O2 分数已统一 0.20946（air_ratio=1.0）
     assert result.stoichiometric_air_sm3_per_sm3 * air_ratio == pytest.approx(
         xls["stoichiometric_air_sm3_per_sm3"], rel=rel
     ), "F108 stoichiometric air"

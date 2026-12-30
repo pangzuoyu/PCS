@@ -282,12 +282,12 @@
           "_note": "v5.1 helper 不使用 (P6-6B 接管)"
         },
         "co2_mol_pct": {
-          "label": "CO2 mol% acid gas correction (P6-6A-6 v5 Linear placeholder H-1)",
+          "label": "CO2 mol% acid gas correction (Wichert-Aziz 1972)",
           "value": 2.0,
           "unit": "mol%"
         },
         "h2s_mol_pct": {
-          "label": "H2S mol% acid gas correction (P6-6A-6 v5 Linear placeholder H-1)",
+          "label": "H2S mol% acid gas correction (Wichert-Aziz 1972)",
           "value": 3.0,
           "unit": "mol%"
         }

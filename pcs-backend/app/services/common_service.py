@@ -22,8 +22,8 @@
   `combustion_products_*`（不含空气 N2/过量 O2，对齐 XLS F112/F125/F117–F123）。
 - 未覆盖：XLS 实际不存在「过量空气工况区」（见 fixture out_of_scope）；
   PCS 独有的其它化合物无 Worley 基准。
-- 算法族差异 / 常数差：理论空气 O2 分数保留 0.21（XLS 0.20946，差 0.22%），
-  标准条件保留 60°F 常数（XLS 15°C 换算差 0.19%），均登记不改既有结果。
+- 常数差：理论空气 O2 体积分数 0.20946、N2 0.79054（对齐 XLS 空气组成）；
+  标准条件保留 60°F 常数（XLS 15°C 换算差 0.19%），登记不改既有结果。
 """
 # ruff: noqa: E501  (化合物热值表 + 物性表刻意保留紧凑的列对齐 >100 chars)
 from __future__ import annotations
@@ -286,8 +286,7 @@ class CommonService:
         - ``flue_gas_mw_kg_per_kmol`` 为**全烟气**平均分子量（含空气 N2 与
           过量 O2，与 ``flue_gas_sm3_per_sm3`` / ``flue_gas_composition`` 同口径）。
         - 单位：HHV/LHV per sm³ (60°F, 14.696 psia 标准条件) + per SCF；
-          理论空气 O2 分数取 0.21（XLS 为 0.20946，差异登记在
-          ``tests/services/common/fixtures/reference_c06_heating_value.json``）。
+          理论空气 O2 体积分数取 0.20946、N2 取 0.79054（与 XLS 一致）。
 
         错误：
 
@@ -367,8 +366,8 @@ class CommonService:
             formula_ref[cas] = cd["source"]
 
         # ---- 化学计量空气（per mol 燃料，理想气 vol/mol = 1）----
-        air_per_kmol_fuel = weighted_stoich_o2 / 0.21
-        n2_from_air_per_kmol_fuel = air_per_kmol_fuel * 0.79
+        air_per_kmol_fuel = weighted_stoich_o2 / _AIR_O2_FRACTION
+        n2_from_air_per_kmol_fuel = air_per_kmol_fuel * _AIR_N2_FRACTION
         excess_o2_per_kmol_fuel = (
             weighted_stoich_o2 * (excess_air_pct / 100.0)
         )
@@ -514,6 +513,10 @@ class CommonService:
 SCF_PER_KMOL: float = 836.6  # 1 kmol = 836.6 SCF
 SM3_PER_KMOL: float = SCF_PER_KMOL * 0.0283168  # = 23.69 m³/kmol
 BTU_PER_KJ: float = 1.0 / 1.05506  # 1 kJ = 0.9478 BTU
+
+# 理论空气组成（体积分数，对齐 XLS 空气 O2/N2 比例）
+_AIR_O2_FRACTION: float = 0.20946
+_AIR_N2_FRACTION: float = 0.79054
 
 # 标准生成焓（25°C, kJ/mol；GPSA Thermodynamic Properties 表）
 _DHF_CO2_GAS: float = -393.5  # kJ/mol

@@ -6,9 +6,8 @@ step 3 收口纯组分饱和 SATURATION。
 算法：
 - BUBBLE_P / DEW_P：直接公式（Raoult 定律，sum(z*K)=1 / sum(z/K)=1）
 - BUBBLE_T / DEW_T：brentq in [200, 600] K（RR 单相容差 1e-10）
-- PH_FLASH：brentq on P in [1e3, 1e8] Pa（外层 P 迭代，内层 PT_FLASH 算 H）
-- PS_FLASH：brentq on vfrac in [eps, 1-eps]，内层 brentq on P 求 vfrac→P 映射
-           （vfrac 与 P 在 2-phase 区是一一对应；按 spec 字面要求 iterate vfrac）
+- PH_FLASH：按 VF 边界定位两相区后 brentq on P（thermo H_PT 算 H）
+- PS_FLASH：同法对 P 反解 S（thermo S_PT），再取该 P 的 PT_FLASH 状态
 - SATURATION（step 3）：water → iapws95_Tsat/Psat；hydrocarbon → Wagner + Clapeyron；
                      fluid 名/CAS 双输入；临界检查 + h_fg J/kg。
 
@@ -28,6 +27,7 @@ from scipy.optimize import brentq
 from app.services.exceptions import PcsError
 from app.services.flash.thermo_factory import (
     _CRITICAL_TABLE,
+    _solve_flash_P,
     _TB_TABLE,
     _WAGNER_TABLE,
     ThermoInterface,
@@ -108,7 +108,7 @@ def PT_FLASH(
     Returns:
         PTFlashResult(vapor_fraction, y_vapor, x_liquid)
     """
-    vfrac, x, y = thermo.FlashPT(zs, T, P)
+    vfrac, y, x = thermo.FlashPT(zs, T, P)
     return PTFlashResult(vapor_fraction=vfrac, y_vapor=list(y), x_liquid=list(x))
 
 
@@ -226,7 +226,7 @@ def DEW_T(zs: list[float], P: float, thermo: ThermoInterface) -> float:
 
 
 # ---------------------------------------------------------------------------
-# PH_FLASH（brentq on P）
+# PH_FLASH / PS_FLASH（按 VF 边界定位两相区后 brentq on P）
 # ---------------------------------------------------------------------------
 
 
@@ -237,18 +237,18 @@ def PH_FLASH(
     thermo: ThermoInterface,
     P_guess: float = 1.0e5,
 ) -> tuple[float, float, list[float], list[float]]:
-    """PH flash：迭代 P 直到 PT_FLASH 的 H 收敛到给定 H；返回 (P, vfrac, y, x)。
+    """PH flash：给定 T + H 反解 P；返回 (P, vfrac, y, x)。
 
-    算法：brentq on P in [_P_LO, _P_HI]；H 来自 ``thermo.H_PT`` 占位模型
-    （理想液体 + 理想气体）。H_target 超出 [H(v=1, P_lo), H(v=0, P_hi)]
-    物理范围时 raise FlashConvergenceError。
+    算法：用 PT_FLASH 的 VF 单调性定位两相区 [P_dew, P_bubble]，在对应分支
+    对 P 做 brentq（thermo.H_PT 为物性焓）。H_target 超出物理范围时 raise
+    FlashConvergenceError。
 
     Args:
         zs: 总组成（须已归一化）
         T: 系统温度 (K)
         H: 目标焓 (J/mol)
         thermo: thermo 后端实例
-        P_guess: 初始压力猜测（仅文档化；brentq 内部使用 [_P_LO, _P_HI] 区间）
+        P_guess: 初始压力猜测（保留接口；求解器按物理边界自动定界）
 
     Returns:
         (P, vfrac, y_vapor, x_liquid)
@@ -256,29 +256,12 @@ def PH_FLASH(
     Raises:
         FlashConvergenceError: H_target 超出物理范围或 brentq 失败
     """
-    def H_at_P(P: float) -> float:
-        res = PT_FLASH(zs, T, P, thermo)
-        return thermo.H_PT(zs, T, P, res.vapor_fraction, res.y_vapor, res.x_liquid)
-
-    # 物理范围检查：v=1 (P_lo) → H_min；v=0 (P_hi) → H_max
-    H_lo = H_at_P(_P_LO)
-    H_hi = H_at_P(_P_HI)
-    if H < min(H_lo, H_hi) - 1e-3 or H > max(H_lo, H_hi) + 1e-3:
-        raise FlashConvergenceError(
-            f"PH_FLASH H_target={H} 超出物理范围 [{H_lo}, {H_hi}]（T={T} K）",
-            details={
-                "H_target": H,
-                "H_range": [H_lo, H_hi],
-                "T_K": T,
-            },
-        )
-
     try:
-        P = brentq(lambda P: H_at_P(P) - H, _P_LO, _P_HI, xtol=1e-3)
+        P = _solve_flash_P(thermo, zs, T, H, "H")
     except ValueError as e:
         raise FlashConvergenceError(
-            f"PH_FLASH brentq 未在 [{_P_LO}, {_P_HI}] Pa 区间内收敛：H={H} T={T}",
-            details={"H_target": H, "T_K": T, "P_range": [_P_LO, _P_HI]},
+            f"PH_FLASH 求解失败：H={H} T={T} ({e})",
+            details={"H_target": H, "T_K": T},
         ) from e
 
     res = PT_FLASH(zs, T, P, thermo)
@@ -286,23 +269,8 @@ def PH_FLASH(
 
 
 # ---------------------------------------------------------------------------
-# PS_FLASH（brentq on vfrac，内层 brentq on P 求 vfrac→P 映射）
+# PS_FLASH（按 VF 边界定位两相区后 brentq on P 反解 S）
 # ---------------------------------------------------------------------------
-
-
-def _vfrac_to_P(
-    zs: list[float], T: float, vfrac_target: float, thermo: ThermoInterface
-) -> float:
-    """PS_FLASH 内部：在 2-phase 区反解 PT_FLASH 求 P 使 vfrac 收敛到 vfrac_target。
-
-    使用 brentq in [_P_LO, _P_HI]。若 vfrac_target 在 2-phase 边界外（v=0 或
-    v=1 单相），P 落在 [_P_LO, _P_HI] 区间边界附近（vfrac 单调，P 收敛）。
-    """
-    def f(P: float) -> float:
-        res = PT_FLASH(zs, T, P, thermo)
-        return res.vapor_fraction - vfrac_target
-
-    return brentq(f, _P_LO, _P_HI, xtol=1e-3)
 
 
 def PS_FLASH(
@@ -312,18 +280,17 @@ def PS_FLASH(
     thermo: ThermoInterface,
     vfrac_guess: float = 0.5,
 ) -> tuple[float, list[float], list[float], float]:
-    """PS flash：迭代 vfrac 直到 PT_FLASH 的 S 收敛到给定 S；返回 (vfrac, y, x, P)。
+    """PS flash：给定 T + S 反解 P；返回 (vfrac, y, x, P)。
 
-    算法：brentq on vfrac in [_VFRAC_EPS, 1 - _VFRAC_EPS]；每次内层 brentq on P
-    求 vfrac→P 映射（vfrac 与 P 在 2-phase 区一一对应）。S 来自
-    ``thermo.S_PT`` 占位模型（理想液体 + 理想气体）。
+    算法：对 P 做 brentq（thermo.S_PT 为物性熵），再用该 P 做 PT_FLASH 返回
+    相组成与汽化分率。S_target 超出物理范围时 raise FlashConvergenceError。
 
     Args:
         zs: 总组成（须已归一化）
         T: 系统温度 (K)
         S: 目标熵 (J/mol/K)
         thermo: thermo 后端实例
-        vfrac_guess: 初始 vfrac 猜测（仅文档化；brentq 内部使用 [_VFRAC_EPS, 1 - _VFRAC_EPS] 区间）
+        vfrac_guess: 保留接口（求解器直接对 P 求解）
 
     Returns:
         (vfrac, y_vapor, x_liquid, P)
@@ -331,44 +298,14 @@ def PS_FLASH(
     Raises:
         FlashConvergenceError: S_target 超出物理范围或 brentq 失败
     """
-    def S_at_vfrac(v: float) -> float:
-        """闭包辅助：给定气相分率 v → 计算 PT_FLASH 求熵 S（用于 brentq 寻根）。
-
-        业务：vfrac→P 映射走 _vfrac_to_P（嵌套 brentq on P），再用
-        thermo.S_PT(zs, T, P, vapor_fraction, y_vapor, x_liquid) 算总熵；
-        brentq 求 S_target 对应 vfrac 即用此函数作目标函数。
-        """
-        P = _vfrac_to_P(zs, T, v, thermo)
-        res = PT_FLASH(zs, T, P, thermo)
-        return thermo.S_PT(zs, T, P, res.vapor_fraction, res.y_vapor, res.x_liquid)
-
-    # 物理范围检查
-    S_lo = S_at_vfrac(1.0 - _VFRAC_EPS)
-    S_hi = S_at_vfrac(_VFRAC_EPS)
-    if S < min(S_lo, S_hi) - 1e-3 or S > max(S_lo, S_hi) + 1e-3:
-        raise FlashConvergenceError(
-            f"PS_FLASH S_target={S} 超出物理范围 [{S_lo}, {S_hi}]（T={T} K）",
-            details={
-                "S_target": S,
-                "S_range": [S_lo, S_hi],
-                "T_K": T,
-            },
-        )
-
     try:
-        vfrac = brentq(
-            lambda v: S_at_vfrac(v) - S,
-            _VFRAC_EPS,
-            1.0 - _VFRAC_EPS,
-            xtol=1e-9,
-        )
+        P = _solve_flash_P(thermo, zs, T, S, "S")
     except ValueError as e:
         raise FlashConvergenceError(
-            f"PS_FLASH brentq 未在 [{_VFRAC_EPS}, {1.0 - _VFRAC_EPS}] vfrac 区间内收敛：S={S}",
-            details={"S_target": S, "T_K": T, "vfrac_range": [_VFRAC_EPS, 1.0 - _VFRAC_EPS]},
+            f"PS_FLASH 求解失败：S={S} T={T} ({e})",
+            details={"S_target": S, "T_K": T},
         ) from e
 
-    P = _vfrac_to_P(zs, T, vfrac, thermo)
     res = PT_FLASH(zs, T, P, thermo)
     return (res.vapor_fraction, res.y_vapor, res.x_liquid, P)
 

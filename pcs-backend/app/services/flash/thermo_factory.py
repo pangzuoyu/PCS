@@ -1,21 +1,23 @@
-"""P4-1-1 thermo 抽象层 + 工厂（P4-1-2 扩展方法）。
+"""thermo 抽象层 + 工厂（真实物性后端：thermo 0.6.1 + CoolProp 6.6.0）。
 
 职责：
 - 定义 ``ThermoInterface`` Protocol（所有 thermo 后端的统一契约）
 - 定义 ``THERMO_METHOD_MAP``（4 体系 → thermo 方法名）
-- 定义 4 个 stub 实现类（PRMIXThermo / SRKMIXThermo / NRTLThermo / CoolPropThermo）：
-  Psat/Tsat/FlashPT 使用 Wagner McGarry 多项式（hydrocarbon）或 iapws95（水）
-  实现；FlashPH/FlashPS 占位 raise NotImplementedError（P4-1-3+ 由外层 service
-  通过 FlashPT 迭代实现）
+- 4 个后端实现类（PRMIXThermo / SRKMIXThermo / NRTLThermo / CoolPropThermo）：
+  - Psat/Tsat：Wagner McGarry（水用 iapws95）
+  - FlashPT：多组分走 thermo 0.6.1 ``FlashVL``（PRMIX / SRKMIX / NRTL），
+    单组分走相态直接求解（N=1 时 FlashVL 稳定性分析除零）
+  - H_PT/S_PT：thermo 物性包的总焓/总熵（J/mol、J/mol/K）
+  - FlashPH/FlashPS：给定 T + H/S 反解 P（两相区边界 + brentq）
+  - CoolPropThermo：CoolProp 水/蒸汽物性
 - 提供 ``build_thermo`` 工厂（system_type 校验 + zs 归一化 + 透传 cass）
-
-P4-1-1 仅定义 Psat 占位 + 4 stub NotImplementedError；P4-1-2 落地具体方法。
 
 异常 UnknownSystemTypeError / CompositionSumError 继承既有 PcsError 体系
 （status=422），不修改 exceptions.py。
 """
 from __future__ import annotations
 
+import functools
 import math
 from typing import Protocol, runtime_checkable
 
@@ -89,8 +91,8 @@ _CRITICAL_TABLE: dict[str, tuple[float, float, float]] = {
     "7732-18-5": (647.096, 22064000.0, 0.3443),  # water
 }
 
-# 理想气体热容近似值（J/mol/K）— stub 用；用于 PH/PS flash 的焓/熵模型
-# 这些是 300~400K 范围的近似值（文献平均），非精确数据库。
+# 理想气体热容近似值（J/mol/K）— Cp_gas 辅助接口兼容保留
+# （FlashPT/H/S 已由 thermo 物性包真实计算，不再使用这些近似值）。
 _CP_GAS_TABLE: dict[str, float] = {
     "74-82-8": 35.7,    # methane
     "74-84-0": 52.7,    # ethane
@@ -102,7 +104,7 @@ _CP_GAS_TABLE: dict[str, float] = {
     "7732-18-5": 33.6,  # water (vapor, ~373K)
 }
 
-# 液相热容近似（J/mol/K）
+# 液相热容近似（J/mol/K）— Cp_liq 辅助接口兼容保留
 _CP_LIQ_TABLE: dict[str, float] = {
     "74-82-8": 60.0,
     "74-84-0": 80.0,
@@ -302,54 +304,70 @@ class ThermoInterface(Protocol):
         ...
 
     def FlashPH(self, zs: list[float], T: float, H: float) -> float:
-        """PH flash（等温等焓闪蒸）。返回 P（Pa）。
-
-        Stub 阶段：raise NotImplementedError。P4-1-2+ 由 flash_service 通过
-        FlashPT 迭代实现完整 PH flash（stub 此方法预留未来 native 实现）。
-        """
+        """PH flash（等温等焓闪蒸）。返回 P（Pa）。"""
         ...
 
     def FlashPS(self, zs: list[float], T: float, S: float) -> float:
-        """PS flash（等温等熵闪蒸）。返回 vapor_fraction（无量纲）。
-
-        Stub 阶段：raise NotImplementedError（同 FlashPH 理由）。
-        """
+        """PS flash（等温等熵闪蒸）。返回 vapor_fraction（无量纲）。"""
         ...
 
 
 # ---------------------------------------------------------------------------
-# Stub 基类：实现 Psat/Tsat/FlashPT + FlashPH/PS 占位
+# 基类：Psat/Tsat + thermo 真实闪蒸引擎
 # ---------------------------------------------------------------------------
 
 
-class _WagnerBaseThermo:
-    """Wagner-based stub 基类。
+class _FlashState:
+    """PT flash 状态封装（统一 FlashVL / 单组分 / CoolProp 输出）。"""
 
-    物性：Wagner_original McGarry 系数 + flash_inner_loop (Rachford-Rice 解析)。
-    假设：理想 K-value = P_sat_i(T) / P（Raoult 定律）+ phi_vap/phi_liq = 1。
+    __slots__ = ("VF", "gas", "liquid0", "_H", "_S")
+
+    def __init__(self, vfrac: float, gas, liquid0, H: float, S: float):
+        self.VF = float(vfrac)
+        self.gas = gas
+        self.liquid0 = liquid0
+        self._H = float(H)
+        self._S = float(S)
+
+    def H(self) -> float:
+        return self._H
+
+    def S(self) -> float:
+        return self._S
+
+
+class _PurePhase:
+    """单组分相态占位（只暴露 .zs，供 FlashPT 取组成）。"""
+
+    __slots__ = ("zs",)
+
+    def __init__(self, zs: list[float]):
+        self.zs = list(zs)
+
+
+class _WagnerBaseThermo:
+    """真实物性后端基类（Wagner 纯组分饱和 + thermo 0.6.1 混合闪蒸）。
+
+    - Psat/Tsat：Wagner McGarry（水用 iapws95）
+    - FlashPT / H_PT / S_PT：多组分走 thermo 0.6.1 ``FlashVL``
+      （PRMIX / SRKMIX / NRTL 由子类 ``_engine_kind`` 选择），单组分走相态
+      直接求解（thermo 0.6.1 的 FlashVL 对 N=1 稳定性分析会除零）
+    - 焓/熵由 thermo 物性包给出（J/mol、J/mol/K），与 PH/PS flash 自洽
     """
 
-    _water_only: bool = False  # 子类覆盖：True 表示只支持水（iapws95）
+    _water_only: bool = False
+    _engine_kind: str = "PR"  # "PR" | "SRK" | "NRTL" | "COOLPROP"
 
     def __init__(self, cass: list[str]):
-        """构造 _WagnerBaseThermo（透传组分 CAS 列表 + 构建 CAS→index 反查表，供 Psat/Tsat 用）。"""
-        # 透传 CAS 给 stub（reviewer R0 finding — P4-1-1 已修正接收，此处真正使用）
         self._cass = list(cass)
-        # 构造 CAS -> index 反查表
         self._cas_to_idx: dict[str, int] = {cas: i for i, cas in enumerate(self._cass)}
+        self._engine = None
+        self._cache_key = None
+        self._cache_state: _FlashState | None = None
 
-    # ----- Psat -----
+    # ----- Psat / Tsat -----
 
     def Psat(self, comp_id: int, T: float) -> float:
-        """饱和蒸气压 Psat(T)（Wagner 方程，水用专用蒸汽表）。
-
-        步骤：
-        1. _water_only → 全水体系直接调 _water_Psat
-        2. 水组分（CAS 7732-18-5）→ _water_Psat（IAPWS-IF97 精度更佳）
-        3. 其他组分 → _wagner_psat（chemicals.vapor_pressure Wagner 方程）
-
-        与 Tsat 区别：Psat 输入温度返回压力；Tsat 输入压力牛顿反演温度。
-        """
         if self._water_only:
             return _water_Psat(T)
         cas = self._cass[comp_id]
@@ -357,30 +375,13 @@ class _WagnerBaseThermo:
             return _water_Psat(T)
         return _wagner_psat(cas, T)
 
-    # ----- Tsat -----
-
     def Tsat(self, comp_id: int, P: float) -> float:
-        """饱和温度 Tsat(P)（Wagner 方程牛顿反演，水用专用蒸汽表）。
-
-        步骤：
-        1. _water_only 或水组分 → _water_Tsat（IAPWS-IF97 精度更佳）
-        2. 其他组分 → Wagner 方程牛顿反演：
-           - 初值取 _TB*0.9 或 100K（避免 0K 起步）
-           - 50 次迭代收敛；dPdT 由 chemicals.vapor_pressure.dWagner_dT
-           - 收敛阈值 1e-3 bar；T 范围 [Tmin, Tc)
-        3. 不收敛 → 返回最后 T_guess（fallback）
-
-        与 Psat 区别：Psat 直接算；Tsat 牛顿迭代。
-        """
         if self._water_only or self._cass[comp_id] == "7732-18-5":
             return _water_Tsat(P)
-        # Wagner 方程 → 牛顿反演（dPsat/dT 已知）
         from chemicals.vapor_pressure import dWagner_dT
 
         cas = self._cass[comp_id]
         Tc, Pc, a, b, c, d, _Tmin = _WAGNER_TABLE[cas]
-        # T 牛顿迭代初值：Clausius-Clapeyron 线性化（dPsat/dT ~ P/T * latent/RT）
-        # 初值取 Tmin * (P/Pc) ^ 0.25（粗估，实际收敛）
         T_guess = max(self._TB(cas) * 0.9, 100.0)
         for _ in range(50):
             P_calc = _wagner_psat(cas, T_guess)
@@ -391,7 +392,6 @@ class _WagnerBaseThermo:
             if abs(err) < 1e-3:
                 return T_guess
             T_guess = T_guess - err / dPdT
-            # T 必须在 [Tmin, Tc) 范围内
             if T_guess < 50.0:
                 T_guess = 50.0
             if T_guess > Tc * 0.999:
@@ -401,73 +401,197 @@ class _WagnerBaseThermo:
     def _TB(self, cas: str) -> float:
         return _TB_TABLE.get(cas, 300.0)
 
-    # ----- FlashPT -----
+    # ----- native 引擎构造 -----
+
+    def _build_engine(self):
+        """构造 thermo FlashVL（惰性 — 只在 FlashPT/H/S 调用时创建）。"""
+        if self._engine_kind == "NRTL":
+            return _build_nrtl_flasher(self._cass)
+        return _build_ceos_flasher(
+            self._cass,
+            model_name="SRKMIX" if self._engine_kind == "SRK" else "PRMIX",
+            use_kij=self._engine_kind == "PR",
+        )
+
+    def _get_engine(self):
+        if self._engine is None:
+            self._engine = self._build_engine()
+        return self._engine
+
+    # ----- 单组分相态 -----
+
+    def _pure_phase_state(self, zs: list[float], T: float, P: float) -> _FlashState:
+        from thermo import CEOSGas, CEOSLiquid, IdealGas, GibbsExcessLiquid, NRTL, PRMIX, SRKMIX
+
+        cas = self._cass[0]
+        Tc, Pc = self.critical(0)
+        if T < Tc:
+            vapor = P < self.Psat(0, T)
+        else:
+            vapor = P < Pc
+
+        constants, correlations = _load_chemsep_package(tuple(self._cass))
+        if self._engine_kind == "NRTL":
+            tau, alpha = _nrtl_params(self._cass)
+            nl = NRTL(xs=[1.0], T=T, tau_coeffs=tau, alpha_coeffs=alpha)
+            if vapor:
+                phase = IdealGas(
+                    HeatCapacityGases=correlations.HeatCapacityGases,
+                    T=T,
+                    P=P,
+                    zs=[1.0],
+                )
+            else:
+                phase = GibbsExcessLiquid(
+                    VaporPressures=correlations.VaporPressures,
+                    HeatCapacityGases=correlations.HeatCapacityGases,
+                    HeatCapacityLiquids=correlations.HeatCapacityLiquids,
+                    VolumeLiquids=correlations.VolumeLiquids,
+                    EnthalpyVaporizations=correlations.EnthalpyVaporizations,
+                    GibbsExcessModel=nl,
+                    T=T,
+                    P=P,
+                    zs=[1.0],
+                )
+        else:
+            model = SRKMIX if self._engine_kind == "SRK" else PRMIX
+            eos_kwargs = {
+                "Pcs": list(constants.Pcs),
+                "Tcs": list(constants.Tcs),
+                "omegas": list(constants.omegas),
+            }
+            cls = CEOSGas if vapor else CEOSLiquid
+            phase = cls(
+                model,
+                eos_kwargs=eos_kwargs,
+                HeatCapacityGases=correlations.HeatCapacityGases,
+                T=T,
+                P=P,
+                zs=[1.0],
+            )
+        vfrac = 1.0 if vapor else 0.0
+        return _FlashState(
+            vfrac,
+            _PurePhase(zs) if vapor else None,
+            _PurePhase(zs) if not vapor else None,
+            phase.H(),
+            phase.S(),
+        )
+
+    # ----- FlashPT / H_PT / S_PT -----
+
+    def _flash_state(self, zs: list[float], T: float, P: float) -> _FlashState:
+        # 归一化（容忍调用方传入未归一化组成）
+        total = sum(zs)
+        if total <= 0:
+            raise ValueError("zs 总和必须 > 0")
+        zs_n = [z / total for z in zs]
+        key = (tuple(round(z, 15) for z in zs_n), float(T), float(P))
+        if self._cache_key == key and self._cache_state is not None:
+            return self._cache_state
+
+        if self._water_only:
+            state = self._coolprop_state(zs_n, T, P)
+        elif len(zs_n) == 1:
+            state = self._pure_phase_state(zs_n, T, P)
+        else:
+            flasher = self._get_engine()
+            raw = flasher.flash(zs=zs_n, T=T, P=P)
+            vfrac = max(0.0, min(1.0, float(raw.VF)))
+            gas = getattr(raw, "gas", None)
+            liquid = getattr(raw, "liquid0", None)
+            state = _FlashState(vfrac, gas, liquid, raw.H(), raw.S())
+
+        self._cache_key = key
+        self._cache_state = state
+        return state
 
     def FlashPT(
         self, zs: list[float], T: float, P: float
     ) -> tuple[float, list[float], list[float]]:
-        """PT flash：返回 (vapor_fraction, y_vapor, x_liquid)。
-
-        单相行为：
-        - 全部 K_i < 1（亚冷液）：vfrac=0, x=y=zs
-        - 全部 K_i > 1（过热汽）：vfrac=1, x=y=zs
-        - 否则调 chemicals.flash_basic.flash_inner_loop（Rachford-Rice 解析）
-        """
-        from chemicals.flash_basic import flash_inner_loop
-
-        n = len(zs)
-        # K_i = P_sat_i(T) / P（Raoult 定律）
-        Ks = [self.Psat(i, T) / P for i in range(n)]
-
-        # 单相快速路径
-        if all(k < 1.0 for k in Ks):
-            return (0.0, list(zs), list(zs))
-        if all(k > 1.0 for k in Ks):
-            return (1.0, list(zs), list(zs))
-
-        # 两相路径
-        vfrac, x, y = flash_inner_loop(zs, Ks, check=True)
-        # 防御：flash_inner_loop 在边界可能返回 vfrac < 0 或 > 1；夹紧到 [0, 1]
-        if vfrac < 0.0:
-            return (0.0, list(zs), list(zs))
-        if vfrac > 1.0:
-            return (1.0, list(zs), list(zs))
-        return (vfrac, x, y)
-
-    # ----- FlashPH / FlashPS（占位 — P4-1-3+ 由 native 后端实现）-----
+        state = self._flash_state(zs, T, P)
+        total = sum(zs)
+        zs_n = [z / total for z in zs] if total > 0 else list(zs)
+        vfrac = state.VF
+        if vfrac <= 0.0:
+            return (0.0, list(zs_n), list(zs_n))
+        if vfrac >= 1.0:
+            y = getattr(state.gas, "zs", None) if state.gas is not None else None
+            return (1.0, list(y) if y is not None else list(zs_n), list(zs_n))
+        y = list(state.gas.zs)
+        x = list(state.liquid0.zs)
+        return (vfrac, y, x)
 
     def FlashPH(self, zs: list[float], T: float, H: float) -> float:
-        raise NotImplementedError(
-            "FlashPH: stub 阶段占位。P4-1-2+ 由 flash_service 通过 FlashPT 迭代实现"
-        )
+        return _solve_flash_P(self, zs, T, H, "H")
 
     def FlashPS(self, zs: list[float], T: float, S: float) -> float:
-        raise NotImplementedError(
-            "FlashPS: stub 阶段占位。P4-1-2+ 由 flash_service 通过 FlashPT 迭代实现"
+        P = _solve_flash_P(self, zs, T, S, "S")
+        return self.FlashPT(zs, T, P)[0]
+
+    # ----- CoolProp 水/蒸汽 -----
+
+    def _coolprop_state(self, zs: list[float], T: float, P: float) -> _FlashState:
+        try:
+            from CoolProp.CoolProp import PropsSI
+        except Exception:
+            return self._coolprop_iapws_fallback(zs, T, P)
+        mw = _MW_TABLE["7732-18-5"]
+        try:
+            H = float(PropsSI("H", "T", T, "P", P, "Water")) * mw
+            S = float(PropsSI("S", "T", T, "P", P, "Water")) * mw
+            rho = float(PropsSI("D", "T", T, "P", P, "Water"))
+        except Exception:
+            return self._coolprop_iapws_fallback(zs, T, P)
+        Tc, Pc = self.critical(0)
+        if T < Tc:
+            Psat = float(PropsSI("P", "T", T, "Q", 0, "Water"))
+            vapor = P < Psat
+        else:
+            vapor = rho < 322.0
+        vfrac = 1.0 if vapor else 0.0
+        return _FlashState(
+            vfrac,
+            _PurePhase(zs) if vapor else None,
+            _PurePhase(zs) if not vapor else None,
+            H,
+            S,
         )
 
-    # ----- 测试/Cp/SATURATION helper（public 暴露给 flash_service 使用）-----
+    def _coolprop_iapws_fallback(self, zs, T, P) -> _FlashState:
+        # 极端状态下 CoolProp 无解时用 IAPWS-95（仅水）；质量基 → 摩尔基
+        from chemicals.iapws import iapws95_Psat, iapws95_properties
+
+        rho, _U, S_mass, H_mass = iapws95_properties(T, P)[:4]
+        mw = _MW_TABLE["7732-18-5"]
+        Psat = iapws95_Psat(T)
+        vapor = rho < 322.0 if T >= 647.096 else P < Psat
+        vfrac = 1.0 if vapor else 0.0
+        return _FlashState(
+            vfrac,
+            _PurePhase(zs) if vapor else None,
+            _PurePhase(zs) if not vapor else None,
+            H_mass * mw,
+            S_mass * mw,
+        )
+
+    # ----- 辅助方法 -----
 
     def Cp_gas(self, comp_id: int) -> float:
-        """理想气体热容近似（J/mol/K）— 用于 PH/PS flash 焓/熵模型。"""
         cas = self._cass[comp_id]
         return _CP_GAS_TABLE.get(cas, 50.0)
 
     def Cp_liq(self, comp_id: int) -> float:
-        """液相热容近似（J/mol/K）。"""
         cas = self._cass[comp_id]
         return _CP_LIQ_TABLE.get(cas, 80.0)
 
     def critical(self, comp_id: int) -> tuple[float, float]:
-        """(Tc, Pc) 临界参数。"""
         cas = self._cass[comp_id]
         Tc, Pc, _omega = _CRITICAL_TABLE[cas]
         return Tc, Pc
 
     def cas_list(self) -> list[str]:
         return list(self._cass)
-
-    # ----- H/S 占位（P4-1-2 step 2，step3+ 由 native 物性包替换）-----
 
     def H_PT(
         self,
@@ -478,20 +602,8 @@ class _WagnerBaseThermo:
         y_vapor: list[float],
         x_liquid: list[float],
     ) -> float:
-        """PT flash 状态下的总焓 J/mol（占位实现，P4-1-3+ 由 native 物性包替换）。
-
-        占位模型：
-        - 液相理想液体：H_liq_i(T) = Cp_liq_i * T
-        - 汽相理想气体：H_vap_i(T) = Cp_gas_i * T
-        - H_total = (1 - vfrac) * sum(x_i * H_liq_i) + vfrac * sum(y_i * H_vap_i)
-
-        注意：占位仅用于 PH_FLASH/PS_FLASH 反向 roundtrip 测试；物理精度由
-        P4-1-3 接入 Peng-Robinson / SRK / NRTL 真实物性后保证。
-        """
-        n = len(zs)
-        H_liq = sum(x_liquid[i] * self.Cp_liq(i) * T for i in range(n))
-        H_vap = sum(y_vapor[i] * self.Cp_gas(i) * T for i in range(n))
-        return (1.0 - vapor_fraction) * H_liq + vapor_fraction * H_vap
+        """PT flash 状态总焓 J/mol（thermo 物性包，按 zs/T/P 计算）。"""
+        return self._flash_state(zs, T, P).H()
 
     def S_PT(
         self,
@@ -502,72 +614,288 @@ class _WagnerBaseThermo:
         y_vapor: list[float],
         x_liquid: list[float],
     ) -> float:
-        """PT flash 状态下的总熵 J/mol/K（占位实现，P4-1-3+ 由 native 物性包替换）。
-
-        占位模型：
-        - 液相理想液体：S_liq_i(T) = Cp_liq_i * ln(T)
-        - 汽相理想气体：S_vap_i(T, P) = Cp_gas_i * ln(T) - R * ln(P * y_i)
-        - S_total = (1 - vfrac) * sum(x_i * S_liq_i) + vfrac * sum(y_i * S_vap_i)
-
-        同 H_PT：占位仅用于 PS_FLASH roundtrip 测试；物理精度由 P4-1-3 接管。
-        """
-        n = len(zs)
-        lnT = math.log(T)
-        S_liq = sum(x_liquid[i] * self.Cp_liq(i) * lnT for i in range(n))
-        S_vap = sum(
-            y_vapor[i]
-            * (self.Cp_gas(i) * lnT - _R * math.log(P * max(y_vapor[i], 1e-12)))
-            for i in range(n)
-        )
-        return (1.0 - vapor_fraction) * S_liq + vapor_fraction * S_vap
+        """PT flash 状态总熵 J/mol/K（thermo 物性包，按 zs/T/P 计算）。"""
+        return self._flash_state(zs, T, P).S()
 
     def __repr__(self) -> str:  # pragma: no cover — debug-only
         return f"<{type(self).__name__} cas={self._cass}>"
 
 
 # ---------------------------------------------------------------------------
-# 4 个体系 stub（每个继承 _WagnerBaseThermo，可差异化覆盖方法）
+# thermo 0.6.1 引擎构造 helpers
+# ---------------------------------------------------------------------------
+
+
+@functools.lru_cache(maxsize=64)
+def _load_chemsep_package(cass: tuple[str, ...]):
+    from thermo import ChemicalConstantsPackage
+
+    return ChemicalConstantsPackage.from_IDs(list(cass))
+
+
+def _kij_matrix(cass: list[str]) -> list[list[float]] | None:
+    from thermo.interaction_parameters import IPDB
+
+    try:
+        kij = IPDB.get_ip_asymmetric_matrix("ChemSep PR", list(cass), "kij")
+    except Exception:
+        return None
+    if kij is None:
+        return None
+    return [
+        [0.0 if v is None or (isinstance(v, float) and math.isnan(v)) else float(v) for v in row]
+        for row in kij
+    ]
+
+
+def _build_ceos_flasher(cass: list[str], *, model_name: str, use_kij: bool):
+    from thermo import CEOSGas, CEOSLiquid, FlashVL, PRMIX, SRKMIX
+
+    constants, correlations = _load_chemsep_package(tuple(cass))
+    model = SRKMIX if model_name == "SRKMIX" else PRMIX
+    eos_kwargs = {
+        "Pcs": list(constants.Pcs),
+        "Tcs": list(constants.Tcs),
+        "omegas": list(constants.omegas),
+    }
+    if use_kij and len(cass) > 1:
+        kij = _kij_matrix(cass)
+        if kij is not None and any(abs(v) > 0 for row in kij for v in row):
+            eos_kwargs["kijs"] = kij
+    gas = CEOSGas(
+        model,
+        eos_kwargs=eos_kwargs,
+        HeatCapacityGases=correlations.HeatCapacityGases,
+    )
+    liquid = CEOSLiquid(
+        model,
+        eos_kwargs=eos_kwargs,
+        HeatCapacityGases=correlations.HeatCapacityGases,
+    )
+    return FlashVL(constants, correlations, liquid=liquid, gas=gas)
+
+
+def _nrtl_params(cass: list[str]):
+    from thermo.interaction_parameters import IPDB
+
+    n = len(cass)
+    tau = [[[0.0] * 6 for _ in range(n)] for _ in range(n)]
+    alpha = [[[0.3, 0.0] for _ in range(n)] for _ in range(n)]
+    for i in range(n):
+        alpha[i][i] = [0.0, 0.0]
+        for j in range(n):
+            if i == j:
+                continue
+            entry = IPDB.tables.get("ChemSep NRTL", {}).get(f"{cass[i]} {cass[j]}")
+            if entry:
+                tau[i][j][1] = float(entry.get("bij", 0.0))
+                if "alphaij" in entry:
+                    alpha[i][j][0] = float(entry["alphaij"])
+    return tau, alpha
+
+
+def _build_nrtl_flasher(cass: list[str]):
+    from thermo import FlashVL, GibbsExcessLiquid, IdealGas, NRTL
+
+    constants, correlations = _load_chemsep_package(tuple(cass))
+    tau, alpha = _nrtl_params(cass)
+    nl = NRTL(xs=[1.0 / len(cass)] * len(cass), T=298.15, tau_coeffs=tau, alpha_coeffs=alpha)
+    liquid = GibbsExcessLiquid(
+        VaporPressures=correlations.VaporPressures,
+        HeatCapacityGases=correlations.HeatCapacityGases,
+        HeatCapacityLiquids=correlations.HeatCapacityLiquids,
+        VolumeLiquids=correlations.VolumeLiquids,
+        EnthalpyVaporizations=correlations.EnthalpyVaporizations,
+        GibbsExcessModel=nl,
+    )
+    gas = IdealGas(HeatCapacityGases=correlations.HeatCapacityGases)
+    return FlashVL(constants, correlations, liquid=liquid, gas=gas)
+
+
+# ---------------------------------------------------------------------------
+# PH / PS 反解（brentq on P，定位两相区后分支求解）
+# ---------------------------------------------------------------------------
+
+
+def _prop_at_P(thermo, zs, T, P, prop: str) -> tuple[float, float]:
+    res = thermo.FlashPT(zs, T, P)
+    vfrac = res[0]
+    if prop == "H":
+        val = thermo.H_PT(zs, T, P, res[0], res[1], res[2])
+    else:
+        val = thermo.S_PT(zs, T, P, res[0], res[1], res[2])
+    return float(val), float(vfrac)
+
+
+def _bisect_vfrac_boundary(thermo, zs, T, P_lo, P_hi, *, target_zero: bool) -> float:
+    """二分定位 VF 的 0/1 边界（target_zero=True 找 VF→0 的泡点侧）。"""
+    lo, hi = P_lo, P_hi
+    for _ in range(48):
+        mid = math.sqrt(lo * hi)
+        v = thermo.FlashPT(zs, T, mid)[0]
+        if target_zero:
+            # lo 侧 VF>0，hi 侧 VF==0
+            if v > 1e-12:
+                lo = mid
+            else:
+                hi = mid
+        else:
+            # lo 侧 VF>=1，hi 侧 VF<1（露点侧）
+            if v >= 1.0 - 1e-9:
+                lo = mid
+            else:
+                hi = mid
+    return math.sqrt(lo * hi)
+
+
+def _solve_flash_P(thermo, zs: list[float], T: float, target: float, prop: str) -> float:
+    """已知 T 和 H/S 求 P（Pa）。两相区按 VF 边界切分，单相区分支求解。"""
+    from scipy.optimize import brentq
+
+    P_lo = 1.0e3
+    P_hi = 1.0e8
+    tol_abs = 1e-3
+
+    v_lo = thermo.FlashPT(zs, T, P_lo)[0]
+    v_hi = thermo.FlashPT(zs, T, P_hi)[0]
+
+    # 定位两相区 [P_dew, P_bubble]（若存在）
+    two_phase = (v_lo > 1e-12) and (v_hi < 1.0 - 1e-9)
+    if two_phase:
+        P_bubble = (
+            _bisect_vfrac_boundary(thermo, zs, T, P_lo, P_hi, target_zero=True)
+            if v_hi <= 1e-12
+            else P_hi
+        )
+        P_dew = (
+            _bisect_vfrac_boundary(thermo, zs, T, P_lo, P_hi, target_zero=False)
+            if v_lo >= 1.0 - 1e-9
+            else P_lo
+        )
+        if P_dew > P_bubble:
+            P_dew, P_bubble = P_lo, P_hi
+    else:
+        P_dew = P_bubble = P_lo if v_lo <= 1e-12 and v_hi <= 1e-12 else P_hi
+
+    if prop == "H":
+        val_lo, _ = _prop_at_P(thermo, zs, T, P_lo, prop)
+        val_hi, _ = _prop_at_P(thermo, zs, T, P_hi, prop)
+        if two_phase:
+            val_dew, _ = _prop_at_P(thermo, zs, T, P_dew, prop)
+            val_bub, _ = _prop_at_P(thermo, zs, T, P_bubble, prop)
+            if val_bub - tol_abs <= target <= val_dew + tol_abs:
+                return brentq(
+                    lambda P: _prop_at_P(thermo, zs, T, P, prop)[0] - target,
+                    P_dew,
+                    P_bubble,
+                    xtol=1e-5,
+                )
+            if target > val_dew:
+                if target > max(val_lo, val_dew) + tol_abs:
+                    raise ValueError(
+                        f"PH target H={target} 超出物理范围（T={T} K, H_range=[{min(val_lo, val_hi)}, {max(val_lo, val_hi)}]）"
+                    )
+                return brentq(
+                    lambda P: _prop_at_P(thermo, zs, T, P, prop)[0] - target,
+                    P_lo,
+                    P_dew,
+                    xtol=1e-5,
+                )
+            # target < val_bub → 压缩液分支
+            grid = [P_bubble * (P_hi / P_bubble) ** (i / 24.0) for i in range(25)]
+            vals = [_prop_at_P(thermo, zs, T, P, prop)[0] - target for P in grid]
+            for a, b, fa, fb in zip(grid, grid[1:], vals, vals[1:]):
+                if fa == 0:
+                    return a
+                if fa * fb <= 0:
+                    return brentq(
+                        lambda P: _prop_at_P(thermo, zs, T, P, prop)[0] - target,
+                        a,
+                        b,
+                        xtol=1e-5,
+                    )
+            raise ValueError(f"PH target H={target} 超出物理范围（T={T} K）")
+        # 单相（全液/全气）：网格找首个符号变化
+        lo_val, hi_val = val_lo, val_hi
+        if target > max(lo_val, hi_val) + tol_abs or target < min(lo_val, hi_val) - tol_abs:
+            # 非单调时仍允许网格搜索
+            pass
+        grid = [P_lo * (P_hi / P_lo) ** (i / 64.0) for i in range(65)]
+        vals = [_prop_at_P(thermo, zs, T, P, prop)[0] - target for P in grid]
+        for a, b, fa, fb in zip(grid, grid[1:], vals, vals[1:]):
+            if fa * fb <= 0:
+                return brentq(
+                    lambda P: _prop_at_P(thermo, zs, T, P, prop)[0] - target,
+                    a,
+                    b,
+                    xtol=1e-5,
+                )
+        raise ValueError(
+            f"PH target H={target} 超出物理范围（T={T} K, H_range=[{min(vals):.6g}, {max(vals):.6g}]）"
+        )
+
+    # prop == "S"
+    S_lo, _ = _prop_at_P(thermo, zs, T, P_lo, prop)
+    S_hi, _ = _prop_at_P(thermo, zs, T, P_hi, prop)
+    if target > max(S_lo, S_hi) + tol_abs or target < min(S_lo, S_hi) - tol_abs:
+        raise ValueError(
+            f"PS target S={target} 超出物理范围（T={T} K, S_range=[{min(S_lo, S_hi)}, {max(S_lo, S_hi)}]）"
+        )
+    if (S_lo - target) * (S_hi - target) <= 0:
+        return brentq(
+            lambda P: _prop_at_P(thermo, zs, T, P, prop)[0] - target,
+            P_lo,
+            P_hi,
+            xtol=1e-5,
+        )
+    grid = [P_lo * (P_hi / P_lo) ** (i / 64.0) for i in range(65)]
+    vals = [_prop_at_P(thermo, zs, T, P, prop)[0] - target for P in grid]
+    for a, b, fa, fb in zip(grid, grid[1:], vals, vals[1:]):
+        if fa * fb <= 0:
+            return brentq(
+                lambda P: _prop_at_P(thermo, zs, T, P, prop)[0] - target,
+                a,
+                b,
+                xtol=1e-5,
+            )
+    raise ValueError(f"PS target S={target} 超出物理范围（T={T} K）")
+
+
+# ---------------------------------------------------------------------------
+# 4 个体系实现
 # ---------------------------------------------------------------------------
 
 
 class PRMIXThermo(_WagnerBaseThermo):
-    """LIGHT_HYDROCARBON 体系 stub — Peng-Robinson 混合规则。
+    """LIGHT_HYDROCARBON 体系：Peng-Robinson 混合规则（thermo 0.6.1）。"""
 
-    P4-1-2 实现：Psat 用 Wagner McGarry（hydrocarbon），FlashPT 用 Raoult
-    + Rachford-Rice 解析（P4-1-2 stub 阶段 Raoult；P4-1-3+ 替换为 Peng-Robinson
-    fugacity ratio）。Stub 阶段不实现 phi_vap/phi_liq。
-    """
+    _engine_kind = "PR"
 
 
 class SRKMIXThermo(_WagnerBaseThermo):
-    """GAS_PROCESSING 体系 stub — Soave-Redlich-Kwong 混合规则。
+    """GAS_PROCESSING 体系：Soave-Redlich-Kwong 混合规则（thermo 0.6.1）。"""
 
-    P4-1-2 实现：同 PRMIX（共享 Wagner 系数表）；P4-1-3+ 替换为 SRK fugacity ratio。
-    """
+    _engine_kind = "SRK"
 
 
 class NRTLThermo(_WagnerBaseThermo):
-    """POLAR 体系 stub — NRTL 活度系数模型。
+    """POLAR 体系：NRTL 活度系数液相 + IdealGas 气相（thermo 0.6.1）。"""
 
-    P4-1-2 实现：同 PRMIX（stub 不实现 gamma_i）；P4-1-3+ 加入 NRTL gamma 修正。
-    """
+    _engine_kind = "NRTL"
 
 
 class CoolPropThermo(_WagnerBaseThermo):
-    """WATER_STEAM 体系 stub — CoolProp 水/蒸汽物性库。
+    """WATER_STEAM 体系：CoolProp 6.6.0 水/蒸汽物性（纯水）。"""
 
-    P4-1-2 实现：因 CoolProp 未安装（pyproject.toml 无此依赖），用
-    chemicals.iapws.iapws95_* 等价（IF97 兼容）。精度 ~1e-6，足够 stub。
-    """
-
-    _water_only = True  # 仅支持水
+    _engine_kind = "COOLPROP"
+    _water_only = True
 
 
 # ---------------------------------------------------------------------------
-# Stub 类注册表（system_type → 实现类）
+# 后端类注册表（system_type → 实现类）
 # ---------------------------------------------------------------------------
 
-_STUB_REGISTRY: dict[str, type[_WagnerBaseThermo]] = {
+_THERMO_REGISTRY: dict[str, type[_WagnerBaseThermo]] = {
     "LIGHT_HYDROCARBON": PRMIXThermo,
     "GAS_PROCESSING": SRKMIXThermo,
     "POLAR": NRTLThermo,
@@ -615,11 +943,11 @@ def build_thermo(
 
     Args:
         system_type: 体系类型（须在 THERMO_METHOD_MAP 中）
-        zs: 摩尔分率列表（会被自动归一化；归一化结果传给 stub 实例）
-        cass: CAS 列表（与 zs 等长；P4-1-2 stub 真正使用 — 之前 R0 finding 已修正）
+        zs: 摩尔分率列表（会被自动归一化）
+        cass: CAS 列表（与 zs 等长；按此顺序构造物性引擎）
 
     Returns:
-        对应 stub 类实例（实现 ThermoInterface）
+        对应 thermo 后端实例（实现 ThermoInterface）
 
     Raises:
         UnknownSystemTypeError: system_type 不在 THERMO_METHOD_MAP（422 风格）
@@ -644,7 +972,7 @@ def build_thermo(
         )
 
     # 4) 返回实例（透传 normalized zs 给 stub — P4-1-1 review R0 finding 关闭）
-    stub_cls = _STUB_REGISTRY[system_type]
+    stub_cls = _THERMO_REGISTRY[system_type]
     return stub_cls(cass)
 
 

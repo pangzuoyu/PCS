@@ -28,7 +28,7 @@ P6-6A-6 v5.1 FULL glycol dehydration system 扩展：
   7. 接触塔全径（D_full = K·sqrt(Q)；K = 7.1187 单点标定，ADR-0045 Rev A）
   8. 截面积（CSA = π·D²/4）
   9. 水的露点（Behr 反函数 via brentq + Newton fallback）
-  10. 酸气修正后的露点（Linear placeholder；P6-6B 接管真 Wichert-Aziz）
+  10. 酸气修正后的露点（Wichert-Aziz 1972）
   11. 调整后露点（diff method，XLS REF-PR-018 E25）
   12. 汽提气率 stripping gas rate（GPSA §20.4 Eq.20-5）
   13. 再沸器负荷 reboiler duty（简式焓平衡 3 项）
@@ -46,8 +46,8 @@ P6-6A-6 v5.1 FULL glycol dehydration system 扩展：
   （效率 / N_min α=2.8 / NTU / 高度 / 质量平衡），其余子步返回 None +
   `*_unavailable_reason`（清单见 `data/deg_constants_provenance.json`）。
 - 未覆盖：DEG 无损系数、全径 K、Behr 露点、再沸器、汽提气、贫浓度
-  （无仓库内可引用来源）；酸性气 Wichert-Aziz（现为 LINEAR_PLACEHOLDER）、
-  KCl 抑制、塔盘/填料经验式不做。
+  （无仓库内可引用来源）；酸性气修正已按 Wichert-Aziz (1972) 实现（general /
+  high_acid 共用），KCl 抑制、塔盘/填料经验式不做。
 - 算法族差异：TEG 数值口径不变（`test_reference_c16.py` 原样通过）；
   DEG 输出带 DEG_PARAMETERS_UNVERIFIED 警告。
 
@@ -908,10 +908,9 @@ def calc_glycol_dehydration(
                 "XLS REF-PR-018 E25]"
             ),
             "acid_gas_correction": (
-                "W_corr = W_baseline × (1 + 0.024·CO2 + 0.018·H2S) "
-                "[LINEAR_PLACEHOLDER, NON-WICHERT-AZIZ; 真 Wichert-Aziz: "
+                "Wichert-Aziz (1972): W_corr = W_baseline × (1 + ε/100); "
                 "ε = 120·[(y_CO2+y_H2S)^0.9 − (y_CO2+y_H2S)^1.6] + "
-                "15·(y_H2S^0.5 − y_H2S^4); P6-6B PICKUP]"
+                "15·(y_H2S^0.5 − y_H2S^4); general / high_acid 共用"
             ),
         },
         # P6-6A-6 v5.1 — 12 new optional result fields

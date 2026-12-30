@@ -156,7 +156,7 @@
 - **公式**：
   - Gas 无可覆盖密度时 `ρ = P_kPa·MW/(8.3145·Z·(T+273.15))`；`Q = m/ρ`（m³/h），`m = Q·ρ`；`μ(Pa·s) = μ(cP)×1e-3`；`v_in = (Q/3600)/(πD²/4)`。
   - Re/f/流态复用 `calc_pressure_drop`（L=100 dummy、无管件，取同源 `dp_total_kpa_per_100m`）。
-  - 摩擦梯度（XLS 原样）：`Re>2100` 时 `ΔP/100m = 625.3·f·10000·m_h²/(D_mm⁵·ρ)` kPa/100m；否则层流 `= 113.2·μ_cP·10000·m_h/(D_mm⁴·ρ)` kPa/100m（常数 113.2/625.3 为 XLS 取整值；XLS 层流阈值 2100 与 PCS 压力降服务 2000/2320/4000 口径不同）。
+  - 摩擦梯度（XLS 原样）：`Re>2100` 时 `ΔP/100m = 625.3·f·10000·m_h²/(D_mm⁵·ρ)` kPa/100m；否则层流 `= 113.2·μ_cP·10000·m_h/(D_mm⁴·ρ)` kPa/100m（常数 113.2/625.3 为 XLS 取整值）。流态判定复用 `calc_pressure_drop.flow_regime`：`Re<2000` 层流、`2000≤Re≤4000` 过渡、`Re>4000` 湍流（与 XLS 单阈值 2100 的差异已在模块 docstring 登记）。
   - 当量长度：K 法 `L_eq = Σ K_i·D/f·qty_i`；EQ_LENGTH 法查 `fittings_equivalent_length.json`（含换算 K 项 `k_based_length_k`）。
   - 压降：`ΔP_f = gradient·(L_straight+L_eq)/100`；`ΔP_f,design = ΔP_f·(1+margin/100)`；静压头 `= ρ·9.81·Δz/1000` kPa；`ΔP_total = ΔP_f,design + ΔP_static + Σ自定义项`。
   - 出口：`P_out = P_in − ΔP_total`；Gas `ρ_out = P_out/P_in·ρ_in`，Liquid `ρ_out=ρ`；`v_out = (m/(ρ_out·3600))/A`；`cumulative = 上一条 cumulative + ΔP_total`（linked 时）。
@@ -740,7 +740,7 @@
   - Kazim（T≤180°F）：`x=(P_psia−350)/600`；`a=a0+a1x+a2x²+a3x³`，`b=b0+b1x+b2x²+b3x³`；`W=a·b^T_F`（<100°F 与 ≤180°F 两套系数；>180 返回 0）。
   - GPSA_20_8：`a=1.28071e-6·lnP−3.96623e-5`、`b=−0.00128209·lnP+0.0395002`、`c=−0.271936·lnP+3.6719`，`W=exp(aT²+bT+c)`；GPSA_20_9：`a=1.16889e-6·lnP−3.81435e-5`、`b=−0.00107905·lnP+0.0378967`、`c=−0.0523487·(lnP)³+1.10222·(lnP)²−7.92621·lnP+20.9942`，`W=exp(aT²+bT+c)`。
   - 选式：`P>1100 psia 或 T>180°F` 用 Behr，否则 Kazim；混合 `W=(hc%·W_hc + CO2%·W_CO2 + H2S%·W_H2S)/100`，`hc%=100−CO2%−H2S%`。
-  - ⚠️ 代码注释照录：VBA 把 GPSA_20_8 标为 H2S 图、20_9 标为 CO2 图，主公式用 `CO2·GPSA_20_8 + H2S·GPSA_20_9`，服务复刻 XLS 现状（`:175-239`）。
+  - 酸性气体映射（已纠正 XLS 交叉接线）：CO2 走 GPSA 20-9，H2S 走 GPSA 20-8，即 `CO2%·W_GPSA_20_9 + H2S%·W_GPSA_20_8`（XLS 原表把两张图接反，服务按图题纠正；fixture `known_xls_defects` 记录该缺陷）。
 - **来源**：内部参考计算表 F29/F30（代码未注明公开标准）；适用 60–300°F、300–2000 psia、酸性气体 ≤40 mol%。
 - **参数**：温度、压力、CO2/H2S mol%；`_LB_MMSCF_TO_MG_SM3`。
 - **证据**：`psychro/natural_gas_water_content_service.py:116-239`。
@@ -762,13 +762,13 @@
 - **作用**：TEG/DEG 脱水塔效率、理论级数、塔径、高度、再沸器负荷、贫甘醇浓度、露点。
 - **公式**：
   - `η = 1 − W_out/W_in`；`water_lb/d=(W_in−W_out)·Q`；`glycol_gal/d=GPM·1440`；`water_gal/d=water_lb/d/8.34`；`L/V = glycol_gal/d / water_gal/d`。
-  - 修正：`|L/V−242|/242 ≤ 0.05` 系数 1.0；否则 `r=(L/V)/242`，`c_N=r^(−0.5)`，`c_D=r^(0.5)`（源码注释与 formula_ref 口径有不一致标注）。
+  - 修正：`|L/V−242|/242 ≤ 0.05` 系数 1.0；否则 `r=(L/V)/242`，`c_N=r^(−0.5)`，`c_D=r^(0.5)`。
   - `N_min = max(1, ceil(ceil(ln(1/(W_out/W_in))/ln α)·c_N))`；设计 α 默认 TEG 4.5、DEG 2.8（`:399-495`）。
   - TEG 损失 `0.5·Q_mmscfd` gal/d；接触塔径 `D_in = (12 + 2·Q^(1/3)·1.5)·c_D`。
   - NTU（Kremser）：`NTU=(W_in/W_out−1)/(α−1)`；高度 `H=NTU·HETP+vapour_space+sump`（HETP 默认 4 ft；>200 ft 报错）；满塔径 `D_full_in=7.1187·√Q`（K=120.76/√288 XLS 标定，Q∈[144,432] 外告警）。
   - 露点（Behr 反解）：`f(T)=W_baseline(T,P)−W_target=0`，brentq [60,200]°F（无解扩到 [−100,300]），失败回退牛顿法；`T_dew_adjusted=T_dew−approach`（默认 5°F，XLS E25）。
   - 再沸器汽提气占位：`SGR=1.5·(T_F+459.67)/P_psia·(1−x)/x`（x=lean 默认 0.99）；`duty_kW=Q_btu/h·0.000293071`。
-  - **Behr 系数**（`_glycol_dehydration/behr.py`，`data/behr_coefficients.json` 7T×4P）：`T<60°F`：`log10W=A0+A1·T_F+A2·T_F²+A3·log10P`（2.1430, 0.01850, −0.000042, −0.9800，Bukacek 1990 Table 3）；否则双线性插值。酸性修正：high_acid 表用 Wichert-Aziz `ε=120·[(y_CO2+y_H2S)^0.9−(y_CO2+y_H2S)^1.6]+15·[y_H2S^0.5−y_H2S^4]`，`W_corr=W·(1+ε/100)`；general 表线性占位 `W·(1+0.024·CO2%+0.018·H2S%)`。
+  - **Behr 系数**（`_glycol_dehydration/behr.py`，`data/behr_coefficients.json` 7T×4P）：`T<60°F`：`log10W=A0+A1·T_F+A2·T_F²+A3·log10P`（2.1430, 0.01850, −0.000042, −0.9800，Bukacek 1990 Table 3）；否则双线性插值。酸性修正（general / high_acid 统一）：Wichert & Aziz 1972 `ε=120·[(y_CO2+y_H2S)^0.9−(y_CO2+y_H2S)^1.6]+15·[y_H2S^0.5−y_H2S^4]`（`y` 为摩尔分率），`W_corr=W·(1+ε/100)`。
   - **再沸器/汽提**（`_glycol_dehydration/reboilers.py`）：`Cp_teg=d·T²+e·T+f`（d/e/f 为含水量 wt% 的二次多项式，XLS UDF）；`P_teg=(exp(−34.422488194)·t_c^7.3126052367/7.5)·0.145113214186` psia；`m_glycol=water_removal·circulation(gal/lb)·ρ_teg`；`water_in_lean=(1−lean)·m_glycol`；总液 `m_glycol+water_removal`；汽液平衡分率 `d_w=c_w·200`、`d_t=c_t·P_teg`、`e_w=d_w/(d_w+d_t)`；气相摩尔分率 `f_w=(e_w·18)/(e_w·18+e_t·150.17)`；`teg_loss=water_removal/f_w−water_removal`；`Q_sensible=Cp_teg·m_total·(T_reboiler−T_enter)`；`Q_vap_teg=238·teg_loss`；`Q_vap_h2o=845·water_removal`；`Q_total=Q_vap_h2o+Q_vap_teg+Q_sensible`（无 +10% 裕量）；汽提气 `SGR=6.5·(P_sat_mmHg/P_total_mmHg)·(1−X)/X`；`log10(P_sat_mmHg)=15.30−8500/T_K`（Antoine）；`P_total_mmHg=P_psia·51.7149`；贫甘醇浓度 GPSA Fig 20-4 离散点 (380°F,0%,98.8)、(400,0,99.3)、(400,3,99.7)、(400,6,99.9) 分段线性。
 - **来源**：GPSA §20.4 + Campbell 2000（SPEC §3.9.1）；参考内部计算表（XLS E23/E25/E40/E58/E60–E80）、GPSA Eq.20-5、Fig 20-4；Bukacek 1990；Wichert & Aziz 1972 HP 51(4) 119-122。
 - **参数**：入/出口水含量 lb/MMscf、气量 MMscfd、GPM、塔板数、relative_volatility、HETP、reboiler T、contactor P/T 等；默认 `_TEG_DENSITY_LB_PER_GAL=9.3876`、`_WATER_DENSITY=8.34`、`_LV_REFERENCE=242`、`_FULL_COLUMN_K_DEFAULT=7.1187`、`_STRIPPING_K_DEFAULT=1.5`。
@@ -784,38 +784,40 @@
 ## 9. 闪蒸（flash）
 
 ### 9.1 热力学后端与物性（`thermo_factory.py`）
-- **入口**：`build_thermo(system_type, zs, cass)`；`THERMO_METHOD_MAP`：`LIGHT_HYDROCARBON→PRMIX`、`GAS_PROCESSING→SRKMIX`、`POLAR→NRTL`、`WATER_STEAM→CoolProp`（四个均为 `_WagnerBaseThermo` stub）。
-- **公式**：
+- **入口**：`build_thermo(system_type, zs, cass)`；`THERMO_METHOD_MAP`：`LIGHT_HYDROCARBON→PRMIX`、`GAS_PROCESSING→SRKMIX`、`POLAR→NRTL`、`WATER_STEAM→CoolProp`。
+- **公式/实现**：
   - `Psat`：水 → `_water_Psat`（chemicals iapws95）；轻烃/甲醇 → Wagner_original `ln(P_sat/P_c) = (aτ + bτ^1.5 + cτ^3 + dτ^6)/(1−T/T_c)`（τ=1−T/Tc，系数 `_WAGNER_TABLE`，来自 chemicals Wagner Original McGarry.tsv）。
   - `Tsat`：水 `iapws95_Tsat`；其余 50 次牛顿反演 `T ← T − (P_calc−P)/dWagner_dT`，初值 `max(0.9·T_b,100)`，收敛 1e-3（Pa）。
-  - `FlashPT`：Raoult `K_i=P_sat_i(T)/P`；全 K<1 → vfrac=0、x=y=zs；全 K>1 → vfrac=1；否则 `chemicals.flash_basic.flash_inner_loop(zs, Ks)`（Rachford-Rice 解析）。
-  - 占位焓：`H=(1−v)·Σx_i·Cp_liq_i·T + v·Σy_i·Cp_gas_i·T`；占位熵：`S=(1−v)·Σx_i·Cp_liq_i·lnT + v·Σy_i·(Cp_gas_i·lnT−R·ln(P·y_i))`（`R=8.314462618`）；`_validate_and_normalize_zs` 非负/有限并归一化（`|Σ−1|>1e-6` 自动除以和）。
-- **来源**：代码注释写明为 P4-1-2 stub（“P4-1-3+ 由 native 物性包替换为 Peng-Robinson/SRK/NRTL”）；Wagner 方程注释引 `chemicals/vapor_pressure/Wagner Original McGarry.tsv`。
-- **参数**：`_CRITICAL_TABLE`（Tc,Pc,ω）、`_CP_GAS_TABLE`/`_CP_LIQ_TABLE`、`_TB_TABLE`、`_MW_TABLE`、`_FLUID_NAME_TO_CAS`（WATER/METHANE/ETHANE/PROPANE/N_BUTANE/ISOPENTANE/N_HEXANE/METHANOL）。
-- **第三方**：`chemicals==1.5.2`：`chemicals.vapor_pressure.Wagner_original`、`chemicals.vapor_pressure.dWagner_dT`、`chemicals.iapws.iapws95_Tsat/Psat/iapws95_saturation/iapws95_dPsat_dT`、`chemicals.phase_change.Clapeyron`、`chemicals.flash_basic.flash_inner_loop`。
-- **证据**：`flash/thermo_factory.py:25,67-226,325-648`。
+  - `FlashPT`：调用 thermo 0.6.1 `FlashVL` / `FlashPT` 物性闪蒸（PRMIX 含 ChemSep PR `kij`；SRKMIX 不含 kij；NRTL 用 ChemSep NRTL 参数 + IdealGas；CoolProp 用 PropsSI），返回 `(vfrac, y, x)`；单组分直接构相态（Wagner Psat 或 CoolProp 饱和压力判相）。
+  - `H_PT` / `S_PT`：取 thermo 物性闪蒸的 `H()` / `S()`（J/mol、J/mol·K）；CoolProp 无解时回退 `chemicals.iapws.iapws95_properties` 的 H/S（质量基 × MW）。
+  - `FlashPH` / `FlashPS`：`_solve_flash_P` 用 `FlashPT` 的 VF 单调性对数二分定位 `P_dew`/`P_bubble`，在两相区/单相区分支用 `brentq` 解 `H(P)=target` 或 `S(P)=target`（xtol=1e-5 Pa）。
+  - `_validate_and_normalize_zs` 非负/有限并归一化（`|Σ−1|>1e-6` 自动除以和）。
+- **来源**：Peng-Robinson / SRK / NRTL 立方型与活度系数模型；Wagner 方程注释引 `chemicals/vapor_pressure/Wagner Original McGarry.tsv`；物性实现基于 thermo 0.6.1。
+- **参数**：`_CRITICAL_TABLE`（Tc,Pc,ω）、`_CP_GAS_TABLE`/`_CP_LIQ_TABLE`（仅保留兼容 `Cp_gas`/`Cp_liq` 接口，不再用于 H/S）、`_TB_TABLE`、`_MW_TABLE`、`_FLUID_NAME_TO_CAS`（WATER/METHANE/ETHANE/PROPANE/N_BUTANE/ISOPENTANE/N_HEXANE/METHANOL）。
+- **第三方**：`thermo==0.6.1`（`ChemicalConstantsPackage`、`CEOSGas/CEOSLiquid`、`IdealGas/GibbsExcessLiquid`、`NRTL`、`PRMIX/SRKMIX`、`FlashVL/FlashPT`、`IPDB`）；`CoolProp==6.6.0`（`PropsSI`）；`chemicals==1.5.2`（`Wagner_original`、`dWagner_dT`、`iapws.iapws95_*`、`Clapeyron`）。
+- **证据**：`flash/thermo_factory.py`（`_WagnerBaseThermo`、`PRMIXThermo`、`SRKMIXThermo`、`NRTLThermo`、`CoolPropThermo`、`_solve_flash_P`、`build_thermo`）。
 
 ### 9.2 闪蒸求解器（`flash_service.py`）
 - **入口**：`POST /flash/calculate`（PT_FLASH/PH_FLASH/PS_FLASH/SATURATION）、`POST /flash/bubble`、`POST /flash/dew`（BUBBLE_P/BUBBLE_T/DEW_P/DEW_T）；`calc_pure_fluid_bubble_point_pa` 供限流装置节流闪蒸校核。
 - **公式/算法**：
-  - `PT_FLASH(zs,T,P)`：直接调 `thermo.FlashPT`。
+  - `PT_FLASH(zs,T,P)`：直接调 `thermo.FlashPT`（thermo 0.6.1 PRMIX/SRKMIX/NRTL/CoolProp）。
   - `BUBBLE_P=Σ z_i·P_sat_i(T)`；`DEW_P=1/Σ(z_i/P_sat_i(T))`。
   - `BUBBLE_T`：`brentq` 解 `Σ z_i·P_sat_i(T)−P=0`，T∈[200,600] K，xtol 1e-10；`DEW_T`：`brentq` 解 `1/Σ(z_i/P_sat_i(T))−P=0`。
-  - `PH_FLASH`：`brentq` on P∈[1e3,1e8] Pa 解 `H_PT(PT_FLASH(zs,T,P))−H=0`（xtol 1e-3）；先查 H_target∈[H(P_lo),H(P_hi)]±1e-3。
-  - `PS_FLASH`：外层 `brentq` on vfrac∈[1e-6,1−1e-6] 解 `S_PT(...)−S=0`；内层 `_vfrac_to_P`：`brentq` on P∈[1e3,1e8] Pa 解 `vfrac_PT(P)−vfrac_target=0`（xtol 1e-3）。
+  - `PH_FLASH`：`_solve_flash_P(...,"H")` 按 VF 定位两相区后 `brentq` 解 `H_PT(PT_FLASH(zs,T,P))−H=0`（xtol=1e-5 Pa），失败抛 `FlashConvergenceError`。
+  - `PS_FLASH`：`_solve_flash_P(...,"S")` 用 `brentq`（非单调回退 65 点网格）解 `S_PT(PT_FLASH(zs,T,P))−S=0`。
   - `SATURATION(fluid,P|T)`：水 → `_water_Tsat/_water_Psat` + Clapeyron 汽化焓 `h_fg=T·(V_g−V_l)·dPsat/dT`（iapws95，J/kg）；轻烃 → Wagner 牛顿反演（初值 `max(0.9·T_b,100)`，1 Pa 收敛，[50,Tc·0.999] 截断）+ `chemicals.phase_change.Clapeyron(T,Tc,Pc,dZ=1.0,Psat)`（J/mol 再除 MW）；P>Pc 或 T>Tc 抛 `SaturationRangeError`。
-- **来源**：模块头说明算法为 Raoult 定律/占位理想液体+理想气体，P4-1-3+ 换真实物性；SATURATION 说明 water→iapws95、hydrocarbon→Wagner+Clapeyron。
+- **来源**：thermo 0.6.1 物性闪蒸（PR/SRK/NRTL）+ CoolProp 6.6.0（水）；SATURATION water→iapws95、hydrocarbon→Wagner+Clapeyron。
 - **参数**：zs（已归一化）、T(K)、P(Pa)、H(J/mol)、S(J/mol·K)、fluid 名或 CAS。
-- **第三方**：`scipy.optimize.brentq`；`chemicals==1.5.2`（`dWagner_dT`、`Clapeyron`、`iapws.*`）。
-- **证据**：`flash/flash_service.py:97-509`。
+- **第三方**：`scipy.optimize.brentq`；`thermo==0.6.1`；`CoolProp==6.6.0`；`chemicals==1.5.2`（`dWagner_dT`、`Clapeyron`、`iapws.*`）。
+- **证据**：`flash/flash_service.py`；`flash/thermo_factory.py::_solve_flash_P`。
 
-### 9.3 饱和水含量交叉对账 stub（`saturation_helper.py`）
+### 9.3 饱和水含量对账 helper（`saturation_helper.py`）
 - **入口**：`flash_saturation_water_content(T_c,P_kpa)`、`verify_saturation_w`、`get_golden_saturation_w_kg_kg`。
-- **作用**：仅测试用 stub（生产未接入，见 docstring），与 ASHRAE 黄金 fixture 对账。
-- **公式**：`W = humid_air_humidity_ratio(T_c+273.15, 1.0, P_kpa·1000)`（CoolProp HAPropsSI("W")）；容差 `|w−golden|/golden ≤ 1%`；数据 `pcs-backend/data/golden_saturation_w_ashrae.json`。
-- **来源**：ASHRAE Fundamentals 2021 Table 1（V1.2 D2）。
-- **第三方**：CoolProp（经 `chedl_wrapper`）。
-- **证据**：`flash/saturation_helper.py:1-155`。
+- **作用**：flash 模块与 ASHRAE 黄金 fixture 对账的薄封装；生产口径委托 `psychro.saturation_water_content_service`。
+- **公式**：`W = calc_saturation_water_content_metric(T_c, P_kpa).saturation_w_kg_kg`（内部 `HAPropsSI("W")`）；容差 `|w−golden|/golden ≤ 1%`；数据 `pcs-backend/data/golden_saturation_w_ashrae.json`。
+- **来源**：ASHRAE Fundamentals 2021 Table 1（V1.2 D2）；ASHRAE RP-1845 / CoolProp（`formula_ref="ASHRAE_RP-1845_CoolProp"`）。
+- **第三方**：CoolProp 6.6.0 `HumidAirProp.HAPropsSI`（经 `chedl_wrapper`）。
+- **证据**：`flash/saturation_helper.py`；`psychro/saturation_water_content_service.py`。
 
 ---
 
@@ -935,7 +937,7 @@
 ### 13.2 风机功率
 - **入口**：`calc_fan_power`（`fan_power.py:72-113`）；`POST /api/v1/cool-tower/fan-power`。
 - **公式**：`P_fan_kW = Q_air_m3_s·Δp_total_pa/(η_fan·η_motor·1000)`。
-- **来源**：docstring 写 SPEC §3.2.4.6、CTI 1492 经验值；`formula_ref="API_521_§3.2.4.6"`（docstring 与 formula_ref 引用标准不一致，按代码照录）。
+- **来源**：docstring 写 SPEC §3.2.4.6、CTI 1492 经验值；`formula_ref="API_CTI_1492_§3.2.4.6"`（docstring / formula_ref 已统一）。
 - **参数**：`Q_air_m3_s`、`Δp_total_pa`、`η_fan`、`η_motor`、`P` kW（请求字段）。
 - **第三方**：无。
 - **证据**：`cool_tower/fan_power.py:72-113`。
@@ -1107,11 +1109,11 @@
   - `HHV = Σ norm_i·HHV_i·MW_i`、`LHV = Σ norm_i·LHV_i·MW_i`（MJ/kmol）；
   - Mendeleev 理论需氧量：`O2_stoich = C + H/4 + S − O/2`；
   - 产物：`CO2 = C`、`H2O = H/2`、`SO2 = S`、`N2 = N/2` + `_INERT_PRODUCTS`；
-  - 理论空气：`air = O2_stoich/0.21`，`N2_from_air = air·0.79`；过量氧 `excess_O2 = O2_stoich·excess_air_pct/100`；
+  - 理论空气：`air = O2_stoich/_AIR_O2_FRACTION`，`N2_from_air = air·_AIR_N2_FRACTION`（`_AIR_O2_FRACTION=0.20946`、`_AIR_N2_FRACTION=0.79054`）；过量氧 `excess_O2 = O2_stoich·excess_air_pct/100`；
   - 烟气平均分子量 `product_MW = Σmass / Σmoles`；
   - 单位：`SCF_PER_KMOL = 836.6`、`SM3_PER_KMOL = SCF_PER_KMOL·0.0283168`、`BTU_PER_KJ = 1/1.05506`；
   - `HHV_MJ/SM3 = HHV / SM3_PER_KMOL`；`HHV_BTU/scf = HHV·1000·BTU_PER_KJ / SCF_PER_KMOL`。
-- **数据与来源**：`_HARDCODED_COMPOUND_DATA` 84 组分（64 条内部基准数据 + 20 条 `GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK`），基准 60°F、14.696 psia；O2 体积分数 0.21（注释与 XLS 0.20946 有差异）；5 分钟 TTL 缓存。来源：GPSA FIG. 23-2 + API 5B6、C-06 + 内部基准数据（代码内标记）。
+- **数据与来源**：`_HARDCODED_COMPOUND_DATA` 84 组分（64 条内部基准数据 + 20 条 `GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK`），基准 60°F、14.696 psia；空气 O2/N2 体积分数取 0.20946 / 0.79054（与 XLS 一致）；5 分钟 TTL 缓存。来源：GPSA FIG. 23-2 + API 5B6、C-06 + 内部基准数据（代码内标记）。
 - **第三方**：无（纯 python）/ 数据表硬编码。
 - **证据**：`common_service.py:266-450`。
 

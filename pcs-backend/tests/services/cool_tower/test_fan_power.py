@@ -46,7 +46,7 @@ def test_fan_power_basic() -> None:
         )
     )
     assert r.p_fan_kw == pytest.approx(3.1746031746, abs=1e-6)
-    assert r.formula_ref == "API_521_§3.2.4.6"
+    assert r.formula_ref == "API_CTI_1492_§3.2.4.6"
 
 
 # ============================================================================
@@ -163,12 +163,12 @@ def test_fan_power_input_validation_motor_eff_out_of_range() -> None:
 
 
 # ============================================================================
-# 5. formula_ref — 恒等 "API_521_§3.2.4.6"
+# 5. formula_ref — 恒等 "API_CTI_1492_§3.2.4.6"
 # ============================================================================
 
 
 def test_fan_power_formula_ref() -> None:
-    """formula_ref 恒等 "API_521_§3.2.4.6"（§3.2.4.6 章节号精确匹配）。"""
+    """formula_ref 恒等 "API_CTI_1492_§3.2.4.6"（§3.2.4.6 章节号精确匹配）。"""
     r = calc_fan_power(
         FanPowerInput(
             q_air_m3_s=10.0,
@@ -177,4 +177,4 @@ def test_fan_power_formula_ref() -> None:
             motor_efficiency=0.9,
         )
     )
-    assert r.formula_ref == "API_521_§3.2.4.6"
+    assert r.formula_ref == "API_CTI_1492_§3.2.4.6"

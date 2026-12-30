@@ -13,14 +13,14 @@
     "hhv_btu_per_scf": 1010.2,
     "lhv_mj_per_sm3": 33.8876,
     "lhv_btu_per_scf": 909.51,
-    "stoichiometric_air_sm3_per_sm3": 9.5238,
-    "flue_gas_sm3_per_sm3": 10.5238,
-    "flue_gas_mw_kg_per_kmol": 27.633,
+    "stoichiometric_air_sm3_per_sm3": 9.5484,
+    "flue_gas_sm3_per_sm3": 10.5484,
+    "flue_gas_mw_kg_per_kmol": 27.634,
     "flue_gas_composition": {
-      "CO2": 0.095,
-      "H2O": 0.19,
+      "CO2": 0.0948,
+      "H2O": 0.1896,
       "SO2": 0.0,
-      "N2": 0.7149,
+      "N2": 0.7156,
       "O2": 0.0
     },
     "formula_ref_sources": {

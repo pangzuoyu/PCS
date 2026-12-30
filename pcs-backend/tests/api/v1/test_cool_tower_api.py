@@ -108,7 +108,7 @@ async def test_fan_power_endpoint_200(strict_client, sample_user_token) -> None:
     data = r.json()
     # P_fan = 10×200/(0.7×0.9×1000) = 3.1746031746... ≈ 3.1746 kW
     assert data["p_fan_kw"] == pytest.approx(3.1746031746, abs=1e-6)
-    assert data["formula_ref"] == "API_521_§3.2.4.6"
+    assert data["formula_ref"] == "API_CTI_1492_§3.2.4.6"
 
 
 async def test_fan_power_endpoint_422(strict_client, sample_user_token) -> None:

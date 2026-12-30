@@ -76,7 +76,7 @@ export type WaterBalanceResponse = components['schemas']['WaterBalanceResponse']
 /** POST /cool-tower/fan-power 请求：风机风量 + 全压 + 风机效率（轴流式 typ. 0.7，离心式 typ. 0.65）+ 电机效率（typ. 0.85~0.95）。 */
 export type FanPowerRequest = components['schemas']['FanPowerRequest'];
 
-/** POST /cool-tower/fan-power 响应：风机功率 kW + 公式溯源（API_521_§3.2.4.6）。 */
+/** POST /cool-tower/fan-power 响应：风机功率 kW + 公式溯源（API_CTI_1492_§3.2.4.6）。 */
 export type FanPowerResponse = components['schemas']['FanPowerResponse'];
 
 // ---------------------------------------------------------------------------

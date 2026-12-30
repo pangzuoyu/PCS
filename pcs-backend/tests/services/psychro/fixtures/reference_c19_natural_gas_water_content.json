@@ -21,15 +21,22 @@
   "known_xls_defects": [
     {
       "id": "gpsa_20_8_20_9_cross_wired",
-      "finding": "VBA comments label GPSA_20_8 as Fig 20-8 H2S and GPSA_20_9 as Fig 20-9 CO2, but F29 calls CO2*GPSA_20_8 + H2S*GPSA_20_9. Service reproduces the XLS cross-wiring; sample xls is not modified."
+      "finding": "VBA comments label GPSA_20_8 as Fig 20-8 H2S and GPSA_20_9 as Fig 20-9 CO2, but XLS F29 calls CO2*GPSA_20_8 + H2S*GPSA_20_9 (cross-wired). PCS applies the documented mapping (CO2->GPSA_20_9, H2S->GPSA_20_8); sample xls is not modified.",
+      "pcs_resolution": "corrected: CO2->GPSA_20_9, H2S->GPSA_20_8"
     }
   ],
   "limits": {
-    "temperature_f": [60.0, 300.0],
-    "pressure_psia": [300.0, 2000.0],
+    "temperature_f": [
+      60.0,
+      300.0
+    ],
+    "pressure_psia": [
+      300.0,
+      2000.0
+    ],
     "co2_plus_h2s_mol_pct_max": 40.0
   },
-  "tolerance": 1e-9,
+  "tolerance": 1e-09,
   "cases": [
     {
       "id": "case_F_100F_1200psia_co2_11_h2s_3",
@@ -56,10 +63,10 @@
       "expected": {
         "correlation": "BEHR",
         "hydrocarbon_water_content_lb_per_mmscf": 53.71494344402079,
-        "co2_water_content_lb_per_mmscf": 88.15014269274847,
-        "h2s_water_content_lb_per_mmscf": 71.72195998642108,
-        "water_content_lb_per_mmscf_wet_gas": 58.04302585765285,
-        "water_content_mg_per_sm3_wet_gas": 929.609731593202,
+        "co2_water_content_lb_per_mmscf": 71.72195998642108,
+        "h2s_water_content_lb_per_mmscf": 88.15014269274847,
+        "water_content_lb_per_mmscf_wet_gas": 56.72877124114666,
+        "water_content_mg_per_sm3_wet_gas": 908.560796544714,
         "temperature_in_range": true,
         "pressure_in_range": true,
         "acid_gas_in_range": true,
@@ -91,10 +98,10 @@
       "expected": {
         "correlation": "BEHR",
         "hydrocarbon_water_content_lb_per_mmscf": 616.586692924986,
-        "co2_water_content_lb_per_mmscf": 798.2943425010611,
-        "h2s_water_content_lb_per_mmscf": 640.3224030638347,
-        "water_content_lb_per_mmscf_wet_gas": 644.3175545641741,
-        "water_content_mg_per_sm3_wet_gas": 10319.308135797646,
+        "co2_water_content_lb_per_mmscf": 640.3224030638347,
+        "h2s_water_content_lb_per_mmscf": 798.2943425010611,
+        "water_content_lb_per_mmscf_wet_gas": 623.7812024373347,
+        "water_content_mg_per_sm3_wet_gas": 9990.400527924932,
         "temperature_in_range": true,
         "pressure_in_range": true,
         "acid_gas_in_range": true,
@@ -126,10 +133,10 @@
       "expected": {
         "correlation": "KAZIM",
         "hydrocarbon_water_content_lb_per_mmscf": 102.32527716029091,
-        "co2_water_content_lb_per_mmscf": 152.46731340887334,
-        "h2s_water_content_lb_per_mmscf": 121.7153912942701,
-        "water_content_lb_per_mmscf_wet_gas": 112.54758555134718,
-        "water_content_mg_per_sm3_wet_gas": 1802.547838433481,
+        "co2_water_content_lb_per_mmscf": 121.7153912942701,
+        "h2s_water_content_lb_per_mmscf": 152.46731340887334,
+        "water_content_lb_per_mmscf_wet_gas": 106.70472034957257,
+        "water_content_mg_per_sm3_wet_gas": 1708.9692513129955,
         "temperature_in_range": true,
         "pressure_in_range": true,
         "acid_gas_in_range": true,
@@ -161,10 +168,10 @@
       "expected": {
         "correlation": "BEHR",
         "hydrocarbon_water_content_lb_per_mmscf": 541.2200102617014,
-        "co2_water_content_lb_per_mmscf": 737.0021693589289,
-        "h2s_water_content_lb_per_mmscf": 602.8888389720681,
-        "water_content_lb_per_mmscf_wet_gas": 580.3764420811469,
-        "water_content_mg_per_sm3_wet_gas": 9295.23539777583,
+        "co2_water_content_lb_per_mmscf": 602.8888389720681,
+        "h2s_water_content_lb_per_mmscf": 737.0021693589289,
+        "water_content_lb_per_mmscf_wet_gas": 553.5537760037748,
+        "water_content_mg_per_sm3_wet_gas": 8865.646983933473,
         "temperature_in_range": true,
         "pressure_in_range": true,
         "acid_gas_in_range": true,
@@ -196,10 +203,10 @@
       "expected": {
         "correlation": "BEHR",
         "hydrocarbon_water_content_lb_per_mmscf": 552.3742689788584,
-        "co2_water_content_lb_per_mmscf": 752.0802255448353,
-        "h2s_water_content_lb_per_mmscf": 615.5457272351631,
-        "water_content_lb_per_mmscf_wet_gas": 574.9736387836789,
-        "water_content_mg_per_sm3_wet_gas": 9208.70478623384,
+        "co2_water_content_lb_per_mmscf": 615.5457272351631,
+        "h2s_water_content_lb_per_mmscf": 752.0802255448353,
+        "water_content_lb_per_mmscf_wet_gas": 561.3201889527116,
+        "water_content_mg_per_sm3_wet_gas": 8990.032867512477,
         "temperature_in_range": true,
         "pressure_in_range": true,
         "acid_gas_in_range": true,

@@ -4,19 +4,19 @@ XLS WS-CA-PR-019 Calculation sheet 的 F29 主公式：
 
 - 若 ``P_psia > 1100`` 或 ``T_F > 180`` ⇒ 烃类基质用 Behr 指数式；
 - 否则 ⇒ 烃类基质用 Kazim 1996 多项式；
-- CO2 与 H2S 各自用 XLS VBA 的 ``GPSA_20_8`` / ``GPSA_20_9`` 拟合式，
-  按摩尔百分比加权：
-  ``W = ((100-CO2-H2S)*W_hc + CO2*GPSA_20_8 + H2S*GPSA_20_9) / 100``
+- CO2 用 GPSA Fig 20-9 拟合式 ``GPSA_20_9``、H2S 用 GPSA Fig 20-8 拟合式
+  ``GPSA_20_8``，按摩尔百分比加权：
+  ``W = ((100-CO2-H2S)*W_hc + CO2*GPSA_20_9 + H2S*GPSA_20_8) / 100``
   ⇒ 单位 ``lb/MMscf wet gas``；
 - ``mg/Sm³ wet gas = W * 35.315 / 2.205``（保持 XLS 原常数）。
 
 输入采用 SI：温度 °C、压力 kPa、CO2/H2S mol%。内部按 XLS 换算：
 ``T_F = (9/5)*T_C + 32``、``P_psia = (P_kPa/100) * 14.50377``。
 
-⚠️ 已知 XLS 缺陷（不修改样本 xls）：VBA 注释标 ``GPSA_20_8`` 为 Fig 20-8
-H2S、``GPSA_20_9`` 为 Fig 20-9 CO2，但主公式实际交叉接线为
-``CO2*GPSA_20_8 + H2S*GPSA_20_9``。本 service 按「对齐 XLS」复现原公式，
-并在 ``formula_ref`` 与测试 fixture 登记该缺陷。
+⚠️ XLS 原表 F29 交叉接线（``CO2*GPSA_20_8 + H2S*GPSA_20_9``，与 VBA 注释
+把 ``GPSA_20_8`` 标为 Fig 20-8 H2S、``GPSA_20_9`` 标为 Fig 20-9 CO2 相矛盾）
+本 service 不复现，已按注释标注的正确映射实现（CO2→20_9、H2S→20_8），并在
+``formula_ref`` 与测试 fixture 中登记「已纠正」。
 
 ⚠️ 与 ``saturation_water_content_service``（湿空气 CoolProp HAPropsSI，dry air
 基准）是不同工作流体/算法族/基准，两者不混用。与 ``_glycol_dehydration/behr.py``
@@ -44,12 +44,12 @@ _BEHR_T_THRESHOLD_F: Final = 180.0
 _FORMULA_REF: Final[dict[str, str]] = {
     "workbook": "WS-CA-PR-019",
     "hydrocarbon_correlation": "Behr (P>1100 psia or T>180 F) / Kazim 1996 (otherwise)",
-    "co2_component": "XLS GPSA_20_8 (cross-wired; see known_defect)",
-    "h2s_component": "XLS GPSA_20_9 (cross-wired; see known_defect)",
+    "co2_component": "GPSA Fig 20-9 (GPSA_20_9)",
+    "h2s_component": "GPSA Fig 20-8 (GPSA_20_8)",
     "unit_conversion": "mg/Sm3 = lb/MMscf * 35.315 / 2.205",
     "known_defect": (
-        "cross-wired: XLS calls CO2*GPSA_20_8 + H2S*GPSA_20_9 while VBA "
-        "comments label GPSA_20_8 as Fig 20-8 H2S and GPSA_20_9 as Fig 20-9 CO2"
+        "corrected: XLS F29 cross-wires CO2*GPSA_20_8 + H2S*GPSA_20_9; "
+        "PCS applies the documented mapping (CO2->20_9, H2S->20_8)"
     ),
 }
 
@@ -188,8 +188,8 @@ def calc_natural_gas_water_content(
         hc_water = _kazim_water_content_lb_per_mmscf(t_f, p_psia)
         correlation = "KAZIM"
 
-    co2_water = _gpsa_20_8(t_f, p_psia)
-    h2s_water = _gpsa_20_9(t_f, p_psia)
+    co2_water = _gpsa_20_9(t_f, p_psia)
+    h2s_water = _gpsa_20_8(t_f, p_psia)
     hydrocarbon_pct = 100.0 - spec.co2_mol_pct - spec.h2s_mol_pct
     water_lb = (
         hydrocarbon_pct * hc_water

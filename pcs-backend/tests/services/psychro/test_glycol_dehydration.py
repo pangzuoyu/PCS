@@ -276,12 +276,22 @@ def _xls_pr018_full_input(**overrides):
 
 
 # ---------------------------------------------------------------------------
-# Behr acid gas correction (P6-6A-6 v5.1 H-1 Linear placeholder)
+# Behr acid gas correction (Wichert-Aziz 1972)
 # ---------------------------------------------------------------------------
 
 
+def _wichert_aziz_factor(co2_mol_pct: float, h2s_mol_pct: float) -> float:
+    y_sum = (co2_mol_pct + h2s_mol_pct) / 100.0
+    y_h2s = h2s_mol_pct / 100.0
+    epsilon = (
+        120.0 * (y_sum ** 0.9 - y_sum ** 1.6)
+        + 15.0 * (y_h2s ** 0.5 - y_h2s ** 4)
+    )
+    return 1.0 + epsilon / 100.0
+
+
 def test_behr_acid_gas_correction_co2_5pct():
-    """CO2=5% alone → W_corr = W_baseline × (1 + 0.024 × 5) = W_baseline × 1.12.
+    """CO2=5% alone → W_corr = W_baseline × Wichert-Aziz factor。
 
     P6-8 T9r: 返回值改为 (w, warnings) 元组，warnings 为 [] 时表示无酸气。
     """
@@ -293,11 +303,13 @@ def test_behr_acid_gas_correction_co2_5pct():
     w_with_co2, warnings_co2 = _calc_behr_water_content_lb_per_mmscf(120.0, 1000.0, 5.0, 0.0)
     assert warnings_no == []
     assert isinstance(warnings_co2, list)
-    assert w_with_co2 == pytest.approx(w_no_acid * 1.12, rel=1e-9)
+    assert w_with_co2 == pytest.approx(
+        w_no_acid * _wichert_aziz_factor(5.0, 0.0), rel=1e-9
+    )
 
 
 def test_behr_acid_gas_correction_h2s_3pct():
-    """H2S=3% alone → W_corr = W_baseline × (1 + 0.018 × 3) = W_baseline × 1.054.
+    """H2S=3% alone → W_corr = W_baseline × Wichert-Aziz factor。
 
     P6-8 T9r: 返回值改为 (w, warnings) 元组。
     """
@@ -308,7 +320,9 @@ def test_behr_acid_gas_correction_h2s_3pct():
     w_no_acid, _ = _calc_behr_water_content_lb_per_mmscf(120.0, 1000.0, 0.0, 0.0)
     w_with_h2s, warnings = _calc_behr_water_content_lb_per_mmscf(120.0, 1000.0, 0.0, 3.0)
     assert isinstance(warnings, list)
-    assert w_with_h2s == pytest.approx(w_no_acid * 1.054, rel=1e-9)
+    assert w_with_h2s == pytest.approx(
+        w_no_acid * _wichert_aziz_factor(0.0, 3.0), rel=1e-9
+    )
 
 
 # ---------------------------------------------------------------------------

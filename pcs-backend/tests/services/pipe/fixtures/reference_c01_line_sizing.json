@@ -447,8 +447,8 @@
     },
     {
       "id": "xls_laminar_threshold_2100",
-      "finding": "XLS E77/C76 层流判据为 Re<2100（64/Re），PCS 既有 calc_pressure_drop 为 2000/2320/4000 三态阈值。Line1 Re=336.8 深在层流区，无差异。",
-      "ruling": "登记口径差异；service 复用 calc_pressure_drop 取 f/Re/流态/confidence，但梯度按 XLS 2100 判据分支。"
+      "finding": "XLS E77/C76 层流判据为 Re<2100（64/Re），PCS 既有 calc_pressure_drop 为 2000/4000 阈值（LAMINAR/TRANSITION/TURBULENT）。Line1 Re=336.8 深在层流区，两口径无差异。",
+      "ruling": "已统一为 PCS calc_pressure_drop 的 flow_regime（Re<2000 层流），不再单独使用 XLS 2100 阈值。"
     },
     {
       "id": "xls_nps_table_anomalies",

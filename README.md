@@ -355,7 +355,7 @@ uv run python scripts/backup_restore_drill.py \
 | **怎么值班 / 怎么救火** | [Runbook](docs/RUNBOOK.md) |
 | **上线前做什么** | [部署前置清单](docs/deploy-prerequisites.md) |
 | **系统由什么组成** | [架构文档](docs/ARCHITECTURE.md) |
-| **为什么这么设计** | [ADR 索引（39 份）](docs/adr/README.md) |
+| **为什么这么设计** | [ADR 索引（43 份）](docs/adr/README.md) |
 | **公式与来源**（各模块公式 / 参数 / 标准 / 第三方库版本） | [计算公式参考](docs/calculation-formulas.md) |
 | **要会操作** | [培训材料](docs/training/course-outline.md) |
 | **术语** | [CONTEXT.md](./CONTEXT.md) · [CONCEPTS.md](./CONCEPTS.md) |

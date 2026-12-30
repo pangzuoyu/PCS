@@ -1,32 +1,15 @@
-"""P6-4 Task 4 (C-17) flash 端 saturation 交叉对账 stub（最小实现 / SPEC §3.2.5 §3.9.2）。
+"""flash 端饱和水含量对账 helper（SPEC §3.2.5 §3.9.2；ASHRAE RP-1845）。
 
-按 V1.2 D2 决策：建立最小 stub 提供 ``verify_saturation_w`` 交叉对账 helper，
-供 psychro 单元测试引用，对账 ASHRAE Fundamentals 2021 Table 1 黄金值。
-完整 flash 算法（含 PR/SRK 立方 EOS、NRTL 活度模型）留 P6-18 范围。
+``flash_saturation_water_content`` 委托 psychro 生产服务
+``calc_saturation_water_content_metric``（唯一算法路径：CoolProp HAPropsSI /
+ASHRAE RP-1845），不再保留占位实现。
 
-设计要点：
+``verify_saturation_w`` / ``get_golden_saturation_w_kg_kg`` 为对账接口：
+对 ASHRAE Fundamentals 2021 Table 1 黄金 fixture（10 点）做 ≤1% 容差校验，
+供 psychro 单元测试引用。
 
-- **stub 范围**（V1.2 明确）：仅 GOLDEN_FIXTURE 10 点 + cross-check
-  ``verify_saturation_w(W_kg_kg, T_c, P_kpa)`` ≤1% 容差；不实施完整
-  flash 算法（P6-18 范围内）。
-- **fixture 来源**（V1.2 严格）：ASHRAE Fundamentals 2021 Table 1
-  （HAPropsSI 自洽生成；与 psychro service 共享同一 CoolProp 调用路径，
-  避免 fixture drift）。
-- **接口冻结**（V1.2 锁定）：verify_saturation_w 签名作为 D7 接口冻结
-  契约（mirror ADR-0040 部分），供后续 P6-18 替换实现不破坏调用方。
-
-⚠️ **批 N · TODO-267 的结论：这里「零生产调用方」是**设计意图**，不是缺陷**：
-
-- 本模块是 **P6-18 之前的 stub** ⇒ ⇒ ⇒ **生产路径**是 psychro 自己的
-  ``saturation_water_content_service``（``POST /psychro/saturation-water-content/
-  calculate``）⇒ ⇒ ⇒ 把本模块接进生产 = **造第二条重复路径** ⇒ ❌ 不接；
-- ``verify_saturation_w`` / ``get_golden_saturation_w_kg_kg`` 是
-  **交叉对账**接口（对 ASHRAE 黄金 fixture）⇒ ⇒ ⇒ 用途就是「被 psychro 的
-  测试引用」⇒ ⇒ ⇒ **不接生产**；
-- ``flash_saturation_water_content`` 是 **P6-18 的占位实现**（真 flash 算法
-  会替换它）⇒ ⇒ ⇒ 现在接它 = 把 placeholder 语义当成真值 ⇒ ❌ 不接。
-
-⇒ 若将来 P6-18 落地完整 flash 算法 ⇒ **那时才接**（并把本段删掉）。
+GOLDEN_FIXTURE 为运行时数据，落 ``pcs-backend/data/``（生产镜像会排除
+``tests/``，不得放在 tests 目录）。
 """
 from __future__ import annotations
 
@@ -34,7 +17,9 @@ import functools
 import json
 from pathlib import Path
 
-from app.services.chedl_wrapper import humid_air_humidity_ratio
+from app.services.psychro.saturation_water_content_service import (
+    calc_saturation_water_content_metric,
+)
 
 # GOLDEN_FIXTURE 路径（P6-4 Task 4 cross-check 主用 fixture）
 #
@@ -130,11 +115,11 @@ def flash_saturation_water_content(
     temperature_c: float,
     pressure_kpa: float = 101.325,
 ) -> float:
-    """flash 端饱和水含量（stub；P6-18 范围内将由完整 flash 算法替换）。
+    """flash 端饱和水含量（kg/kg dry air）。
 
-    当前 stub 直接走 ``chedl_wrapper.humid_air_humidity_ratio(T, RH=1.0, P)``
-    （与 psychro service 共享同一 CoolProp 调用）；保持接口冻结但实现
-    保持 placeholder 语义（不重复封装）。
+    委托 psychro 生产服务 ``calc_saturation_water_content_metric``，与
+    ``POST /psychro/saturation-water-content/calculate`` 共用同一算法路径
+    （CoolProp HAPropsSI / ASHRAE RP-1845）与 lru_cache。
 
     Args:
         temperature_c: 干球温度 °C。
@@ -143,9 +128,10 @@ def flash_saturation_water_content(
     Returns:
         饱和 W kg/kg dry air。
     """
-    t_k = temperature_c + 273.15
-    p_pa = pressure_kpa * 1000.0
-    return humid_air_humidity_ratio(t_k, 1.0, p_pa)
+    return calc_saturation_water_content_metric(
+        temperature_c=temperature_c,
+        pressure_kpa=pressure_kpa,
+    ).saturation_w_kg_kg
 
 
 __all__ = [

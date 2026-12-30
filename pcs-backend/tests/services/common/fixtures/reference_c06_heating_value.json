@@ -11,7 +11,7 @@
   "tolerance_policy": {
     "spec_ref": "PCS-SPEC-ADD-001 V1.10 §5：强公式 < 0.1%（rel≤1e-3）",
     "default_rel": 0.001,
-    "per_case_note": "全 64 化合物已引入；service 返回快照以 rel=1e-3 对账。对 XLS aggregate 的对账先按 unit_conversion_factors 换算（15°C vs 60°F 标准体积、0.21 vs 0.20946 理论空气 O2 分数），换算后 rel=1e-3；per-compound 2 位小数反算允许 rel=2e-3（水 2.47 MJ/kg 舍入主导）。"
+    "per_case_note": "全 64 化合物已引入；service 返回快照以 rel=1e-3 对账。对 XLS aggregate 的对账先按 unit_conversion_factors 换算（15°C vs 60°F 标准体积、理论空气 O2 分数 0.20946 双向对齐；60°F vs 15°C 标准体积换算），换算后 rel=1e-3；per-compound 2 位小数反算允许 rel=2e-3（水 2.47 MJ/kg 舍入主导）。"
   },
   "unit_conversion_factors": {
     "scf_per_kmol": 836.6,
@@ -20,9 +20,9 @@
     "vm15_formula": "R*T/P = 8.314462618 * 288.15 / 101.325",
     "sm3_per_kmol_over_vm15": 1.0019033693259427,
     "btu_per_kj": 0.9478,
-    "air_o2_fraction_pcs": 0.21,
+    "air_o2_fraction_pcs": 0.20946,
     "air_o2_fraction_xls": 0.20946,
-    "air_o2_ratio_pcs_to_xls": 1.0025780578630763,
+    "air_o2_ratio_pcs_to_xls": 1.0,
     "xls_unit_check": "XLS H/J 为 MJ/Sm³ @15°C、F101/F105 为 Btu/scf @15°C；service 用 60°F（SM3_PER_KMOL=23.68983488）⇒ 1 个 Sm³(15°C) = SM3_PER_KMOL/Vm15 个 Sm³(60°F)。"
   },
   "xls_workbook": {
@@ -2426,16 +2426,16 @@
         "hhv_btu_per_scf": 3408.5,
         "lhv_mj_per_sm3": 118.456,
         "lhv_btu_per_scf": 3179.25,
-        "stoichiometric_air_sm3_per_sm3": 32.183,
-        "flue_gas_sm3_per_sm3": 34.6244,
+        "stoichiometric_air_sm3_per_sm3": 32.266,
+        "flue_gas_sm3_per_sm3": 34.7074,
         "flue_gas_composition": {
-          "CO2": 0.1309,
-          "H2O": 0.1315,
+          "CO2": 0.1306,
+          "H2O": 0.1312,
           "SO2": 0.0009,
-          "N2": 0.7353,
+          "N2": 0.736,
           "O2": 0.0
         },
-        "flue_gas_mw_kg_per_kmol": 28.837,
+        "flue_gas_mw_kg_per_kmol": 28.835,
         "combustion_products_sm3_per_sm3": 9.1998,
         "combustion_products_mw_kg_per_kmol": 31.111,
         "combustion_products_composition": {
@@ -2545,8 +2545,8 @@
     },
     {
       "id": "xls_constants_and_standard_conditions",
-      "finding": "service 保留 60°F 标准体积常数（SM3_PER_KMOL=23.68983488）与理论空气 O2 分数 0.21；XLS 用 15°C 与 0.20946。测试侧以换算因子独立复算后对账，差异分别约 0.19% 与 0.22%，不改全局常数。",
-      "ruling": "已登记（R7）"
+      "finding": "理论空气 O2/N2 体积分数已统一为 0.20946/0.79054（与 XLS 一致）；标准体积仍保留 60°F 常数（SM3_PER_KMOL=23.68983488），XLS 用 15°C，测试侧以 0.19% 换算因子独立复算后对账。",
+      "ruling": "O2/N2 已纠正；60°F 常数已登记（R7）"
     }
   ],
   "out_of_scope": [

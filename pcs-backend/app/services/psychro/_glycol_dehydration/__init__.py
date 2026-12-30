@@ -12,7 +12,7 @@ REF-P6-8-2：把 ``glycol_dehydration_service.py``（1423 LOC 单体）按工艺
 - ``dewpoint`` — Behr 反函数（给定 W 反算 T_dew；brentq + Newton fallback），
   三态 ``_DewpointResult``。对应 P6-6A-6 v5.1 B-3 / H-3。
 - ``behr`` — Behr 正函数（v3 grid 查表 + 双线性插值 + Bukacek 1990 低温延伸
-  + 酸气修正 general 线性 placeholder / high_acid 真 Wichert-Aziz）。
+  + 酸气修正 Wichert-Aziz 1972，general / high_acid 共用）。
   对应 P6-6A-6 v5.1 Day-0 Gate / P6-8 T9r。
 
 依赖方向（无循环）：

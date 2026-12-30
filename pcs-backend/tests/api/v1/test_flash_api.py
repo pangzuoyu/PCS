@@ -591,8 +591,8 @@ async def test_writeback_pt_flash_writes_enthalpy(
     # enthalpy：calc 提供时（P4-1-4 新增）
     assert "enthalpy" in spj
     assert isinstance(spj["enthalpy"], (int, float))
-    # 占位 thermo 模型：理想液体 + 理想气体，H 为正值（Cp * T）
-    assert spj["enthalpy"] > 0
+    # thermo PRMIX 物性包：H 参考态数值可正可负，只要求有限非零
+    assert spj["enthalpy"] != 0 and abs(spj["enthalpy"]) < 1e6
 
     # 统一 source 标记
     assert spj.get("_source") == "FLASH_CALCULATED"
@@ -727,14 +727,14 @@ async def test_writeback_user_value_wins_with_conflict(
     await db.commit()
     await db.refresh(seeded_stream)
 
-    # 2. 跑 PH_FLASH（H_target=35000 在物理范围 [3e4, 4.2e4] 内）
+    # 2. 跑 PH_FLASH（H_target=-10000 在两相区，PRMIX 物性包有效范围）
     r = await strict_client.post(
         "/api/v1/flash/results",
         json={
             "calc_type": "PH_FLASH",
             "stream_id": str(seeded_stream.stream_id),
             "T_K": 335.0,
-            "H_target": 35000.0,
+            "H_target": -10000.0,
         },
         headers=designer_headers,
     )
