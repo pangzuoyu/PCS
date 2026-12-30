@@ -1,17 +1,17 @@
 # STATUS — PCS
 
-> Last updated: 2026-12-30（后端-only 计算接 API：批 A/B/C 全部完成；批 C **未 commit/push**）。
+> Last updated: 2026-12-30（后端-only 计算接 API：批 A/B/C 全部完成并已提交推送）。
 > 规则类知识见 `.wolf/cerebrum.md`（按主题查，别通读）。
 
 ---
 
 ## 🚀 Next quest
 
-⭕ **等待用户验收批 C；确认后 commit / push**
+⭕ **批 A/B/C 已全部提交并推送（HEAD `36902bf3`）—— 待用户验收/下一需求**
 
 - 计划：`docs/superpowers/plans/2026-12-29-backend-only-calc-api-frontend.md`。
-- 批 A（PSV 5 表/15 端点/4 页）+ 批 B（pipe 12 表/36 端点/扩展计算面板）已提交（HEAD `0539d4a4`）。
-- 批 C（已完成 · 未 commit）：其余 5 模块 6 表 18 端点 + 1 参考端点 + 5 页（浪涌 / 三相分离器 / AS 2360 ×2 / 限制装置 HEM+页 / 冷却塔特性曲线）。
+- 批 A（PSV 5 表/15 端点/4 页）+ 批 B（pipe 12 表/36 端点/扩展计算面板）已提交（`0539d4a4`）。
+- 批 C：其余 5 模块 6 表 18 端点 + 1 参考端点 + 5 页（浪涌 / 三相分离器 / AS 2360 ×2 / 限制装置 HEM+页 / 冷却塔特性曲线），已提交推送（`36902bf3`）。
 - QA 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md`（批 A/B 同目录）。
 
 ---
@@ -34,8 +34,8 @@
 
 ## Context
 
-- 分支 `main` · 最新已提交 HEAD `0539d4a4`（批 A+B）· 批 C 全部改动**未提交**。
+- 分支 `main` · 最新已提交并推送 HEAD `36902bf3`（批 C）。
 - ⚠️ 默认车道 skip 预算 = **487**（批 C +18 守卫端点；`scripts/default_lane_skip_baseline.txt`）。
 - ⚠️ 真实后端模式下 `page.goto`/硬刷新会掉 `/login` ⇒ 浏览器回归走 `/login` 登录后 SPA pushState/菜单导航。
 - ⚠️ PG 与 E2E 互斥；入口只有 `scripts/pytest_pg.sh` / `pytest_e2e.sh`；不 `git checkout --detach`。
-- 尚未解决：批 C 18 个受守卫端点尚未登记进 `POSITIVE_CASES`（同批 A/B 口径，属加覆盖项）；批 C 待用户验收后提交。
+- 尚未解决：批 C 18 个受守卫端点尚未登记进 `POSITIVE_CASES`（同批 A/B 口径，属加覆盖项）；批 C 已提交（`36902bf3`）。
