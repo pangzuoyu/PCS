@@ -68,6 +68,7 @@ import { FlareComputePage } from './flare/FlareComputePage';
 import { FiltrationComputePage } from './filtration/FiltrationComputePage';
 import { OpenChannelComputePage } from './open_channel/OpenChannelComputePage';
 import { CostEstComputePage } from './cost_est/CostEstComputePage';
+import { AaceClass4Page } from './cost_est/AaceClass4Page';
 import { BreathingValveHubPage } from './psv/BreathingValveHubPage';
 import { As1210OverpressurePage } from './psv/As1210OverpressurePage';
 // 批 C 页面
@@ -1367,6 +1368,10 @@ export function OpenChannelRoute(): JSX.Element {
 
 export function CostEstRoute(): JSX.Element {
   return <CostEstComputePage />;
+}
+
+export function AaceClass4Route(): JSX.Element {
+  return <AaceClass4Page />;
 }
 
 // === P5-2 SEP_EQUIP ===

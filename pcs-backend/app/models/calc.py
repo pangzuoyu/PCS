@@ -6,6 +6,7 @@ Psychro / OpenChannel / Filtration）+ 4 类反应/平衡支撑表（ConstCpResu
 """
 
 import uuid
+from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
@@ -2798,3 +2799,34 @@ class TowerCurveResult(TaggedRecordMixin, RecordMixin, Base):
             name="uq_tower_curve_results_tag_per_project",
         ),
     )
+
+
+class AaceClass4Estimate(Base):
+    """AACE Class 4 全投资估算 + 风险概率分析结果（aace_class4_estimates 表）。
+
+    项目级估算（非设备 1:1）：保存完整输入快照 + 服务端重算结果；
+    ``base_total`` / ``p50_total`` / ``p85_total`` 冗余存列便于列表展示。
+    """
+
+    __tablename__ = "aace_class4_estimates"
+    estimate_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("projects.project_id"),
+        index=True,
+        comment="项目 ID（项目隔离键）",
+    )
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    currency: Mapped[str] = mapped_column(String(10), default="RMB")
+    exchange_rate: Mapped[float] = mapped_column(Float)
+    base_total: Mapped[float] = mapped_column(Numeric(18, 2))
+    p50_total: Mapped[float] = mapped_column(Numeric(18, 2))
+    p85_total: Mapped[float] = mapped_column(Numeric(18, 2))
+    record_hash: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="", comment="calc_lineage 收口哈希"
+    )
+    input_json: Mapped[dict] = mapped_column(JSONB)
+    result_json: Mapped[dict] = mapped_column(JSONB)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

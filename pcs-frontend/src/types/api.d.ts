@@ -7983,6 +7983,94 @@ export interface paths {
         patch: operations["update_cost_est_result_api_v1_cost_est_results__result_id__patch"];
         trace?: never;
     };
+    "/api/v1/cost-est/aace-class4/defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Aace Class4 Defaults
+         * @description 返回风险因子库与 A/B/D 模板默认值。
+         */
+        get: operations["get_aace_class4_defaults_api_v1_cost_est_aace_class4_defaults_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cost-est/aace-class4/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Aace Class4 Endpoint
+         * @description AACE Class 4 汇总 + 风险概率分析（只算不落库）。
+         */
+        post: operations["calculate_aace_class4_endpoint_api_v1_cost_est_aace_class4_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cost-est/aace-class4/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Aace Class4 Estimates Endpoint
+         * @description 按项目列出估算（按创建时间倒序）。
+         */
+        get: operations["list_aace_class4_estimates_endpoint_api_v1_cost_est_aace_class4_estimates_get"];
+        put?: never;
+        /**
+         * Create Aace Class4 Estimate Endpoint
+         * @description 保存 AACE Class 4 估算（服务端重算，不信客户端结果）。
+         */
+        post: operations["create_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cost-est/aace-class4/estimates/{estimate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Aace Class4 Estimate Endpoint
+         * @description 获取单条估算详情（含输入与完整结果）。
+         */
+        get: operations["get_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates__estimate_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Aace Class4 Estimate Endpoint
+         * @description 删除估算。
+         */
+        delete: operations["delete_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates__estimate_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pipe-code-templates": {
         parameters: {
             query?: never;
@@ -9506,6 +9594,579 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AaceCheckResult */
+        AaceCheckResult: {
+            /** Name */
+            name: string;
+            /** Passed */
+            passed: boolean;
+            /** Detail */
+            detail: string;
+        };
+        /**
+         * AaceClass4CalcRequest
+         * @description AACE Class 4 估算计算输入（不含项目落库字段）。
+         */
+        AaceClass4CalcRequest: {
+            /**
+             * Project Name
+             * @default
+             */
+            project_name: string;
+            /**
+             * Currency
+             * @default RMB
+             */
+            currency: string;
+            /**
+             * Exchange Rate
+             * @description 1 USD 折算主币种
+             * @default 7.514
+             */
+            exchange_rate: number;
+            /** Direct */
+            direct: components["schemas"]["AaceDirectDisciplineInput"][];
+            /** Indirect */
+            indirect?: components["schemas"]["AaceCostGroupInput"][];
+            /** Tax Items */
+            tax_items?: components["schemas"]["AaceTaxItemInput"][];
+            /** Owner Groups */
+            owner_groups?: components["schemas"]["AaceCostGroupInput"][];
+            /**
+             * Risk Factors
+             * @description 风险因子覆盖列表；缺省用内置默认库
+             */
+            risk_factors?: components["schemas"]["AaceRiskFactorInput"][] | null;
+            /**
+             * Monte Carlo Samples
+             * @default 10000
+             */
+            monte_carlo_samples: number;
+            /**
+             * Random Seed
+             * @default 42
+             */
+            random_seed: number;
+        };
+        /** AaceClass4CalcResponse */
+        AaceClass4CalcResponse: {
+            /** Project Name */
+            project_name: string;
+            /** Currency */
+            currency: string;
+            /** Exchange Rate */
+            exchange_rate: number;
+            /** Direct Total */
+            direct_total: number;
+            /** Indirect Total */
+            indirect_total: number;
+            /** Tax Total */
+            tax_total: number;
+            /** Owner Total */
+            owner_total: number;
+            /** Base Total */
+            base_total: number;
+            /** Base Total Usd */
+            base_total_usd: number;
+            /** Mode Total */
+            mode_total: number;
+            /** Mode Total Usd */
+            mode_total_usd: number;
+            /** Direct */
+            direct: components["schemas"]["AaceDirectResult"][];
+            /** Indirect */
+            indirect: components["schemas"]["AaceGroupResult"][];
+            /** Tax */
+            tax: components["schemas"]["AaceTaxResult"][];
+            /** Owner */
+            owner: components["schemas"]["AaceGroupResult"][];
+            /** Risk Factors */
+            risk_factors: components["schemas"]["AaceRiskFactorResult"][];
+            monte_carlo: components["schemas"]["AaceMonteCarloResult"];
+            /** Contingency */
+            contingency: components["schemas"]["AaceContingencyRow"][];
+            /** Checks */
+            checks: components["schemas"]["AaceCheckResult"][];
+        };
+        /**
+         * AaceClass4CalculateRequest
+         * @description POST /cost-est/aace-class4/calculate 请求。
+         */
+        AaceClass4CalculateRequest: {
+            /**
+             * Project Name
+             * @default
+             */
+            project_name: string;
+            /**
+             * Currency
+             * @default RMB
+             */
+            currency: string;
+            /**
+             * Exchange Rate
+             * @description 1 USD 折算主币种
+             * @default 7.514
+             */
+            exchange_rate: number;
+            /** Direct */
+            direct: components["schemas"]["AaceDirectDisciplineInput"][];
+            /** Indirect */
+            indirect?: components["schemas"]["AaceCostGroupInput"][];
+            /** Tax Items */
+            tax_items?: components["schemas"]["AaceTaxItemInput"][];
+            /** Owner Groups */
+            owner_groups?: components["schemas"]["AaceCostGroupInput"][];
+            /**
+             * Risk Factors
+             * @description 风险因子覆盖列表；缺省用内置默认库
+             */
+            risk_factors?: components["schemas"]["AaceRiskFactorInput"][] | null;
+            /**
+             * Monte Carlo Samples
+             * @default 10000
+             */
+            monte_carlo_samples: number;
+            /**
+             * Random Seed
+             * @default 42
+             */
+            random_seed: number;
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 UUID（项目访问守卫）
+             */
+            project_id: string;
+        };
+        /** AaceClass4DefaultsResponse */
+        AaceClass4DefaultsResponse: {
+            /** Currency */
+            currency: string;
+            /** Exchange Rate */
+            exchange_rate: number;
+            /** Direct Disciplines */
+            direct_disciplines: components["schemas"]["AaceDirectDisciplineDefault"][];
+            /** Indirect Groups */
+            indirect_groups: components["schemas"]["AaceGroupDefault"][];
+            /** Owner Groups */
+            owner_groups: components["schemas"]["AaceGroupDefault"][];
+            /** Risk Factors */
+            risk_factors: components["schemas"]["AaceRiskFactorDefault"][];
+        };
+        /**
+         * AaceClass4EstimateCreateRequest
+         * @description POST /cost-est/aace-class4/estimates 请求（落库）。
+         */
+        AaceClass4EstimateCreateRequest: {
+            /**
+             * Project Name
+             * @default
+             */
+            project_name: string;
+            /**
+             * Currency
+             * @default RMB
+             */
+            currency: string;
+            /**
+             * Exchange Rate
+             * @description 1 USD 折算主币种
+             * @default 7.514
+             */
+            exchange_rate: number;
+            /** Direct */
+            direct: components["schemas"]["AaceDirectDisciplineInput"][];
+            /** Indirect */
+            indirect?: components["schemas"]["AaceCostGroupInput"][];
+            /** Tax Items */
+            tax_items?: components["schemas"]["AaceTaxItemInput"][];
+            /** Owner Groups */
+            owner_groups?: components["schemas"]["AaceCostGroupInput"][];
+            /**
+             * Risk Factors
+             * @description 风险因子覆盖列表；缺省用内置默认库
+             */
+            risk_factors?: components["schemas"]["AaceRiskFactorInput"][] | null;
+            /**
+             * Monte Carlo Samples
+             * @default 10000
+             */
+            monte_carlo_samples: number;
+            /**
+             * Random Seed
+             * @default 42
+             */
+            random_seed: number;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Name
+             * @description 估算名称
+             */
+            name: string;
+        };
+        /** AaceClass4EstimateDeleteResponse */
+        AaceClass4EstimateDeleteResponse: {
+            /**
+             * Estimate Id
+             * Format: uuid
+             */
+            estimate_id: string;
+            /**
+             * Deleted At
+             * Format: date-time
+             */
+            deleted_at: string;
+        };
+        /** AaceClass4EstimateListResponse */
+        AaceClass4EstimateListResponse: {
+            /** Items */
+            items: components["schemas"]["AaceClass4EstimateSummary"][];
+        };
+        /** AaceClass4EstimateResponse */
+        AaceClass4EstimateResponse: {
+            /**
+             * Estimate Id
+             * Format: uuid
+             */
+            estimate_id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Name */
+            name: string;
+            /** Currency */
+            currency: string;
+            /** Exchange Rate */
+            exchange_rate: number;
+            /** Base Total */
+            base_total: number;
+            /** P50 Total */
+            p50_total: number;
+            /** P85 Total */
+            p85_total: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            input_json: components["schemas"]["AaceClass4CalcRequest"];
+            result: components["schemas"]["AaceClass4CalcResponse"];
+        };
+        /** AaceClass4EstimateSummary */
+        AaceClass4EstimateSummary: {
+            /**
+             * Estimate Id
+             * Format: uuid
+             */
+            estimate_id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Name */
+            name: string;
+            /** Currency */
+            currency: string;
+            /** Exchange Rate */
+            exchange_rate: number;
+            /** Base Total */
+            base_total: number;
+            /** P50 Total */
+            p50_total: number;
+            /** P85 Total */
+            p85_total: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AaceContingencyRow */
+        AaceContingencyRow: {
+            /** Scheme */
+            scheme: string;
+            /** Confidence */
+            confidence: string | null;
+            /** Total */
+            total: number;
+            /** Total Usd */
+            total_usd: number;
+            /** Contingency */
+            contingency: number;
+            /** Contingency Usd */
+            contingency_usd: number;
+            /** Ratio */
+            ratio: number;
+            /** Recommended */
+            recommended: boolean;
+        };
+        /**
+         * AaceCostGroupInput
+         * @description B 间接费 / D 业主费费用组输入。
+         */
+        AaceCostGroupInput: {
+            /**
+             * Key
+             * @description 费用组键
+             */
+            key: string;
+            /**
+             * Name
+             * @description 费用组名称
+             * @default
+             */
+            name: string;
+            /**
+             * Amount
+             * @description 费用组金额
+             * @default 0
+             */
+            amount: number;
+            /**
+             * Risk Factors
+             * @description 命中风险因子名列表
+             */
+            risk_factors?: string[];
+        };
+        /** AaceDirectDisciplineDefault */
+        AaceDirectDisciplineDefault: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Risk Factors */
+            risk_factors: {
+                [key: string]: string[];
+            };
+        };
+        /**
+         * AaceDirectDisciplineInput
+         * @description A 类专业输入（A1~A10）。
+         */
+        AaceDirectDisciplineInput: {
+            /**
+             * Main
+             * @description 主材
+             * @default 0
+             */
+            main: number;
+            /**
+             * Labor
+             * @description 人工
+             * @default 0
+             */
+            labor: number;
+            /**
+             * Consu
+             * @description 辅材
+             * @default 0
+             */
+            consu: number;
+            /**
+             * Equip
+             * @description 施工设备
+             * @default 0
+             */
+            equip: number;
+            /**
+             * Code
+             * @description 专业编号（A1~A10）
+             */
+            code: string;
+            /**
+             * Name
+             * @description 专业名称
+             * @default
+             */
+            name: string;
+        };
+        /** AaceDirectResult */
+        AaceDirectResult: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Main */
+            main: number;
+            /** Labor */
+            labor: number;
+            /** Consu */
+            consu: number;
+            /** Equip */
+            equip: number;
+            /** Total */
+            total: number;
+            /** Mode Cost */
+            mode_cost: number;
+            /** Elements */
+            elements: components["schemas"]["AaceElementResult"][];
+        };
+        /** AaceElementResult */
+        AaceElementResult: {
+            /** Element */
+            element: string;
+            /** Amount */
+            amount: number;
+            /** Risk Factors */
+            risk_factors: string[];
+            /** Mode Multiplier */
+            mode_multiplier: number;
+            /** Mode Cost */
+            mode_cost: number;
+        };
+        /** AaceGroupDefault */
+        AaceGroupDefault: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Risk Factors */
+            risk_factors: string[];
+        };
+        /** AaceGroupResult */
+        AaceGroupResult: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Amount */
+            amount: number;
+            /** Risk Factors */
+            risk_factors: string[];
+            /** Mode Multiplier */
+            mode_multiplier: number;
+            /** Mode Cost */
+            mode_cost: number;
+        };
+        /** AaceMonteCarloResult */
+        AaceMonteCarloResult: {
+            /** Samples */
+            samples: number;
+            /** Seed */
+            seed: number;
+            /** P10 */
+            p10: number;
+            /** P20 */
+            p20: number;
+            /** P50 */
+            p50: number;
+            /** P80 */
+            p80: number;
+            /** P85 */
+            p85: number;
+            /** P90 */
+            p90: number;
+            /** P95 */
+            p95: number;
+            /** Mean */
+            mean: number;
+            /** Std Dev */
+            std_dev: number;
+            /** Coefficient Of Variation */
+            coefficient_of_variation: number;
+            /** Min */
+            min: number;
+            /** Max */
+            max: number;
+        };
+        /** AaceRiskFactorDefault */
+        AaceRiskFactorDefault: {
+            /** Name */
+            name: string;
+            /** Min */
+            min: number;
+            /** Mode */
+            mode: number;
+            /** Max */
+            max: number;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+        };
+        /**
+         * AaceRiskFactorInput
+         * @description 风险因子三角分布参数（Min/Mode/Max）。
+         */
+        AaceRiskFactorInput: {
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Min
+             * @description 最小值
+             */
+            min: number;
+            /**
+             * Mode
+             * @description 众数（通常 1.0）
+             */
+            mode: number;
+            /**
+             * Max
+             * @description 最大值
+             */
+            max: number;
+        };
+        /** AaceRiskFactorResult */
+        AaceRiskFactorResult: {
+            /** Name */
+            name: string;
+            /** Min */
+            min: number;
+            /** Mode */
+            mode: number;
+            /** Max */
+            max: number;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+        };
+        /**
+         * AaceTaxItemInput
+         * @description C 税金明细项（确定性，无风险因子）。
+         */
+        AaceTaxItemInput: {
+            /**
+             * Code
+             * @default
+             */
+            code: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Amount
+             * @default 0
+             */
+            amount: number;
+        };
+        /** AaceTaxResult */
+        AaceTaxResult: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Amount */
+            amount: number;
+        };
         /**
          * ActualDataEntry
          * @description 一项实测值。value 严格数值 —— 字符串数字在 UI 上是录入错误, 不是可容忍的输入。
@@ -56490,6 +57151,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConflictEnvelope"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_aace_class4_defaults_api_v1_cost_est_aace_class4_defaults_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AaceClass4DefaultsResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_aace_class4_endpoint_api_v1_cost_est_aace_class4_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AaceClass4CalculateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AaceClass4CalcResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_aace_class4_estimates_endpoint_api_v1_cost_est_aace_class4_estimates_get: {
+        parameters: {
+            query: {
+                project_id: string;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AaceClass4EstimateListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AaceClass4EstimateCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AaceClass4EstimateResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates__estimate_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AaceClass4EstimateResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates__estimate_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AaceClass4EstimateDeleteResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

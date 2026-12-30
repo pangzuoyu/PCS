@@ -86,6 +86,7 @@ ALLOWED_BARE_VOCAB: dict[str, str] = {
     "v1": "版本号（不是词表）",
     "TOE-V1.0": "版本号（不是词表）",
     "USD": "币种码（不是枚举词表）",
+    "RMB": "币种码（不是枚举词表）",
     "NA": "容差状态 NA/OK/EXCEEDED 族（util.py）",
     "API_521": "标准族代码（不是枚举词表）",
     "ASHRAE_FUND_2021": "标准族代码（不是枚举词表）",

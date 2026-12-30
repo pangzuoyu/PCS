@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T14:21:59.812Z
-> Files: 2528 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T14:52:43.560Z
+> Files: 2535 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -2279,6 +2279,7 @@
 - `guard_matrix_s2m_specs.py` — 批 S2m —— **`report/styles` 族**（3 条）的 record-scoped 规格。 (~724 tok)
 - `guard_matrix_s2n_specs.py` — 批 S2n —— **`POST /equipment-list/{equipment_id}/restore`**（1 条）的 record-scoped 规格。 (~523 tok)
 - `guard_matrix_s2o_specs.py` — 批 S2o —— PSV / Vessel calculate/results（4 条）record-scoped 规格。 (~1007 tok)
+- `guard_matrix_s2p_specs.py` — 批 S2p —— AACE Class 4 估算记录级端点（2 条）的种子规格。 (~591 tok)
 - `guard_matrix_spec.py` — 守卫矩阵的**框架件**（`S2Spec` + 种子构造 + URL/请求体构造）。 (~4725 tok)
 - `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `lock_seed.py` — `/locks` 端点的**记录种子**（批 S2i · TODO-275）。 (~804 tok)
@@ -2371,6 +2372,7 @@
 - `test_cool_tower_merkel_api_s2j.py` — 批 S2j —— TODO-271：`merkel_integral` 落库口径的**契约层**断言。 (~976 tok)
 - `test_cool_tower_merkel_api.py` — POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线；批 P · 守卫用例真测）。 (~2250 tok)
 - `test_cool_tower_tag_duplicate_s2k.py` — 批 S2k · D5 —— `cooling_tower_results.tag_number` 重复 ⇒ **409**（不是 500）。 (~2042 tok)
+- `test_cost_est_aace_api.py` — AACE Class 4 全投资估算 API 测试。 (~1470 tok)
 - `test_cost_est_project_isolation.py` — `CostEstResult` 的项目隔离 —— P9A-5 Task B（TODO-061）。 (~3301 tok)
 - `test_customer_approval_proxy_gate.py` — 代录**闸**（`customer_approval.proxy_allowed`）的测试（裁决实施批 E · E6/E7）。 (~1654 tok)
 - `test_cv_api.py` — P6-1 Task 10: cv_api POST /api/v1/cv/calculate 端点契约测试。 (~3399 tok)
@@ -2790,6 +2792,7 @@
 
 ## pcs-backend/tests/services/cost_est/
 
+- `test_aace_class4.py` — AACE Class 4 全投资估算 + 风险概率分析服务单测。 (~1230 tok)
 - `test_cost_est_persist_service.py` — P6-3 Task 36 COST_EST cost_est_persist_service 测试（SPEC §3.2.8）。 (~6111 tok)
 
 ## pcs-backend/tests/services/cv/
@@ -3006,6 +3009,7 @@
 - `common.ts` — COMMON 计算 API 客户端（P6-5 前端补课 / 3 计算页）。 (~713 tok)
 - `configAssets.ts` — 配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。 (~725 tok)
 - `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270 · 批 S2k「存为结果」）。 (~487 tok)
+- `costEst.ts` — COST_EST 计算 API 客户端（six-tenths rule / CEPCI adjustment / cost correlation）。 (~854 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~1162 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
@@ -3182,6 +3186,10 @@
 - `MerkelPage.tsx` — COOL_TOWER Merkel 冷却数计算页（批 R · TODO-270）。 (~4302 tok)
 - `TowerCurvePage.tsx` — 冷却塔特性曲线页（`calc_tower_curve_kav_l`）： (~2928 tok)
 
+## pcs-frontend/src/pages/cost_est/
+
+- `AaceClass4Page.tsx` — AACE Class 4 全投资估算 + 风险概率分析页。 (~7960 tok)
+
 ## pcs-frontend/src/pages/cv/
 
 - `As2360Page.tsx` — AS 2360.1.1 控制阀页（两 Tab，各自独立计算 / 保存 / 列表 / 校审）： (~8568 tok)
@@ -3340,6 +3348,7 @@
 
 ## pcs-frontend/src/types/
 
+- `aace-class4.ts` — AACE Class 4 全投资估算 + 风险概率分析类型（由 OpenAPI 生成类型转出）。 (~370 tok)
 - `configAsset.ts` — CONFIG 资产类型定义（P45-2-3 / Task 21）。 (~888 tok)
 - `cool_tower.ts` — COOL_TOWER 模块类型（P6-2 frontend / Task 27）。 (~2107 tok)
 - `cv.ts` — PCS 调节阀 Cv 计算模块类型（SPEC §3.2.1）。 (~414 tok)
@@ -3497,6 +3506,10 @@
 
 - `MerkelPage.test.tsx` — MerkelPage 测试（批 R · TODO-270）。 (~4368 tok)
 - `TowerCurvePage.test.tsx` — TowerCurvePage —— 计算 / 保存 / 提交校审 / 校验。 (~848 tok)
+
+## pcs-frontend/tests/pages/cost_est/
+
+- `AaceClass4Page.test.tsx` — AaceClass4Page — 全投资估算输入、计算、保存与已保存列表。 (~1729 tok)
 
 ## pcs-frontend/tests/pages/cv/
 

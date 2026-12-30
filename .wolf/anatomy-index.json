@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-30T14:21:59.812Z",
-    "fileCount": 2528,
+    "lastScanned": "2026-12-30T14:52:43.560Z",
+    "fileCount": 2535,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ec9953e25d2df8af1d73bc5632c9fa6908fece78644752671e5b9f9ea26085cd",
-    "storeUpdatedAt": "2026-12-30T14:21:59.829Z",
-    "rootHash": "a38aa25e6703d93b"
+    "renderedHash": "be8f643b8e680fee641eb5d5accd34fdfeaa043e4fde75aa321d4cb5b9a651b2",
+    "storeUpdatedAt": "2026-12-30T14:52:43.576Z",
+    "rootHash": "db4e485779fb6a7e"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -103598,6 +103598,224 @@
           "startLine": 72,
           "endLine": 121,
           "tokens": 388
+        }
+      ]
+    },
+    "pcs-backend/tests/services/cost_est/test_aace_class4.py": {
+      "description": "AACE Class 4 全投资估算 + 风险概率分析服务单测。",
+      "tokens": 1230,
+      "hash": "f22b8b7a8435d173",
+      "size": 4410,
+      "mtimeMs": 1798642002430.3538,
+      "updatedAt": "2026-12-30T14:46:42.491Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_payload",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 51,
+          "tokens": 287
+        },
+        {
+          "name": "test_defaults_contains_risk_factor_library",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 61,
+          "tokens": 106
+        },
+        {
+          "name": "test_calculate_sums_and_mode_equals_base",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 75,
+          "tokens": 182
+        },
+        {
+          "name": "test_calculate_is_deterministic_for_same_seed",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 83,
+          "tokens": 90
+        },
+        {
+          "name": "test_calculate_percentiles_monotonic_and_contingency",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 100,
+          "tokens": 239
+        },
+        {
+          "name": "test_calculate_risk_factor_override_and_unknown_rejected",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 128,
+          "tokens": 265
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_cost_est_aace_api.py": {
+      "description": "AACE Class 4 全投资估算 API 测试。",
+      "tokens": 1470,
+      "hash": "3bcf413ee591f7d2",
+      "size": 5236,
+      "mtimeMs": 1798642007932.3782,
+      "updatedAt": "2026-12-30T14:46:47.997Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_auth",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 14,
+          "tokens": 26
+        },
+        {
+          "name": "_body",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 54,
+          "tokens": 305
+        },
+        {
+          "name": "test_defaults_ok",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 63,
+          "tokens": 82
+        },
+        {
+          "name": "test_calculate_requires_project_access",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 75,
+          "tokens": 94
+        },
+        {
+          "name": "test_calculate_ok",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 91,
+          "tokens": 142
+        },
+        {
+          "name": "test_estimate_crud_and_recalculate",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 143,
+          "tokens": 547
+        },
+        {
+          "name": "test_cross_project_estimate_not_found_same_message",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 164,
+          "tokens": 227
+        }
+      ]
+    },
+    "pcs-frontend/src/types/aace-class4.ts": {
+      "description": "AACE Class 4 全投资估算 + 风险概率分析类型（由 OpenAPI 生成类型转出）。",
+      "tokens": 370,
+      "hash": "c147dbccbf90fda1",
+      "size": 1340,
+      "mtimeMs": 1798642252779.6777,
+      "updatedAt": "2026-12-30T14:50:52.834Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/api/costEst.ts": {
+      "description": "COST_EST 计算 API 客户端（six-tenths rule / CEPCI adjustment / cost correlation）。",
+      "tokens": 854,
+      "hash": "2cfdf501eac7a3f5",
+      "size": 3117,
+      "mtimeMs": 1798642255387.6934,
+      "updatedAt": "2026-12-30T14:50:55.444Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/cost_est/AaceClass4Page.tsx": {
+      "description": "AACE Class 4 全投资估算 + 风险概率分析页。",
+      "tokens": 7960,
+      "hash": "54c4ddce2384c49e",
+      "size": 28742,
+      "mtimeMs": 1798642288833.8977,
+      "updatedAt": "2026-12-30T14:51:28.894Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "DirectRow",
+          "kind": "section",
+          "startLine": 41,
+          "endLine": 49,
+          "tokens": 36
+        },
+        {
+          "name": "GroupRow",
+          "kind": "section",
+          "startLine": 50,
+          "endLine": 56,
+          "tokens": 28
+        },
+        {
+          "name": "TaxRow",
+          "kind": "section",
+          "startLine": 57,
+          "endLine": 62,
+          "tokens": 23
+        },
+        {
+          "name": "RiskRow",
+          "kind": "section",
+          "startLine": 63,
+          "endLine": 77,
+          "tokens": 86
+        },
+        {
+          "name": "fmt",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 83,
+          "tokens": 40
+        },
+        {
+          "name": "directTotal",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 87,
+          "tokens": 30
+        },
+        {
+          "name": "AaceClass4Page",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 1024,
+          "tokens": 7451
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/cost_est/AaceClass4Page.test.tsx": {
+      "description": "AaceClass4Page — 全投资估算输入、计算、保存与已保存列表。",
+      "tokens": 1729,
+      "hash": "a59670fc29a5a07a",
+      "size": 6245,
+      "mtimeMs": 1798642314985.0608,
+      "updatedAt": "2026-12-30T14:51:55.043Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/guard_matrix_s2p_specs.py": {
+      "description": "批 S2p —— AACE Class 4 估算记录级端点（2 条）的种子规格。",
+      "tokens": 591,
+      "hash": "e0bcecaac1aeed74",
+      "size": 2202,
+      "mtimeMs": 1798642363503.3713,
+      "updatedAt": "2026-12-30T14:52:43.559Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_aace_specs",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 73,
+          "tokens": 490
         }
       ]
     }

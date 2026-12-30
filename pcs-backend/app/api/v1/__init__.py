@@ -12,6 +12,7 @@ from app.api.v1.common import router as common_router
 from app.api.v1.config import router as config_router
 from app.api.v1.cool_tower import router as cool_tower_router  # P6-2 Task 25
 from app.api.v1.cost_est import router as cost_est_router  # P6-3 Task 36
+from app.api.v1.cost_est_aace import router as cost_est_aace_router  # AACE Class 4
 from app.api.v1.cv import router as cv_router  # P6-1 Task 10
 from app.api.v1.deliverables import router as deliverables_router  # P1-7+ D 模块
 from app.api.v1.equip_lib import router as equip_lib_router
@@ -121,6 +122,7 @@ api_router.include_router(system_settings_router)  # P9B-3 §7.20.1 系统参数
 api_router.include_router(open_channel_router)  # P6-3 Task 32
 api_router.include_router(filtration_router)  # P6-3 Task 34
 api_router.include_router(cost_est_router)  # P6-3 Task 36
+api_router.include_router(cost_est_aace_router)  # AACE Class 4 全投资估算 + 风险分析
 api_router.include_router(pipe_codes_router)
 api_router.include_router(report_router)
 api_router.include_router(report_builder_router)

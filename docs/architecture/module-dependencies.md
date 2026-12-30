@@ -66,6 +66,7 @@ graph LR
 | `api.v1.config` | `app.api.v1` · `app.core.acl` · `app.core.commit_or_rollback` · `app.core.config` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.config_domain` · `app.schemas.config` · `app.services.actors` · `app.services.cia_engine` · `app.services.config_service` · `app.services.config_state_machine` · `app.services.export_service` · `app.services.formula_engine` · `app.services.formula_service` · `app.services.report` · `app.services.report_service` · `app.services.template_service` · `app.services.toe_conversion_service` · `app.services.user_status_service` |
 | `api.v1.cool_tower` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.cool_tower` · `app.schemas.edit_conflict` · `app.services.atmosphere` · `app.services.cool_tower` · `app.services.edit_guard` · `app.services.exceptions` |
 | `api.v1.cost_est` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.models.equipment` · `app.schemas.cost_est` · `app.schemas.edit_conflict` · `app.services.cost_est` · `app.services.edit_guard` |
+| `api.v1.cost_est_aace` | `app.api.v1` · `app.db.session` · `app.models.calc` · `app.schemas.cost_est_aace` · `app.services.cost_est` |
 | `api.v1.cv` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.cv` · `app.services.cv` |
 | `api.v1.deliverables` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.deliverable` · `app.schemas.deliverable` · `app.schemas.deliverable_actions` · `app.schemas.deliverable_progress` · `app.schemas.deliverable_write` · `app.services.deliverable_service` · `app.services.state_machine` · `app.services.todo_service` |
 | `api.v1.equip_lib` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.schemas.config` · `app.schemas.equip_lib` · `app.services.equip_lib_service` |
@@ -211,6 +212,8 @@ graph LR
 | `services.cool_tower.tower_curve` | `app.services.exceptions` |
 | `services.cool_tower.water_balance` | `app.services.exceptions` |
 | `services.cost_est` | `app.services.cost_est` |
+| `services.cost_est.aace_class4` | `app.services.exceptions` |
+| `services.cost_est.aace_class4_persist` | `app.models.calc` · `app.services.calc_lineage` · `app.services.exceptions` |
 | `services.cost_est.cepci_adjustment` | `app.services.exceptions` |
 | `services.cost_est.cost_correlation_lookup` | `app.services.exceptions` |
 | `services.cost_est.cost_est_persist_service` | `app.models.calc` · `app.models.equipment` · `app.services.calc_lineage` |

@@ -25,6 +25,7 @@ import {
   FiltrationRoute,
   OpenChannelRoute,
   CostEstRoute,
+  AaceClass4Route,
   ReportDefinitionListRoute,
   ReportDefinitionEditorRoute,
   ReportReviewQueueRoute,
@@ -193,6 +194,7 @@ const router = createBrowserRouter([
       { path: 'filtration', element: <FiltrationRoute /> },
       { path: 'open-channel', element: <OpenChannelRoute /> },
       { path: 'cost-est', element: <CostEstRoute /> },
+      { path: 'cost-est/aace-class4', element: <AaceClass4Route /> },
 
       // 公用工程（P7-6B 冷却水子表 / R1 §7.2 9 类水）
       { path: 'util/cooling-water', element: <CoolingWaterRoute /> },

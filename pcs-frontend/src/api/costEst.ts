@@ -15,6 +15,15 @@ import type {
   SixTenthsRuleCalcRequest,
   SixTenthsRuleCalcResponse,
 } from '../types/cost-est';
+import type {
+  AaceClass4CalculateRequest,
+  AaceClass4CalcResponse,
+  AaceClass4DefaultsResponse,
+  AaceClass4EstimateCreateRequest,
+  AaceClass4EstimateDeleteResponse,
+  AaceClass4EstimateListResponse,
+  AaceClass4EstimateResponse,
+} from '../types/aace-class4';
 
 export const costEstApi = {
   sixTenthsRule: (req: SixTenthsRuleCalcRequest): Promise<SixTenthsRuleCalcResponse> =>
@@ -35,4 +44,44 @@ export const costEstApi = {
       .then((r) => r.data),
   saveResult: (req: CostEstCreateRequest): Promise<CostEstResultResponse> =>
     api.post<CostEstResultResponse>('/cost-est/results', req).then((r) => r.data),
+
+  // ── AACE Class 4 全投资估算 + 风险概率分析 ──
+  aaceDefaults: (): Promise<AaceClass4DefaultsResponse> =>
+    api
+      .get<AaceClass4DefaultsResponse>('/cost-est/aace-class4/defaults')
+      .then((r) => r.data),
+  aaceCalculate: (
+    req: AaceClass4CalculateRequest,
+  ): Promise<AaceClass4CalcResponse> =>
+    api
+      .post<AaceClass4CalcResponse>('/cost-est/aace-class4/calculate', req)
+      .then((r) => r.data),
+  aaceCreateEstimate: (
+    req: AaceClass4EstimateCreateRequest,
+  ): Promise<AaceClass4EstimateResponse> =>
+    api
+      .post<AaceClass4EstimateResponse>('/cost-est/aace-class4/estimates', req)
+      .then((r) => r.data),
+  aaceListEstimates: (
+    projectId: string,
+  ): Promise<AaceClass4EstimateListResponse> =>
+    api
+      .get<AaceClass4EstimateListResponse>('/cost-est/aace-class4/estimates', {
+        params: { project_id: projectId },
+      })
+      .then((r) => r.data),
+  aaceGetEstimate: (estimateId: string): Promise<AaceClass4EstimateResponse> =>
+    api
+      .get<AaceClass4EstimateResponse>(
+        `/cost-est/aace-class4/estimates/${estimateId}`,
+      )
+      .then((r) => r.data),
+  aaceDeleteEstimate: (
+    estimateId: string,
+  ): Promise<AaceClass4EstimateDeleteResponse> =>
+    api
+      .delete<AaceClass4EstimateDeleteResponse>(
+        `/cost-est/aace-class4/estimates/${estimateId}`,
+      )
+      .then((r) => r.data),
 };

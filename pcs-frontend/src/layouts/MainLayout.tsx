@@ -171,6 +171,7 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           { key: '/filtration', label: '过滤计算' },
           { key: '/open-channel', label: '明渠计算' },
           { key: '/cost-est', label: '成本估算' },
+          { key: '/cost-est/aace-class4', label: 'AACE Class 4 投资估算' },
         ]),
         group('公用工程', 'util', [
           { key: '/util/cooling-water', label: '冷却水子表' },

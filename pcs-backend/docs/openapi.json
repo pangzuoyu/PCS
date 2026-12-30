@@ -28287,6 +28287,352 @@
         }
       }
     },
+    "/api/v1/cost-est/aace-class4/defaults": {
+      "get": {
+        "tags": [
+          "cost-est"
+        ],
+        "summary": "Get Aace Class4 Defaults",
+        "description": "返回风险因子库与 A/B/D 模板默认值。",
+        "operationId": "get_aace_class4_defaults_api_v1_cost_est_aace_class4_defaults_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AaceClass4DefaultsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cost-est/aace-class4/calculate": {
+      "post": {
+        "tags": [
+          "cost-est"
+        ],
+        "summary": "Calculate Aace Class4 Endpoint",
+        "description": "AACE Class 4 汇总 + 风险概率分析（只算不落库）。",
+        "operationId": "calculate_aace_class4_endpoint_api_v1_cost_est_aace_class4_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AaceClass4CalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AaceClass4CalcResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cost-est/aace-class4/estimates": {
+      "post": {
+        "tags": [
+          "cost-est"
+        ],
+        "summary": "Create Aace Class4 Estimate Endpoint",
+        "description": "保存 AACE Class 4 估算（服务端重算，不信客户端结果）。",
+        "operationId": "create_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AaceClass4EstimateCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AaceClass4EstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cost-est"
+        ],
+        "summary": "List Aace Class4 Estimates Endpoint",
+        "description": "按项目列出估算（按创建时间倒序）。",
+        "operationId": "list_aace_class4_estimates_endpoint_api_v1_cost_est_aace_class4_estimates_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AaceClass4EstimateListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cost-est/aace-class4/estimates/{estimate_id}": {
+      "get": {
+        "tags": [
+          "cost-est"
+        ],
+        "summary": "Get Aace Class4 Estimate Endpoint",
+        "description": "获取单条估算详情（含输入与完整结果）。",
+        "operationId": "get_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates__estimate_id__get",
+        "parameters": [
+          {
+            "name": "estimate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Estimate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AaceClass4EstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cost-est"
+        ],
+        "summary": "Delete Aace Class4 Estimate Endpoint",
+        "description": "删除估算。",
+        "operationId": "delete_aace_class4_estimate_endpoint_api_v1_cost_est_aace_class4_estimates__estimate_id__delete",
+        "parameters": [
+          {
+            "name": "estimate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Estimate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AaceClass4EstimateDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/pipe-code-templates": {
       "get": {
         "tags": [
@@ -32750,6 +33096,1206 @@
   },
   "components": {
     "schemas": {
+      "AaceCheckResult": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "passed",
+          "detail"
+        ],
+        "title": "AaceCheckResult"
+      },
+      "AaceClass4CalcRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Project Name",
+            "default": ""
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Currency",
+            "default": "RMB"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Exchange Rate",
+            "description": "1 USD 折算主币种",
+            "default": 7.514
+          },
+          "direct": {
+            "items": {
+              "$ref": "#/components/schemas/AaceDirectDisciplineInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Direct"
+          },
+          "indirect": {
+            "items": {
+              "$ref": "#/components/schemas/AaceCostGroupInput"
+            },
+            "type": "array",
+            "title": "Indirect"
+          },
+          "tax_items": {
+            "items": {
+              "$ref": "#/components/schemas/AaceTaxItemInput"
+            },
+            "type": "array",
+            "title": "Tax Items"
+          },
+          "owner_groups": {
+            "items": {
+              "$ref": "#/components/schemas/AaceCostGroupInput"
+            },
+            "type": "array",
+            "title": "Owner Groups"
+          },
+          "risk_factors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AaceRiskFactorInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Factors",
+            "description": "风险因子覆盖列表；缺省用内置默认库"
+          },
+          "monte_carlo_samples": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 100.0,
+            "title": "Monte Carlo Samples",
+            "default": 10000
+          },
+          "random_seed": {
+            "type": "integer",
+            "title": "Random Seed",
+            "default": 42
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "direct"
+        ],
+        "title": "AaceClass4CalcRequest",
+        "description": "AACE Class 4 估算计算输入（不含项目落库字段）。"
+      },
+      "AaceClass4CalcResponse": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "title": "Exchange Rate"
+          },
+          "direct_total": {
+            "type": "number",
+            "title": "Direct Total"
+          },
+          "indirect_total": {
+            "type": "number",
+            "title": "Indirect Total"
+          },
+          "tax_total": {
+            "type": "number",
+            "title": "Tax Total"
+          },
+          "owner_total": {
+            "type": "number",
+            "title": "Owner Total"
+          },
+          "base_total": {
+            "type": "number",
+            "title": "Base Total"
+          },
+          "base_total_usd": {
+            "type": "number",
+            "title": "Base Total Usd"
+          },
+          "mode_total": {
+            "type": "number",
+            "title": "Mode Total"
+          },
+          "mode_total_usd": {
+            "type": "number",
+            "title": "Mode Total Usd"
+          },
+          "direct": {
+            "items": {
+              "$ref": "#/components/schemas/AaceDirectResult"
+            },
+            "type": "array",
+            "title": "Direct"
+          },
+          "indirect": {
+            "items": {
+              "$ref": "#/components/schemas/AaceGroupResult"
+            },
+            "type": "array",
+            "title": "Indirect"
+          },
+          "tax": {
+            "items": {
+              "$ref": "#/components/schemas/AaceTaxResult"
+            },
+            "type": "array",
+            "title": "Tax"
+          },
+          "owner": {
+            "items": {
+              "$ref": "#/components/schemas/AaceGroupResult"
+            },
+            "type": "array",
+            "title": "Owner"
+          },
+          "risk_factors": {
+            "items": {
+              "$ref": "#/components/schemas/AaceRiskFactorResult"
+            },
+            "type": "array",
+            "title": "Risk Factors"
+          },
+          "monte_carlo": {
+            "$ref": "#/components/schemas/AaceMonteCarloResult"
+          },
+          "contingency": {
+            "items": {
+              "$ref": "#/components/schemas/AaceContingencyRow"
+            },
+            "type": "array",
+            "title": "Contingency"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/AaceCheckResult"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_name",
+          "currency",
+          "exchange_rate",
+          "direct_total",
+          "indirect_total",
+          "tax_total",
+          "owner_total",
+          "base_total",
+          "base_total_usd",
+          "mode_total",
+          "mode_total_usd",
+          "direct",
+          "indirect",
+          "tax",
+          "owner",
+          "risk_factors",
+          "monte_carlo",
+          "contingency",
+          "checks"
+        ],
+        "title": "AaceClass4CalcResponse"
+      },
+      "AaceClass4CalculateRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Project Name",
+            "default": ""
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Currency",
+            "default": "RMB"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Exchange Rate",
+            "description": "1 USD 折算主币种",
+            "default": 7.514
+          },
+          "direct": {
+            "items": {
+              "$ref": "#/components/schemas/AaceDirectDisciplineInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Direct"
+          },
+          "indirect": {
+            "items": {
+              "$ref": "#/components/schemas/AaceCostGroupInput"
+            },
+            "type": "array",
+            "title": "Indirect"
+          },
+          "tax_items": {
+            "items": {
+              "$ref": "#/components/schemas/AaceTaxItemInput"
+            },
+            "type": "array",
+            "title": "Tax Items"
+          },
+          "owner_groups": {
+            "items": {
+              "$ref": "#/components/schemas/AaceCostGroupInput"
+            },
+            "type": "array",
+            "title": "Owner Groups"
+          },
+          "risk_factors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AaceRiskFactorInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Factors",
+            "description": "风险因子覆盖列表；缺省用内置默认库"
+          },
+          "monte_carlo_samples": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 100.0,
+            "title": "Monte Carlo Samples",
+            "default": 10000
+          },
+          "random_seed": {
+            "type": "integer",
+            "title": "Random Seed",
+            "default": 42
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 UUID（项目访问守卫）"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "direct",
+          "project_id"
+        ],
+        "title": "AaceClass4CalculateRequest",
+        "description": "POST /cost-est/aace-class4/calculate 请求。"
+      },
+      "AaceClass4DefaultsResponse": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "title": "Exchange Rate"
+          },
+          "direct_disciplines": {
+            "items": {
+              "$ref": "#/components/schemas/AaceDirectDisciplineDefault"
+            },
+            "type": "array",
+            "title": "Direct Disciplines"
+          },
+          "indirect_groups": {
+            "items": {
+              "$ref": "#/components/schemas/AaceGroupDefault"
+            },
+            "type": "array",
+            "title": "Indirect Groups"
+          },
+          "owner_groups": {
+            "items": {
+              "$ref": "#/components/schemas/AaceGroupDefault"
+            },
+            "type": "array",
+            "title": "Owner Groups"
+          },
+          "risk_factors": {
+            "items": {
+              "$ref": "#/components/schemas/AaceRiskFactorDefault"
+            },
+            "type": "array",
+            "title": "Risk Factors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "exchange_rate",
+          "direct_disciplines",
+          "indirect_groups",
+          "owner_groups",
+          "risk_factors"
+        ],
+        "title": "AaceClass4DefaultsResponse"
+      },
+      "AaceClass4EstimateCreateRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Project Name",
+            "default": ""
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Currency",
+            "default": "RMB"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Exchange Rate",
+            "description": "1 USD 折算主币种",
+            "default": 7.514
+          },
+          "direct": {
+            "items": {
+              "$ref": "#/components/schemas/AaceDirectDisciplineInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Direct"
+          },
+          "indirect": {
+            "items": {
+              "$ref": "#/components/schemas/AaceCostGroupInput"
+            },
+            "type": "array",
+            "title": "Indirect"
+          },
+          "tax_items": {
+            "items": {
+              "$ref": "#/components/schemas/AaceTaxItemInput"
+            },
+            "type": "array",
+            "title": "Tax Items"
+          },
+          "owner_groups": {
+            "items": {
+              "$ref": "#/components/schemas/AaceCostGroupInput"
+            },
+            "type": "array",
+            "title": "Owner Groups"
+          },
+          "risk_factors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AaceRiskFactorInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Factors",
+            "description": "风险因子覆盖列表；缺省用内置默认库"
+          },
+          "monte_carlo_samples": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 100.0,
+            "title": "Monte Carlo Samples",
+            "default": 10000
+          },
+          "random_seed": {
+            "type": "integer",
+            "title": "Random Seed",
+            "default": 42
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name",
+            "description": "估算名称"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "direct",
+          "project_id",
+          "name"
+        ],
+        "title": "AaceClass4EstimateCreateRequest",
+        "description": "POST /cost-est/aace-class4/estimates 请求（落库）。"
+      },
+      "AaceClass4EstimateDeleteResponse": {
+        "properties": {
+          "estimate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Estimate Id"
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Deleted At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimate_id",
+          "deleted_at"
+        ],
+        "title": "AaceClass4EstimateDeleteResponse"
+      },
+      "AaceClass4EstimateListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AaceClass4EstimateSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "AaceClass4EstimateListResponse"
+      },
+      "AaceClass4EstimateResponse": {
+        "properties": {
+          "estimate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Estimate Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "title": "Exchange Rate"
+          },
+          "base_total": {
+            "type": "number",
+            "title": "Base Total"
+          },
+          "p50_total": {
+            "type": "number",
+            "title": "P50 Total"
+          },
+          "p85_total": {
+            "type": "number",
+            "title": "P85 Total"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "input_json": {
+            "$ref": "#/components/schemas/AaceClass4CalcRequest"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AaceClass4CalcResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimate_id",
+          "project_id",
+          "name",
+          "currency",
+          "exchange_rate",
+          "base_total",
+          "p50_total",
+          "p85_total",
+          "created_at",
+          "input_json",
+          "result"
+        ],
+        "title": "AaceClass4EstimateResponse"
+      },
+      "AaceClass4EstimateSummary": {
+        "properties": {
+          "estimate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Estimate Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "title": "Exchange Rate"
+          },
+          "base_total": {
+            "type": "number",
+            "title": "Base Total"
+          },
+          "p50_total": {
+            "type": "number",
+            "title": "P50 Total"
+          },
+          "p85_total": {
+            "type": "number",
+            "title": "P85 Total"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimate_id",
+          "project_id",
+          "name",
+          "currency",
+          "exchange_rate",
+          "base_total",
+          "p50_total",
+          "p85_total",
+          "created_at"
+        ],
+        "title": "AaceClass4EstimateSummary"
+      },
+      "AaceContingencyRow": {
+        "properties": {
+          "scheme": {
+            "type": "string",
+            "title": "Scheme"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "total_usd": {
+            "type": "number",
+            "title": "Total Usd"
+          },
+          "contingency": {
+            "type": "number",
+            "title": "Contingency"
+          },
+          "contingency_usd": {
+            "type": "number",
+            "title": "Contingency Usd"
+          },
+          "ratio": {
+            "type": "number",
+            "title": "Ratio"
+          },
+          "recommended": {
+            "type": "boolean",
+            "title": "Recommended"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scheme",
+          "confidence",
+          "total",
+          "total_usd",
+          "contingency",
+          "contingency_usd",
+          "ratio",
+          "recommended"
+        ],
+        "title": "AaceContingencyRow"
+      },
+      "AaceCostGroupInput": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Key",
+            "description": "费用组键"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Name",
+            "description": "费用组名称",
+            "default": ""
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Amount",
+            "description": "费用组金额",
+            "default": 0.0
+          },
+          "risk_factors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risk Factors",
+            "description": "命中风险因子名列表"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "title": "AaceCostGroupInput",
+        "description": "B 间接费 / D 业主费费用组输入。"
+      },
+      "AaceDirectDisciplineDefault": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "risk_factors": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Risk Factors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "risk_factors"
+        ],
+        "title": "AaceDirectDisciplineDefault"
+      },
+      "AaceDirectDisciplineInput": {
+        "properties": {
+          "main": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Main",
+            "description": "主材",
+            "default": 0.0
+          },
+          "labor": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Labor",
+            "description": "人工",
+            "default": 0.0
+          },
+          "consu": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Consu",
+            "description": "辅材",
+            "default": 0.0
+          },
+          "equip": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Equip",
+            "description": "施工设备",
+            "default": 0.0
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Code",
+            "description": "专业编号（A1~A10）"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Name",
+            "description": "专业名称",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "AaceDirectDisciplineInput",
+        "description": "A 类专业输入（A1~A10）。"
+      },
+      "AaceDirectResult": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "main": {
+            "type": "number",
+            "title": "Main"
+          },
+          "labor": {
+            "type": "number",
+            "title": "Labor"
+          },
+          "consu": {
+            "type": "number",
+            "title": "Consu"
+          },
+          "equip": {
+            "type": "number",
+            "title": "Equip"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "mode_cost": {
+            "type": "number",
+            "title": "Mode Cost"
+          },
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/AaceElementResult"
+            },
+            "type": "array",
+            "title": "Elements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "main",
+          "labor",
+          "consu",
+          "equip",
+          "total",
+          "mode_cost",
+          "elements"
+        ],
+        "title": "AaceDirectResult"
+      },
+      "AaceElementResult": {
+        "properties": {
+          "element": {
+            "type": "string",
+            "title": "Element"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "risk_factors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risk Factors"
+          },
+          "mode_multiplier": {
+            "type": "number",
+            "title": "Mode Multiplier"
+          },
+          "mode_cost": {
+            "type": "number",
+            "title": "Mode Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "element",
+          "amount",
+          "risk_factors",
+          "mode_multiplier",
+          "mode_cost"
+        ],
+        "title": "AaceElementResult"
+      },
+      "AaceGroupDefault": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "risk_factors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risk Factors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "risk_factors"
+        ],
+        "title": "AaceGroupDefault"
+      },
+      "AaceGroupResult": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "risk_factors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risk Factors"
+          },
+          "mode_multiplier": {
+            "type": "number",
+            "title": "Mode Multiplier"
+          },
+          "mode_cost": {
+            "type": "number",
+            "title": "Mode Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "amount",
+          "risk_factors",
+          "mode_multiplier",
+          "mode_cost"
+        ],
+        "title": "AaceGroupResult"
+      },
+      "AaceMonteCarloResult": {
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "title": "Samples"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "p10": {
+            "type": "number",
+            "title": "P10"
+          },
+          "p20": {
+            "type": "number",
+            "title": "P20"
+          },
+          "p50": {
+            "type": "number",
+            "title": "P50"
+          },
+          "p80": {
+            "type": "number",
+            "title": "P80"
+          },
+          "p85": {
+            "type": "number",
+            "title": "P85"
+          },
+          "p90": {
+            "type": "number",
+            "title": "P90"
+          },
+          "p95": {
+            "type": "number",
+            "title": "P95"
+          },
+          "mean": {
+            "type": "number",
+            "title": "Mean"
+          },
+          "std_dev": {
+            "type": "number",
+            "title": "Std Dev"
+          },
+          "coefficient_of_variation": {
+            "type": "number",
+            "title": "Coefficient Of Variation"
+          },
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "samples",
+          "seed",
+          "p10",
+          "p20",
+          "p50",
+          "p80",
+          "p85",
+          "p90",
+          "p95",
+          "mean",
+          "std_dev",
+          "coefficient_of_variation",
+          "min",
+          "max"
+        ],
+        "title": "AaceMonteCarloResult"
+      },
+      "AaceRiskFactorDefault": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "mode": {
+            "type": "number",
+            "title": "Mode"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "min",
+          "mode",
+          "max"
+        ],
+        "title": "AaceRiskFactorDefault"
+      },
+      "AaceRiskFactorInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Description",
+            "default": ""
+          },
+          "min": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Min",
+            "description": "最小值"
+          },
+          "mode": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Mode",
+            "description": "众数（通常 1.0）"
+          },
+          "max": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max",
+            "description": "最大值"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "min",
+          "mode",
+          "max"
+        ],
+        "title": "AaceRiskFactorInput",
+        "description": "风险因子三角分布参数（Min/Mode/Max）。"
+      },
+      "AaceRiskFactorResult": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "mode": {
+            "type": "number",
+            "title": "Mode"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "min",
+          "mode",
+          "max"
+        ],
+        "title": "AaceRiskFactorResult"
+      },
+      "AaceTaxItemInput": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Code",
+            "default": ""
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Description",
+            "default": ""
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Amount",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "AaceTaxItemInput",
+        "description": "C 税金明细项（确定性，无风险因子）。"
+      },
+      "AaceTaxResult": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "description",
+          "amount"
+        ],
+        "title": "AaceTaxResult"
+      },
       "ActualDataEntry": {
         "properties": {
           "name": {
