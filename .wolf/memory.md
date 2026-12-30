@@ -9935,3 +9935,19 @@
 | 21:53 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | 2→7 lines | ~100 |
 | 21:53 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md | 1→3 lines | ~57 |
 | 21:53 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md | 2→2 lines | ~24 |
+| 22:05 | Created docs/calculation-formulas.md | — | ~335 |
+| 22:07 | Created docs/calculation-formulas.md | — | ~2226 |
+| 22:07 | Edited docs/calculation-formulas.md | expanded (+185 lines) | ~4947 |
+| 22:08 | Edited docs/calculation-formulas.md | expanded (+44 lines) | ~1068 |
+| 22:08 | Edited docs/calculation-formulas.md | expanded (+84 lines) | ~1803 |
+| 22:08 | Edited docs/calculation-formulas.md | expanded (+145 lines) | ~4914 |
+| 22:09 | Edited docs/calculation-formulas.md | expanded (+75 lines) | ~2178 |
+| 22:09 | Edited docs/calculation-formulas.md | expanded (+66 lines) | ~2438 |
+| 22:09 | Edited docs/calculation-formulas.md | expanded (+32 lines) | ~910 |
+| 22:09 | Edited docs/calculation-formulas.md | expanded (+25 lines) | ~648 |
+| 22:10 | Edited docs/calculation-formulas.md | expanded (+31 lines) | ~631 |
+| 22:10 | Edited docs/calculation-formulas.md | expanded (+68 lines) | ~1367 |
+| 22:10 | Edited docs/calculation-formulas.md | expanded (+74 lines) | ~1770 |
+| 22:11 | Edited docs/calculation-formulas.md | expanded (+85 lines) | ~1359 |
+| 22:11 | Edited README.md | 1→2 lines | ~36 |
+| 22:11 | Edited CHANGELOG.md | expanded (+8 lines) | ~103 |

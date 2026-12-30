@@ -4,6 +4,14 @@
 
 ---
 
+## [计算公式参考文档] — 2026-12-30
+
+- 新增 `docs/calculation-formulas.md`：按 16 个模块列出计算公式/算法，逐条给出作用、公式、标准/代码来源、参数意义及来源、第三方物性库接口与版本（`fluids==1.3.1` / `CoolProp==6.6.0` / `thermo==0.6.1` / `chemicals==1.5.2`）及代码证据 `file:line`；代码未注明来源的标为「代码未注明」。
+- README「想知道 → 看哪」表新增该文档入口。
+- 后端接口描述统一改称「限流装置」的 OpenAPI/snapshot/baseline 重生成已随 `aeb57490` 落地。
+
+---
+
 ## [剩余模块计算接 API / 落库 / 前端] — 批 C · 2026-12-30
 
 - `pcs-backend`：新增 `app/api/v1/batch_c_calc.py`（6 入口 × 计算 POST / 结果 POST 201 / 列表 GET 共 18 端点：`/pipe-net/surge-pressure`、`/sep-equip/three-phase-separator`、`/cv/as-2360-limit`、`/cv/as-2360-sizing`、`/restriction/hem`、`/cool-tower/tower-curve`，另加静态参考表 `GET /pipe-net/surge-pressure/reference`）、`app/schemas/batch_c_calc.py`、`app/services/batch_c_calc_persist.py`（经 `finalize_calc_record` 落库）、迁移 `p10_045_batch_c_calc_results.py`（6 张结果表）；`RECORD_TYPE_REGISTRY` 增 6 个入口。

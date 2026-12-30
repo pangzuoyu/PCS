@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-30T13:53:33.512Z",
-    "fileCount": 2526,
+    "lastScanned": "2026-12-30T14:11:47.853Z",
+    "fileCount": 2527,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ca9a8c53750aa5332194c2c5f3472e04c414c2e6b46654cac83f3f6183e96591",
-    "storeUpdatedAt": "2026-12-30T13:53:33.528Z",
-    "rootHash": "1bcfee7dc02802fa"
+    "renderedHash": "55263b8c6ae2d22cc2df519bddf60023ddae9da88b81140a0244e66fc00825cd",
+    "storeUpdatedAt": "2026-12-30T14:11:47.869Z",
+    "rootHash": "3c1c285459a14728"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 19669,
-      "hash": "6feb823e9a740aa4",
-      "size": 123263,
-      "mtimeMs": 1798638535171.662,
-      "updatedAt": "2026-12-30T13:48:55.245Z",
+      "tokens": 19752,
+      "hash": "febb03ed96e82424",
+      "size": 123854,
+      "mtimeMs": 1798639907788.76,
+      "updatedAt": "2026-12-30T14:11:47.853Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -12343,11 +12343,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 7171,
-      "hash": "459ad951f613a14b",
-      "size": 48057,
-      "mtimeMs": 1798621025907.2761,
-      "updatedAt": "2026-12-30T08:57:05.966Z",
+      "tokens": 7191,
+      "hash": "c7d30ecf65b126b1",
+      "size": 48194,
+      "mtimeMs": 1798639901973.8406,
+      "updatedAt": "2026-12-30T14:11:42.036Z",
       "source": "hook"
     },
     "TODOS.md": {
@@ -103544,6 +103544,15 @@
       "size": 7338,
       "mtimeMs": 1798638813449.105,
       "updatedAt": "2026-12-30T13:53:33.512Z",
+      "source": "hook"
+    },
+    "docs/calculation-formulas.md": {
+      "description": "PCS 各模块计算公式参考",
+      "tokens": 24506,
+      "hash": "311ad577a1cef12e",
+      "size": 129570,
+      "mtimeMs": 1798639885082.0989,
+      "updatedAt": "2026-12-30T14:11:25.139Z",
       "source": "hook"
     }
   }

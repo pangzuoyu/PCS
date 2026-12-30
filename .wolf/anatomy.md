@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T13:53:33.512Z
-> Files: 2526 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T14:11:47.853Z
+> Files: 2527 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~19669 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~19752 tok)
 - `CLAUDE.md` — OpenWolf (~3095 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `NOTICE` (~156 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~7171 tok)
+- `README.md` — Project documentation (~7191 tok)
 - `THIRD_PARTY_NOTICES.md` — 第三方依赖声明 (~829 tok)
 - `TODOS.md` — TODOS.md — PCS 延后工作清单 (~46215 tok)
 
@@ -515,6 +515,7 @@
 ## docs/
 
 - `ARCHITECTURE.md` — PCS 架构文档 (~2839 tok)
+- `calculation-formulas.md` — PCS 各模块计算公式参考 (~24506 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
 - `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~5295 tok)
 - `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~811 tok)
