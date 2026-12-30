@@ -151,7 +151,7 @@ export const batchCCalcApi = {
       })
       .then((r) => r.data),
 
-  // 5. 限制装置 HEM
+  // 5. 限流装置 HEM
   calculateRestrictionHem: (
     req: RestrictionHemRequest,
   ): Promise<RestrictionHemCalcResponse> =>

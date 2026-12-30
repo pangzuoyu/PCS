@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-30T13:48:56.477Z",
+    "lastScanned": "2026-12-30T13:53:33.512Z",
     "fileCount": 2526,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2f4d681bad00577a17d125052ab91a915ef479dc08819e6bc7f73654eb1aad9c",
-    "storeUpdatedAt": "2026-12-30T13:48:56.493Z",
-    "rootHash": "5be4e338229c2599"
+    "renderedHash": "ca9a8c53750aa5332194c2c5f3472e04c414c2e6b46654cac83f3f6183e96591",
+    "storeUpdatedAt": "2026-12-30T13:53:33.528Z",
+    "rootHash": "1bcfee7dc02802fa"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -80077,11 +80077,11 @@
     },
     "pcs-backend/scripts/default_lane_skip_baseline.txt": {
       "description": "",
-      "tokens": 2011,
-      "hash": "3e08fa6e7bdf4cc6",
-      "size": 12387,
-      "mtimeMs": 1798632647877.9937,
-      "updatedAt": "2026-12-30T12:10:47.940Z",
+      "tokens": 2085,
+      "hash": "69f1ae715dd65e6a",
+      "size": 12850,
+      "mtimeMs": 1798638798174.0215,
+      "updatedAt": "2026-12-30T13:53:18.234Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_pytest_default_gate.py": {
@@ -103539,11 +103539,11 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md": {
       "description": "QA 报告 —— 后端-only 计算接 API 批 C（其余 5 模块 · 2026-12-30）",
-      "tokens": 1334,
-      "hash": "5460bb8b2aa36d4c",
-      "size": 7204,
-      "mtimeMs": 1798635690003.6575,
-      "updatedAt": "2026-12-30T13:01:30.066Z",
+      "tokens": 1365,
+      "hash": "760e71fc2e0f581f",
+      "size": 7338,
+      "mtimeMs": 1798638813449.105,
+      "updatedAt": "2026-12-30T13:53:33.512Z",
       "source": "hook"
     }
   }

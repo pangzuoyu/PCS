@@ -1,5 +1,5 @@
 /**
- * 限制装置既有端点客户端：
+ * 限流装置既有端点客户端：
  * - `POST /restriction/calculate`（201 落库，需 source stream）
  * - `POST /restriction/drain-orifice/size`（200 只算）
  */

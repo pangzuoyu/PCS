@@ -114,7 +114,7 @@ ALLOWED_BARE_VOCAB: dict[str, str] = {
     "SEP_THREE_PHASE_SEPARATOR": "计算类型族（calc.py · 三相分离器）",
     "CV_AS_2360_LIMIT": "计算类型族（calc.py · AS 2360 限制压差）",
     "CV_AS_2360_SIZING": "计算类型族（calc.py · AS 2360 选型）",
-    "RESTRICTION_HEM": "计算类型族（calc.py · 限制装置 HEM）",
+    "RESTRICTION_HEM": "计算类型族（calc.py · 限流装置 HEM）",
     "COOL_TOWER_TOWER_CURVE": "计算类型族（calc.py · 冷却塔特性曲线）",
     "CREATOR_ONLY": "可见性族（report.py）",
     "LOW": "优先级族（pms.py）",

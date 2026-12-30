@@ -66,7 +66,7 @@ const RECORD_TYPE_LABEL: Record<string, string> = {
   ThreePhaseSeparatorResult: '三相分离器',
   As2360LimitResult: 'AS2360 Limit',
   As2360SizingResult: 'AS2360 Sizing',
-  RestrictionHemResult: '限制装置 HEM',
+  RestrictionHemResult: '限流装置 HEM',
   TowerCurveResult: '冷却塔特性曲线',
 };
 

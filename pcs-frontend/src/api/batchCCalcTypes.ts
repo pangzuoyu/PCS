@@ -5,7 +5,7 @@
  * - `/sep-equip/three-phase-separator`  三相分离器
  * - `/cv/as-2360-limit`                 AS 2360.1.1 Limit
  * - `/cv/as-2360-sizing`                AS 2360.1.1 Sizing
- * - `/restriction/hem`                  限制装置 HEM
+ * - `/restriction/hem`                  限流装置 HEM
  * - `/cool-tower/tower-curve`           冷却塔特性曲线
  */
 import type { components } from '../types/api';
@@ -46,7 +46,7 @@ export type As2360SizingResultResponse = Schemas['As2360SizingResultResponse'];
 export type As2360SizingResultListResponse =
   Schemas['As2360SizingResultListResponse'];
 
-// 5. 限制装置 HEM
+// 5. 限流装置 HEM
 export type RestrictionHemRequest = Schemas['RestrictionHemRequest'];
 export type RestrictionHemCalcResponse = Schemas['RestrictionHemCalcResponse'];
 export type RestrictionHemResultResponse = Schemas['RestrictionHemResultResponse'];

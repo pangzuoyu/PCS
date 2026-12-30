@@ -155,7 +155,7 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           { key: '/vessel', label: '容器计算' },
           { key: '/sep-equip', label: '分离设备' },
           { key: '/sep-equip/three-phase-separator', label: '三相分离器' },
-          { key: '/restriction', label: '限制装置' },
+          { key: '/restriction', label: '限流装置' },
           { key: '/psv', label: '安全阀' },
           { key: '/psv/breathing-valve', label: '呼吸阀选型' },
           { key: '/psv/as1210-overpressure', label: 'AS1210 超压' },

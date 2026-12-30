@@ -9932,3 +9932,6 @@
 |------|--------|---------|---------|--------|
 | 21:48 | Edited CHANGELOG.md | expanded (+8 lines) | ~250 |
 | 21:48 | Edited pcs-backend/CHANGELOG.md | 3→4 lines | ~126 |
+| 21:53 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | 2→7 lines | ~100 |
+| 21:53 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md | 1→3 lines | ~57 |
+| 21:53 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md | 2→2 lines | ~24 |

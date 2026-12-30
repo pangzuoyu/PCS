@@ -1388,7 +1388,7 @@ export function As1210OverpressureRoute(): JSX.Element {
   return <As1210OverpressurePage />;
 }
 
-// === 批 C：浪涌 / 三相分离器 / AS 2360 / 限制装置 / 塔曲线 ===
+// === 批 C：浪涌 / 三相分离器 / AS 2360 / 限流装置 / 塔曲线 ===
 export function SurgePressureRoute(): JSX.Element {
   return <SurgePressurePage />;
 }

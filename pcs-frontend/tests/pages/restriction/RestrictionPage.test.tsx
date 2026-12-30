@@ -1,5 +1,5 @@
 /**
- * RestrictionPage —— 三 Tab：限制装置计算 / 排污孔板 Sizing / HEM。
+ * RestrictionPage —— 三 Tab：限流装置计算 / 排污孔板 Sizing / HEM。
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';

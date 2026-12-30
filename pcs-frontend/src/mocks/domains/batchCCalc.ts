@@ -601,12 +601,12 @@ export const batchCCalcHandlers = [
   ...makeEntry('cv', 'as-2360-limit', 'CV_TAG_CONFLICT', 'As2360LimitResult', as2360LimitCalc),
   // 4. AS 2360 Sizing
   ...makeEntry('cv', 'as-2360-sizing', 'CV_TAG_CONFLICT', 'As2360SizingResult', as2360SizingCalc),
-  // 5. 限制装置 HEM
+  // 5. 限流装置 HEM
   ...makeEntry('restriction', 'hem', 'RESTRICTION_TAG_CONFLICT', 'RestrictionHemResult', restrictionHemCalc),
   // 6. 冷却塔特性曲线
   ...makeEntry('cool-tower', 'tower-curve', 'COOL_TOWER_TAG_CONFLICT', 'TowerCurveResult', towerCurveCalc),
 
-  // 限制装置既有端点
+  // 限流装置既有端点
   restrictionCalculateHandler,
   drainOrificeHandler,
 ];

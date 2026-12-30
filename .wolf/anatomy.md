@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T13:48:56.477Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T13:53:33.512Z
 > Files: 2526 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -263,7 +263,7 @@
 - `qa-report-pcs-backend-2026-12-24-bedd-import.md` — QA 报告 · 后端 · 2026-12-24 · BEDD 多格式导入 + 字段扩展 + 版本审批（按项目流程补跑） (~1725 tok)
 - `qa-report-pcs-backend-2026-12-30-backend-only-calc-batchA.md` — QA 报告 —— 后端-only 计算接 API 批 A（PSV 4 服务 · 2026-12-30） (~644 tok)
 - `qa-report-pcs-backend-2026-12-30-backend-only-calc-batchB.md` — QA 报告 —— 后端-only 计算接 API 批 B（PIPE 6 模块 · 2026-12-30） (~1276 tok)
-- `qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md` — QA 报告 —— 后端-only 计算接 API 批 C（其余 5 模块 · 2026-12-30） (~1334 tok)
+- `qa-report-pcs-backend-2026-12-30-backend-only-calc-batchC.md` — QA 报告 —— 后端-only 计算接 API 批 C（其余 5 模块 · 2026-12-30） (~1365 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -2235,7 +2235,7 @@
 - `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
-- `default_lane_skip_baseline.txt` (~2011 tok)
+- `default_lane_skip_baseline.txt` (~2085 tok)
 - `docker_apt_security_upgrade.sh` — 把 **Debian 的安全更新**吸收进镜像层（TODO-221）。 (~572 tok)
 - `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)

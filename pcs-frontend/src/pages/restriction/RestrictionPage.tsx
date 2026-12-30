@@ -1,6 +1,6 @@
 /**
- * 限制装置页（三 Tab）：
- * - 限制装置计算：`POST /restriction/calculate`（201 落库，需选 source stream）
+ * 限流装置页（三 Tab）：
+ * - 限流装置计算：`POST /restriction/calculate`（201 落库，需选 source stream）
  * - 排污孔板 sizing：`POST /restriction/drain-orifice/size`（200 只算）
  * - HEM：`/restriction/hem/{calculate,results}`
  */
@@ -54,7 +54,7 @@ interface Props {
 }
 
 // ---------------------------------------------------------------------------
-// Tab 1：限制装置计算（既有端点，201 落库）
+// Tab 1：限流装置计算（既有端点，201 落库）
 // ---------------------------------------------------------------------------
 
 interface RestrictionFormState {
@@ -196,7 +196,7 @@ function RestrictionCalcPanel({
     try {
       const r = await restrictionApi.calculate(req);
       setResult(r);
-      msgApi.success('限制装置计算完成并已落库');
+      msgApi.success('限流装置计算完成并已落库');
     } catch (err: unknown) {
       setError(pcsErrorMessage(err, '计算失败'));
       setResult(null);
@@ -234,7 +234,7 @@ function RestrictionCalcPanel({
         type="info"
         showIcon
         style={{ marginBottom: 12 }}
-        message="限制装置计算会直接落库并生成出口物流，需先选择源物流（source stream）。"
+        message="限流装置计算会直接落库并生成出口物流，需先选择源物流（source stream）。"
       />
       <Space style={{ marginBottom: 12 }}>
         <Button
@@ -254,7 +254,7 @@ function RestrictionCalcPanel({
 
       <Row gutter={16}>
         <Col span={10}>
-          <Card title="输入条件（限制装置计算）" size="small">
+          <Card title="输入条件（限流装置计算）" size="small">
             <Form layout="vertical">
               <Form.Item label="位号" style={{ marginBottom: 8 }}>
                 <Input
@@ -1132,7 +1132,7 @@ export function RestrictionPage({
   const [tab, setTab] = useState<'restriction' | 'drain-orifice' | 'hem'>('restriction');
   return (
     <div data-testid="restriction-page">
-      <PageHeader title="限制装置" actions={null} />
+      <PageHeader title="限流装置" actions={null} />
       <Tabs
         activeKey={tab}
         destroyOnHidden
@@ -1140,7 +1140,7 @@ export function RestrictionPage({
         items={[
           {
             key: 'restriction',
-            label: '限制装置计算',
+            label: '限流装置计算',
             children: (
               <RestrictionCalcPanel projectId={projectId} workspaceId={workspaceId} />
             ),

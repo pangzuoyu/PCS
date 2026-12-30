@@ -154,7 +154,7 @@ const router = createBrowserRouter([
       { path: 'sep-equip', element: <SepEquipRoute /> },
       // 批 C · 三相分离器
       { path: 'sep-equip/three-phase-separator', element: <ThreePhaseSeparatorRoute /> },
-      // 批 C · 限制装置（三 Tab）
+      // 批 C · 限流装置（三 Tab）
       { path: 'restriction', element: <RestrictionRoute /> },
       { path: 'psv', element: <PsvRoute /> },
       { path: 'psv/standard-profile', element: <PsvStandardProfileRoute /> },
