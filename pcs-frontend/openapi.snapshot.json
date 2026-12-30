@@ -20133,7 +20133,7 @@
           "restriction"
         ],
         "summary": "Restriction Calculate",
-        "description": "POST /api/v1/restriction/calculate：限制装置单工况计算落库。\n\n流程：\n1. await RestrictionService.persist_calculate（RestrictionEngine async + 落库 +\n   outlet；含 P6-2 S-01 flash 联动）\n2. 查 outlet stream（upstream_stream_id == source_stream_id）\n3. 组装 RestrictionCalculateResponse 返回（含 flash 元数据）\n\nReturns:\n    201 + restriction_result_id + outlet_stream_id + 关键计算字段 + flash 元数据\n\n⚠️ **守卫**（批 S2h · TODO-129 后半）：此前**一个闸都没有**\n⇒ ⇒ ⇒ 匿名 POST 就能落库 + 写 outlet stream ⇒ ⇒ ⇒ 现补两道：\n① **角色闸**（DESIGNER / PROCESS_CONTROLLER · 与同 module 的\n`/drain-orifice/size` 同口径）\n② **项目守卫**（`req.project_id` · 无权 ⇒ **404** ⇒ 与「项目不存在」\n**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在）。",
+        "description": "POST /api/v1/restriction/calculate：限流装置单工况计算落库。\n\n流程：\n1. await RestrictionService.persist_calculate（RestrictionEngine async + 落库 +\n   outlet；含 P6-2 S-01 flash 联动）\n2. 查 outlet stream（upstream_stream_id == source_stream_id）\n3. 组装 RestrictionCalculateResponse 返回（含 flash 元数据）\n\nReturns:\n    201 + restriction_result_id + outlet_stream_id + 关键计算字段 + flash 元数据\n\n⚠️ **守卫**（批 S2h · TODO-129 后半）：此前**一个闸都没有**\n⇒ ⇒ ⇒ 匿名 POST 就能落库 + 写 outlet stream ⇒ ⇒ ⇒ 现补两道：\n① **角色闸**（DESIGNER / PROCESS_CONTROLLER · 与同 module 的\n`/drain-orifice/size` 同口径）\n② **项目守卫**（`req.project_id` · 无权 ⇒ **404** ⇒ 与「项目不存在」\n**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在）。",
         "operationId": "restriction_calculate_api_v1_restriction_calculate_post",
         "parameters": [
           {
@@ -71281,7 +71281,7 @@
               "MULTI_STAGE"
             ],
             "title": "Device Type",
-            "description": "限制装置类型：ORIFICE 孔板 / VENTURI 文丘里 / NOZZLE 喷嘴 / MULTI_STAGE 多级降压"
+            "description": "限流装置类型：ORIFICE 孔板 / VENTURI 文丘里 / NOZZLE 喷嘴 / MULTI_STAGE 多级降压"
           },
           "fluid_phase": {
             "type": "string",
@@ -71416,7 +71416,7 @@
           "source_stream_id"
         ],
         "title": "RestrictionCalculateRequest",
-        "description": "限制装置计算请求体（POST /api/v1/restriction/calculate）。\n\n字段对齐 SPEC §3.2.2.1~4 孔板/文丘里/喷嘴/多级降压 + §3.2.2.6 schema +\nP6-2 S-01 闪蒸校核输入。\n\n严格模式：未知字段 → 422 ValidationError（不静默吞）。"
+        "description": "限流装置计算请求体（POST /api/v1/restriction/calculate）。\n\n字段对齐 SPEC §3.2.2.1~4 孔板/文丘里/喷嘴/多级降压 + §3.2.2.6 schema +\nP6-2 S-01 闪蒸校核输入。\n\n严格模式：未知字段 → 422 ValidationError（不静默吞）。"
       },
       "RestrictionCalculateResponse": {
         "properties": {
@@ -71434,7 +71434,7 @@
           "device_type": {
             "type": "string",
             "title": "Device Type",
-            "description": "限制装置类型 ORIFICE/VENTURI/NOZZLE/MULTI_STAGE"
+            "description": "限流装置类型 ORIFICE/VENTURI/NOZZLE/MULTI_STAGE"
           },
           "C_discharge": {
             "type": "number",
@@ -71541,7 +71541,7 @@
           "outlet_stream_id"
         ],
         "title": "RestrictionCalculateResponse",
-        "description": "限制装置计算响应（POST /api/v1/restriction/calculate 201）。\n\n回填 RestrictionResult 主键 orifice_id + 关键结果字段 + flash 元数据 +\noutlet stream 锚点。"
+        "description": "限流装置计算响应（POST /api/v1/restriction/calculate 201）。\n\n回填 RestrictionResult 主键 orifice_id + 关键结果字段 + flash 元数据 +\noutlet stream 锚点。"
       },
       "RestrictionDataSheet": {
         "properties": {
@@ -71673,7 +71673,7 @@
           "x_vapor_outlet"
         ],
         "title": "RestrictionHemCalcResponse",
-        "description": "限制装置 HEM 计算结果。"
+        "description": "限流装置 HEM 计算结果。"
       },
       "RestrictionHemRequest": {
         "properties": {
@@ -71747,7 +71747,7 @@
           "x_vapor_outlet"
         ],
         "title": "RestrictionHemRequest",
-        "description": "限制装置 HEM 请求。"
+        "description": "限流装置 HEM 请求。"
       },
       "RestrictionHemResultListResponse": {
         "properties": {
@@ -71783,7 +71783,7 @@
           "limit"
         ],
         "title": "RestrictionHemResultListResponse",
-        "description": "限制装置 HEM 结果列表。"
+        "description": "限流装置 HEM 结果列表。"
       },
       "RestrictionHemResultResponse": {
         "properties": {
@@ -71941,7 +71941,7 @@
           "id"
         ],
         "title": "RestrictionHemResultResponse",
-        "description": "限制装置 HEM 结果记录。"
+        "description": "限流装置 HEM 结果记录。"
       },
       "ReversalDecisionRequest": {
         "properties": {

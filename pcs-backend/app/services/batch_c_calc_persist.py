@@ -68,7 +68,7 @@ class BatchCCalcPersistInputError(PcsError):
 
 
 class RestrictionHemInputError(PcsError):
-    """限制装置 HEM 输入不合法（422）。"""
+    """限流装置 HEM 输入不合法（422）。"""
 
     code = "RESTRICTION_HEM_INPUT_ERROR"
     status = 422

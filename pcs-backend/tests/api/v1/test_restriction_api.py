@@ -258,7 +258,7 @@ async def test_restriction_calculate_isoentropic_outlet_change_type(
 ):
     """response + DB outlet properties change_type=ISOENTHALPIC。
 
-    **关键区别于 CV**：限制装置是等熵焓降设备（SPEC §3.2.2 line 192 + ADR-0022），
+    **关键区别于 CV**：限流装置是等熵焓降设备（SPEC §3.2.2 line 192 + ADR-0022），
     控制阀是摩擦压降设备（CV FRICTION_PRESSURE_DROP）。本测试验证 RESTRICTION
     走 ISOENTHALPIC 路径，确保 P6-1 ADR-0022 区分正确落地。
     """

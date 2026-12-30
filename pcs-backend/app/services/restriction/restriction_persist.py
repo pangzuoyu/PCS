@@ -1,4 +1,4 @@
-"""restriction_persist 限制装置计算结果落库 + 出口物流（P6-1 Task 13 + P6-2 S-01 闪蒸联动）。
+"""restriction_persist 限流装置计算结果落库 + 出口物流（P6-1 Task 13 + P6-2 S-01 闪蒸联动）。
 
 完整实现 P6 SPEC §3.2.2.1~4 + §3.2.2.6 + 评审委员会 2026-09-24 闪蒸路径裁决：
 
@@ -15,7 +15,7 @@ P6-2 S-01 升级：
 按 ADR-0022 V1.0 出口物流模型：
 - source_type='RESTRICTION_CALCULATED'（设备计算结果作为源）
 - sign_status='DRAFT'（计算阶段草稿；create_outlet_stream 内 hardcode）
-- change_type='ISOENTHALPIC'（限制装置为等熵焓降设备；**区别 CV 的 FRICTION_PRESSURE_DROP**）
+- change_type='ISOENTHALPIC'（限流装置为等熵焓降设备；**区别 CV 的 FRICTION_PRESSURE_DROP**）
 - device='RES-{tag_number}'（设备名格式）
 
 不：
@@ -106,7 +106,7 @@ def _build_output_json(payload: dict[str, Any]) -> dict:
 
 
 class RestrictionService:
-    """限制装置计算落库 service（P6-1 Task 13 + P6-2 S-01 闪蒸联动）。"""
+    """限流装置计算落库 service（P6-1 Task 13 + P6-2 S-01 闪蒸联动）。"""
 
     @staticmethod
     async def persist_calculate(

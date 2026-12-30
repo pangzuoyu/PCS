@@ -162,7 +162,7 @@ async def test_create_outlet_stream_isoenthalpic(
 ):
     """outlet stream 链创建：source_type=RESTRICTION_CALCULATED, change_type=ISOENTHALPIC。
 
-    关键区别于 CV：control_valve 是 FRICTION_PRESSURE_DROP，限制装置是
+    关键区别于 CV：control_valve 是 FRICTION_PRESSURE_DROP，限流装置是
     ISOENTHALPIC（等熵焓降；SPEC §3.2.2 line 192 + ADR-0022 V1.0）。
     """
     from app.core.enums import StreamSignStatus

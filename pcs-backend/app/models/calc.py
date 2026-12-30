@@ -2730,7 +2730,7 @@ class As2360SizingResult(TaggedRecordMixin, RecordMixin, Base):
 
 
 class RestrictionHemResult(TaggedRecordMixin, RecordMixin, Base):
-    """限制装置 HEM 结果（restriction_hem_results 表，批 C）。"""
+    """限流装置 HEM 结果（restriction_hem_results 表，批 C）。"""
 
     __tablename__ = "restriction_hem_results"
     restriction_hem_id: Mapped[uuid.UUID] = mapped_column(

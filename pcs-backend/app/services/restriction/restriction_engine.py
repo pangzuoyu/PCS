@@ -312,7 +312,7 @@ async def check_flashing(
 
 
 class RestrictionEngine:
-    """限制装置（孔板/文丘里/喷嘴/多级降压）计算引擎（P6-1 + P6-2 S-01）。
+    """限流装置（孔板/文丘里/喷嘴/多级降压）计算引擎（P6-1 + P6-2 S-01）。
 
     入口：calculate(**kwargs) → dict（async；P6-2 S-01 升级）
     - device_type: "ORIFICE" / "VENTURI" / "NOZZLE" / "MULTI_STAGE"

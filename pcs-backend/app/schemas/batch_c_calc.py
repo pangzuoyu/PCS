@@ -405,7 +405,7 @@ class As2360SizingResultListResponse(BaseModel):
 
 
 class RestrictionHemRequest(_BatchCPersistRequestFields):
-    """限制装置 HEM 请求。"""
+    """限流装置 HEM 请求。"""
 
     Cd: float = Field(..., description="流出系数 Cd")
     A_m2: float = Field(..., description="节流面积 m²")
@@ -416,7 +416,7 @@ class RestrictionHemRequest(_BatchCPersistRequestFields):
 
 
 class RestrictionHemCalcResponse(_CalcResponseBase):
-    """限制装置 HEM 计算结果。"""
+    """限流装置 HEM 计算结果。"""
 
     G_hem_kg_s: float = Field(..., description="HEM 流量 kg/s")
     rho_hem_kg_m3: float = Field(..., description="均相密度 kg/m³")
@@ -425,7 +425,7 @@ class RestrictionHemCalcResponse(_CalcResponseBase):
 
 
 class RestrictionHemResultResponse(_RecordMetaResponse, RestrictionHemCalcResponse):
-    """限制装置 HEM 结果记录。"""
+    """限流装置 HEM 结果记录。"""
 
     id: uuid.UUID = Field(
         ...,
@@ -440,7 +440,7 @@ class RestrictionHemResultResponse(_RecordMetaResponse, RestrictionHemCalcRespon
 
 
 class RestrictionHemResultListResponse(BaseModel):
-    """限制装置 HEM 结果列表。"""
+    """限流装置 HEM 结果列表。"""
 
     model_config = ConfigDict(extra="ignore")
     items: list[RestrictionHemResultResponse] = Field(..., description="结果列表")

@@ -6018,7 +6018,7 @@ export interface paths {
         put?: never;
         /**
          * Restriction Calculate
-         * @description POST /api/v1/restriction/calculate：限制装置单工况计算落库。
+         * @description POST /api/v1/restriction/calculate：限流装置单工况计算落库。
          *
          *     流程：
          *     1. await RestrictionService.persist_calculate（RestrictionEngine async + 落库 +
@@ -30801,7 +30801,7 @@ export interface components {
         };
         /**
          * RestrictionCalculateRequest
-         * @description 限制装置计算请求体（POST /api/v1/restriction/calculate）。
+         * @description 限流装置计算请求体（POST /api/v1/restriction/calculate）。
          *
          *     字段对齐 SPEC §3.2.2.1~4 孔板/文丘里/喷嘴/多级降压 + §3.2.2.6 schema +
          *     P6-2 S-01 闪蒸校核输入。
@@ -30841,7 +30841,7 @@ export interface components {
             standard_profile_code: string;
             /**
              * Device Type
-             * @description 限制装置类型：ORIFICE 孔板 / VENTURI 文丘里 / NOZZLE 喷嘴 / MULTI_STAGE 多级降压
+             * @description 限流装置类型：ORIFICE 孔板 / VENTURI 文丘里 / NOZZLE 喷嘴 / MULTI_STAGE 多级降压
              * @enum {string}
              */
             device_type: "ORIFICE" | "VENTURI" | "NOZZLE" | "MULTI_STAGE";
@@ -30932,7 +30932,7 @@ export interface components {
         };
         /**
          * RestrictionCalculateResponse
-         * @description 限制装置计算响应（POST /api/v1/restriction/calculate 201）。
+         * @description 限流装置计算响应（POST /api/v1/restriction/calculate 201）。
          *
          *     回填 RestrictionResult 主键 orifice_id + 关键结果字段 + flash 元数据 +
          *     outlet stream 锚点。
@@ -30951,7 +30951,7 @@ export interface components {
             tag_number: string;
             /**
              * Device Type
-             * @description 限制装置类型 ORIFICE/VENTURI/NOZZLE/MULTI_STAGE
+             * @description 限流装置类型 ORIFICE/VENTURI/NOZZLE/MULTI_STAGE
              */
             device_type: string;
             /**
@@ -31084,7 +31084,7 @@ export interface components {
         };
         /**
          * RestrictionHemCalcResponse
-         * @description 限制装置 HEM 计算结果。
+         * @description 限流装置 HEM 计算结果。
          */
         RestrictionHemCalcResponse: {
             /**
@@ -31110,7 +31110,7 @@ export interface components {
         };
         /**
          * RestrictionHemRequest
-         * @description 限制装置 HEM 请求。
+         * @description 限流装置 HEM 请求。
          */
         RestrictionHemRequest: {
             /**
@@ -31169,7 +31169,7 @@ export interface components {
         };
         /**
          * RestrictionHemResultListResponse
-         * @description 限制装置 HEM 结果列表。
+         * @description 限流装置 HEM 结果列表。
          */
         RestrictionHemResultListResponse: {
             /**
@@ -31195,7 +31195,7 @@ export interface components {
         };
         /**
          * RestrictionHemResultResponse
-         * @description 限制装置 HEM 结果记录。
+         * @description 限流装置 HEM 结果记录。
          */
         RestrictionHemResultResponse: {
             /**

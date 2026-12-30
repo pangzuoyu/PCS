@@ -1,4 +1,4 @@
-"""P6-1 Task 14 + P6-2 S-01 限制装置计算 API +
+"""P6-1 Task 14 + P6-2 S-01 限流装置计算 API +
 P6-6A-7 排污孔板 sizing API：POST /api/v1/restriction/{calculate,drain-orifice/size} 端点契约。
 
 按 PCS-PLAN-P6-BATCH.md §Task 14 + SPEC §3.2.2.1~4 + §3.2.2.6 + ADR-0022 V1.0 +
@@ -75,7 +75,7 @@ async def restriction_calculate(
     user: Annotated[_Actor, Depends(current_actor)],
     db: AsyncSession = Depends(get_db),
 ) -> RestrictionCalculateResponse:
-    """POST /api/v1/restriction/calculate：限制装置单工况计算落库。
+    """POST /api/v1/restriction/calculate：限流装置单工况计算落库。
 
     流程：
     1. await RestrictionService.persist_calculate（RestrictionEngine async + 落库 +

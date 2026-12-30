@@ -1,4 +1,4 @@
-"""限制装置计算 Pydantic schema（P6-1 Task 14 / SPEC §3.2.2 + P6-2 S-01 闪蒸联动 +
+"""限流装置计算 Pydantic schema（P6-1 Task 14 / SPEC §3.2.2 + P6-2 S-01 闪蒸联动 +
 P6-6A-7 drain orifice sizing inverse problem）。
 
 RestrictionCalculateRequest 字段对齐 SPEC §3.2.2.1~4（孔板/文丘里/喷嘴/多级降压）
@@ -134,7 +134,7 @@ class DrainOrificeSizeResponse(BaseModel):
 
 
 class RestrictionCalculateRequest(BaseModel):
-    """限制装置计算请求体（POST /api/v1/restriction/calculate）。
+    """限流装置计算请求体（POST /api/v1/restriction/calculate）。
 
     字段对齐 SPEC §3.2.2.1~4 孔板/文丘里/喷嘴/多级降压 + §3.2.2.6 schema +
     P6-2 S-01 闪蒸校核输入。
@@ -163,7 +163,7 @@ class RestrictionCalculateRequest(BaseModel):
     device_type: Literal["ORIFICE", "VENTURI", "NOZZLE", "MULTI_STAGE"] = Field(
         ...,
         description=(
-            "限制装置类型：ORIFICE 孔板 / VENTURI 文丘里 / "
+            "限流装置类型：ORIFICE 孔板 / VENTURI 文丘里 / "
             "NOZZLE 喷嘴 / MULTI_STAGE 多级降压"
         ),
     )
@@ -229,7 +229,7 @@ class RestrictionCalculateRequest(BaseModel):
 
 
 class RestrictionCalculateResponse(BaseModel):
-    """限制装置计算响应（POST /api/v1/restriction/calculate 201）。
+    """限流装置计算响应（POST /api/v1/restriction/calculate 201）。
 
     回填 RestrictionResult 主键 orifice_id + 关键结果字段 + flash 元数据 +
     outlet stream 锚点。
@@ -241,7 +241,7 @@ class RestrictionCalculateResponse(BaseModel):
         ..., description="RestrictionResult 主键 orifice_id（计算记录 UUID）"
     )
     tag_number: str = Field(..., description="设备位号（RES-{tag_number} 为 outlet device 名）")
-    device_type: str = Field(..., description="限制装置类型 ORIFICE/VENTURI/NOZZLE/MULTI_STAGE")
+    device_type: str = Field(..., description="限流装置类型 ORIFICE/VENTURI/NOZZLE/MULTI_STAGE")
     C_discharge: float = Field(..., description="流出系数（ISO 5167 C）")
     beta_ratio: float = Field(..., description="直径比 d/D")
     epsilon: float | None = Field(None, description="可膨胀性系数（液体 ≈ 1）")
