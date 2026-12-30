@@ -162,7 +162,7 @@
   - 出口：`P_out = P_in − ΔP_total`；Gas `ρ_out = P_out/P_in·ρ_in`，Liquid `ρ_out=ρ`；`v_out = (m/(ρ_out·3600))/A`；`cumulative = 上一条 cumulative + ΔP_total`（linked 时）。
   - 限值：噪声 `v_noise = 198.5·ρ^-0.506` m/s；声速 `v_sonic = √(k·8314.5/MW·(T+273.15))`；冲蚀 `v_e = C/√ρ`（C 默认 122）。警告：`v_out≥v_sonic`→SONIC；`v_in>v_noise`→NOISE；`v_in>v_e`→EROSION；`ΔP_total/P_in>10%`→DARCY EQN NOT VALID。
   - 联动：`i>0 && linked_to_previous` ⇒ 入口压力 = 上一条 `P_out`。
-- **来源**：`Worley WS-CA-PR-001`（XLS `Final` sheet Line 1，E 列）。
+- **来源**：内部参考计算表（XLS `Final` sheet Line 1，E 列；代码未注明公开标准）。
 - **参数**：`fluid_phase`、`inlet_pressure_kpa`（绝压）、`viscosity_cp`、`inlet_temperature_c`、`inner_diameter_mm`/`nominal_size_mm`/`nominal_size_in`+`schedule`（查 NPS/DN 管表 `_line_sizing/tables.py`）、`roughness_m` 或 `pipe_material`、`mass_flow_kg_h` 或 `volumetric_flow_m3_h`、`density_kg_m3`、`molecular_weight`(kg/kmol)、`compressibility` Z、`gas_k`、`design_margin_pct`、`straight_length_m`、`elevation_change_m`（上为正）、`fittings`（K/eq_length_key/quantity）、`fittings_method`（K|EQ_LENGTH）、`pressure_drop_items_kpa`、`erosional_c_factor`（默认 122）、`linked_to_previous`；均为请求字段。
 - **第三方**：无直接调用；f/Re 经 `calc_pressure_drop`→`chedl_wrapper`→`fluids==1.3.1`。
 - **证据**：`pipe/_line_sizing/line_sizing.py:1-49,255-261,289-484,532-563`；`pipe_calc.py:315,377`。
@@ -203,7 +203,7 @@
   - `N_D = (120.87/12)·D_in·(ρ_l/σ)^0.5`；`N_L = 0.1573·μ_cP·(1/(ρ_l·σ³))^0.25`；
   - `N_E = (N_LV^0.575/(N_GV·N_D^0.0277))·(P/Pb)^0.05·(N_L/0.00226)^0.1`，适用 `0.006<N_E<0.7`；
   - `ln_a=ln(N_E)`；`R_L = 0.7726 + 0.264·ln_a + 0.005081·ln_a² − 0.005968·ln_a³ − 0.0005052·ln_a⁴`；持液体积 `V = R_L·L·A`。
-- **来源**：`WS-CA-PR-016`（formula_ref H25-H30/H33）。
+- **来源**：内部参考计算表（formula_ref H25-H30/H33；代码未注明公开标准）。
 - **参数**：`pipe_diameter_m`、`pressure_kpa_abs`、`base_pressure_kpa_abs`、`gas_flow_m3_s`、`liquid_flow_m3_s`、`liquid_viscosity_pa_s`、`liquid_density_kg_m3`、`surface_tension_n_m`、`pipe_length_m`（请求字段，>0）。
 - **第三方**：无。
 - **证据**：`pipe/eaton_cunliffe_service.py:141-226`。
@@ -211,7 +211,7 @@
 ### 3.5 Cunliffe 段塞捕集器（cunliffe-slug-catcher）
 - **入口**：`calc_cunliffe_slug_catcher(inp)`；API `/pipe/cunliffe-slug-catcher/calculate`。
 - **公式**：单位换算 gas MMsm³/d `×35.315`→MMscf/d；m³ `/0.1589`→bbl（XLS 常数）；`GOR(bbl/MMscf)=cond_bbl_h×24/gas_mmscf`；`L_total_m3_h = water+cond`；停留时间 `t_res(h)=holdup_m3/total_m3_h`；增量流量 `ΔQ_m3_h=(V_init−V_final)/t_res_final`；过渡流量 `Q_trans=ΔQ+Q_final_total`；最大流出 `Q_max_out=输入 m3/h /0.1589`；累积量 `V_acc=(Q_trans−Q_max_out)·t_res_final`。
-- **来源**：`WS-CA-PR-016`（formula_ref N39~N67 单元格）。
+- **来源**：内部参考计算表（formula_ref N39~N67 单元格；代码未注明公开标准）。
 - **参数**：`initial/final_gas_flow_mm3_d`、`initial/final_liquid_holdup_m3`、`initial/final_condensate_rate_m3_h`、`initial/final_water_rate_m3_h`（默认 0）、`max_liquid_outflow_rate_m3_h`（默认 0）；请求字段；初始/最终总液量须 >0。
 - **第三方**：无。
 - **证据**：`pipe/eaton_cunliffe_service.py:250-342`。
@@ -219,7 +219,7 @@
 ### 3.6 API 14E 冲蚀速度（api14e-erosion-velocity）
 - **入口**：`calc_api14e_erosion_velocity(inp)`；API `/pipe/api14e-erosion-velocity/calculate`。
 - **公式**：`V_e = C/√ρ_mix`；`q=m/ρ_mix`；`A=πD²/4`；`v=q/A`；`is_safe = v < V_e`。C 常量：CONTINUOUS=122、INTERMITTENT=152.5、CORROSIVE_CONTINUOUS=200、CORROSIVE_INTERMITTENT=305；显式 `c_factor` 覆盖；校验 `50≤C≤400`（注释：C 因子 CONFIG 表未建，为占位）。
-- **来源**：`API 14E 5th Ed §4.3.2 Eq.4`；`WS-CA-PR-003`。
+- **来源**：`API 14E 5th Ed §4.3.2 Eq.4`；内部参考计算表。
 - **参数**：`rho_mix_kg_m3`、`service_type`、`c_factor`、`mass_flow_kg_s`（默认 0）、`pipe_diameter_m`（默认 0.1）、`imperial_units`（请求字段）。
 - **第三方**：无。
 - **证据**：`pipe/two_phase_erosion.py:40-45,79-119`。
@@ -227,7 +227,7 @@
 ### 3.7 API 14E 压降（api14e-pressure-drop）
 - **入口**：`calc_api14e_pressure_drop(inp)`；API `/pipe/api14e-pressure-drop/calculate`。
 - **公式**：`mf_kg_h = m×3600`，`ID_mm=D×1000`；`ΔP/L(kPa/m) = 930.93·mf_kg_h²/(ID_mm⁵·ρ_mix)`；`ΔP = ΔP/L·Le`；imperial `psi/100ft = ΔP/L·(100·0.3048)/6.894757293168361`（常量 `_API14E_DP_SI_CONSTANT=930.93`，注释：等价 Darcy f≈0.01488）。
-- **来源**：`WS-CA-PR-003 API14E (SI) L21/L22`。
+- **来源**：API 14E 5th Ed（内部参考表 L21/L22）。
 - **参数**：`mass_flow_kg_s`、`rho_mix_kg_m3`、`pipe_diameter_m`、`equivalent_length_m`、`imperial_units`（请求字段）。
 - **第三方**：无。
 - **证据**：`pipe/two_phase_erosion.py:127,153-199`。
@@ -235,7 +235,7 @@
 ### 3.8 Salama & Venkatesh 冲蚀速度（salama-venkatesh-erosion）
 - **入口**：`calc_salama_venkatesh_erosion_velocity(inp)`；API `/pipe/salama-venkatesh-erosion/calculate`。
 - **公式**：`V_e = √((h·9.8·P·A)/(K·0.65·Ws·b·A_dim))`（代码：`erosion_rate_mpy·9.8·material_hardness_kpa·A / (erosive_wear_coefficient·0.65·sand_flow_rate·impingement_angle_coefficient·dimensional_correction_factor)`，`A=πD²/4`）；实际流速 `v=m/(ρ_mix·A)`；`ΔP/L` 同 API14E 930.93 式；`is_safe = v < V_e`。重力取 `9.8`（XLS），粒子系数 `0.65`。
-- **来源**：`Salama & Venkatesh, OTC 4485 (1983)`；formula_ref `WS-CA-PR-003 Sal&Vent (SI) L26-28`。
+- **来源**：`Salama & Venkatesh, OTC 4485 (1983)`；formula_ref 内部参考表 `Sal&Vent (SI) L26-28`。
 - **参数**：`mass_flow_kg_s, rho_mix_kg_m3, pipe_diameter_m, equivalent_length_m, erosion_rate_mpy, material_hardness_kpa, sand_flow_rate, erosive_wear_coefficient, impingement_angle_coefficient, dimensional_correction_factor, imperial_units`（请求字段，除流量≥0 余 >0）。
 - **第三方**：无。
 - **证据**：`pipe/two_phase_erosion.py:230-307`。
@@ -250,7 +250,7 @@
 
 ### 3.10 API 14E 选径链（api14e-pipe-chain）
 - **入口**：`calc_api14e_pipe_chain(inp)`；API `/pipe/api14e-pipe-chain/calculate`。
-- **公式/算法**（`WS-CA-PR-005 API14E_SI L20–L47`）：
+- **公式/算法**（API 14E；内部参考表 L20–L47）：
   - `oil_bbl_d = oil_m3_d/0.1589873`；`GOR_scf_bbl = GOR_m3_m3×5.614583`；`gas_mmscf_d = oil_bbl_d·GOR_scf_bbl/1e6`；`P_psig = barg×14.50377`；`T_f = C×1.8+32`。
   - 混合密度（lb/ft³）：`ρ = (12409·SG_o·(P+14.7) + 2.7·GOR·SG_g·(P+14.7)) / (198.7·(P+14.7) + GOR·(T_f+460)·Z)`；`ρ_kg_m3 = ×16.01846`。
   - `h33 = C·0.819737`；`h34 = h33/√ρ_lbft3`；`V_e(m/s) = h34·0.3048`。
@@ -320,7 +320,7 @@
   - 锚固系数 B（XLS AF18/AF26）：薄壁 `e<D/25` 时 `option1=1−μ/2`、`option2=1−μ²`、`option3=1`；厚壁 `axial=2e(1+μ)/D`，三选项分别加 `D(1−μ/2)/(D+e)` / `D(1−μ²)/(D+e)` / `D/(D+e)`（默认 option=2、μ=0.3 → B=0.91）。
   - Joukowsky 1898：`ΔP = ρ·a·ΔV`；临界关阀 `t_c = 2L/a`；`t_c_close < t_c_critical` ⇒ Joukowsky 适用，否则 `is_slow_closing` + XLS A36 警告。
   - `E` 从 `pipe_e_modulus` 表读取（5 min TTL 缓存，DB 不可达回退 X42~X80 圆整 `30e6 psi`），`pipe_material` 仅接受该表等级。
-- **来源**：Wylie & Streeter 1993、Joukowsky 1898、MOC `2L/a`、`SPEC §3.2.3 V1.8`、`WS-CA-PR-014`。
+- **来源**：Wylie & Streeter 1993、Joukowsky 1898、MOC `2L/a`、`SPEC §3.2.3 V1.8`、内部参考表。
 - **参数**：`fluid_density_kg_m3, fluid_bulk_modulus_pa, pipe_diameter_m, flow_velocity_m_s, valve_close_time_s, pipe_length_m(默认1000), wall_thickness_m(默认0), pipe_material(默认X65), imperial_units, config_option(1/2/3), poisson_ratio(默认0.3)`（请求字段）。
 - **第三方**：无。
 - **证据**：`pipe_net/surge_pressure.py:193-280`。
@@ -363,14 +363,14 @@
 - **参数**：`Ps`、`Pv`、`ρ`、`g=9.80665`、`h_loss`、`h_elevation`、`NPSHr`（请求字段；链式入口 NPSHr 取曲线值）。
 - **证据**：`pump/npsha_service.py:170-277`。
 
-### 4.4 泵尺寸估算（WS-CA-PR-015）— `calc_pump_sizing`
+### 4.4 泵尺寸估算（`calc_pump_sizing`）
 - **作用**：按上下游边界计算设计流量、吸入/排出压力、压差、扬程、NPSHa、功率并调用选型。
 - **公式与常数**（`g=9.81`，注意与 `_G=9.80665` 不同，代码已登记差异）：
   - 工况流量：质量流量时 `Q = m/ρ`；设计流量 `Q_design = Q_normal·(1+margin_pct/100)`，÷3600 得 m³/s。
   - 吸入侧静压 `p_static = (level−centre)·g·ρ/1000`（kPa）；`p_suction = p_vessel + p_static − ΔP_equip − ΔP_line`；`H_suc = p_suction·1000/(g·ρ)`；`NPSHa_kPa = p_suction − p_vapor`；`NPSHa_m = NPSHa_kPa·1000/(g·ρ)`；`npsh_margin_kPa = margin_m·g·ρ/1000`；`available_design = NPSHa_m − margin_m`；`margin_to_required = available_design − NPSHr`；`available_design_m>0 且 margin_to_required≥0`（或 NPSHr 缺省）→ PASS。
   - 排出侧同构（密度可选排出介质）；`ΔP = p_discharge − p_suction`；`ΔP_bar = ΔP_kPa/100`；`ΔH = H_dis − H_suc` 须 >0。
   - 水力功率 `P_hydraulic_kW = Q_design_m3_h·ΔP_kPa/3600`；选型 `select_pump` 得 ns/效率/泵型，`η = pump_efficiency or selection.estimated_efficiency`，`P_est = P_hydraulic/η`。
-- **来源**：WS-CA-PR-015（`formula_ref` 注明 Excel 单元格 `D47 / D50–D53`）。
+- **来源**：内部参考计算表（`formula_ref` 注明 Excel 单元格 `D47 / D50–D53`；代码未注明公开标准）。
 - **参数**：压力、液位、密度、粘度、流量（质量或体积）、所需 NPSHr、余量，均请求字段（该服务不查库）。
 - **证据**：`pump/pump_sizing_service.py:182-348`。
 
@@ -389,7 +389,7 @@
 
 ## 5. 容器与分离设备（vessel / sep_equip）
 
-### 5.1 两相分离器尺寸（REF-CA-PR-010 Rev A）— `calc_two_phase_separator_sizing`
+### 5.1 两相分离器尺寸（`calc_two_phase_separator_sizing`）
 - **入口**：`S/vessel/two_phase_separator_sizing_service.py`（API 见 vessel 端点）。
 - **作用**：五阶段卧式两相（气/液）分离器尺寸计算。
 - **公式/阶段**：
@@ -397,13 +397,13 @@
   2. 混合密度：体积加权 `ρ_mix`、油水体积加权 `ρ_L`。
   3. Souders-Brown：`V_max = K·√((ρ_L−ρ_V)/ρ_V)`；K 典型范围（常量）：立式 (0.01,0.05)、卧式 (0.05,0.11)、带除雾器 (0.04,0.10)。
   4. 截面积：`CSA_min = Q_gas_m3_s/(V_max·0.85)`（`_CSA_UTILIZATION_FACTOR=0.85`）；`CSA_actual=πD²/4`。
-  5. 喷嘴/控制/停留：喷嘴 `v=√(N/ρ)`、`ID=√(4Q/(πv))`（入口总流量+混合密度，出口气相流量+气相密度；N 取请求 `nozzle_inlet_momentum_limit_kg_m_s2`/`nozzle_outlet_momentum_limit_kg_m_s2`，WS-CA-PR-010 §5.1）；仪表控制高度 `H_c = t_c·Q_total_m3_h/(3600·CSA_actual)`；控制体积调 `calc_partial_volume` 得总容积 `× n_vessels`；停留时间 `V_total_per_vessel/(Q_total/n_vessels)`。
-- **来源**：REF-CA-PR-010 Rev A；WS-CA-PR-010 §5.1。
+  5. 喷嘴/控制/停留：喷嘴 `v=√(N/ρ)`、`ID=√(4Q/(πv))`（入口总流量+混合密度，出口气相流量+气相密度；N 取请求 `nozzle_inlet_momentum_limit_kg_m_s2`/`nozzle_outlet_momentum_limit_kg_m_s2`，内部参考表 §5.1）；仪表控制高度 `H_c = t_c·Q_total_m3_h/(3600·CSA_actual)`；控制体积调 `calc_partial_volume` 得总容积 `× n_vessels`；停留时间 `V_total_per_vessel/(Q_total/n_vessels)`。
+- **来源**：内部参考计算表 Rev A / §5.1（代码未注明公开标准）。
 - **参数**：质量/体积流量、密度、MW、K、停留时间、喷嘴动量限值、容器数、筒径/封头等（请求字段）。
 - **第三方**：无。
 - **证据**：`vessel/two_phase_separator_sizing_service.py:251-413,416-553`。
 
-### 5.2 立式两相分离器（WS-CA-PR-008）— `calc_vertical_two_phase_separator`
+### 5.2 立式两相分离器（`calc_vertical_two_phase_separator`）
 - **入口**：`POST /api/v1/vessel/vertical-two-phase-separator/sizing`。
 - **作用**：立式气液分离器 SI 单位尺寸（直径/各段高度/接管/长径比）。
 - **公式**：
@@ -411,7 +411,7 @@
   - Souders-Brown：`V_max = K·sqrt_ratio`；`A=Q_v_s/V_max`；`D=1000·√(4A/π)`；直径按 10 mm 向上取整（Excel `ROUNDUP(...,-1)`）除非手动指定；`K_actual = Q_v_s/(sqrt_ratio·CSA)`，`CSA=πD²/4/1e6`。
   - 高度规则（Excel 风格 `_excel_round`/`_excel_round_up`）：除雾器到顶 `max(150, round(0.15·D))` mm；入口到顶 `round(max(600, 0.85·D+150−demister_allowance−height))`；无除雾器 `max(900, 0.7·D)`；LAHH 到入口 `roundup(max(300, 0.3·D, min))`；液位段 `h = round((Q_liq_m3_h/60)·1000·t_min/CSA)` 并带最小钳制，总液高为各段之和；段塞占比 `slug_pct = slug_volume·100/(CSA·h_NLL_to_LAHH/1000)`；总切线高求和；`L/D = round(...,1)`。
   - 接管：`v=√(limit/ρ)`、`ID=1000·√(4Q/(πv))`；液体出口流速上限 1.0 m/s。
-- **来源**：WS-CA-PR-008（`formula_ref` 对应单元格 L422-449）。
+- **来源**：内部参考计算表（`formula_ref` 对应单元格 L422-449；代码未注明公开标准）。
 - **参数**：标准/操作压力、温度、流量（气相标准流量、油/水/液质量或体积）、密度、K、停留时间、液位设定、段塞体积、接管动量限值/流速限值、是否手动直径（请求字段）；常量 `R=8.314`、`273`。
 - **第三方**：无。
 - **证据**：`vessel/vertical_two_phase_separator_service.py:218-509`。
@@ -469,7 +469,7 @@
   - 体积流量 `Q=m/ρ`；油水界面/堰高 `H_total = H_ow·(ρ_w−ρ_g)/(ρ_w−ρ_oil)`（docstring 引 SPEC §3.4.3 Eq.1），校核最大几何高度 `h_max`。
   - 停留时间（GPSA §4.4）：液相 `t_L = V_liq/Q_liq·1440`（min，≥5）；气相 `t_g = V_total/Q_gas·86400`（s，≥10）。
   - 部分容积/弧段：调 `calc_partial_volume` 及 `_circular_segment_area`、`_horizontal_head_partial_one`、`_upstream_band_volume`、`_full_band_volume`。
-  - WS-CA-PR-011 扩展（常量）：`V_max = 0.05·√((ρ_oil−ρ_gas)/ρ_gas)`；`CSA_min = Q_gas_s/V_max`；实际气相高度 `= D−(weir+0.7)` 的圆缺面积。
+  - 内部参考表扩展（常量）：`V_max = 0.05·√((ρ_oil−ρ_gas)/ρ_gas)`；`CSA_min = Q_gas_s/V_max`；实际气相高度 `= D−(weir+0.7)` 的圆缺面积。
   - 接管流速 `v=√(N/ρ)`：入口 `N=1000` 用混合密度；气相出口 `3750` 用气相密度；液相出口速度上限 1.0 m/s；`ID=√(4Q/(πv))`。
   - 仪表控制表 11 行：给定各液位高度与体积带（`Vband_RT` 上游段、`Vband_Inst` 整容器）；油/水停留时间 `t = Vband_RT·1440/Q`；段塞占比 `slug_pct = slug·100/CV(NLL–LAH)`；英制换算 `ft³/d×35.3147`。
 - **参数**：油/水/气质量或体积流量、密度、操作压力温度、直径/长度/封头、堰高/液位设定、停留时间、段塞体积（请求字段）。
@@ -558,12 +558,12 @@
 | VACUUM | `Q_m3h=1013·A_wetted`；`Q_W=Q_m3h/0.86` | API 2000 7th §3.6 | `:196-199` |
 | EMERGENCY | `Q_W=1.5·43192·F·A^0.82`；`Q_m3h=Q_W·0.86` | API 2000 §3.5 | `:200-204` |
 | NORMAL | 返回 0（委派 `breathing_valve_service`） | 代码约定 | `:205-208` |
-| 空气当量 | `Q_air_Nm3_h=881.55·Q_W·F/(1000·L_kJ_kg)·√((T_°C+273.15)/MW_g_mol)` | Worley REF-PR-024 F24 | `:210-225` |
+| 空气当量 | `Q_air_Nm3_h=881.55·Q_W·F/(1000·L_kJ_kg)·√((T_°C+273.15)/MW_g_mol)` | 内部参考表 F24 | `:210-225` |
 | imperial | Btu/hr=`Q_W·3.41214`；gal=`V·264.172`；ft²=`A·10.7639` | 单位换算 | `:228-233` |
 - 润湿面积覆盖：`vessel_geometry` 非空调 C-12 `calc_wetted_area`；`Api2000ReliefInput`（`:73-92`）：`tank_volume_m3`、`wetted_area_m2`、`design_pressure_kpa`、`vacuum_pressure_kpa`、`fire_heat_input_w`、`vessel_geometry`、`environment_factor`（默认 1.0，须 ∈[0,1]）、`scenario`、`imperial_units`、`latent_heat_kj_kg`、`relieving_temp_c`、`molecular_weight_g_mol`。
 
 ### 6.8 API 2000 正常/热呼吸 + 润湿面积（`api2000_normal_venting_service.py`）
-来源：Worley `WS-CA-PR-024 Calculation Sheet`（API 2000 5th Ed Table 2B）。
+来源：API 2000 5th Ed Table 2B（内部参考计算表）。
 - 正常吸气 `normal_in = 0.94·max_liquid_outflow_m3_h`（XLS F29）；正常呼气 `normal_out = (1.01 若闪点>37.8°C 否则 2.02)·max_liquid_inflow_m3_h`（XLS F32）（`:187-193`）。
 - 热吸气 F34：容量 ≤10→1.69；≤20→3.37；≤100→16.9；≤200→33.7 Nm³/h；>200 用四次最佳拟合（Table 2B C 列，Horner 降幂系数 `data/api2000_table_2b.json`）（`:57-62,88-93,113-118`）。
 - 热呼气 F36：闪点 <37.8°C 时等于 F34；否则查 Table 2B D 列（线性插值、越界钳位）（`:199-208`）。Table 2B 27 档按 `capacity_m3` 线性插值（`:96-110`）。
@@ -586,7 +586,7 @@
 - **规则校验**（无公式）：`bellows_compat.py`（6 材料×ASTM+禁用子串；材料手册/NACE MR0175/API 571）；`valve_selection_rules.py`（HG/T 20570.2 资料 3.1–3.8 阈值 `set_pressure>3MPa`、`T>235°C`、`back_pressure_pct>10%`）；`valve_validation.py:82-329`（G7–G25 校验）。
 
 ### 6.11 AS 1210 / AS 1797 三类计算（`as1210_as1797_service.py`）
-来源：模块 docstring 标明 `WS-CA-PR-025.xls SI sheet`；内部未逐条注明标准章节（写「WS-CA-PR-025 表格口径」）。
+来源：模块 docstring 标明内部参考计算表（`.xls` SI sheet）；内部未逐条注明标准章节（写「内部参考表口径」）。
 1. **火灾泄放 `calc_fire_relief`（`:340-555`）**
    - `P_kpaa = P_design_kpag·(1+overpressure_pct/100)+101.3`；API 系数 `k==1→315`，否则 `520·√[k·(2/(k+1))^((k+1)/(k-1))]`；AS 系数 `k==1→2.4`，否则 `3.948·√[同项]`。
    - API 润湿面积：`head=1.09·d²`；立式 `πd·((min(level,7500)−tan_line)/1000)+head`；卧式 `(π−α)·d·tt/1000 + head_h`，`α=acos(2(top−centerline)/d_mm)`，`head_h=(π/4−1/8(2α−sin2α))·d²·2·1.09·4/π`；`wetted_vessel=False` 取 0（`:252-277,350-358`）。
@@ -649,12 +649,12 @@
 
 ### 7.3 等温可压缩流分段压降（`header_exact.py`）
 - **入口**：`calc_header_exact(HeaderExactInput)`（`POST /flare/header-sizing` 且 `calculation_mode="exact"`）。
-- **作用**：按 WS-CA-PR-002 Rev.2 VBA `IsoComprFlo` 复刻分段可压缩管流压降、声速校核（英制中间量）。
+- **作用**：按内部参考 VBA `IsoComprFlo` 复刻分段可压缩管流压降、声速校核（英制中间量）。
 - **公式**：
   - Z 因子 `_z_factor(p_psia,t_f,mw)`：15 系数多项式 + Newton `a6=d3³·p8/d2−d3²+d3·a5−a4`，`a7=3·p8·d3²/d2−2·d3+a5`，`a8=d3−a6/a7`，`|a8−d3|<1e-4`，返回 `p8·a8/d2`（`t1=t_f+460`，`d1=10.73·t1^1.5`，`d2=10.73·t1`，`d3=10.73·t1/p8`）。
   - Churchill 摩阻 `a=(−2.457·ln((7/Re)^0.9+0.27·ε/D))^16`；`b=(37530/Re)^16`；`f=8·((8/Re)^12+1/(a+b)^1.5)^(1/12)`。
   - `v_st=10.7316·(60+459.67)/(14.7·MW)`；`w=q_mmscfd·1e6/(24·v_st)`；声速 `c=223·√(k·(t_f+460)/MW)`；比容 `v=10.7316·(459.67+t_f)·Z/(p1·MW)`；`A_ft2=0.25·π·(D_in/12)²`；质量通量 `s=(w·v/3600)/A`；`Re=(D_in/12)·(1/v)·s/(μ_cp/1000·0.671969)`；`Δp_psi=(w²·v)·(0.000336·(L/100)·f/D_in^5)`（分段步长按 Δp∈[1%,2%]·p1 自动增缩；`s>c+0.1` 报超音速）。
-- **来源**：`WS-CA-PR-002 Rev.2 / GPSA 10th Ed. §17 (Isothermal Compressible Flow)`。
+- **来源**：`GPSA 10th Ed. §17 (Isothermal Compressible Flow)`；内部参考计算表 Rev.2。
 - **参数**：管径/粗糙度/长度、标况流量 sm³/d、绝压 kPa、MW、气温 °C、粘度 cP、k、pressure_mode（`subtract_from_inlet` 默认 / `add_to_outlet`）。
 - **证据**：`flare/header_exact.py:20,68-108,111-221`。
 
@@ -668,7 +668,7 @@
 ### 7.5 卧式分液罐精确尺寸（`kod_exact.py`）
 - **入口**：`calc_kod_exact(KodExactInput)`（`POST /flare/kod-sizing` `calculation_mode="exact"`）。
 - **公式**：`q_l=m_l/(ρ_l·3600)`；`q_v=m_v/(ρ_v·3600)`；`d=micron·1e-6`；`C_Re²=0.13e8·ρ_v·d³·(ρ_l−ρ_v)/μ_v_cp²`；沉降速度 `u_c=1.15·√(g·d·(ρ_l−ρ_v)/(ρ_v·C_D))`（默认 `C_D=1.3,g=9.8`）；`A_req=q_v/u_c`；`D_min=√(4A_req/π)`；`V_liq=q_l·holdup_min·60+V_slops`；`L_gas=max(D_min,1.0)`；`L_min=(V_liq−π·D_min³/24)·4/(π·D_min²)+L_gas`。给定 D、L 后：`A_tot=πD²/4`；`A_slops=V_slops/L`；`A_liq=q_l·holdup·60/L`；`A_gas=A_tot−(A_slops+A_liq)`；圆弓面积二分 200 次反解 `h_liq`；`h_gas=D−h_liq`；`t_drop=h_gas/u_c`；`u_v=q_v/(n_pass·A_gas)`；`L_min_drop=u_v·t_drop·n_pass`；`L/D`。
-- **来源**：`WS-CA-PR-012 Rev.1 (Horizontal Flare Knock Out Drum Sizing)`。
+- **来源**：内部参考计算表 Rev.1（代码未注明公开标准）。
 - **参数**：默认 `vapor_passes=1`、`slops_volume_m3=0`、`liquid_holdup_min=30`、`C_D=1.3`、`g=9.8`。
 - **证据**：`flare/kod_exact.py:15,60-82,107-166`。
 
@@ -681,25 +681,25 @@
 
 ### 7.7 精确火炬高度（`stack_radiation.py`）
 - **入口**：`calc_flare_stack_exact`、`calc_flare_tip_exact`（stack-design/tip 端点 `calculation_mode="exact"`）。
-- **作用**：WS-CA-PR-004（API 521 Chart C-2A/C-3B 拟合 UDF）算火焰中心、允许热辐射距离与所需高度/火炬头直径。
+- **作用**：内部参考表（API 521 Chart C-2A/C-3B 拟合 UDF）算火焰中心、允许热辐射距离与所需高度/火炬头直径。
 - **公式**：`w = 101.325/(8.3144·288.15)·MW·Q_sm3h`（kg/h）；`HVN_kg=HVN_MJ_sm3·(8.314·288.0)/(101.3·MW)`；`D_j=√(0.1161·(w/3600)/(P_kPa·Mach)·√(T_j/(k·MW)))`；`u_sonic=91.2·√(k·T_j/MW)`；`u_j=u_sonic·Mach`；`u_∞=wind_kmh/3.6`；`CL'=LEL/100·(u_j/u_∞)·(MW/28.966)`；`D_jr=D_j·(u_j/u_∞)·√(288.0·MW/T_j)`；`Q_kW=(w/3600)·HVN_kg·1000`；`X_c=_chart_x(D_jr,CL')`、`Y_c=_chart_y(...)`（查图拟合分段对数多项式，返回 m）；每工况 `k_net=k_allow−q_solar`；`R=√(τ·F·Q_kW/(4π·k_net))`；给定水平距离 `r` 则 `Δ=r−X_c`；`H=√(max(0,R²−Δ²))−Y_c`，取各工况最大 H。
-- **来源**：`API RP 521 4th Ed. Para C.3 / WS-CA-PR-004`。
+- **来源**：`API RP 521 4th Ed. Para C.3` / 内部参考计算表。
 - **参数**：`T_j`=flowing_temp_c+273；`τ`、`F`、`q_solar`、`k_allow` 各工况来自请求；`MW`、`k`、`Mach`、`P_kPa`、`LEL` vol%、风速 km/h、`HVN` MJ/sm³。
 - **证据**：`flare/stack_radiation.py:20,80-140,143-292`。
 
 ### 7.8 高斯扩散 + 热辐射（`dispersion_service.py`）
 - **入口**：`calc_dispersion(DispersionInput)`（`POST /flare/dispersion` 默认）；`calc_exact_dispersion(ExactDispersionInput)`（同端点 exact）。
 - **公式（默认）**：Briggs `σ_y(x)=a_y·x·√(1/(1+b_y·x))`，`σ_z` 同式（A–F 表，可由 DB `compound_pasquill_sigma` 覆盖）；`Q_mol/s = m(kg/s)/MW·1000`；`C = Q_mol/(π·σ_y·σ_z·u)·exp(−H²/(2σ_z²))`；`Q_comb_W = m·50·1e6`（`_HEAT_OF_COMBUSTION_MJ_PER_KG=50`）；`q(r)=Q_comb_W/(4π·r²)/1000` kW/m²；`r_injury=√(Q_comb_W/(4π·4.7·1000))`、`r_lethality` 同式用 12.6 kW/m²（阈值可被 DB `compound_api521_thresholds` 覆盖）。
-- **公式（精确，WS-CA-PR-026 Rev.1 / API 931 Ch.6）**：`ρ_air=0.1·P_mbar·28.96/(8.3144·T_a)`；`ρ_gas=0.1·P_mbar·MW/(8.3144·T_s)`；`v_exit=m/(ρ_gas·πD²/4)`；`Δh_plume=(v_exit·D/u)·(1.5+2.68·(0.001·P_mbar)·D·(T_s−T_a)/T_s)`；`h_eff=H+Δh`；`C(x,y,z)=q·(1/(2πσ_yσ_z u))·exp(−y²/(2σ_y²))·[exp(−(z−h_eff)²/(2σ_z²))+exp(−(z+h_eff)²/(2σ_z²))]`；地面 `=q/(2πσ_yσ_z u)·2·exp(−h_eff²/(2σ_z²))`；`C_max=2q/(e·π·u·h_eff²)·(σ_z/σ_y)`；σ_y/σ_z 用 `_SIGMA_Y_TABLE/_SIGMA_Z_TABLE` 分段幂律/对数二次表。
-- **来源**：默认 API 521 §5.15 / Briggs 1973（点源高斯，含地面反射）；API 521 §5.15 Table 5-15；精确 `"WS-CA-PR-026 Rev.1 / API 931 Ch.6"`。
+- **公式（精确，API 931 Ch.6 / 内部参考计算表 Rev.1）**：`ρ_air=0.1·P_mbar·28.96/(8.3144·T_a)`；`ρ_gas=0.1·P_mbar·MW/(8.3144·T_s)`；`v_exit=m/(ρ_gas·πD²/4)`；`Δh_plume=(v_exit·D/u)·(1.5+2.68·(0.001·P_mbar)·D·(T_s−T_a)/T_s)`；`h_eff=H+Δh`；`C(x,y,z)=q·(1/(2πσ_yσ_z u))·exp(−y²/(2σ_y²))·[exp(−(z−h_eff)²/(2σ_z²))+exp(−(z+h_eff)²/(2σ_z²))]`；地面 `=q/(2πσ_yσ_z u)·2·exp(−h_eff²/(2σ_z²))`；`C_max=2q/(e·π·u·h_eff²)·(σ_z/σ_y)`；σ_y/σ_z 用 `_SIGMA_Y_TABLE/_SIGMA_Z_TABLE` 分段幂律/对数二次表。
+- **来源**：默认 API 521 §5.15 / Briggs 1973（点源高斯，含地面反射）；API 521 §5.15 Table 5-15；精确 `API 931 Ch.6`（内部参考表 Rev.1）。
 - **参数**：释放速率、MW、风速、大气稳定度、释放高度、环境/排放温度、烟囱高/径、P_mbar、接收点 y/z 等（请求字段）。
 - **证据**：`flare/dispersion_service.py:30-62,112-325`。
 
 ### 7.9 火炬噪声（`noise_service.py`）
 - **入口**：`calc_flare_noise(FlareNoiseInput)`（`POST /flare/noise` 默认）；`calc_exact_flare_noise(ExactFlareNoiseInput)`（exact）。
 - **公式（默认）**：`L_w = 145 + 10·log10(Q_kW/10)`；`L_p = L_w − 20·log10(r) − A(r)·r/1000 + D`（A 默认 1.5 dB/km，可 DB 覆盖；D 指向性默认 3 dB）；`L_eq = L_p + 10·log10(T_min·N/1440)`。
-- **公式（精确，WS-CA-PR-033）**：`Q_kW = Q_btu/h/3412`；声功率 `W_ac=1000·Q_kW·η`（η 默认 1e-6）；`PWL_total=10·log10(W_ac/1e-12)`；频带偏移 <500 Hz `−n_oct·8.5`，>500 Hz `−log2(f/500)·2.8`，500 Hz 0；`PWL_500=PWL_total−10·log10(Σ10^(offset/10))`；`r=hypot(H_ft,R_ft)`；`atten=20·log10(r)+0.5`；每带 `SPL=PWL−atten`，`SPLA=SPL+A_weight`；总 `SPLA=10·log10(Σ10^(SPLA/10))`；频带 31.5…16000 Hz（10 带）、A 计权 `(−39,−26,−16,−9,−3,0,1,1,−1,−6.6)`。
-- **来源**：API 521 §6.4（10 MW 参考 145 dB(A)）、ISO 9613-2、ISO 1996 Leq,24h；精确 `WS-CA-PR-033 (Flare Noise Prediction)`。
+- **公式（精确，内部参考表）**：`Q_kW = Q_btu/h/3412`；声功率 `W_ac=1000·Q_kW·η`（η 默认 1e-6）；`PWL_total=10·log10(W_ac/1e-12)`；频带偏移 <500 Hz `−n_oct·8.5`，>500 Hz `−log2(f/500)·2.8`，500 Hz 0；`PWL_500=PWL_total−10·log10(Σ10^(offset/10))`；`r=hypot(H_ft,R_ft)`；`atten=20·log10(r)+0.5`；每带 `SPL=PWL−atten`，`SPLA=SPL+A_weight`；总 `SPLA=10·log10(Σ10^(SPLA/10))`；频带 31.5…16000 Hz（10 带）、A 计权 `(−39,−26,−16,−9,−3,0,1,1,−1,−6.6)`。
+- **来源**：API 521 §6.4（10 MW 参考 145 dB(A)）、ISO 9613-2、ISO 1996 Leq,24h；精确计算按内部参考表（Flare Noise Prediction）。
 - **参数**：Q_MW、距离 r、`event_duration_min`（默认 1）、`n_events`（默认 1）；精确版：MMscfd 或 lb/h、LHV、H_ft、R_ft、thermoacoustic_efficiency、freq falloff 等。
 - **证据**：`flare/noise_service.py:78-128,140-141,171-218`。
 
@@ -741,7 +741,7 @@
   - GPSA_20_8：`a=1.28071e-6·lnP−3.96623e-5`、`b=−0.00128209·lnP+0.0395002`、`c=−0.271936·lnP+3.6719`，`W=exp(aT²+bT+c)`；GPSA_20_9：`a=1.16889e-6·lnP−3.81435e-5`、`b=−0.00107905·lnP+0.0378967`、`c=−0.0523487·(lnP)³+1.10222·(lnP)²−7.92621·lnP+20.9942`，`W=exp(aT²+bT+c)`。
   - 选式：`P>1100 psia 或 T>180°F` 用 Behr，否则 Kazim；混合 `W=(hc%·W_hc + CO2%·W_CO2 + H2S%·W_H2S)/100`，`hc%=100−CO2%−H2S%`。
   - ⚠️ 代码注释照录：VBA 把 GPSA_20_8 标为 H2S 图、20_9 标为 CO2 图，主公式用 `CO2·GPSA_20_8 + H2S·GPSA_20_9`，服务复刻 XLS 现状（`:175-239`）。
-- **来源**：`WS-CA-PR-019 Calculation sheet F29/F30`；适用 60–300°F、300–2000 psia、酸性气体 ≤40 mol%。
+- **来源**：内部参考计算表 F29/F30（代码未注明公开标准）；适用 60–300°F、300–2000 psia、酸性气体 ≤40 mol%。
 - **参数**：温度、压力、CO2/H2S mol%；`_LB_MMSCF_TO_MG_SM3`。
 - **证据**：`psychro/natural_gas_water_content_service.py:116-239`。
 
@@ -752,8 +752,8 @@
   - Hammerschmidt：`ΔT_°F = K·X/(M·(1−X))`，`X=wt%/100`；K 默认 MEOH=2335、EG=2220、DEG=2335、TEG=2500、NaCl=1297（可 DB 表 `compound_hammerschmidt_K` 覆盖）。
   - Nielsen 1988：`ΔT_F = Σ(y_i·(A_i+B_i·x+C_i·x²))/Σy_i`（CH4/C2H6/C3H8/iC4H10/N2/CO2/H2S，C=0），盐水修正 `−0.0015·brine_wt%·T_F`；`ΔT_C=ΔT_F·5/9`。
   - 正算注入：`water_removed_lb/d=Q_mmscfd·(W_in−W_out)`；`injection_lb/d=water_removed/X`；`injection_gpd=injection_lb/D/ρ(lb/gal)`（密度：MEOH 6.63、EG 9.26、DEG 9.36、TEG 9.35、NaCl 10.5）。
-  - 反算（WS-CA-PR-020）：`wt%_H = 100·M·ΔT_°C/(K·5/9+ΔT_°C·M)`（XLS G53）；`wt%_N = (1−e^(−ΔT/72))·M/((1−e^(−ΔT/72))·M+e^(−ΔT/72)·18)·100`（I53）；E58 选择：仅 MEOH 且 Hammerschmidt>20 wt% 用 Nielsen；`注入 kg/h = 游离水·W/(C_in−W)`，`lb/h=kg/h·2.20462262185`，`gpd=lb/h·24/ρ`。
-- **来源**：Hammerschmidt 1934；Nielsen 1988 / GPA RR-114 Table 2-3（工艺室 2026-10-15）；GPSA §20.3；反算 `WS-CA-PR-020`（G53/I53/E58/E41:G46）。
+  - 反算（内部参考表）：`wt%_H = 100·M·ΔT_°C/(K·5/9+ΔT_°C·M)`（XLS G53）；`wt%_N = (1−e^(−ΔT/72))·M/((1−e^(−ΔT/72))·M+e^(−ΔT/72)·18)·100`（I53）；E58 选择：仅 MEOH 且 Hammerschmidt>20 wt% 用 Nielsen；`注入 kg/h = 游离水·W/(C_in−W)`，`lb/h=kg/h·2.20462262185`，`gpd=lb/h·24/ρ`。
+- **来源**：Hammerschmidt 1934；Nielsen 1988 / GPA RR-114 Table 2-3（工艺室 2026-10-15）；GPSA §20.3；反算按内部参考表（G53/I53/E58/E41:G46）。
 - **参数**：QS、W_in/W_out（lb/MMscf）、抑制剂类型/分子量/密度、盐浓度、目标降凝点等；`_INHIBITOR_MW`（32.04 等）、`_XLS_020_INHIBITORS` 表。
 - **证据**：`psychro/hydrate_inhibition_service.py:72-117,236-445,489-606`。
 
@@ -770,7 +770,7 @@
   - 再沸器汽提气占位：`SGR=1.5·(T_F+459.67)/P_psia·(1−x)/x`（x=lean 默认 0.99）；`duty_kW=Q_btu/h·0.000293071`。
   - **Behr 系数**（`_glycol_dehydration/behr.py`，`data/behr_coefficients.json` 7T×4P）：`T<60°F`：`log10W=A0+A1·T_F+A2·T_F²+A3·log10P`（2.1430, 0.01850, −0.000042, −0.9800，Bukacek 1990 Table 3）；否则双线性插值。酸性修正：high_acid 表用 Wichert-Aziz `ε=120·[(y_CO2+y_H2S)^0.9−(y_CO2+y_H2S)^1.6]+15·[y_H2S^0.5−y_H2S^4]`，`W_corr=W·(1+ε/100)`；general 表线性占位 `W·(1+0.024·CO2%+0.018·H2S%)`。
   - **再沸器/汽提**（`_glycol_dehydration/reboilers.py`）：`Cp_teg=d·T²+e·T+f`（d/e/f 为含水量 wt% 的二次多项式，XLS UDF）；`P_teg=(exp(−34.422488194)·t_c^7.3126052367/7.5)·0.145113214186` psia；`m_glycol=water_removal·circulation(gal/lb)·ρ_teg`；`water_in_lean=(1−lean)·m_glycol`；总液 `m_glycol+water_removal`；汽液平衡分率 `d_w=c_w·200`、`d_t=c_t·P_teg`、`e_w=d_w/(d_w+d_t)`；气相摩尔分率 `f_w=(e_w·18)/(e_w·18+e_t·150.17)`；`teg_loss=water_removal/f_w−water_removal`；`Q_sensible=Cp_teg·m_total·(T_reboiler−T_enter)`；`Q_vap_teg=238·teg_loss`；`Q_vap_h2o=845·water_removal`；`Q_total=Q_vap_h2o+Q_vap_teg+Q_sensible`（无 +10% 裕量）；汽提气 `SGR=6.5·(P_sat_mmHg/P_total_mmHg)·(1−X)/X`；`log10(P_sat_mmHg)=15.30−8500/T_K`（Antoine）；`P_total_mmHg=P_psia·51.7149`；贫甘醇浓度 GPSA Fig 20-4 离散点 (380°F,0%,98.8)、(400,0,99.3)、(400,3,99.7)、(400,6,99.9) 分段线性。
-- **来源**：GPSA §20.4 + Campbell 2000（SPEC §3.9.1）；参考 `REF-PR-018 / REF-CA-PR-018 XLS E23/E25/E40/E58/E60–E80`、GPSA Eq.20-5、Fig 20-4；Bukacek 1990；Wichert & Aziz 1972 HP 51(4) 119-122。
+- **来源**：GPSA §20.4 + Campbell 2000（SPEC §3.9.1）；参考内部计算表（XLS E23/E25/E40/E58/E60–E80）、GPSA Eq.20-5、Fig 20-4；Bukacek 1990；Wichert & Aziz 1972 HP 51(4) 119-122。
 - **参数**：入/出口水含量 lb/MMscf、气量 MMscfd、GPM、塔板数、relative_volatility、HETP、reboiler T、contactor P/T 等；默认 `_TEG_DENSITY_LB_PER_GAL=9.3876`、`_WATER_DENSITY=8.34`、`_LV_REFERENCE=242`、`_FULL_COLUMN_K_DEFAULT=7.1187`、`_STRIPPING_K_DEFAULT=1.5`。
 - **第三方**：`scipy.optimize.brentq`（露点反解）。
 - **证据**：`psychro/glycol_dehydration_service.py:322-935`；`_glycol_dehydration/behr.py:109-267`；`_glycol_dehydration/dewpoint.py:1-129`；`_glycol_dehydration/reboilers.py:126-394`。
@@ -1111,7 +1111,7 @@
   - 烟气平均分子量 `product_MW = Σmass / Σmoles`；
   - 单位：`SCF_PER_KMOL = 836.6`、`SM3_PER_KMOL = SCF_PER_KMOL·0.0283168`、`BTU_PER_KJ = 1/1.05506`；
   - `HHV_MJ/SM3 = HHV / SM3_PER_KMOL`；`HHV_BTU/scf = HHV·1000·BTU_PER_KJ / SCF_PER_KMOL`。
-- **数据与来源**：`_HARDCODED_COMPOUND_DATA` 84 组分（64 条 `WORLEY_WS_CA_PR_006` + 20 条 `GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK`），基准 60°F、14.696 psia；O2 体积分数 0.21（注释与 XLS 0.20946 有差异）；5 分钟 TTL 缓存。来源：GPSA FIG. 23-2 + API 5B6、C-06、WORLEY WS-CA-PR-006。
+- **数据与来源**：`_HARDCODED_COMPOUND_DATA` 84 组分（64 条内部基准数据 + 20 条 `GPSA_23-2 / API_5B6 / MENDELEEV_FALLBACK`），基准 60°F、14.696 psia；O2 体积分数 0.21（注释与 XLS 0.20946 有差异）；5 分钟 TTL 缓存。来源：GPSA FIG. 23-2 + API 5B6、C-06 + 内部基准数据（代码内标记）。
 - **第三方**：无（纯 python）/ 数据表硬编码。
 - **证据**：`common_service.py:266-450`。
 
