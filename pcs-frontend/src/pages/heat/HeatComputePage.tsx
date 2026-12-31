@@ -33,6 +33,7 @@ import {
   Spin,
   Table,
   Tag,
+  Tabs,
   Upload,
   message,
 } from 'antd';
@@ -40,6 +41,7 @@ import { UploadOutlined } from '@ant-design/icons';
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { StateBadge } from '../../components/common/StateBadge';
+import { HeatCalcPanel } from './HeatCalcPanel';
 import { heatApi } from '../../api/heat';
 import { recordActionsApi } from '../../api/recordActions';
 import type {
@@ -358,6 +360,20 @@ export function HeatComputePage(): JSX.Element {
         }
       />
 
+      <Tabs
+        defaultActiveKey="calc"
+        destroyInactiveTabPane
+        items={[
+          {
+            key: 'calc',
+            label: '换热器工艺计算',
+            children: <HeatCalcPanel projectId={projectId} />,
+          },
+          {
+            key: 'htri',
+            label: 'HTRI 导入与重量估算',
+            children: (
+              <>
       <Card title="导入 HTRI 文件" style={{ marginBottom: 16 }}>
         <Upload
           beforeUpload={(f) => {
@@ -561,6 +577,11 @@ export function HeatComputePage(): JSX.Element {
           </Collapse.Panel>
         </Collapse>
       )}
+              </>
+            ),
+          },
+        ]}
+      />
       </div>
     </Spin>
   );

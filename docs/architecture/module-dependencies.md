@@ -75,7 +75,7 @@ graph LR
 | `api.v1.flare` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.flare` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.flare` |
 | `api.v1.flash` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.schemas.calc_results` · `app.services.exceptions` · `app.services.flash` |
 | `api.v1.health` | `app.core.ai_cidr` · `app.core.config` · `app.db.session` · `app.services.broadcaster` · `app.services.system_setting_service` |
-| `api.v1.heat` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.heat` · `app.services.exceptions` · `app.services.heat` |
+| `api.v1.heat` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.heat` · `app.schemas.heat_calc` · `app.services.exceptions` · `app.services.heat` |
 | `api.v1.imports` | `app.api.v1` · `app.core.errors` · `app.core.upload_size_limit` · `app.db.session` · `app.schemas.stream` · `app.services.exceptions` · `app.services.import_service` |
 | `api.v1.lineage` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.lineage` · `app.services.lineage` · `app.services.lineage_registry` · `app.services.user_project_service` |
 | `api.v1.locks` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.schemas.lock` · `app.services.audit_service` · `app.services.edit_guard` · `app.services.edit_lock` |
@@ -276,6 +276,7 @@ graph LR
 | `services.flash.thermo_factory` | `app.services.exceptions` |
 | `services.formula_engine` | `app.services.exceptions` |
 | `services.formula_service` | `app.models.config_domain` · `app.services.formula_engine` |
+| `services.heat.heat_calc_service` | `app.services.exceptions` |
 | `services.heat.heat_data_service` | `app.models.calc` · `app.services.heat` |
 | `services.heat.heat_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.heat` · `app.services.outlet_stream` |
 | `services.heat.htri_excel_parser` | `app.services.exceptions` · `app.services.heat` |

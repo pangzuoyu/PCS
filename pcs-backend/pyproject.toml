@@ -27,6 +27,7 @@ dependencies = [
     "fluids==1.3.1",      # ChEDL 三库 P4 闭环版本 (2026-09-13)
     "thermo==0.6.1",
     "CoolProp==6.6.0",    # ADR-0030 V1.2 (P6-0)：P6 PSYCHRO 业务必需 (HAPropsSI)；D3 V1.1 反向决议
+    "ht==1.2.0",          # ADR-0030 决策 8：HEAT 换热器 LMTD/ε-NTU、传热与压降计算
     "python-multipart>=0.0.32",
     "xlrd>=2.0",
     "reportlab>=4.0",

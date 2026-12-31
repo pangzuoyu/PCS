@@ -123,3 +123,45 @@ describe('heatApi.get / heatApi.estimateWeight', () => {
     );
   });
 });
+describe('heatApi.calculate', () => {
+  beforeEach(() => {
+    vi.mocked(api.post).mockClear();
+  });
+
+  it('posts /heat/calculate with payload', async () => {
+    const req = {
+      project_id: '00000000-0000-0000-0000-000000000001',
+      method: 'LMTD' as const,
+      arrangement: 'air_cooler' as const,
+      shell_count: 1,
+      hot_inlet_c: 120,
+      cold_inlet_c: 25,
+      hot_outlet_c: 100,
+      cold_outlet_c: 33.95,
+      hot: { mass_flow_kg_s: 4, cp_j_kg_k: 2200, rho_kg_m3: 850, mu_pa_s: 0.002, k_w_m_k: 0.13, fouling_m2_k_w: 0.0002 },
+      cold: { mass_flow_kg_s: 10, cp_j_kg_k: 1005, rho_kg_m3: 1, mu_pa_s: 0.000018, k_w_m_k: 0.026, fouling_m2_k_w: 0 },
+      air_cooler: {
+        tube_od_m: 0.0254,
+        tube_thickness_m: 0.002,
+        tube_length_m: 3,
+        tube_rows: 4,
+        tubes_per_row: 20,
+        tube_passes: 2,
+        pitch_normal_m: 0.0635,
+        pitch_parallel_m: 0.055,
+        fin_height_m: 0.0127,
+        fin_thickness_m: 0.0004,
+        fin_density_per_m: 434.78,
+        fin_conductivity_w_m_k: 205,
+        wall_conductivity_w_m_k: 16,
+        parallel_bays: 1,
+        bundles_per_bay: 1,
+        corbels: false,
+        tube_roughness_m: 0,
+        air_side_correlation: 'esdu_high_fin' as const,
+      },
+    };
+    await heatApi.calculate(req);
+    expect(api.post).toHaveBeenCalledWith('/heat/calculate', req);
+  });
+});

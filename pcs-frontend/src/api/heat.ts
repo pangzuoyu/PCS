@@ -19,12 +19,19 @@
  */
 
 import { api } from './client';
+import type { components } from '../types/api';
 import type {
   ImportHtriResponse,
   HeatResultResponse,
   WeightEstimateRequest,
   WeightEstimateResponse,
 } from '../types/heat';
+
+/** POST /heat/calculate 请求：工艺边界 + 物流物性 + 管壳式/空冷器几何。 */
+export type HeatCalcRequest = components['schemas']['HeatCalcRequest'];
+
+/** POST /heat/calculate 响应：热平衡、LMTD/ε-NTU、传热压降、面积校核及空冷器空气侧结果。 */
+export type HeatCalcResponse = components['schemas']['HeatCalcResponse'];
 
 export interface ImportHtriParams {
   file: File;
@@ -73,6 +80,12 @@ export const heatApi = {
       `/heat/${heat_id}/weight-estimate`,
       req,
     );
+    return data;
+  },
+
+  /**POST /api/v1/heat/calculate（换热器工艺计算，含空冷器；纯计算不落库）。*/
+  calculate: async (req: HeatCalcRequest): Promise<HeatCalcResponse> => {
+    const { data } = await api.post<HeatCalcResponse>('/heat/calculate', req);
     return data;
   },
 };

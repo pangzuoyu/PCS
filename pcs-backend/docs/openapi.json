@@ -19817,6 +19817,66 @@
         }
       }
     },
+    "/api/v1/heat/calculate": {
+      "post": {
+        "tags": [
+          "heat"
+        ],
+        "summary": "Calculate Heat Exchanger",
+        "description": "POST /api/v1/heat/calculate：换热器 LMTD/ε-NTU/传热压降/校核（只算）。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN；project_id 访问守卫。\n全部 ChEDL 内核（ht==1.2.0）经 chedl_wrapper 调用。",
+        "operationId": "calculate_heat_exchanger_api_v1_heat_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeatCalcRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeatCalcResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/heat/import-htri": {
       "post": {
         "tags": [
@@ -57929,6 +57989,1097 @@
         "title": "HealthResponse",
         "description": "健康检查响应（GET /health）。\n\n业务：status 服务整体状态（ok/degraded）+ database DB 连接状态（up/down）\n+ realtime WS 推送通道状态（ok/degraded）；用于 K8s liveness probe 与\n监控告警（**始终 200**，由调用方按字段判定）。\n\n⚠️ `realtime` **不得**纳入 liveness / readiness 判定 —— Redis 挂了会触发\n**服务重启循环**。需要 readiness probe 时另建端点，不复用 `/health`。"
       },
+      "HeatAirCoolerGeometrySchema": {
+        "properties": {
+          "tube_od_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tube Od M",
+            "description": "换热管外径 m"
+          },
+          "tube_thickness_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tube Thickness M",
+            "description": "换热管壁厚 m"
+          },
+          "tube_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tube Length M",
+            "description": "换热管有效长度 m"
+          },
+          "tube_rows": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Tube Rows",
+            "description": "沿空气流动方向的管排数"
+          },
+          "tubes_per_row": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Tubes Per Row",
+            "description": "每排管数"
+          },
+          "tube_passes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Tube Passes",
+            "description": "管程数"
+          },
+          "pitch_normal_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Pitch Normal M",
+            "description": "垂直气流方向管中心距 m"
+          },
+          "pitch_parallel_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Pitch Parallel M",
+            "description": "平行气流方向管中心距 m"
+          },
+          "fin_height_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fin Height M",
+            "description": "翅片高度（自裸管外壁起）m"
+          },
+          "fin_thickness_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fin Thickness M",
+            "description": "翅片厚度 m"
+          },
+          "fin_density_per_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fin Density Per M",
+            "description": "翅片密度 片/m"
+          },
+          "fin_conductivity_w_m_k": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fin Conductivity W M K",
+            "description": "翅片导热系数 W/(m·K)",
+            "default": 205.0
+          },
+          "wall_conductivity_w_m_k": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Wall Conductivity W M K",
+            "description": "管壁导热系数 W/(m·K)",
+            "default": 16.0
+          },
+          "parallel_bays": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Parallel Bays",
+            "description": "并联跨数",
+            "default": 1
+          },
+          "bundles_per_bay": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Bundles Per Bay",
+            "description": "每跨管束数",
+            "default": 1
+          },
+          "corbels": {
+            "type": "boolean",
+            "title": "Corbels",
+            "description": "是否设置侧挡板（corbels）",
+            "default": false
+          },
+          "tube_roughness_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Tube Roughness M",
+            "description": "管内壁绝对粗糙度 m",
+            "default": 0.0
+          },
+          "air_side_correlation": {
+            "type": "string",
+            "enum": [
+              "esdu_high_fin",
+              "esdu_low_fin",
+              "briggs_young",
+              "ganguli_vdi"
+            ],
+            "title": "Air Side Correlation",
+            "description": "空气侧传热关联式；esdu_low_fin 同时采用低翅片压降关联，其余采用高翅片压降关联",
+            "default": "esdu_high_fin"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tube_od_m",
+          "tube_thickness_m",
+          "tube_length_m",
+          "tube_rows",
+          "tubes_per_row",
+          "tube_passes",
+          "pitch_normal_m",
+          "pitch_parallel_m",
+          "fin_height_m",
+          "fin_thickness_m",
+          "fin_density_per_m"
+        ],
+        "title": "HeatAirCoolerGeometrySchema",
+        "description": "空冷器翅片管束几何参数（SI 单位）；热工艺流体走管程、冷侧为空气。"
+      },
+      "HeatCalcRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID（项目访问守卫）"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "LMTD",
+              "EPSILON_NTU",
+              "RATING"
+            ],
+            "title": "Method",
+            "description": "计算方法：LMTD / EPSILON_NTU / RATING"
+          },
+          "arrangement": {
+            "type": "string",
+            "enum": [
+              "counterflow",
+              "parallel",
+              "shell_and_tube",
+              "air_cooler"
+            ],
+            "title": "Arrangement",
+            "description": "流动布置：counterflow / parallel / shell_and_tube / air_cooler",
+            "default": "counterflow"
+          },
+          "shell_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Shell Count",
+            "description": "串联壳程数（shell_and_tube 用）",
+            "default": 1
+          },
+          "hot_inlet_c": {
+            "type": "number",
+            "title": "Hot Inlet C",
+            "description": "热侧入口温度 °C"
+          },
+          "cold_inlet_c": {
+            "type": "number",
+            "title": "Cold Inlet C",
+            "description": "冷侧入口温度 °C"
+          },
+          "hot_outlet_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hot Outlet C",
+            "description": "热侧出口温度 °C（LMTD 必填）"
+          },
+          "cold_outlet_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cold Outlet C",
+            "description": "冷侧出口温度 °C（LMTD 必填）"
+          },
+          "ua_w_k": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ua W K",
+            "description": "显式总传热系数·面积 UA（W/K）；EPSILON_NTU 可用"
+          },
+          "hot": {
+            "$ref": "#/components/schemas/HeatSideSchema",
+            "description": "热侧物流参数（空冷器时为管程工艺流体）"
+          },
+          "cold": {
+            "$ref": "#/components/schemas/HeatSideSchema",
+            "description": "冷侧物流参数（空冷器时为空气）"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeatGeometrySchema"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "管壳式几何参数；提供后执行传热系数/压降/面积/管数校核"
+          },
+          "air_cooler": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeatAirCoolerGeometrySchema"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "空冷器几何参数；arrangement=air_cooler 时必填"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id",
+          "method",
+          "hot_inlet_c",
+          "cold_inlet_c",
+          "hot",
+          "cold"
+        ],
+        "title": "HeatCalcRequest",
+        "description": "换热器工艺计算请求。"
+      },
+      "HeatCalcResponse": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "采用的计算方法"
+          },
+          "arrangement": {
+            "type": "string",
+            "title": "Arrangement",
+            "description": "流动布置"
+          },
+          "hot_inlet_c": {
+            "type": "number",
+            "title": "Hot Inlet C",
+            "description": "热侧入口温度 °C"
+          },
+          "hot_outlet_c": {
+            "type": "number",
+            "title": "Hot Outlet C",
+            "description": "热侧出口温度 °C"
+          },
+          "cold_inlet_c": {
+            "type": "number",
+            "title": "Cold Inlet C",
+            "description": "冷侧入口温度 °C"
+          },
+          "cold_outlet_c": {
+            "type": "number",
+            "title": "Cold Outlet C",
+            "description": "冷侧出口温度 °C"
+          },
+          "duty_w": {
+            "type": "number",
+            "title": "Duty W",
+            "description": "换热量 W"
+          },
+          "q_hot_w": {
+            "type": "number",
+            "title": "Q Hot W",
+            "description": "热侧热负荷 W"
+          },
+          "q_cold_w": {
+            "type": "number",
+            "title": "Q Cold W",
+            "description": "冷侧热负荷 W"
+          },
+          "energy_balance_error_percent": {
+            "type": "number",
+            "title": "Energy Balance Error Percent",
+            "description": "热平衡偏差 %"
+          },
+          "c_hot_w_k": {
+            "type": "number",
+            "title": "C Hot W K",
+            "description": "热侧热容流率 W/K"
+          },
+          "c_cold_w_k": {
+            "type": "number",
+            "title": "C Cold W K",
+            "description": "冷侧热容流率 W/K"
+          },
+          "c_min_w_k": {
+            "type": "number",
+            "title": "C Min W K",
+            "description": "最小热容流率 W/K"
+          },
+          "c_max_w_k": {
+            "type": "number",
+            "title": "C Max W K",
+            "description": "最大热容流率 W/K"
+          },
+          "cr": {
+            "type": "number",
+            "title": "Cr",
+            "description": "热容流率比 Cmin/Cmax"
+          },
+          "lmtd_k": {
+            "type": "number",
+            "title": "Lmtd K",
+            "description": "对数平均温差 LMTD K"
+          },
+          "ft_correction": {
+            "type": "number",
+            "title": "Ft Correction",
+            "description": "LMTD 修正系数 Ft"
+          },
+          "mtd_k": {
+            "type": "number",
+            "title": "Mtd K",
+            "description": "修正平均温差 MTD = LMTD·Ft K"
+          },
+          "effectiveness": {
+            "type": "number",
+            "title": "Effectiveness",
+            "description": "换热效能 ε"
+          },
+          "ntu": {
+            "type": "number",
+            "title": "Ntu",
+            "description": "传热单元数 NTU"
+          },
+          "ua_required_w_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ua Required W K",
+            "description": "LMTD 所需 UA W/K"
+          },
+          "ua_available_w_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ua Available W K",
+            "description": "可用 UA W/K"
+          },
+          "u_service_w_m2_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "U Service W M2 K",
+            "description": "运行态总传热系数 W/(m²·K)"
+          },
+          "u_clean_w_m2_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "U Clean W M2 K",
+            "description": "清洁总传热系数 W/(m²·K)"
+          },
+          "u_required_w_m2_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "U Required W M2 K",
+            "description": "LMTD 所需总传热系数 W/(m²·K)"
+          },
+          "h_tube_w_m2_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Tube W M2 K",
+            "description": "管程对流传热系数（管内表面基准）W/(m²·K)"
+          },
+          "h_tube_outer_w_m2_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Tube Outer W M2 K",
+            "description": "管程对流传热系数（外表面基准）W/(m²·K)"
+          },
+          "h_shell_w_m2_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Shell W M2 K",
+            "description": "壳程对流传热系数（外表面基准）W/(m²·K)"
+          },
+          "wall_resistance_m2_k_w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Resistance M2 K W",
+            "description": "管壁热阻（外表面基准）m²·K/W"
+          },
+          "fouling_tube_outer_m2_k_w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fouling Tube Outer M2 K W",
+            "description": "管程污垢热阻（外表面基准）m²·K/W"
+          },
+          "fouling_shell_m2_k_w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fouling Shell M2 K W",
+            "description": "壳程污垢热阻 m²·K/W"
+          },
+          "clean_resistance_m2_k_w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clean Resistance M2 K W",
+            "description": "清洁总热阻（外表面基准）m²·K/W"
+          },
+          "service_resistance_m2_k_w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Resistance M2 K W",
+            "description": "运行总热阻（外表面基准）m²·K/W"
+          },
+          "area_available_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Available M2",
+            "description": "可用传热面积（管外表面）m²"
+          },
+          "area_required_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Required M2",
+            "description": "LMTD 所需传热面积 m²"
+          },
+          "area_margin_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Margin Percent",
+            "description": "面积余量 %"
+          },
+          "area_check_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Check Passed",
+            "description": "面积校核是否通过"
+          },
+          "tube_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Count",
+            "description": "给定换热管数"
+          },
+          "tube_count_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Count Max",
+            "description": "壳径/布管允许最大管数"
+          },
+          "tube_count_check_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Count Check Passed",
+            "description": "管数校核是否通过"
+          },
+          "tube_side": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Side",
+            "description": "走管程的物流"
+          },
+          "tube_inner_diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Inner Diameter M",
+            "description": "换热管内径 m"
+          },
+          "bundle_diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Diameter M",
+            "description": "管束外径 m"
+          },
+          "shell_clearance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Clearance M",
+            "description": "TEMA 壳体内径-管束间隙 m"
+          },
+          "baffle_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baffle Count",
+            "description": "折流板数"
+          },
+          "tube_flow_area_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Flow Area M2",
+            "description": "管程总流通面积 m²"
+          },
+          "tube_velocity_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Velocity M S",
+            "description": "管程流速 m/s"
+          },
+          "shell_velocity_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Velocity M S",
+            "description": "壳程最大横流速度 m/s"
+          },
+          "reynolds_tube": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reynolds Tube",
+            "description": "管程雷诺数"
+          },
+          "reynolds_shell": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reynolds Shell",
+            "description": "壳程雷诺数"
+          },
+          "prandtl_tube": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prandtl Tube",
+            "description": "管程普朗特数"
+          },
+          "prandtl_shell": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prandtl Shell",
+            "description": "壳程普朗特数"
+          },
+          "nusselt_tube": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nusselt Tube",
+            "description": "管程努塞尔数"
+          },
+          "nusselt_shell": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nusselt Shell",
+            "description": "壳程努塞尔数"
+          },
+          "tube_friction_pressure_drop_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Friction Pressure Drop Pa",
+            "description": "管程摩擦压降 Pa"
+          },
+          "tube_minor_pressure_drop_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Minor Pressure Drop Pa",
+            "description": "管程回弯/进出口局部压降 Pa"
+          },
+          "tube_pressure_drop_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Pressure Drop Pa",
+            "description": "管程总压降 Pa"
+          },
+          "shell_pressure_drop_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Pressure Drop Pa",
+            "description": "壳程压降（Kern）Pa"
+          },
+          "h_air_w_m2_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Air W M2 K",
+            "description": "空冷器空气侧传热系数（裸管外表面积基准，已含翅片效率）W/(m²·K)"
+          },
+          "air_side_area_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Side Area M2",
+            "description": "空气侧总扩展传热面积（翅片+裸管）m²"
+          },
+          "air_min_flow_area_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Min Flow Area M2",
+            "description": "空气侧最小流通面积 m²"
+          },
+          "air_face_area_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Face Area M2",
+            "description": "空气侧迎风面积 m²"
+          },
+          "air_area_increase_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Area Increase Ratio",
+            "description": "空气侧总表面积/裸管外表面积"
+          },
+          "air_velocity_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Velocity M S",
+            "description": "空气侧最小流通截面流速 m/s"
+          },
+          "reynolds_air": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reynolds Air",
+            "description": "空气侧雷诺数"
+          },
+          "prandtl_air": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prandtl Air",
+            "description": "空气侧普朗特数"
+          },
+          "air_pressure_drop_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Pressure Drop Pa",
+            "description": "空气侧管束压降 Pa"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "计算警告列表"
+          },
+          "formula_ref": {
+            "type": "string",
+            "title": "Formula Ref",
+            "description": "公式/内核溯源"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "arrangement",
+          "hot_inlet_c",
+          "hot_outlet_c",
+          "cold_inlet_c",
+          "cold_outlet_c",
+          "duty_w",
+          "q_hot_w",
+          "q_cold_w",
+          "energy_balance_error_percent",
+          "c_hot_w_k",
+          "c_cold_w_k",
+          "c_min_w_k",
+          "c_max_w_k",
+          "cr",
+          "lmtd_k",
+          "ft_correction",
+          "mtd_k",
+          "effectiveness",
+          "ntu",
+          "warnings",
+          "formula_ref"
+        ],
+        "title": "HeatCalcResponse",
+        "description": "换热器工艺计算结果。"
+      },
+      "HeatGeometrySchema": {
+        "properties": {
+          "tube_od_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tube Od M",
+            "description": "换热管外径 m"
+          },
+          "tube_thickness_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tube Thickness M",
+            "description": "换热管壁厚 m"
+          },
+          "tube_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tube Length M",
+            "description": "换热管有效长度 m"
+          },
+          "tube_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Tube Count",
+            "description": "换热管总数"
+          },
+          "pitch_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Pitch M",
+            "description": "管中心距 m"
+          },
+          "shell_id_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Shell Id M",
+            "description": "壳体内径 m"
+          },
+          "baffle_spacing_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Baffle Spacing M",
+            "description": "折流板间距 m"
+          },
+          "tube_passes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Tube Passes",
+            "description": "管程数",
+            "default": 1
+          },
+          "layout_angle_deg": {
+            "type": "integer",
+            "enum": [
+              30,
+              45,
+              60,
+              90
+            ],
+            "title": "Layout Angle Deg",
+            "description": "布管角度（30/45/60/90）",
+            "default": 30
+          },
+          "baffle_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baffle Count",
+            "description": "折流板数；缺省按管长/间距推算"
+          },
+          "wall_conductivity_w_m_k": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Wall Conductivity W M K",
+            "description": "管壁导热系数 W/(m·K)",
+            "default": 16.0
+          },
+          "tube_side": {
+            "type": "string",
+            "enum": [
+              "hot",
+              "cold"
+            ],
+            "title": "Tube Side",
+            "description": "走管程的物流（hot/cold）",
+            "default": "hot"
+          },
+          "tube_roughness_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Tube Roughness M",
+            "description": "管壁绝对粗糙度 m",
+            "default": 0.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tube_od_m",
+          "tube_thickness_m",
+          "tube_length_m",
+          "tube_count",
+          "pitch_m",
+          "shell_id_m",
+          "baffle_spacing_m"
+        ],
+        "title": "HeatGeometrySchema",
+        "description": "管壳式换热器几何参数（SI 单位）。"
+      },
       "HeatLoadAggregatorRequest": {
         "properties": {
           "project_id": {
@@ -58190,6 +59341,76 @@
         ],
         "title": "HeatResultResponse",
         "description": "GET /heat/{heat_id} 响应。"
+      },
+      "HeatSideSchema": {
+        "properties": {
+          "mass_flow_kg_s": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Mass Flow Kg S",
+            "description": "质量流量 kg/s"
+          },
+          "cp_j_kg_k": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Cp J Kg K",
+            "description": "比热容 J/(kg·K)"
+          },
+          "rho_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho Kg M3",
+            "description": "密度 kg/m³（传热/压降必需）"
+          },
+          "mu_pa_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mu Pa S",
+            "description": "动力粘度 Pa·s（传热/压降必需）"
+          },
+          "k_w_m_k": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "K W M K",
+            "description": "导热系数 W/(m·K)（传热/压降必需）"
+          },
+          "fouling_m2_k_w": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fouling M2 K W",
+            "description": "污垢热阻 m²·K/W（管程按内表面基准，壳程按外表面基准）",
+            "default": 0.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mass_flow_kg_s",
+          "cp_j_kg_k"
+        ],
+        "title": "HeatSideSchema",
+        "description": "单侧物流参数；geometry 存在时必须同时提供 rho/mu/k。"
       },
       "HeatWeightSegments": {
         "properties": {

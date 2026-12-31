@@ -44,7 +44,15 @@ from app.schemas.heat import (
     WeightSegmentResponse,
     WeightSegments,
 )
+from app.schemas.heat_calc import HeatCalcRequest, HeatCalcResponse
 from app.services.exceptions import PcsError
+from app.services.heat.heat_calc_service import (
+    HeatAirCoolerGeometryInput,
+    HeatCalcInput,
+    HeatGeometryInput,
+    HeatSideInput,
+    calc_heat_exchanger,
+)
 from app.services.heat.heat_persist import (
     estimate_heat_weight,
     import_htri_heat_result,
@@ -213,6 +221,53 @@ def _build_segments(wres: WeightEstimateResult) -> WeightSegments:
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
+
+
+@router.post(
+    "/calculate",
+    response_model=HeatCalcResponse,
+)
+async def calculate_heat_exchanger(
+    req: HeatCalcRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> HeatCalcResponse:
+    """POST /api/v1/heat/calculate：换热器 LMTD/ε-NTU/传热压降/校核（只算）。
+
+    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN；project_id 访问守卫。
+    全部 ChEDL 内核（ht==1.2.0）经 chedl_wrapper 调用。
+    """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=req.project_id, actor_roles=user.roles,
+    )
+    geometry = (
+        HeatGeometryInput(**req.geometry.model_dump()) if req.geometry is not None else None
+    )
+    air_cooler = (
+        HeatAirCoolerGeometryInput(**req.air_cooler.model_dump())
+        if req.air_cooler is not None
+        else None
+    )
+    inp = HeatCalcInput(
+        method=req.method,
+        arrangement=req.arrangement,
+        shell_count=req.shell_count,
+        hot_inlet_c=req.hot_inlet_c,
+        cold_inlet_c=req.cold_inlet_c,
+        hot_outlet_c=req.hot_outlet_c,
+        cold_outlet_c=req.cold_outlet_c,
+        ua_w_k=req.ua_w_k,
+        hot=HeatSideInput(**req.hot.model_dump()),
+        cold=HeatSideInput(**req.cold.model_dump()),
+        geometry=geometry,
+        air_cooler=air_cooler,
+    )
+    try:
+        res = calc_heat_exchanger(inp)
+    except PcsError as e:
+        raise _to_http(e) from e
+    return HeatCalcResponse.model_validate(res)
 
 
 @router.post(

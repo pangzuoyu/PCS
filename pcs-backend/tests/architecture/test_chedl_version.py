@@ -1,6 +1,6 @@
 """P5-0-6 Task 25 + P6-0 Task 1: ChEDL 版本锁定架构测试（ADR-0030 V1.1 + V1.2）。
 
-锁定 PCS 四库（fluids / chemicals / thermo / CoolProp）到精确 ==X.Y.Z。
+锁定 PCS 五库（fluids / chemicals / thermo / CoolProp / ht）到精确 ==X.Y.Z。
 pyproject.toml 是 source of truth，uv.lock 是机器可读副本，requirements.txt 是快照。
 
 P4 已闭环版本（2026-09-13 末态）：
@@ -28,12 +28,13 @@ UV_LOCK = ROOT / "uv.lock"
 REQUIREMENTS = ROOT / "requirements.txt"
 ADR_0030 = ROOT.parent / "docs" / "adr" / "0030-chedl-version-lock.md"
 
-CHEDL_LIBS = ("fluids", "chemicals", "thermo", "CoolProp")
+CHEDL_LIBS = ("fluids", "chemicals", "thermo", "CoolProp", "ht")
 LOCKED_VERSIONS = {
     "fluids": "1.3.1",
     "chemicals": "1.5.2",
     "thermo": "0.6.1",
     "CoolProp": "6.6.0",
+    "ht": "1.2.0",
 }
 
 
@@ -188,6 +189,20 @@ def test_coolprop_version_locked():
     assert CoolProp.__version__ == LOCKED_VERSIONS["CoolProp"], (
         "运行时 CoolProp.__version__ "
         f"{CoolProp.__version__} != 锁定 {LOCKED_VERSIONS['CoolProp']}"
+    )
+
+
+def test_ht_version_locked():
+    """uv.lock + runtime 都必须精确锁定 ht == 1.2.0（ADR-0030 决策 8：HEAT 换热器计算）。"""
+    uv_versions = _parse_uv_lock()
+    assert "ht" in uv_versions, "uv.lock 缺 ht 条目"
+    assert uv_versions["ht"] == LOCKED_VERSIONS["ht"], (
+        f"uv.lock 中 ht 版本 {uv_versions['ht']} != 锁定 {LOCKED_VERSIONS['ht']}"
+    )
+    import ht
+
+    assert ht.__version__ == LOCKED_VERSIONS["ht"], (
+        f"运行时 ht.__version__ {ht.__version__} != 锁定 {LOCKED_VERSIONS['ht']}"
     )
 
 

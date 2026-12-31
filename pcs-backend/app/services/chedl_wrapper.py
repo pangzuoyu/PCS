@@ -10,7 +10,17 @@ ADR-0030 V1.1 决策 6 + V1.8 F-13-2：所有 ChEDL 调用必须经本包装层�
 3. **provenance**：get_chedl_provenance() 返回 7 项元数据，支撑运维可观测性
    与升级决策（ADR-0030 决策 8）
 
-包装函数清单（36 项；新增 13 项 V1 计算内核见文件末尾 prov_calc_kernels）：
+包装函数清单（55 项；新增 13 项 V1 计算内核见文件末尾 prov_calc_kernels）：
+- 10 项 ht 1.2.0 管壳式换热器内核（HEAT 换热器工艺计算，ADR-0030 决策 8）：
+  ht_LMTD / ht_F_LMTD_Fakheri / ht_effectiveness_from_NTU /
+  ht_NTU_from_effectiveness / ht_NTU_from_UA / ht_Nu_conv_internal /
+  ht_Nu_Grimison_tube_bank / ht_dP_Kern / ht_Ntubes_Phadkeb /
+  ht_shell_clearance
+- 9 项空冷器内核（8 项 ht 1.2.0 air_cooler/hx + 1 项 fluids 几何）：
+  ht_Ft_aircooler / ht_temperature_effectiveness_air_cooler /
+  ht_h_ESDU_high_fin / ht_h_ESDU_low_fin / ht_h_Briggs_Young /
+  ht_h_Ganguli_VDI / ht_dP_ESDU_high_fin / ht_dP_ESDU_low_fin /
+  air_cooler_geometry_fluids
 - 6 直调 fluids 1.3.1 顶层函数（V1.9 GSTACK P0 时序修正后确认存在）：
   v_Souders_Brown / K_separator_Watkins / K_separator_demister_York /
   K_Souders_Brown_theoretical（P5-1-1 新增，PCS-PLAN §129）/ v_terminal /
@@ -37,11 +47,11 @@ import math
 
 import fluids
 from fluids import control_valve as _control_valve
-from fluids import fittings as _fittings
 from fluids import friction as _friction
 from fluids import pump as _pump
 from fluids import safety_valve as _safety_valve
 from fluids import two_phase as _two_phase
+from fluids.geometry import AirCooledExchanger as _AirCooledExchanger
 
 from app.services.chedl_provenance import ChEDLProvenance
 from app.services.exceptions import PcsError
@@ -61,10 +71,24 @@ except ImportError as _coolprop_import_err:  # pragma: no cover - 环境守卫
         details={"missing_module": "CoolProp.HumidAirProp"},
     ) from _coolprop_import_err
 
+# ht 依赖（ADR-0030 决策 8：HEAT 换热器计算复用，pyproject 精确锁定 1.2.0）。
+try:
+    import ht as _ht
+except ImportError as _ht_import_err:  # pragma: no cover - 环境守卫
+    raise PcsError(
+        "ht 依赖缺失（HEAT 模块不可用）。"
+        "请确认 pyproject.toml 已声明 ht==1.2.0 并执行 uv sync。",
+        code="CHEDL_NOT_AVAILABLE",
+        status=503,
+        details={"missing_module": "ht"},
+    ) from _ht_import_err
+
 # ChEDL 版本（与 Task 25 锁定一致；pyproject.toml/uv.lock 单一来源）
 _CHEDL_VERSION = "1.3.1"
 # CoolProp 版本（ADR-0030 V1.2 决策 5 锁定；Task 1 已落 pyproject）
 _COOLPROP_VERSION = "6.6.0"
+# ht 版本（ADR-0030 决策 8 引入；pyproject/uv.lock 单一来源）
+_HT_VERSION = "1.2.0"
 
 # 重力加速度（伯努利方程 + 自由出流）
 _G = 9.80665  # m/s²
@@ -1231,12 +1255,444 @@ def control_valve_size_gas_fluids(
 
 
 # ============================================================================
+# HEAT 换热器计算内核（ht 1.2.0；ADR-0030 决策 6/8：业务层只经本包装层调用）
+# ============================================================================
+
+
+def ht_LMTD(Thi: float, Tho: float, Tci: float, Tco: float, *, counterflow: bool = True) -> float:
+    """ht.core.LMTD：对数平均温差，返回 K。"""
+    return float(_ht.core.LMTD(Thi, Tho, Tci, Tco, counterflow=counterflow))
+
+
+def ht_F_LMTD_Fakheri(
+    Thi: float, Tho: float, Tci: float, Tco: float, *, shells: int = 1
+) -> float:
+    """ht.hx.F_LMTD_Fakheri：管壳式换热器 LMTD 修正系数 Ft。"""
+    return float(_ht.hx.F_LMTD_Fakheri(Thi, Tho, Tci, Tco, shells=shells))
+
+
+def ht_effectiveness_from_NTU(
+    NTU: float,
+    Cr: float,
+    *,
+    subtype: str = "counterflow",
+    n_shell_tube: int | None = None,
+) -> float:
+    """ht.hx.effectiveness_from_NTU：由 NTU/Cr 求效能。"""
+    return float(
+        _ht.hx.effectiveness_from_NTU(NTU, Cr, subtype=subtype, n_shell_tube=n_shell_tube)
+    )
+
+
+def ht_NTU_from_effectiveness(
+    effectiveness: float,
+    Cr: float,
+    *,
+    subtype: str = "counterflow",
+    n_shell_tube: int | None = None,
+) -> float:
+    """ht.hx.NTU_from_effectiveness：由效能/Cr 反求 NTU。"""
+    return float(
+        _ht.hx.NTU_from_effectiveness(
+            effectiveness, Cr, subtype=subtype, n_shell_tube=n_shell_tube
+        )
+    )
+
+
+def ht_NTU_from_UA(UA: float, Cmin: float) -> float:
+    """ht.hx.NTU_from_UA：NTU = UA / Cmin。"""
+    return float(_ht.hx.NTU_from_UA(UA, Cmin))
+
+
+def ht_Nu_conv_internal(
+    Re: float,
+    Pr: float,
+    *,
+    eD: float = 0.0,
+    Di: float | None = None,
+    x: float | None = None,
+    fd: float | None = None,
+    Method: str | None = None,
+) -> float:
+    """ht.conv_internal.Nu_conv_internal：管内对流传热努塞尔数。"""
+    return float(
+        _ht.conv_internal.Nu_conv_internal(Re, Pr, eD=eD, Di=Di, x=x, fd=fd, Method=Method)
+    )
+
+
+def ht_Nu_Grimison_tube_bank(
+    Re: float,
+    Pr: float,
+    Do: float,
+    tube_rows: int,
+    pitch_parallel: float,
+    pitch_normal: float,
+) -> float:
+    """ht.conv_tube_bank.Nu_Grimison_tube_bank：横掠管束（壳侧）努塞尔数。"""
+    return float(
+        _ht.conv_tube_bank.Nu_Grimison_tube_bank(
+            Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal
+        )
+    )
+
+
+def ht_dP_Kern(
+    m: float,
+    rho: float,
+    mu: float,
+    DShell: float,
+    LSpacing: float,
+    pitch: float,
+    Do: float,
+    NBaffles: int,
+    *,
+    mu_w: float | None = None,
+) -> float:
+    """ht.conv_tube_bank.dP_Kern：Kern 法壳侧压降，返回 Pa。"""
+    return float(
+        _ht.conv_tube_bank.dP_Kern(
+            m, rho, mu, DShell, LSpacing, pitch, Do, NBaffles, mu_w=mu_w
+        )
+    )
+
+
+def ht_Ntubes_Phadkeb(
+    DBundle: float, Do: float, pitch: float, Ntp: int, *, angle: float = 30
+) -> int:
+    """ht.hx.Ntubes_Phadkeb：按管束直径与布管方式估算可容纳管数。"""
+    return int(_ht.hx.Ntubes_Phadkeb(DBundle, Do, pitch, Ntp, angle=angle))
+
+
+def ht_shell_clearance(*, DBundle: float | None = None, DShell: float | None = None) -> float:
+    """ht.hx.shell_clearance：TEMA 推荐壳体内径与管束外径间隙，返回 m。"""
+    return float(_ht.hx.shell_clearance(DBundle=DBundle, DShell=DShell))
+
+
+def ht_Ft_aircooler(
+    Thi: float, Tho: float, Tci: float, Tco: float, *, Ntp: int = 1, rows: int = 1
+) -> float:
+    """ht.air_cooler.Ft_aircooler：空冷器叉流 LMTD 修正系数 Ft（热流体走管程）。"""
+    return float(_ht.air_cooler.Ft_aircooler(Thi, Tho, Tci, Tco, Ntp=Ntp, rows=rows))
+
+
+def ht_temperature_effectiveness_air_cooler(
+    R1: float, NTU1: float, *, rows: int, passes: int, coerce: bool = False
+) -> float:
+    """ht.hx.temperature_effectiveness_air_cooler：空冷器 P-NTU 温度效能 P1。"""
+    return float(
+        _ht.hx.temperature_effectiveness_air_cooler(
+            R1, NTU1, rows=rows, passes=passes, coerce=coerce
+        )
+    )
+
+
+def ht_h_ESDU_high_fin(
+    *,
+    m: float,
+    A: float,
+    A_min: float,
+    A_increase: float,
+    A_fin: float,
+    A_tube_showing: float,
+    tube_diameter: float,
+    fin_diameter: float,
+    fin_thickness: float,
+    bare_length: float,
+    pitch_parallel: float,
+    pitch_normal: float,
+    tube_rows: int,
+    rho: float,
+    Cp: float,
+    mu: float,
+    k: float,
+    k_fin: float,
+    Pr_wall: float | None = None,
+) -> float:
+    """ht.air_cooler.h_ESDU_high_fin：高翅片管束空气侧对流传热系数（裸管面积基准）。"""
+    return float(
+        _ht.air_cooler.h_ESDU_high_fin(
+            m=m,
+            A=A,
+            A_min=A_min,
+            A_increase=A_increase,
+            A_fin=A_fin,
+            A_tube_showing=A_tube_showing,
+            tube_diameter=tube_diameter,
+            fin_diameter=fin_diameter,
+            fin_thickness=fin_thickness,
+            bare_length=bare_length,
+            pitch_parallel=pitch_parallel,
+            pitch_normal=pitch_normal,
+            tube_rows=tube_rows,
+            rho=rho,
+            Cp=Cp,
+            mu=mu,
+            k=k,
+            k_fin=k_fin,
+            Pr_wall=Pr_wall,
+        )
+    )
+
+
+def ht_h_ESDU_low_fin(
+    *,
+    m: float,
+    A: float,
+    A_min: float,
+    A_increase: float,
+    A_fin: float,
+    A_tube_showing: float,
+    tube_diameter: float,
+    fin_diameter: float,
+    fin_thickness: float,
+    bare_length: float,
+    pitch_parallel: float,
+    pitch_normal: float,
+    tube_rows: int,
+    rho: float,
+    Cp: float,
+    mu: float,
+    k: float,
+    k_fin: float,
+    Pr_wall: float | None = None,
+) -> float:
+    """ht.air_cooler.h_ESDU_low_fin：低翅片管束空气侧对流传热系数（裸管面积基准）。"""
+    return float(
+        _ht.air_cooler.h_ESDU_low_fin(
+            m=m,
+            A=A,
+            A_min=A_min,
+            A_increase=A_increase,
+            A_fin=A_fin,
+            A_tube_showing=A_tube_showing,
+            tube_diameter=tube_diameter,
+            fin_diameter=fin_diameter,
+            fin_thickness=fin_thickness,
+            bare_length=bare_length,
+            pitch_parallel=pitch_parallel,
+            pitch_normal=pitch_normal,
+            tube_rows=tube_rows,
+            rho=rho,
+            Cp=Cp,
+            mu=mu,
+            k=k,
+            k_fin=k_fin,
+            Pr_wall=Pr_wall,
+        )
+    )
+
+
+def ht_h_Briggs_Young(
+    *,
+    m: float,
+    A: float,
+    A_min: float,
+    A_increase: float,
+    A_fin: float,
+    A_tube_showing: float,
+    tube_diameter: float,
+    fin_diameter: float,
+    fin_thickness: float,
+    bare_length: float,
+    rho: float,
+    Cp: float,
+    mu: float,
+    k: float,
+    k_fin: float,
+) -> float:
+    """ht.air_cooler.h_Briggs_Young：Briggs-Young 空气侧对流传热系数（裸管面积基准）。"""
+    return float(
+        _ht.air_cooler.h_Briggs_Young(
+            m=m,
+            A=A,
+            A_min=A_min,
+            A_increase=A_increase,
+            A_fin=A_fin,
+            A_tube_showing=A_tube_showing,
+            tube_diameter=tube_diameter,
+            fin_diameter=fin_diameter,
+            fin_thickness=fin_thickness,
+            bare_length=bare_length,
+            rho=rho,
+            Cp=Cp,
+            mu=mu,
+            k=k,
+            k_fin=k_fin,
+        )
+    )
+
+
+def ht_h_Ganguli_VDI(
+    *,
+    m: float,
+    A: float,
+    A_min: float,
+    A_increase: float,
+    A_fin: float,
+    A_tube_showing: float,
+    tube_diameter: float,
+    fin_diameter: float,
+    fin_thickness: float,
+    bare_length: float,
+    pitch_parallel: float,
+    pitch_normal: float,
+    tube_rows: int,
+    rho: float,
+    Cp: float,
+    mu: float,
+    k: float,
+    k_fin: float,
+) -> float:
+    """ht.air_cooler.h_Ganguli_VDI：Ganguli-VDI 空气侧对流传热系数（裸管面积基准）。"""
+    return float(
+        _ht.air_cooler.h_Ganguli_VDI(
+            m=m,
+            A=A,
+            A_min=A_min,
+            A_increase=A_increase,
+            A_fin=A_fin,
+            A_tube_showing=A_tube_showing,
+            tube_diameter=tube_diameter,
+            fin_diameter=fin_diameter,
+            fin_thickness=fin_thickness,
+            bare_length=bare_length,
+            pitch_parallel=pitch_parallel,
+            pitch_normal=pitch_normal,
+            tube_rows=tube_rows,
+            rho=rho,
+            Cp=Cp,
+            mu=mu,
+            k=k,
+            k_fin=k_fin,
+        )
+    )
+
+
+def ht_dP_ESDU_high_fin(
+    *,
+    m: float,
+    A_min: float,
+    A_increase: float,
+    flow_area_contraction_ratio: float,
+    tube_diameter: float,
+    pitch_parallel: float,
+    pitch_normal: float,
+    tube_rows: int,
+    rho: float,
+    mu: float,
+) -> float:
+    """ht.air_cooler.dP_ESDU_high_fin：高翅片管束空气侧压降，返回 Pa。"""
+    return float(
+        _ht.air_cooler.dP_ESDU_high_fin(
+            m=m,
+            A_min=A_min,
+            A_increase=A_increase,
+            flow_area_contraction_ratio=flow_area_contraction_ratio,
+            tube_diameter=tube_diameter,
+            pitch_parallel=pitch_parallel,
+            pitch_normal=pitch_normal,
+            tube_rows=tube_rows,
+            rho=rho,
+            mu=mu,
+        )
+    )
+
+
+def ht_dP_ESDU_low_fin(
+    *,
+    m: float,
+    A_min: float,
+    A_increase: float,
+    flow_area_contraction_ratio: float,
+    tube_diameter: float,
+    fin_height: float,
+    bare_length: float,
+    pitch_parallel: float,
+    pitch_normal: float,
+    tube_rows: int,
+    rho: float,
+    mu: float,
+) -> float:
+    """ht.air_cooler.dP_ESDU_low_fin：低翅片管束空气侧压降，返回 Pa。"""
+    return float(
+        _ht.air_cooler.dP_ESDU_low_fin(
+            m=m,
+            A_min=A_min,
+            A_increase=A_increase,
+            flow_area_contraction_ratio=flow_area_contraction_ratio,
+            tube_diameter=tube_diameter,
+            fin_height=fin_height,
+            bare_length=bare_length,
+            pitch_parallel=pitch_parallel,
+            pitch_normal=pitch_normal,
+            tube_rows=tube_rows,
+            rho=rho,
+            mu=mu,
+        )
+    )
+
+
+def air_cooler_geometry_fluids(
+    *,
+    tube_rows: int,
+    tube_passes: int,
+    tubes_per_row: int,
+    tube_length: float,
+    tube_diameter: float,
+    tube_thickness: float,
+    fin_thickness: float,
+    fin_height: float,
+    fin_density: float,
+    pitch_normal: float,
+    pitch_parallel: float,
+    parallel_bays: int = 1,
+    bundles_per_bay: int = 1,
+    corbels: bool = False,
+) -> dict[str, float | int]:
+    """fluids.geometry.AirCooledExchanger：返回空冷器几何派生量（SI）。"""
+    ac = _AirCooledExchanger(
+        tube_rows=tube_rows,
+        tube_passes=tube_passes,
+        tubes_per_row=tubes_per_row,
+        tube_length=tube_length,
+        tube_diameter=tube_diameter,
+        fin_thickness=fin_thickness,
+        pitch_normal=pitch_normal,
+        pitch_parallel=pitch_parallel,
+        fin_height=fin_height,
+        fin_density=fin_density,
+        parallel_bays=parallel_bays,
+        bundles_per_bay=bundles_per_bay,
+        corbels=corbels,
+        tube_thickness=tube_thickness,
+    )
+    return {
+        "tube_count": int(round(float(ac.tubes))),
+        "area_air_side_m2": float(ac.A),
+        "area_fin_m2": float(ac.A_fin),
+        "area_tube_showing_m2": float(ac.A_tube_showing),
+        "area_bare_tube_m2": float(ac.A_bare_tube),
+        "area_min_m2": float(ac.A_min),
+        "area_face_m2": float(ac.A_face),
+        "area_increase_ratio": float(ac.A_increase),
+        "flow_area_contraction_ratio": float(ac.flow_area_contraction_ratio),
+        "fin_diameter_m": float(ac.fin_diameter),
+        "fin_height_m": float(ac.fin_height),
+        "bare_length_m": float(ac.bare_length),
+        "pitch_parallel_m": float(ac.pitch_parallel),
+        "pitch_normal_m": float(ac.pitch_normal),
+        "tube_inner_diameter_m": float(ac.Di),
+        "tube_flow_area_total_m2": float(ac.A_tube_flow_total),
+    }
+
+
+# ============================================================================
 # provenance 接口（运维可观测 + 升级决策依据）
 # ============================================================================
 
 
 def get_chedl_provenance() -> dict[str, ChEDLProvenance]:
-    """返回 36 包装函数的 provenance 字典（含 fluids 计算内核 13 项）。
+    """返回 55 包装函数的 provenance 字典（含 fluids 计算内核 13 项）。
 
     用于：
     1. 运维可观测（metrics / health endpoint）
@@ -1559,6 +2015,145 @@ def get_chedl_provenance() -> dict[str, ChEDLProvenance]:
         )
         for name in _calc_kernel_names
     }
+    prov_ht: dict[str, ChEDLProvenance] = {
+        "ht_LMTD": ChEDLProvenance(
+            chEDL_function="ht.core.LMTD",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["对数平均温差；端温差相等时退化为算术平均，非法温度交叉返回 0"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_F_LMTD_Fakheri": ChEDLProvenance(
+            chEDL_function="ht.hx.F_LMTD_Fakheri",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["Fakheri 修正系数适用于管壳式 1-2 及以上壳程，非全部 TEMA 构型"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_effectiveness_from_NTU": ChEDLProvenance(
+            chEDL_function="ht.hx.effectiveness_from_NTU",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["仅适用于恒定热容流率、无相变工况；相变需特殊 subtype"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_NTU_from_effectiveness": ChEDLProvenance(
+            chEDL_function="ht.hx.NTU_from_effectiveness",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["仅适用于恒定热容流率、无相变工况"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_NTU_from_UA": ChEDLProvenance(
+            chEDL_function="ht.hx.NTU_from_UA",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["NTU 定义基于 Cmin；Cmin 必须为正"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_Nu_conv_internal": ChEDLProvenance(
+            chEDL_function="ht.conv_internal.Nu_conv_internal",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["自动选择层流/湍流关联式；光滑管默认 eD=0"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_Nu_Grimison_tube_bank": ChEDLProvenance(
+            chEDL_function="ht.conv_tube_bank.Nu_Grimison_tube_bank",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["Grimison 关联适用于叉排/顺排管束横掠，含排列修正"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_dP_Kern": ChEDLProvenance(
+            chEDL_function="ht.conv_tube_bank.dP_Kern",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["Kern 法壳侧压降为简化工程关联，未含折流板泄漏/旁路修正"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_Ntubes_Phadkeb": ChEDLProvenance(
+            chEDL_function="ht.hx.Ntubes_Phadkeb",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["经验拟合管数上限，实际受分程隔板/管箱布置影响"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_shell_clearance": ChEDLProvenance(
+            chEDL_function="ht.hx.shell_clearance",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["TEMA 推荐间隙表拟合；小直径外壳采用外推"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_Ft_aircooler": ChEDLProvenance(
+            chEDL_function="ht.air_cooler.Ft_aircooler",
+            chEDL_version=_HT_VERSION,
+            known_limitations=[
+                "假设热流体走管程；仅覆盖 8 种 rows/passes 组合，其余取近似",
+            ],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_temperature_effectiveness_air_cooler": ChEDLProvenance(
+            chEDL_function="ht.hx.temperature_effectiveness_air_cooler",
+            chEDL_version=_HT_VERSION,
+            known_limitations=[
+                "仅支持 N row 1 pass、N row N pass (N≤5) 与 4 rows 2 passes；本包装 coerce=False",
+            ],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_h_ESDU_high_fin": ChEDLProvenance(
+            chEDL_function="ht.air_cooler.h_ESDU_high_fin",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["ESDU 高翅片关联拟合；返回值为裸管外表面积基准传热系数"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_h_ESDU_low_fin": ChEDLProvenance(
+            chEDL_function="ht.air_cooler.h_ESDU_low_fin",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["ESDU 低翅片关联适用范围有限；返回值为裸管外表面积基准传热系数"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_h_Briggs_Young": ChEDLProvenance(
+            chEDL_function="ht.air_cooler.h_Briggs_Young",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["Briggs-Young 关联；返回值为裸管外表面积基准传热系数"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_h_Ganguli_VDI": ChEDLProvenance(
+            chEDL_function="ht.air_cooler.h_Ganguli_VDI",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["Ganguli-VDI 关联；返回值为裸管外表面积基准传热系数"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_dP_ESDU_high_fin": ChEDLProvenance(
+            chEDL_function="ht.air_cooler.dP_ESDU_high_fin",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["ESDU 高翅片管束压降；不含风机/风筒及进出口静压损失"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "ht_dP_ESDU_low_fin": ChEDLProvenance(
+            chEDL_function="ht.air_cooler.dP_ESDU_low_fin",
+            chEDL_version=_HT_VERSION,
+            known_limitations=["ESDU 低翅片管束压降；不含风机/风筒及进出口静压损失"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+        "air_cooler_geometry_fluids": ChEDLProvenance(
+            chEDL_function="fluids.geometry.AirCooledExchanger",
+            chEDL_version=_CHEDL_VERSION,
+            known_limitations=["几何按矩形管束/平直翅片计算；不含管箱/风筒尺寸"],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        ),
+    }
     return {
         **prov_direct,
         **prov_fallback,
@@ -1566,6 +2161,7 @@ def get_chedl_provenance() -> dict[str, ChEDLProvenance]:
         **prov_p6_0_t4,
         **prov_p6_0_t5,
         **prov_calc_kernels,
+        **prov_ht,
     }
 
 
@@ -1607,5 +2203,24 @@ __all__ = [
     "api520_area_steam_fluids",
     "control_valve_size_liquid_fluids",
     "control_valve_size_gas_fluids",
+    "ht_LMTD",
+    "ht_F_LMTD_Fakheri",
+    "ht_effectiveness_from_NTU",
+    "ht_NTU_from_effectiveness",
+    "ht_NTU_from_UA",
+    "ht_Nu_conv_internal",
+    "ht_Nu_Grimison_tube_bank",
+    "ht_dP_Kern",
+    "ht_Ntubes_Phadkeb",
+    "ht_shell_clearance",
+    "ht_Ft_aircooler",
+    "ht_temperature_effectiveness_air_cooler",
+    "ht_h_ESDU_high_fin",
+    "ht_h_ESDU_low_fin",
+    "ht_h_Briggs_Young",
+    "ht_h_Ganguli_VDI",
+    "ht_dP_ESDU_high_fin",
+    "ht_dP_ESDU_low_fin",
+    "air_cooler_geometry_fluids",
     "get_chedl_provenance",
 ]

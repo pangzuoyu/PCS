@@ -23,6 +23,7 @@ vi.mock('../../../src/api/heat', () => ({
     importHtri: (...args: unknown[]) => importHtriMock(...args),
     get: vi.fn(),
     estimateWeight: vi.fn(),
+    calculate: vi.fn(),
   },
 }));
 
@@ -63,9 +64,17 @@ beforeEach(() => {
   submitApprovalMock.mockReset();
 });
 
+async function renderHtriTab() {
+  const user = userEvent.setup();
+  const utils = render(<HeatComputePage />);
+  await user.click(screen.getByRole('tab', { name: 'HTRI 导入与重量估算' }));
+  await screen.findByText('导入 HTRI 文件');
+  return { user, ...utils };
+}
+
 describe('HeatComputePage — 渲染 (P5-4 frontend)', () => {
-  it('渲染 PageHeader + 导入表单 + 重量估算折叠', () => {
-    render(<HeatComputePage />);
+  it('渲染 PageHeader + 工艺计算页签 + 导入表单 + 重量估算折叠', async () => {
+    await renderHtriTab();
     expect(screen.getByTestId('heat-compute-page')).toBeTruthy();
     // PageHeader title
     expect(screen.getByText('换热器计算')).toBeTruthy();
@@ -78,29 +87,29 @@ describe('HeatComputePage — 渲染 (P5-4 frontend)', () => {
     expect(screen.getByRole('button', { name: /选择 HTRI/ })).toBeTruthy();
   });
 
-  it('换热器类型 Radio：3 选项（SHELL_TUBE / AIR_COOL / PLATE）', () => {
-    render(<HeatComputePage />);
+  it('换热器类型 Radio：3 选项（SHELL_TUBE / AIR_COOL / PLATE）', async () => {
+    await renderHtriTab();
     expect(screen.getByText('SHELL_TUBE（管壳式）')).toBeTruthy();
     expect(screen.getByText('AIR_COOL（空冷）')).toBeTruthy();
     expect(screen.getByText('PLATE（板式）')).toBeTruthy();
   });
 
-  it('未导入时重量估算面板不可见（条件渲染）', () => {
-    render(<HeatComputePage />);
+  it('未导入时重量估算面板不可见（条件渲染）', async () => {
+    await renderHtriTab();
     // heatDetail 为 null → 折叠面板不渲染
     expect(screen.queryByText('TEMA 9th 重量估算')).toBeNull();
     // StateBadge 仅在 heatDetail 存在时渲染
     expect(screen.queryByTestId('state-badge')).toBeNull();
   });
 
-  it('导入按钮在未选择文件时禁用', () => {
-    render(<HeatComputePage />);
+  it('导入按钮在未选择文件时禁用', async () => {
+    await renderHtriTab();
     const importBtn = screen.getByRole('button', { name: '导入 HTRI' });
     expect(importBtn).toBeDisabled();
   });
 
-  it('源流 Select 渲染（OPEN-6：Input → Select）', () => {
-    render(<HeatComputePage />);
+  it('源流 Select 渲染（OPEN-6：Input → Select）', async () => {
+    await renderHtriTab();
     // Select 触发器显示 placeholder（mock streamApi 已 resolve）
     expect(screen.getByText(/选择源流/)).toBeTruthy();
     // 旧的 Input placeholder "UUID（可选）" 应不再出现
@@ -130,8 +139,7 @@ describe('HeatComputePage — 渲染 (P5-4 frontend)', () => {
       approval_depth: 2,
       approval_role: 'CHECKER',
     });
-    const user = userEvent.setup();
-    const { container } = render(<HeatComputePage />);
+    const { user, container } = await renderHtriTab();
 
     // 未导入时提交校审禁用
     expect(screen.getByRole('button', { name: '提交校审' })).toBeDisabled();

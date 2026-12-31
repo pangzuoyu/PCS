@@ -80,3 +80,27 @@ export type WeightSegmentResponse = components['schemas']['WeightSegmentResponse
 
 /** POST /heat/{heat_id}/weight-estimate 响应：calc_id + 总重 kg + 壳体 5 段累加 + 9 段明细（壳+管+折+通道）+ 顶层公式引用 + 刷新 record_hash + output_json（OPEN-7 免 get() roundtrip）。 */
 export type WeightEstimateResponse = components['schemas']['WeightEstimateResponse'];
+
+// ---------------------------------------------------------------------------
+// POST /api/v1/heat/calculate（换热器工艺计算，含空冷器）
+// ---------------------------------------------------------------------------
+
+/** 计算方法：LMTD / EPSILON_NTU / RATING。 */
+export type HeatCalcMethod = components['schemas']['HeatCalcRequest']['method'];
+
+/** 流动布置：counterflow / parallel / shell_and_tube / air_cooler。 */
+export type HeatArrangement = components['schemas']['HeatCalcRequest']['arrangement'];
+
+/** 单侧物流参数（质量流量/比热/密度/粘度/导热系数/污垢热阻）。 */
+export type HeatSideInput = components['schemas']['HeatSideSchema'];
+
+/** 管壳式几何参数（SI 单位）。 */
+export type HeatGeometryInput = components['schemas']['HeatGeometrySchema'];
+
+/** 空冷器翅片管束几何参数；热工艺流体走管程，冷侧为空气。 */
+export type HeatAirCoolerGeometryInput = components['schemas']['HeatAirCoolerGeometrySchema'];
+
+/** 空冷器空气侧传热关联式。 */
+export type HeatAirSideCorrelation =
+  components['schemas']['HeatAirCoolerGeometrySchema']['air_side_correlation'];
+

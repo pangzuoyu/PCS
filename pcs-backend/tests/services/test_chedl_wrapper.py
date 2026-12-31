@@ -130,7 +130,7 @@ def test_tank_level_to_volume_fallback_path():
 
 
 def test_get_chedl_provenance_returns_23_entries():
-    """get_chedl_provenance() 必须返回 36 项。
+    """get_chedl_provenance() 必须返回 55 项。
 
     计数：5 fluids 直调 + 2 fallback + 6 Task 3（CV/RESTRICTION）
        + 4 Task 4（OPEN_CHANNEL）+ 6 Task 5（PSYCHRO CoolProp 直调）。
@@ -138,16 +138,19 @@ def test_get_chedl_provenance_returns_23_entries():
     P6-0 Task 3 扩展：原 7 项 → 13 项，新增 6 项 CV/RESTRICTION 函数。
     P6-0 Task 4 扩展：13 项 → 17 项，新增 4 项 OPEN_CHANNEL 函数（Manning×2 + 临界水深 + 水跃）。
     P6-0 Task 5 扩展：17 项 → 23 项，新增 6 项 PSYCHRO CoolProp 直调函数。
+    V1 计算内核扩展：23 项 → 36 项，新增 13 项 fluids 计算内核。
+    HEAT 换热器扩展：36 项 → 46 项，新增 10 项 ht 1.2.0 换热器内核。
+    空冷器扩展：46 项 → 55 项，新增 8 项 ht air_cooler/hx + 1 项 fluids 几何。
     """
     prov = chedl_wrapper.get_chedl_provenance()
     assert isinstance(prov, dict)
-    assert len(prov) == 36, (
-        f"provenance 应有 36 项，实际 {len(prov)}: {list(prov.keys())}"
+    assert len(prov) == 55, (
+        f"provenance 应有 55 项，实际 {len(prov)}: {list(prov.keys())}"
     )
 
 
 def test_get_chedl_provenance_contains_all_functions():
-    """provenance 字典键必须含全部 36 包装函数名。"""
+    """provenance 字典键必须含全部 55 包装函数名。"""
     prov = chedl_wrapper.get_chedl_provenance()
     expected = {
         # 既有 7 项
@@ -191,6 +194,27 @@ def test_get_chedl_provenance_contains_all_functions():
         "api520_area_steam_fluids",
         "control_valve_size_liquid_fluids",
         "control_valve_size_gas_fluids",
+        # HEAT 换热器 ht 1.2.0 扩展 10 项
+        "ht_LMTD",
+        "ht_F_LMTD_Fakheri",
+        "ht_effectiveness_from_NTU",
+        "ht_NTU_from_effectiveness",
+        "ht_NTU_from_UA",
+        "ht_Nu_conv_internal",
+        "ht_Nu_Grimison_tube_bank",
+        "ht_dP_Kern",
+        "ht_Ntubes_Phadkeb",
+        "ht_shell_clearance",
+        # 空冷器 ht 1.2.0 + fluids 几何扩展 9 项
+        "ht_Ft_aircooler",
+        "ht_temperature_effectiveness_air_cooler",
+        "ht_h_ESDU_high_fin",
+        "ht_h_ESDU_low_fin",
+        "ht_h_Briggs_Young",
+        "ht_h_Ganguli_VDI",
+        "ht_dP_ESDU_high_fin",
+        "ht_dP_ESDU_low_fin",
+        "air_cooler_geometry_fluids",
     }
     assert set(prov.keys()) == expected, (
         f"provenance 键不匹配。缺失: {expected - set(prov.keys())}，"
@@ -212,11 +236,17 @@ def test_get_chedl_provenance_version_matches_locked():
         "humid_air_specific_volume",
         "humid_air_coil_delta_h",
     }
+    ht_funcs = {name for name in prov if name.startswith("ht_")}
     for name, meta in prov.items():
         assert isinstance(meta, ChEDLProvenance), (
             f"{name} 应为 ChEDLProvenance 实例，实际 {type(meta)}"
         )
-        expected_version = "6.6.0" if name in psychro_funcs else "1.3.1"
+        if name in psychro_funcs:
+            expected_version = "6.6.0"
+        elif name in ht_funcs:
+            expected_version = "1.2.0"
+        else:
+            expected_version = "1.3.1"
         assert meta.chEDL_version == expected_version, (
             f"{name} chEDL_version={meta.chEDL_version!r} != 锁定 '{expected_version}'"
         )
@@ -276,13 +306,14 @@ def test_known_limitations_present_all_entries():
 def test_provenance_runtime_version_matches():
     """provenance 中的 chEDL_version 应与运行时库 __version__ 一致（双证据链）。
 
-    双库版本：fluids==1.3.1（17 项流体）+ CoolProp==6.6.0（6 项 PSYCHRO 直调）。
+    三库版本：fluids==1.3.1（流体/计算内核）+ CoolProp==6.6.0（PSYCHRO）
+    + ht==1.2.0（HEAT 换热器内核）。
     """
     import CoolProp
     import fluids
+    import ht
 
     prov = chedl_wrapper.get_chedl_provenance()
-    # PSYCHRO 6 函数走 CoolProp 路径；其余 17 项走 fluids 路径
     psychro_funcs = {
         "humid_air_humidity_ratio",
         "humid_air_dew_point",
@@ -292,9 +323,12 @@ def test_provenance_runtime_version_matches():
         "humid_air_coil_delta_h",
     }
     for name, meta in prov.items():
-        expected_version = (
-            CoolProp.__version__ if name in psychro_funcs else fluids.__version__
-        )
+        if name in psychro_funcs:
+            expected_version = CoolProp.__version__
+        elif name.startswith("ht_"):
+            expected_version = ht.__version__
+        else:
+            expected_version = fluids.__version__
         assert meta.chEDL_version == expected_version, (
             f"{name} provenance version {meta.chEDL_version} != "
             f"运行时 {expected_version}"
@@ -1332,3 +1366,84 @@ def test_humid_air_enthalpy_consistency_check_30C():
     assert rel_err < 0.01, (
         f"CoolProp H={H} 与 ASHRAE 简式 H_approx={H_approx} 偏差 {rel_err:.4%} > 1%"
     )
+
+# ============================================================================
+# 空冷器 wrappers（ht 1.2.0 air_cooler / hx + fluids 几何）
+# ============================================================================
+
+
+def test_air_cooler_wrappers_smoke():
+    geom = chedl_wrapper.air_cooler_geometry_fluids(
+        tube_rows=4,
+        tube_passes=2,
+        tubes_per_row=20,
+        tube_length=3.0,
+        tube_diameter=0.0254,
+        tube_thickness=0.002,
+        fin_thickness=0.0004,
+        fin_height=0.0127,
+        fin_density=1.0 / 0.0023,
+        pitch_normal=0.0635,
+        pitch_parallel=0.055,
+    )
+    assert geom["tube_count"] == 80
+    assert geom["area_air_side_m2"] > geom["area_bare_tube_m2"] > 0.0
+
+    common = dict(
+        m=10.0,
+        A=geom["area_air_side_m2"],
+        A_min=geom["area_min_m2"],
+        A_increase=geom["area_increase_ratio"],
+        A_fin=geom["area_fin_m2"],
+        A_tube_showing=geom["area_tube_showing_m2"],
+        tube_diameter=0.0254,
+        fin_diameter=geom["fin_diameter_m"],
+        fin_thickness=0.0004,
+        bare_length=geom["bare_length_m"],
+        pitch_parallel=geom["pitch_parallel_m"],
+        pitch_normal=geom["pitch_normal_m"],
+        tube_rows=4,
+        rho=1.0,
+        Cp=1005.0,
+        mu=1.8e-5,
+        k=0.026,
+        k_fin=205.0,
+    )
+    for fn in (
+        chedl_wrapper.ht_h_ESDU_high_fin,
+        chedl_wrapper.ht_h_ESDU_low_fin,
+        chedl_wrapper.ht_h_Ganguli_VDI,
+    ):
+        assert fn(**common) > 0.0
+    by = {
+        k: v
+        for k, v in common.items()
+        if k not in ("pitch_parallel", "pitch_normal", "tube_rows")
+    }
+    assert chedl_wrapper.ht_h_Briggs_Young(**by) > 0.0
+
+    dp_common = dict(
+        m=10.0,
+        A_min=geom["area_min_m2"],
+        A_increase=geom["area_increase_ratio"],
+        flow_area_contraction_ratio=geom["flow_area_contraction_ratio"],
+        tube_diameter=0.0254,
+        pitch_parallel=geom["pitch_parallel_m"],
+        pitch_normal=geom["pitch_normal_m"],
+        tube_rows=4,
+        rho=1.0,
+        mu=1.8e-5,
+    )
+    assert chedl_wrapper.ht_dP_ESDU_high_fin(**dp_common) > 0.0
+    assert (
+        chedl_wrapper.ht_dP_ESDU_low_fin(
+            **dp_common,
+            fin_height=geom["fin_height_m"],
+            bare_length=geom["bare_length_m"],
+        )
+        > 0.0
+    )
+    assert 0.0 < chedl_wrapper.ht_Ft_aircooler(90, 60, 20, 40, Ntp=2, rows=4) <= 1.05
+    assert 0.0 < chedl_wrapper.ht_temperature_effectiveness_air_cooler(
+        1500.0 / 4000.0, 1.5, rows=4, passes=2
+    ) < 1.0

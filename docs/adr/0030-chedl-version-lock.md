@@ -1,10 +1,10 @@
 ---
 status: accepted
 date: 2026-09-15
-revised: 2026-09-19
+revised: 2026-12-31
 accepted_date: 2026-09-16
-version: V1.2
-supersedes: V1.1 (2026-09-16 accepted；2026-09-19 由 V1.2 修订)
+version: V1.3
+supersedes: V1.2 (2026-09-19 accepted；2026-12-31 由 V1.3 修订)
 accepted_by: P5 架构评审委员会 + P6-0 架构扩展
 ---
 
@@ -66,6 +66,31 @@ P6 SPEC V2.0（2026-09-19 评审委员会修订）新增 §3.2.5 PSYCHRO 模块�
 
 **触发条件**：本修订不属于决策 8 升级流程（CVE / bugfix / 新需求），而是 SPEC 范围扩展触发的架构修订，由 P6-0 架构负责人主导。
 
+## V1.3 修订说明（2026-12-31）
+
+HEAT 模块新增换热器工艺计算（LMTD / ε-NTU、传热系数、压降、面积与管数校核）及空冷器
+翅片管束计算（空气侧 ESDU/Briggs-Young/Ganguli-VDI 传热、ESDU 压降、空冷器 Ft 与 P-NTU），需使用
+`ht` 包（管内/管束换热关联式、Fakheri Ft、ε-NTU、Kern 压降、Phadkeb 布管与壳体间隙、
+`ht.air_cooler` / `ht.hx.temperature_effectiveness_air_cooler`）以及 `fluids.geometry.AirCooledExchanger`。
+按决策 8（新需求依赖 ChEDL 新能力）从 PyPI 精确锁定 `ht==1.2.0`，不恢复 vendoring。
+
+1. **决策 1 扩展**：版本锁定清单新增 `ht==1.2.0`（`pyproject.toml` / `uv.lock` / `requirements.txt`）
+2. **决策 6 扩展**：`chedl_wrapper.py` 新增 19 个包装函数并纳入 provenance（共 55 项）：
+   - 10 个换热器通用 `ht_*` 包装（LMTD/Fakheri Ft/ε-NTU/管内与管束 Nu/Kern 压降/Phadkeb/间隙）
+   - 9 个空冷器包装：`ht_Ft_aircooler`、`ht_temperature_effectiveness_air_cooler`、
+     `ht_h_ESDU_high_fin`、`ht_h_ESDU_low_fin`、`ht_h_Briggs_Young`、`ht_h_Ganguli_VDI`、
+     `ht_dP_ESDU_high_fin`、`ht_dP_ESDU_low_fin`、`air_cooler_geometry_fluids`
+3. **业务层**：`app/services/heat/heat_calc_service.py` 仅经 `chedl_wrapper` 调用，无直接 `import ht`
+4. **附录 B 升级历史**追加 2026-12-31 行
+
+**V1.3 落地核验**：
+
+| 库 | 既有状态 | V1.3 修订 |
+|---|---|---|
+| ht | 未锁定（D4 排除） | **→ `ht==1.2.0`（PyPI）；按决策 8 独立引入** |
+
+**触发条件**：新需求（换热器工艺计算）依赖 `ht`，按决策 8 流程引入。
+
 ---
 
 PCS 后端工艺计算强依赖 Caleb Bell 维护的 ChEDL 生态（`fluids` / `chemicals` / `thermo` / `ht`）及 `CoolProp`。四库在 P4 实施期间频繁更新，存在四类风险：
@@ -93,7 +118,7 @@ chemicals = "==1.5.2"      # P4 flash_service 直接依赖（V1.1 实地核验�
 fluids    = "==1.3.1"      # P5-1 VESSEL + P5-2 SEP_EQUIP 直接依赖（V1.1 实地核验：pyproject:24）
 thermo    = "==0.6.1"       # V1.1 新增：pyproject:25 已锁；thermo_factory 命名遗留（实际依赖是 chemicals.*）
 CoolProp  = "==6.6.0"       # V1.2 新增：P6-2 PSYCHRO 模块业务必需（HAPropsSI 等）；D3 反向决议
-# ht 不添加锁定条目（D4 裁决：pyproject 实际未声明 ht 版本，vendor 中存在但无业务 import）
+ht        = "==1.2.0"       # V1.3 新增：HEAT 换热器 LMTD/ε-NTU、传热与压降计算；按决策 8 从 PyPI 引入
 ```
 
 **V1.1 修订**（原 V1.0 为 `{fluids, chemicals, ht}`）：
@@ -107,6 +132,11 @@ CoolProp  = "==6.6.0"       # V1.2 新增：P6-2 PSYCHRO 模块业务必需（HA
 - 加入 `CoolProp==6.6.0`（D3 修订：P6 PSYCHRO 模块业务必需 HAPropsSI 计算湿空气物性）
 - 原 V1.1 "CoolProp 不纳入" 决议作废；P5 阶段无业务 import 的前提已变化（P6 SPEC V2.0 §3.2.5 新增）
 - vendor/CoolProp/ 副本清理时机保持"任务完成后"（B-06），与 V1.1 一致
+
+**V1.3 修订**（HEAT 新需求）：
+
+- 加入 `ht==1.2.0`（PyPI 精确锁定；换热器工艺计算 LMTD / ε-NTU / 空冷器翅片管束 / 传热系数 / 压降 / 面积与管数校核）
+- D4/决策 8 的「独立引入」条件已触发；不恢复 `vendor/ht` 副本
 
 **替代方案**：分散在多处（如 Dockerfile + pyproject.toml + 文档）——**否决**。版本号多源会导致"一处更新另处遗忘"的不一致，且无机器可读的 source of truth。
 
@@ -478,7 +508,8 @@ flash_service
 chemicals == 1.5.2    (pyproject.toml:23)
 fluids    == 1.3.1    (pyproject.toml:24)
 thermo    == 0.6.1    (pyproject.toml:25)
-# ht 未声明（V1.1 修正：移除 ht 锁定）
+CoolProp  == 6.6.0    (V1.2 起)
+ht        == 1.2.0    (V1.3 起，PyPI；HEAT 换热器计算)
 ```
 
 ### A.4 包装函数规模对比
@@ -496,9 +527,10 @@ thermo    == 0.6.1    (pyproject.toml:25)
 |---|---|---|---|---|---|---|---|
 | 2026-09-16 | 1.5.2 | 1.3.1 | 0.6.1 | — (未锁定) | — (未锁定) | 初始锁定（V1.1 实地核验） | N/A（首次锁定） |
 | 2026-09-19 | 1.5.2 | 1.3.1 | 0.6.1 | **6.6.0** | — (未锁定) | V1.2 反向 D3（P6 PSYCHRO 业务必需） | N/A（CoolProp 首入锁定；既有四库未变） |
+| 2026-12-31 | 1.5.2 | 1.3.1 | 0.6.1 | 6.6.0 | **1.2.0** | V1.3 决策 8（HEAT 换热器工艺计算：LMTD/ε-NTU/空冷器/传热/压降/面积与管数校核） | N/A（ht 首入锁定；既有四库未变） |
 | （未来） | ... | ... | ... | ... | ... | ... | ... |
 
-> **注**：ht 列保留作为升级追踪位（当前填 "— (未锁定)"）。D4 决策 ht 完全从锁定清单移除（pyproject 未声明 + 无业务 import），但升级历史表保留 ht 列以便未来 P5-4 如需引入 ht（如换热器工艺计算复用），按决策 8 流程独立引入并填版本号。
+> **注**：ht 列保留作为升级追踪位。V1.1 的 D4 曾将 ht 移出锁定清单；V1.3 因 HEAT 换热器工艺计算按决策 8 从 PyPI 独立引入 `ht==1.2.0`，已回填版本号。
 
 ---
 
