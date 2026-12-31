@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-30T14:52:43.560Z",
-    "fileCount": 2535,
+    "lastScanned": "2026-12-31T00:17:05.633Z",
+    "fileCount": 2537,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "be8f643b8e680fee641eb5d5accd34fdfeaa043e4fde75aa321d4cb5b9a651b2",
-    "storeUpdatedAt": "2026-12-30T14:52:43.576Z",
-    "rootHash": "db4e485779fb6a7e"
+    "renderedHash": "743511ff960010975ab2fec5e51128071eb7ccda42b909b8f6e901e2462bc7a7",
+    "storeUpdatedAt": "2026-12-31T00:17:05.648Z",
+    "rootHash": "1d11990b390ee5fc"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -51997,26 +51997,26 @@
     },
     "pcs-frontend/src/hooks/useProjectScope.ts": {
       "description": "`useProjectScope` —— 当前**项目作用域**（P10-H · T1 · TODO-194）。",
-      "tokens": 760,
-      "hash": "ec894bdb157afba5",
-      "size": 3637,
-      "mtimeMs": 1797037710384.8335,
-      "updatedAt": "2026-12-12T01:08:30.457Z",
+      "tokens": 813,
+      "hash": "43eb065a4746983d",
+      "size": 3864,
+      "mtimeMs": 1798675676321.8684,
+      "updatedAt": "2026-12-31T00:07:56.391Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ProjectScope",
           "kind": "section",
           "startLine": 42,
-          "endLine": 62,
-          "tokens": 158
+          "endLine": 64,
+          "tokens": 178
         },
         {
           "name": "useProjectScope",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 90,
-          "tokens": 272
+          "startLine": 65,
+          "endLine": 96,
+          "tokens": 306
         }
       ]
     },
@@ -89083,61 +89083,61 @@
     },
     "pcs-frontend/src/pages/pipe/PipeComputePage.tsx": {
       "description": "PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。",
-      "tokens": 17115,
-      "hash": "2ae6bafea49fefbe",
-      "size": 62130,
-      "mtimeMs": 1798600398163.4988,
-      "updatedAt": "2026-12-30T03:13:18.253Z",
+      "tokens": 21373,
+      "hash": "922c7ec84101cbdc",
+      "size": 77624,
+      "mtimeMs": 1798676225577.3708,
+      "updatedAt": "2026-12-31T00:17:05.633Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PipeClassLite",
           "kind": "section",
-          "startLine": 74,
-          "endLine": 79,
-          "tokens": 40
+          "startLine": 90,
+          "endLine": 99,
+          "tokens": 71
         },
         {
           "name": "applyPipeSize",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 98,
-          "tokens": 180
+          "startLine": 100,
+          "endLine": 119,
+          "tokens": 190
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 99,
-          "endLine": 178,
+          "startLine": 120,
+          "endLine": 199,
           "tokens": 552
         },
         {
           "name": "normalizePattern",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 185,
+          "startLine": 200,
+          "endLine": 206,
           "tokens": 60
         },
         {
           "name": "NumField",
           "kind": "fn",
-          "startLine": 186,
-          "endLine": 220,
-          "tokens": 173
+          "startLine": 207,
+          "endLine": 238,
+          "tokens": 153
         },
         {
           "name": "FittingRows",
           "kind": "fn",
-          "startLine": 221,
-          "endLine": 279,
-          "tokens": 515
+          "startLine": 239,
+          "endLine": 297,
+          "tokens": 514
         },
         {
           "name": "PipeComputePage",
           "kind": "fn",
-          "startLine": 280,
-          "endLine": 1619,
-          "tokens": 15076
+          "startLine": 298,
+          "endLine": 2053,
+          "tokens": 19199
         }
       ]
     },
@@ -103816,6 +103816,112 @@
           "startLine": 18,
           "endLine": 73,
           "tokens": 490
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/domains/pipeCodes.ts": {
+      "description": "MSW mock —— 项目级管道代码格式配置与生成/校验。",
+      "tokens": 5810,
+      "hash": "86b6867698f02166",
+      "size": 20906,
+      "mtimeMs": 1798675734856.7104,
+      "updatedAt": "2026-12-31T00:08:54.925Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "newConfigId",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 69,
+          "tokens": 35
+        },
+        {
+          "name": "readBody",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 76,
+          "tokens": 59
+        },
+        {
+          "name": "findConfig",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 82,
+          "tokens": 58
+        },
+        {
+          "name": "badTransition",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 92,
+          "tokens": 72
+        },
+        {
+          "name": "transition",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 132,
+          "tokens": 337
+        },
+        {
+          "name": "nextSequenceValue",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 139,
+          "tokens": 60
+        },
+        {
+          "name": "pieceFor",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 173,
+          "tokens": 279
+        },
+        {
+          "name": "renderCode",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 193,
+          "tokens": 176
+        },
+        {
+          "name": "validateCode",
+          "kind": "fn",
+          "startLine": 194,
+          "endLine": 593,
+          "tokens": 4136
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/pipe/PipeComputePage.pipeCode.test.tsx": {
+      "description": "PipeComputePage — 管道编号自动生成 / 管径只读 / 材料与等级来自等级表。",
+      "tokens": 2772,
+      "hash": "0adaff8ad32a39ee",
+      "size": 10083,
+      "mtimeMs": 1798675873862.0266,
+      "updatedAt": "2026-12-31T00:11:13.920Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "sizingResponse",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 114,
+          "tokens": 209
+        },
+        {
+          "name": "selectStreamFirst",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 128,
+          "tokens": 150
+        },
+        {
+          "name": "openDnDropdown",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 295,
+          "tokens": 1853
         }
       ]
     }

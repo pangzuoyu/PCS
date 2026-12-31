@@ -40953,6 +40953,26 @@ export interface components {
              */
             tag_number: string;
             /**
+             * Selected Dn
+             * @description 选用公称直径 DN（来自选型结果，用于按项目单位制落库 line_size）
+             */
+            selected_dn?: number | null;
+            /**
+             * Pipe Class Id
+             * @description 管道等级表 class_id（来自等级表选择，用于落库 material_class）
+             */
+            pipe_class_id?: string | null;
+            /**
+             * Pipe Grade
+             * @description 管道等级代码（来自等级表选择，写入 piping_results.pipe_grade）
+             */
+            pipe_grade?: string | null;
+            /**
+             * Fluid Code
+             * @description 物流代码（项目符号表）
+             */
+            fluid_code?: string | null;
+            /**
              * Inlet Pressure Pa
              * @description 入口压力 (Pa；None 时从 source_stream.press 读取)
              */

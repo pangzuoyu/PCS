@@ -9971,3 +9971,33 @@
 | 22:51 | Created pcs-frontend/src/pages/cost_est/AaceClass4Page.tsx | — | ~7960 |
 | 22:51 | Created pcs-frontend/tests/pages/cost_est/AaceClass4Page.test.tsx | — | ~1729 |
 | 22:52 | Created pcs-backend/tests/guard_matrix_s2p_specs.py | — | ~591 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | inline fix | ~18 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+16 lines) | ~158 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 4→8 lines | ~58 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: pipe_grade | ~56 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 2→2 lines | ~36 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: key, code | ~146 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added optional chaining | ~1880 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: selected_dn, pipe_class_id, pipe_grade | ~111 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: selected_dn, pipe_class_id, pipe_grade | ~105 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: pipe_no, pipe_no | ~338 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: width | ~484 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added optional chaining | ~262 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 1→3 lines | ~31 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 12→12 lines | ~159 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 3→3 lines | ~136 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | inline fix | ~25 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | inline fix | ~24 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~1251 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: pipe_no | ~95 |
+| 08:07 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | "项目内自动递增，且不与已有管線编号重复" → "项目内自动递增，且不与已有管线编号重复" | ~12 |
+| 08:07 | Edited pcs-frontend/src/hooks/useProjectScope.ts | 2→2 lines | ~20 |
+| 08:08 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | expanded (+7 lines) | ~139 |
+| 08:08 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | 11→11 lines | ~80 |
+| 08:08 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | added 2 condition(s) | ~638 |
+| 08:08 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | added 16 condition(s) | ~1045 |
+| 08:09 | Created pcs-frontend/tests/pages/pipe/PipeComputePage.pipeCode.test.tsx | — | ~2775 |
+| 08:11 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.pipeCode.test.tsx | inline fix | ~17 |
+| 08:17 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added 1 condition(s) | ~118 |
+| 08:17 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: fluid_code | ~68 |
+| 08:17 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: fluid_code | ~65 |

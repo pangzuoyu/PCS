@@ -32,7 +32,7 @@ from typing import Any, Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import PipingResult
-from app.models.project import Stream
+from app.models.project import Project, Stream
 from app.services.atmosphere import resolve_atmosphere_pa, row_atmosphere_pa
 from app.services.calc_lineage import finalize_calc_record
 from app.services.outlet_stream import create_outlet_stream
@@ -45,6 +45,7 @@ from app.services.pipe.pipe_chain_service import (
 # ⇒ 它的**行**由**迁移 `p10_002`** 种、启动时**幂等 ensure** 兜底
 # ⇒ ⇒ **计算端点不再写配置主表**（请求路径写主数据 = 越权 + 并发撞主键）。
 from app.services.pipe_class_service import PLACEHOLDER_MATERIAL_CLASS
+from app.services.pipe_size_format import format_pipe_size
 from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, pa_abs_to_mpag_gauge
 
 
@@ -170,23 +171,27 @@ async def persist_pipe_chain_result(
 
     # 必填字段占位（PipingResult 表 model 不可空；链计算不涉尺寸/材料，
     # 此处按最小有效占位填，model 校验放行；下游 P4-TASK0 接管再补强）
-    placeholder_dn = (
-        f"DN{int(first_seg.pipe_diameter_m * 1000.0)}"
-        if first_seg.pipe_diameter_m > 0
-        else "DN50"
+    project = await db.get(Project, inp.project_id)
+    unit_system = getattr(project, "unit_system", None) or "SI"
+    placeholder_dn = format_pipe_size(
+        inp.selected_dn
+        if inp.selected_dn is not None
+        else (first_seg.pipe_diameter_m * 1000.0),
+        unit_system,
     )
+    material_class = inp.pipe_class_id or PLACEHOLDER_MATERIAL_CLASS
 
     row = PipingResult(
         seq_no=1,  # 一览表序号（占位 1；下游 P4-TASK0 接管编号服务）
         line_no=inp.tag_number,
         line_size=placeholder_dn,
-        material_class=PLACEHOLDER_MATERIAL_CLASS,  # 碳钢标准（占位；下游 P4-TASK0 接管）
-        fluid_code="",
+        material_class=material_class,
+        fluid_code=inp.fluid_code or "",
         fluid_name="",
         fluid_phase=inp.segments[0].fluid_phase,
         fluid_category="NORMAL",
         toxic_class=None,
-        pipe_grade=None,
+        pipe_grade=inp.pipe_grade or inp.pipe_class_id,
         insulation_code=None,
         insulation_thickness=None,
         paint_code=None,

@@ -11,7 +11,7 @@
  * 结果展示：选型推荐 DN（目的 1/2）或管径、压降、流速、雷诺数、摩擦系数、
  * 当量长度、100m 压降、流型、出口压力、校核结果与置信度（目的 3）。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -55,6 +55,22 @@ import {
   type PipeSizingResult,
 } from '../../utils/pipeSizing';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import {
+  pipeCodesApi,
+  type PipeCodeFormatDefinition,
+} from '../../api/pipeCodes';
+import {
+  streamSymbolsApi,
+  type ProjectStreamSymbolRow,
+} from '../../api/streamSymbols';
+import { normalizeFormat } from '../pipe_class/codeFormat';
+import {
+  formatPipeSize,
+  isMaterialSegment,
+  isPipeClassSegment,
+  isPipeSizeSegment,
+  pipeCodeSegmentKey,
+} from '../../utils/pipeCode';
 import { isCalcSelectableStreamStatus, resolveStreamPhase, streamPhaseLabel } from '../../types/stream';
 import type {
   PipeFitting,
@@ -74,6 +90,10 @@ import {
 interface PipeClassLite extends PipeClassSizingInfo {
   pipe_class_id: string;
   code: string;
+  class_name?: string;
+  material?: string;
+  material_standard?: string;
+  base_material?: string | null;
 }
 
 /** 按所选管道等级与 DN 推导内径（等级壁厚 → 标准 STD 回退）。 */
@@ -91,6 +111,7 @@ function applyPipeSize(
   return {
     ...prev,
     pipe_class_id: cls?.pipe_class_id,
+    pipe_grade: cls?.pipe_class_id,
     selected_dn: dn,
     inner_diameter_mm: size.innerDiameterMm ?? prev.inner_diameter_mm,
   };
@@ -281,7 +302,7 @@ export function PipeComputePage({
   onWriteBack,
 }: Props): JSX.Element {
   const streams = useComputeStreams(streamsProp);
-  const { projectId, workspaceId } = useProjectScope();
+  const { projectId, workspaceId, unitSystem = 'SI' } = useProjectScope();
   const [input, setInput] = useState<Partial<PipeInput>>(() => ({
     ...DEFAULT_INPUT,
     fittings: [],
@@ -306,6 +327,11 @@ export function PipeComputePage({
   } | null>(null);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [publishedFormat, setPublishedFormat] = useState<PipeCodeFormatDefinition | null>(null);
+  const [streamSymbols, setStreamSymbols] = useState<ProjectStreamSymbolRow[]>([]);
+  const [segmentInputs, setSegmentInputs] = useState<Record<string, string>>({});
+  const [codeConfigLoaded, setCodeConfigLoaded] = useState(false);
+  const pipeCodeCacheRef = useRef<{ key: string; code: string } | null>(null);
 
   const patch = (p: Partial<PipeInput>) => setInput((s) => ({ ...s, ...p }));
 
@@ -324,6 +350,7 @@ export function PipeComputePage({
       const next = applyPipeSize(prev, pipeClasses, classId, prev.selected_dn);
       if (
         next.pipe_class_id === prev.pipe_class_id &&
+        next.pipe_grade === prev.pipe_grade &&
         next.selected_dn === prev.selected_dn &&
         next.inner_diameter_mm === prev.inner_diameter_mm
       ) {
@@ -332,6 +359,212 @@ export function PipeComputePage({
       return next;
     });
   }, [pipeClasses]);
+
+  useEffect(() => {
+    if (!projectId) {
+      setPublishedFormat(null);
+      setStreamSymbols([]);
+      setCodeConfigLoaded(true);
+      return;
+    }
+    let active = true;
+    setCodeConfigLoaded(false);
+    void Promise.resolve()
+      .then(() => pipeCodesApi.listProject(projectId))
+      .then((rows) => {
+        if (!active) return;
+        const published = (Array.isArray(rows) ? rows : [])
+          .filter((r) => r?.status === 'PUBLISHED')
+          .sort((a, b) =>
+            String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')),
+          )[0];
+        const format = published
+          ? normalizeFormat(published.format_definition_json)
+          : null;
+        setPublishedFormat(format);
+        pipeCodeCacheRef.current = null;
+        if (format) {
+          setInput((prev) =>
+            prev.pipe_no ? { ...prev, pipe_no: undefined } : prev,
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setPublishedFormat(null);
+      })
+      .finally(() => {
+        if (active) setCodeConfigLoaded(true);
+      });
+    void Promise.resolve()
+      .then(() => streamSymbolsApi.listProject(projectId, true))
+      .then((rows) => {
+        if (!active) return;
+        setStreamSymbols(
+          (Array.isArray(rows) ? rows : []).filter((s) => s?.is_active !== false),
+        );
+      })
+      .catch(() => {
+        if (active) setStreamSymbols([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [projectId]);
+
+  const pipeCodeSegments = useMemo(
+    () => publishedFormat?.segments ?? [],
+    [publishedFormat],
+  );
+  const hasPublishedFormat = Boolean(publishedFormat && pipeCodeSegments.length > 0);
+
+  const materialOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const out: { value: string; label: string }[] = [];
+    const add = (v?: string | null) => {
+      if (v && !seen.has(v)) {
+        seen.add(v);
+        out.push({ value: v, label: v });
+      }
+    };
+    for (const p of pipeClasses) {
+      add(p.base_material);
+      add(p.material_standard);
+      add(p.material);
+    }
+    if (out.length === 0) {
+      for (const p of pipeClasses) add(p.code);
+    }
+    return out;
+  }, [pipeClasses]);
+
+  const classOptions = useMemo(
+    () =>
+      pipeClasses.map((p) => ({
+        value: p.pipe_class_id,
+        label: p.class_name ? `${p.pipe_class_id} · ${p.class_name}` : p.code,
+      })),
+    [pipeClasses],
+  );
+
+  const effectiveSegmentInputs = useMemo(() => {
+    const out: Record<string, string> = { ...segmentInputs };
+    for (const seg of pipeCodeSegments) {
+      const key = pipeCodeSegmentKey(seg);
+      if (!key) continue;
+      if (
+        seg.type === 'delimiter' ||
+        seg.type === 'constant' ||
+        seg.type === 'auto_increment'
+      ) {
+        continue;
+      }
+      if (isPipeSizeSegment(seg)) {
+        out[key] = '';
+        continue;
+      }
+      if (seg.type === 'stream_symbol') {
+        if (!out[key]) out[key] = streamSymbols[0]?.symbol ?? '';
+      } else if (isMaterialSegment(seg)) {
+        const valid = materialOptions.some((o) => o.value === out[key]);
+        if (!valid) out[key] = materialOptions[0]?.value ?? '';
+      } else if (isPipeClassSegment(seg) && classOptions.length > 0) {
+        const valid =
+          classOptions.some((o) => o.value === out[key]) ||
+          Boolean(input.pipe_class_id && classOptions.some((o) => o.value === input.pipe_class_id));
+        if (!valid) out[key] = input.pipe_class_id ?? classOptions[0]?.value ?? '';
+      } else if (seg.type === 'enum' && seg.required && !out[key]) {
+        out[key] = seg.values?.[0] ?? '';
+      }
+    }
+    if (input.pipe_class_id) {
+      for (const seg of pipeCodeSegments) {
+        if (!isPipeClassSegment(seg)) continue;
+        const key = pipeCodeSegmentKey(seg);
+        if (!key) continue;
+        if (classOptions.some((o) => o.value === input.pipe_class_id)) {
+          out[key] = input.pipe_class_id;
+        }
+      }
+    }
+    return out;
+  }, [segmentInputs, pipeCodeSegments, streamSymbols, materialOptions, classOptions, input.pipe_class_id]);
+
+  const displayDn =
+    purpose === 'velocity' || purpose === 'dp'
+      ? sizingResult?.recommended_dn ?? input.selected_dn ?? 100
+      : input.selected_dn ?? 100;
+
+  const selectedStreamSymbol = (() => {
+    const seg = pipeCodeSegments.find((s) => s.type === 'stream_symbol');
+    if (!seg) return '';
+    const key = pipeCodeSegmentKey(seg);
+    return key ? effectiveSegmentInputs[key] ?? '' : '';
+  })();
+
+  const buildPipeCodeInput = (
+    finalInput: PipeInput,
+    dn: number,
+  ): Record<string, string> => {
+    const out: Record<string, string> = {
+      pipe_size_mm: String(dn),
+      selected_dn: String(dn),
+    };
+    if (finalInput.pipe_class_id) out.pipe_class_id = finalInput.pipe_class_id;
+    let streamValue = '';
+    for (const seg of pipeCodeSegments) {
+      const key = pipeCodeSegmentKey(seg);
+      if (!key) continue;
+      if (
+        seg.type === 'delimiter' ||
+        seg.type === 'constant' ||
+        seg.type === 'auto_increment'
+      ) {
+        continue;
+      }
+      if (isPipeSizeSegment(seg)) {
+        out[key] = formatPipeSize(dn, unitSystem);
+      } else if (seg.type === 'stream_symbol') {
+        const v = effectiveSegmentInputs[key] || '';
+        out[key] = v;
+        if (!streamValue) streamValue = v;
+      } else if (isMaterialSegment(seg)) {
+        out[key] = effectiveSegmentInputs[key] || materialOptions[0]?.value || '';
+      } else if (isPipeClassSegment(seg) && classOptions.length > 0) {
+        out[key] =
+          finalInput.pipe_class_id ||
+          effectiveSegmentInputs[key] ||
+          classOptions[0]?.value ||
+          '';
+      } else {
+        out[key] = effectiveSegmentInputs[key] ?? '';
+      }
+    }
+    if (streamValue) out.stream_symbol = streamValue;
+    return out;
+  };
+
+  const ensurePipeCode = async (finalInput: PipeInput, dn: number): Promise<string> => {
+    if (!projectId) throw new Error('缺少项目上下文，无法生成管道编号');
+    const codeInputs = buildPipeCodeInput(finalInput, dn);
+    const cacheKey = JSON.stringify({
+      inputs: codeInputs,
+      dn,
+      unitSystem,
+      segments: pipeCodeSegments.map((s) => [s.key, s.type, s.position]),
+    });
+    if (pipeCodeCacheRef.current?.key === cacheKey) {
+      const cached = pipeCodeCacheRef.current.code;
+      setInput((prev) => (prev.pipe_no === cached ? prev : { ...prev, pipe_no: cached }));
+      return cached;
+    }
+    const { code } = await pipeCodesApi.generate({
+      project_id: projectId,
+      input_segments: codeInputs,
+    });
+    pipeCodeCacheRef.current = { key: cacheKey, code };
+    setInput((prev) => ({ ...prev, pipe_no: code }));
+    return code;
+  };
 
   const handlePipeClassChange = (classId: string | undefined) => {
     setInput((prev) => applyPipeSize(prev, pipeClasses, classId, prev.selected_dn));
@@ -392,6 +625,10 @@ export function PipeComputePage({
         workspace_id: workspaceId,
         source_stream_id: finalInput.stream_id,
         tag_number: tag,
+        selected_dn: finalInput.selected_dn,
+        pipe_class_id: finalInput.pipe_class_id,
+        pipe_grade: finalInput.pipe_grade,
+        fluid_code: selectedStreamSymbol || undefined,
         inlet_pressure_pa: inp * 1e5 + 101325,
         inlet_temperature_K: tempK,
         parallel_branches: 1,
@@ -439,6 +676,10 @@ export function PipeComputePage({
       workspace_id: workspaceId,
       source_stream_id: finalInput.stream_id,
       tag_number: tag,
+      selected_dn: finalInput.selected_dn,
+      pipe_class_id: finalInput.pipe_class_id,
+      pipe_grade: finalInput.pipe_grade,
+      fluid_code: selectedStreamSymbol || undefined,
       inlet_pressure_pa: inletPressurePa,
       inlet_temperature_K: tempK,
       parallel_branches: 1,
@@ -464,8 +705,8 @@ export function PipeComputePage({
     purposeOverride?: PipePurpose,
   ) => {
     const activePurpose = purposeOverride ?? purpose;
-    const finalInput = overrideInput ?? (input as PipeInput);
-    if (!finalInput.stream_id || !finalInput.pipe_no) {
+    let finalInput = overrideInput ?? (input as PipeInput);
+    if (!finalInput.stream_id || (!hasPublishedFormat && !finalInput.pipe_no)) {
       setError('请选择物流并填写管道号');
       return;
     }
@@ -479,6 +720,10 @@ export function PipeComputePage({
         setCalculating(true);
         const body = buildPipeSizingRequest(finalInput, projectId, activePurpose);
         const { data } = await api.post<PipeSizingResult>('/pipe/sizing', body);
+        if (hasPublishedFormat) {
+          const code = await ensurePipeCode(finalInput, data.recommended_dn);
+          finalInput = { ...finalInput, pipe_no: code };
+        }
         setSizingResult(data);
         setResult(null);
         setCalcBody(null);
@@ -486,6 +731,10 @@ export function PipeComputePage({
         return;
       }
       setSizingResult(null);
+      if (hasPublishedFormat) {
+        const code = await ensurePipeCode(finalInput, finalInput.selected_dn ?? 100);
+        finalInput = { ...finalInput, pipe_no: code };
+      }
       if (onCalculate) {
         const r = onCalculate(finalInput);
         if (!r) {
@@ -622,7 +871,9 @@ export function PipeComputePage({
     setInput(next);
     setPurpose('pressure_drop');
     setSizingResult(null);
-    message.success(`已采用 DN${sizingResult.recommended_dn}，开始校核管路压降`);
+    message.success(
+      `已采用 ${formatPipeSize(sizingResult.recommended_dn, unitSystem)}，开始校核管路压降`,
+    );
     void handleCalculate(next, 'pressure_drop');
   };
 
@@ -730,6 +981,145 @@ export function PipeComputePage({
       : '未找到标准壁厚，无法推导内径'
     : null;
   const calcButtonText = PURPOSE_META[purpose].action;
+  const displayPipeSize = formatPipeSize(displayDn, unitSystem);
+
+  const renderPipeCodeFields = () =>
+    pipeCodeSegments.map((seg, idx) => {
+      const key = pipeCodeSegmentKey(seg) || `seg-${idx}`;
+      const testId = `pipe-code-seg-${key}`;
+      if (seg.type === 'delimiter' || seg.type === 'constant') return null;
+      if (seg.type === 'auto_increment') {
+        return (
+          <Form.Item
+            key={`seg-${key}-${idx}`}
+            label="流水号"
+            extra="项目内自动递增，且不与已有管线编号重复"
+          >
+            <Input data-testid="pipe-code-seq" readOnly value="自动生成（不重复）" />
+          </Form.Item>
+        );
+      }
+      if (isPipeSizeSegment(seg)) {
+        return (
+          <Form.Item
+            key={`seg-${key}-${idx}`}
+            label="管径（来自计算结果）"
+            extra="按项目单位制自动格式化，无需人工输入"
+          >
+            <Input data-testid="pipe-size-preview" readOnly value={displayPipeSize} />
+          </Form.Item>
+        );
+      }
+      if (seg.type === 'stream_symbol') {
+        const options = streamSymbols.map((s) => ({
+          value: s.symbol,
+          label: s.name ? `${s.symbol} · ${s.name}` : s.symbol,
+        }));
+        return (
+          <Form.Item
+            key={`seg-${key}-${idx}`}
+            label={`物流代码（${key}）`}
+            required={seg.required}
+          >
+            <Select
+              data-testid={testId}
+              value={effectiveSegmentInputs[key] || undefined}
+              onChange={(v) =>
+                setSegmentInputs((prev) => ({ ...prev, [key]: v }))
+              }
+              options={options}
+              placeholder={
+                options.length > 0 ? '选择物流代码' : '项目未配置物流代码符号'
+              }
+              notFoundContent="项目未配置物流代码符号"
+            />
+          </Form.Item>
+        );
+      }
+      if (isMaterialSegment(seg)) {
+        return (
+          <Form.Item
+            key={`seg-${key}-${idx}`}
+            label="材料代码（来自管道等级表）"
+            required={seg.required}
+          >
+            <Select
+              data-testid={testId}
+              value={effectiveSegmentInputs[key] || undefined}
+              onChange={(v) =>
+                setSegmentInputs((prev) => ({ ...prev, [key]: v }))
+              }
+              options={materialOptions}
+              disabled={materialOptions.length === 0}
+              placeholder={
+                materialOptions.length > 0
+                  ? '选择管道等级表中的材料'
+                  : '管道等级表为空'
+              }
+            />
+          </Form.Item>
+        );
+      }
+      if (isPipeClassSegment(seg)) {
+        const options =
+          classOptions.length > 0
+            ? classOptions
+            : (seg.values ?? []).map((v) => ({ value: v, label: v }));
+        return (
+          <Form.Item
+            key={`seg-${key}-${idx}`}
+            label="等级（来自管道等级表）"
+            required={seg.required}
+          >
+            <Select
+              data-testid={testId}
+              value={effectiveSegmentInputs[key] || undefined}
+              onChange={(v) =>
+                setSegmentInputs((prev) => ({ ...prev, [key]: v }))
+              }
+              options={options}
+              disabled={options.length === 0}
+              placeholder={
+                options.length > 0 ? '选择管道等级' : '管道等级表为空'
+              }
+            />
+          </Form.Item>
+        );
+      }
+      if (seg.type === 'enum') {
+        return (
+          <Form.Item
+            key={`seg-${key}-${idx}`}
+            label={`${key}（枚举）`}
+            required={seg.required}
+          >
+            <Select
+              data-testid={testId}
+              value={effectiveSegmentInputs[key] || undefined}
+              onChange={(v) =>
+                setSegmentInputs((prev) => ({ ...prev, [key]: v }))
+              }
+              options={(seg.values ?? []).map((v) => ({ value: v, label: v }))}
+            />
+          </Form.Item>
+        );
+      }
+      return (
+        <Form.Item
+          key={`seg-${key}-${idx}`}
+          label={`${key}（人工输入）`}
+          required={seg.required}
+        >
+          <Input
+            data-testid={testId}
+            value={effectiveSegmentInputs[key] ?? ''}
+            onChange={(e) =>
+              setSegmentInputs((prev) => ({ ...prev, [key]: e.target.value }))
+            }
+          />
+        </Form.Item>
+      );
+    });
 
   type ResultCheck = { key: string; label: string; pass: boolean };
   const resultChecks: ResultCheck[] =
@@ -871,7 +1261,7 @@ export function PipeComputePage({
               )}
               {purpose === 'pressure_drop' && (
                 <Form layout="vertical">
-                  <Form.Item label="选用管径 DN" extra={sizeHint}>
+                  <Form.Item label={`选用管径（${unitSystem === 'US' ? '英制 NPS' : 'DN'}）`} extra={sizeHint}>
                     <Select
                       data-testid="pipe-selected-dn"
                       value={input.selected_dn}
@@ -879,7 +1269,7 @@ export function PipeComputePage({
                       virtual={false}
                       options={allowedDns.map((dn) => ({
                         value: dn,
-                        label: `DN${dn}`,
+                        label: formatPipeSize(dn, unitSystem),
                       }))}
                     />
                   </Form.Item>
@@ -931,14 +1321,46 @@ export function PipeComputePage({
                           }))}
                         />
                       </Form.Item>
-                      <Form.Item label="管线编号" required>
-                        <Input
-                          data-testid="pipe-no-input"
-                          value={input.pipe_no ?? ''}
-                          onChange={(e) => patch({ pipe_no: e.target.value })}
-                          placeholder="如 P-101-A"
-                        />
-                      </Form.Item>
+                      {hasPublishedFormat ? (
+                        <>
+                          <Form.Item
+                            label="管线编号（自动生成）"
+                            required
+                            extra="按项目已发布的管道编号格式自动拼接；管径取计算结果，流水号项目内唯一"
+                          >
+                            <Input
+                              data-testid="pipe-no-input"
+                              value={input.pipe_no ?? ''}
+                              readOnly
+                              placeholder="计算时自动生成"
+                            />
+                          </Form.Item>
+                          <Space
+                            direction="vertical"
+                            style={{ width: '100%' }}
+                            data-testid="pipe-code-builder"
+                          >
+                            {renderPipeCodeFields()}
+                          </Space>
+                        </>
+                      ) : (
+                        <Form.Item
+                          label="管线编号"
+                          required
+                          extra={
+                            codeConfigLoaded
+                              ? '当前项目未发布管道编号格式，暂支持手动输入；请在项目配置中发布格式'
+                              : undefined
+                          }
+                        >
+                          <Input
+                            data-testid="pipe-no-input"
+                            value={input.pipe_no ?? ''}
+                            onChange={(e) => patch({ pipe_no: e.target.value })}
+                            placeholder="如 P-101-A"
+                          />
+                        </Form.Item>
+                      )}
                       <Form.Item label="起点">
                         <Input
                           data-testid="pipe-start"
@@ -1317,10 +1739,25 @@ export function PipeComputePage({
                           onChange={(e) => patch({ pipe_type: e.target.value })}
                         />
                       </Form.Item>
-                      <Form.Item label="管道等级（文本）">
+                      <Form.Item label="管道等级（来自等级表）">
                         <Input
-                          value={input.pipe_grade ?? ''}
-                          onChange={(e) => patch({ pipe_grade: e.target.value })}
+                          data-testid="pipe-grade-display"
+                          value={selectedClass?.code ?? ''}
+                          readOnly
+                          placeholder="由上方管道等级选择决定"
+                        />
+                      </Form.Item>
+                      <Form.Item label="材料代码（来自等级表）">
+                        <Input
+                          data-testid="pipe-material-display"
+                          value={
+                            selectedClass?.material ??
+                            selectedClass?.base_material ??
+                            selectedClass?.material_standard ??
+                            ''
+                          }
+                          readOnly
+                          placeholder="由管道等级表决定"
                         />
                       </Form.Item>
                     </Form>
@@ -1393,15 +1830,15 @@ export function PipeComputePage({
                   showIcon
                   message={
                     sizingResult.method === 'velocity'
-                      ? `按目标流速 ${sizingResult.target_velocity_m_s} m/s 计算：理论所需内径 ${sizingResult.required_diameter_mm.toFixed(2)} mm，推荐标准管径 DN${sizingResult.recommended_dn}`
-                      : `满足允许压降 ≤ ${sizingResult.allowable_dp_per_100m_kpa} kPa/100m 的最小标准管径为 DN${sizingResult.recommended_dn}（实际 ${sizingResult.candidate.dp_per_100m_kpa.toFixed(2)} kPa/100m）`
+                      ? `按目标流速 ${sizingResult.target_velocity_m_s} m/s 计算：理论所需内径 ${sizingResult.required_diameter_mm.toFixed(2)} mm，推荐标准管径 ${formatPipeSize(sizingResult.recommended_dn, unitSystem)}`
+                      : `满足允许压降 ≤ ${sizingResult.allowable_dp_per_100m_kpa} kPa/100m 的最小标准管径为 ${formatPipeSize(sizingResult.recommended_dn, unitSystem)}（实际 ${sizingResult.candidate.dp_per_100m_kpa.toFixed(2)} kPa/100m）`
                   }
                 />
                 <Row gutter={12}>
                   <Col span={8}>
                     <Statistic
                       title="推荐管径"
-                      value={`DN${sizingResult.recommended_dn}`}
+                      value={formatPipeSize(sizingResult.recommended_dn, unitSystem)}
                       data-testid="pipe-sizing-dn"
                     />
                   </Col>
@@ -1468,7 +1905,7 @@ export function PipeComputePage({
                   data-testid="pipe-apply-dn"
                   onClick={handleApplySizing}
                 >
-                  采用 DN{sizingResult.recommended_dn} 并校核压降
+                  采用 {formatPipeSize(sizingResult.recommended_dn, unitSystem)} 并校核压降
                 </Button>
               </Space>
             )}

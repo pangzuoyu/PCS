@@ -153,6 +153,11 @@ class PipeChainInput:
     inlet_pressure_pa: float
     inlet_temperature_K: float | None = None
     parallel_branches: int = 1
+    # 以下为落库/编号元数据（可选；不影响链计算本身）
+    selected_dn: int | None = None
+    pipe_class_id: str | None = None
+    pipe_grade: str | None = None
+    fluid_code: str | None = None
 
 
 @dataclass(frozen=True)

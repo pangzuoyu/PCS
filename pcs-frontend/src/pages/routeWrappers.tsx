@@ -53,7 +53,12 @@ type PipeClassLite = {
   pipe_class_id: string;
   code: string;
   material?: string;
+  material_standard?: string;
+  base_material?: string | null;
+  class_name?: string;
   schedule?: string;
+  sch_series_json?: Record<string, string> | null;
+  dn_series_json?: { min?: number | null; max?: number | null } | null;
 };
 
 import { BeddPage } from './bedd/BeddPage';
@@ -1252,6 +1257,10 @@ export function PipeRoute(): JSX.Element {
       classes.map((c) => ({
         pipe_class_id: c.class_id,
         code: c.class_name || c.class_id,
+        class_name: c.class_name,
+        material: c.base_material || c.material_standard,
+        material_standard: c.material_standard,
+        base_material: c.base_material ?? null,
         sch_series_json: c.sch_series_json,
         dn_series_json: c.dn_series_json,
       })),

@@ -173,3 +173,95 @@ async def test_concurrent_generate_unique(db, db_engine, make_project):
     seqs = sorted(int(c.split("-")[1]) for c in codes)
     assert seqs == list(range(1, 11))
     assert len(set(codes)) == 10
+
+
+# ---------- 管径 / 等级表 / 段 key 兼容 ----------
+
+
+async def test_generate_pipe_size_from_calc_and_unit_system(db, make_project):
+    proj = await make_project()
+    await _seed_project_symbol(db, proj.project_id, "FOO")
+    fmt = {
+        "separator": "-",
+        "segments": [
+            {"key": "pipe_size", "type": "free_text", "length": 2, "regex": "[0-9]{1,2}", "position": 1},
+            {"key": "P", "type": "stream_symbol", "length": 5, "position": 2},
+            {"key": "seq", "type": "auto_increment", "length": 3, "position": 3},
+        ],
+    }
+    await _publish_fmt(db, proj.project_id, fmt)
+    code = await PipeCodeGenerator.generate(
+        db, proj.project_id, {"P": "FOO", "pipe_size_mm": "100"},
+    )
+    assert code == "DN100-FOO-001"
+
+    # 同一项目切到 US ⇒ 英制 NPS
+    proj.unit_system = "US"
+    await db.commit()
+    code_us = await PipeCodeGenerator.generate(
+        db, proj.project_id, {"stream_symbol": "FOO", "selected_dn": "100"},
+    )
+    assert code_us == '4"-FOO-002'
+
+
+async def test_generate_material_and_class_must_come_from_pipe_class_table(db, make_project):
+    from app.models.config_domain import PipeClass
+
+    proj = await make_project()
+    await _seed_project_symbol(db, proj.project_id, "FOO")
+    db.add(PipeClass(
+        class_id="CS-A1",
+        class_name="碳钢 A1",
+        material_standard="GB/T 150",
+        base_material="20#",
+        corrosion_allowance=1.5,
+        design_pressure=2.0,
+        design_temperature=200.0,
+        allowable_stress_json={},
+        dn_series_json={"min": 15, "max": 300},
+        sch_series_json={},
+        flange_class="PN16",
+        source="COMPANY_STD",
+        version="1",
+        status="PUBLISHED",
+    ))
+    await db.commit()
+    fmt = {
+        "separator": "-",
+        "segments": [
+            {"key": "P", "type": "stream_symbol", "position": 1},
+            {"key": "material", "type": "free_text", "position": 2},
+            {"key": "unit_class", "type": "enum", "position": 3, "values": ["0", "1"], "required": True},
+            {"key": "seq", "type": "auto_increment", "position": 4, "length": 3},
+        ],
+    }
+    await _publish_fmt(db, proj.project_id, fmt)
+    code = await PipeCodeGenerator.generate(
+        db, proj.project_id,
+        {"P": "FOO", "material": "20#", "unit_class": "CS-A1"},
+    )
+    assert code.endswith("-CS-A1-001")
+    assert code.startswith("FOO-20#-")
+
+    with pytest.raises(PcsError) as e:
+        await PipeCodeGenerator.generate(
+            db, proj.project_id,
+            {"P": "FOO", "material": "自定义材料", "unit_class": "CS-A1"},
+        )
+    assert e.value.code == "PIPE_CODE_BAD_MATERIAL"
+
+    with pytest.raises(PcsError) as e2:
+        await PipeCodeGenerator.generate(
+            db, proj.project_id,
+            {"P": "FOO", "material": "20#", "unit_class": "CS-UNKNOWN"},
+        )
+    assert e2.value.code == "PIPE_CODE_BAD_ENUM"
+
+
+def test_format_pipe_size_si_and_us():
+    from app.services.pipe_size_format import format_pipe_size
+
+    assert format_pipe_size(100, "SI") == "DN100"
+    assert format_pipe_size(100, "US") == '4"'
+    assert format_pipe_size(150, None) == "DN150"
+    assert format_pipe_size(40, "US") == '1 1/2"'

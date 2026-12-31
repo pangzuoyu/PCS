@@ -96,6 +96,18 @@ class CalcChainRequest(BaseModel):
     workspace_id: uuid.UUID = Field(..., description="工作区 UUID")
     source_stream_id: uuid.UUID = Field(..., description="入口流 UUID（必须 DRAFT/CHECKED）")
     tag_number: str = Field(..., description="链位号（写入 piping_results.line_no）")
+    selected_dn: int | None = Field(
+        None, description="选用公称直径 DN（来自选型结果，用于按项目单位制落库 line_size）"
+    )
+    pipe_class_id: str | None = Field(
+        None, description="管道等级表 class_id（来自等级表选择，用于落库 material_class）"
+    )
+    pipe_grade: str | None = Field(
+        None, description="管道等级代码（来自等级表选择，写入 piping_results.pipe_grade）"
+    )
+    fluid_code: str | None = Field(
+        None, description="物流代码（项目符号表）"
+    )
     inlet_pressure_pa: float | None = Field(
         None,
         description="入口压力 (Pa；None 时从 source_stream.press 读取)",
@@ -274,6 +286,10 @@ async def _compute_pipe_chain(
         inlet_pressure_pa=float(inlet_p),
         inlet_temperature_K=req.inlet_temperature_K,
         parallel_branches=req.parallel_branches,
+        selected_dn=req.selected_dn,
+        pipe_class_id=req.pipe_class_id,
+        pipe_grade=req.pipe_grade,
+        fluid_code=req.fluid_code,
     )
     try:
         chain_res = calc_chain(chain_inp)

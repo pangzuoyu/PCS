@@ -310,7 +310,7 @@ graph LR
 | `services.pipe.eaton_cunliffe_service` | `app.services.exceptions` |
 | `services.pipe.holdup_correlation` | `app.services.exceptions` |
 | `services.pipe.pipe_calc_persist` | `app.core.enums` · `app.models.calc` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.pipe` |
-| `services.pipe.pipe_chain_persist` | `app.models.calc` · `app.models.project` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pipe` · `app.services.pipe_class_service` · `app.services.pressure_unit` |
+| `services.pipe.pipe_chain_persist` | `app.models.calc` · `app.models.project` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pipe` · `app.services.pipe_class_service` · `app.services.pipe_size_format` · `app.services.pressure_unit` |
 | `services.pipe.pipe_chain_service` | `app.services.exceptions` · `app.services.pipe` |
 | `services.pipe.pipe_selection_service` | `app.services.pipe` |
 | `services.pipe.pressure_drop_service` | `app.services.exceptions` · `app.services.pipe` |
@@ -323,7 +323,7 @@ graph LR
 | `services.pipe_class_import_service` | `app.models.config_domain` · `app.services.exceptions` · `app.services.pipe_class_validator` |
 | `services.pipe_class_service` | `app.core.enums` · `app.models.calc` · `app.models.config_domain` · `app.schemas.pipe_class` · `app.services.audit_service` · `app.services.config_state_machine` · `app.services.exceptions` |
 | `services.pipe_class_validator` | `app.models.calc` · `app.models.config_domain` |
-| `services.pipe_code_generator` | `app.models.pipe_code_template` · `app.services.exceptions` · `app.services.stream_symbol_service` |
+| `services.pipe_code_generator` | `app.models.calc` · `app.models.config_domain` · `app.models.pipe_code_template` · `app.models.project` · `app.services.exceptions` · `app.services.pipe_size_format` · `app.services.stream_symbol_service` |
 | `services.pipe_code_template_service` | `app.core.enums` · `app.models.config_domain` · `app.models.pipe_code_template` · `app.services.audit_service` · `app.services.cia_engine` · `app.services.config_state_machine` · `app.services.exceptions` |
 | `services.pipe_import` | `app.models.stream_symbol` · `app.services.exceptions` · `app.services.pipe_code_template_service` · `app.services.pipe_code_validator` · `app.services.stream_symbol_service` |
 | `services.pipe_net` | `app.services.pipe_net` |

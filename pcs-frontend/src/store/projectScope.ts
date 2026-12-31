@@ -46,6 +46,8 @@ export interface ProjectOption {
   projectId: string;
   name: string;
   roleInProject: string | null;
+  /** 项目单位制（`SI` / `US`），来源 `GET /projects/{id}`。 */
+  unitSystem?: string;
 }
 
 /**
@@ -126,6 +128,9 @@ let ownWorkspaces: WorkspaceOption[] = [];
 /** 项目 id ⇒ 它自带的正式工作区 id（`GET /projects/{id}` 的 `workspace_id`）。 */
 const projectWorkspaceIds = new Map<string, string>();
 
+/** 项目 id ⇒ 项目单位制（`GET /projects/{id}` 的 `unit_system`）。 */
+const projectUnitSystems = new Map<string, string>();
+
 /**
  * 工作区候选的**序号**（换项目 ⇒ 重算 ⇒ 只认最后一次）。
  *
@@ -191,6 +196,9 @@ async function fetchNames(ids: string[]): Promise<Map<string, string>> {
       try {
         const { data } = await api.get<ProjectOut>(`/projects/${id}`);
         names.set(id, data.project_name || id.slice(0, 8));
+        if (typeof data.unit_system === 'string') {
+          projectUnitSystems.set(id, data.unit_system);
+        }
         // ⚠️ **项目自带的正式工作区**（批 A3 · T1-a）⇒ ⇒ ⇒ 非 admin 也能拿到
         //    （`GET /workspaces` 对非 admin 只列自己拥有的 ⇒ ⇒ ⇒ 拿不到它）
         if (typeof data.workspace_id === 'string') {
@@ -283,6 +291,7 @@ export const useProjectScopeStore = create<ProjectScopeState>((set, get) => ({
       // ⚠️ **每轮重算 ⇒ 先清原料**（否则上一轮的「我自己的工作区」会累积）
       ownWorkspaces = [];
       projectWorkspaceIds.clear();
+      projectUnitSystems.clear();
       try {
         const candidates = await fetchCandidateIds();
         if (stale()) return;
@@ -304,6 +313,7 @@ export const useProjectScopeStore = create<ProjectScopeState>((set, get) => ({
           projectId: id,
           name: names.get(id) ?? id.slice(0, 8),
           roleInProject: candidates.get(id) ?? null,
+          unitSystem: projectUnitSystems.get(id) ?? 'SI',
         }));
 
         // ⚠️ **选中项的优先级**：已选（还在列表里）> env hint > 第一个
@@ -381,6 +391,7 @@ export const useProjectScopeStore = create<ProjectScopeState>((set, get) => ({
     wsSeq += 1;
     ownWorkspaces = [];
     projectWorkspaceIds.clear();
+    projectUnitSystems.clear();
     set({
       projects: [],
       currentProjectId: null,

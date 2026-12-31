@@ -15,11 +15,15 @@ from dataclasses import dataclass, field
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.calc import PipingResult
+from app.models.config_domain import PipeClass
 from app.models.pipe_code_template import (
     PipeCodeTemplate,
     ProjectPipeCodeConfig,
 )
+from app.models.project import Project
 from app.services.exceptions import PcsError
+from app.services.pipe_size_format import format_pipe_size
 from app.services.stream_symbol_service import StreamSymbolService
 
 
@@ -119,6 +123,181 @@ class PipeCodeGenerator:
         )
         return {it["symbol"] for it in items if it.get("is_active", True)}
 
+    # ---------- 生成辅助 ----------
+
+    @classmethod
+    async def _project_unit_system(
+        cls, db: AsyncSession, project_id: uuid.UUID,
+    ) -> str:
+        project = await db.get(Project, project_id)
+        return (getattr(project, "unit_system", None) or "SI").upper()
+
+    @classmethod
+    async def _pipe_class_catalog(
+        cls, db: AsyncSession,
+    ) -> tuple[set[str], set[str]]:
+        """返回等级表可选的材料代码集合与等级代码集合（忽略 OBSOLETE）。"""
+        rows = (
+            await db.execute(
+                select(PipeClass).where(PipeClass.status != "OBSOLETE")
+            )
+        ).scalars().all()
+        materials: set[str] = set()
+        classes: set[str] = set()
+        for row in rows:
+            classes.add(str(row.class_id))
+            for value in (row.base_material, row.material_standard):
+                if value:
+                    materials.add(str(value))
+        return materials, classes
+
+    @staticmethod
+    def _segment_key(seg: dict) -> str:
+        return str(seg.get("key") or "")
+
+    @classmethod
+    def _is_pipe_size_segment(cls, seg: dict) -> bool:
+        return seg.get("type") == "free_text" and cls._segment_key(seg).lower() in {
+            "pipe_size", "pipe_size_mm", "diameter", "dn", "size",
+        }
+
+    @classmethod
+    def _is_material_segment(cls, seg: dict) -> bool:
+        return cls._segment_key(seg).lower() in {
+            "material", "material_code", "material_class",
+        }
+
+    @classmethod
+    def _is_pipe_class_segment(cls, seg: dict) -> bool:
+        return cls._segment_key(seg).lower() in {
+            "unit_class", "pipe_class", "class", "grade", "pipe_grade",
+        }
+
+    @classmethod
+    async def _render_code(
+        cls,
+        db: AsyncSession,
+        project_id: uuid.UUID,
+        config_id: uuid.UUID,
+        segments: list[dict],
+        separator: str,
+        input_segments: dict,
+        symbol_values: list[str],
+        sym_value: str | None,
+        unit_system: str,
+        materials: set[str],
+        class_codes: set[str],
+    ) -> str:
+        code_parts: list[str] = []
+        sym_idx = 0
+        for seg in segments:
+            t = seg.get("type")
+            if t == "delimiter":
+                sep = str(seg.get("separator", separator) or "")
+                code_parts.append(sep)
+                continue
+            if t == "stream_symbol":
+                code_parts.append(symbol_values[sym_idx])
+                sym_idx += 1
+            elif t == "auto_increment":
+                scope_key = (
+                    f"{project_id}:{sym_value}" if sym_value else f"{project_id}:default"
+                )
+                nxt = await cls._next_sequence(db, config_id, scope_key)
+                length = int(seg.get("length", 3) or 1)
+                code_parts.append(str(nxt).zfill(length))
+            elif t == "enum":
+                key = cls._segment_key(seg)
+                v = input_segments.get(key)
+                if v is None:
+                    if seg.get("required", True):
+                        raise PcsError(
+                            f"枚举段 {key!s} 必填",
+                            code="PIPE_CODE_MISSING_ENUM",
+                            status=422,
+                        )
+                    continue
+                values = [str(x) for x in (seg.get("values") or [])]
+                if cls._is_pipe_class_segment(seg) and class_codes:
+                    if str(v) not in class_codes and str(v) not in values:
+                        raise PcsError(
+                            f"等级 {v!s} 不在管道等级表（可选：{sorted(class_codes)!s}）",
+                            code="PIPE_CODE_BAD_ENUM",
+                            status=422,
+                        )
+                elif str(v) not in values:
+                    raise PcsError(
+                        f"枚举值 {v!s} 不在 {values!s}",
+                        code="PIPE_CODE_BAD_ENUM",
+                        status=422,
+                    )
+                code_parts.append(str(v))
+            elif t == "constant":
+                code_parts.append(str(seg.get("value", "") or ""))
+            elif t == "free_text":
+                key = cls._segment_key(seg)
+                if cls._is_pipe_size_segment(seg):
+                    raw_dn = (
+                        input_segments.get("pipe_size_mm")
+                        or input_segments.get("selected_dn")
+                        or input_segments.get("diameter_mm")
+                    )
+                    if raw_dn is None or str(raw_dn).strip() == "":
+                        raise PcsError(
+                            "管径段必须来自计算结果（缺少 pipe_size_mm）",
+                            code="PIPE_CODE_MISSING_SIZE",
+                            status=422,
+                        )
+                    try:
+                        dn = float(str(raw_dn))
+                    except ValueError as exc:
+                        raise PcsError(
+                            f"管径 {raw_dn!r} 不是有效数字",
+                            code="PIPE_CODE_BAD_SIZE",
+                            status=422,
+                        ) from exc
+                    code_parts.append(format_pipe_size(dn, unit_system))
+                    continue
+                v = input_segments.get(key, "")
+                if cls._is_material_segment(seg) and materials:
+                    if str(v) not in materials:
+                        raise PcsError(
+                            f"材料代码 {v!s} 不在管道等级表（可选：{sorted(materials)!s}）",
+                            code="PIPE_CODE_BAD_MATERIAL",
+                            status=422,
+                        )
+                pattern = seg.get("regex")
+                if pattern and not re.fullmatch(pattern, str(v)):
+                    raise PcsError(
+                        f"free_text 段 {key!s} 不匹配 {pattern!s}",
+                        code="PIPE_CODE_BAD_REGEX",
+                        status=422,
+                    )
+                code_parts.append(str(v))
+            else:
+                raise PcsError(
+                    f"未知段类型 {t!s}",
+                    code="PIPE_CODE_BAD_TYPE",
+                    status=422,
+                )
+
+        out = []
+        prev_was_delimiter = False
+        for i, part in enumerate(code_parts):
+            if i == 0:
+                out.append(part)
+            else:
+                seg = segments[i] if i < len(segments) else {}
+                if seg.get("type") == "delimiter" or prev_was_delimiter:
+                    out.append(part)
+                else:
+                    out.append(separator)
+                    out.append(part)
+            prev_was_delimiter = (
+                i < len(segments) and segments[i].get("type") == "delimiter"
+            )
+        return "".join(out)
+
     # ---------- 生成 ----------
 
     @classmethod
@@ -128,24 +307,18 @@ class PipeCodeGenerator:
         project_id: uuid.UUID,
         input_segments: dict | None = None,
     ) -> str:
-        """生成下一个管号（按项目模板 + segments + Sequence 自增 + 落库）。
+        """生成下一个管号（按项目模板 + segments + Sequence 自增 + 唯一检查）。
 
-        步骤：
-        1. 取项目有效模板 (_get_effective_format) → config_id + format dict
-        2. 按 position 排序 segments，逐段处理：
-           - delimiter：直接插入 sep
-           - stream_symbol：从 input_segments 取 + 校验有效符号表
-           - auto_increment：_next_sequence 取号 + zfill(length)
-           - enum：从 input_segments 取 + 校验 values 白名单 + required
-           - constant：直接用 spec.value
-           - free_text：从 input_segments 取 + 可选 regex 校验
-           - 未知类型 → PIPE_CODE_BAD_TYPE 422
-        3. 拼接：delimiter 段自带 sep 直接插入；其他段间插 default separator
-        4. 返回完整 code 字符串（无 commit，由调用方负责事务边界）
+        规则：
+        - ``stream_symbol`` 段按段自己的 key 取值，兼容旧入参 ``stream_symbol``；
+        - ``pipe_size`` 段不读取人工文本，取 ``pipe_size_mm``（或 ``selected_dn``）
+          并按项目 ``unit_system`` 格式化为 ``DN100`` / ``4"``；
+        - ``material`` 段只能取等级表材料代码，``unit_class`` 等等级段只能取
+          等级表等级代码（等级表为空时退回原正则/枚举校验）；
+        - 自动流水号复用 ``_next_sequence`` 原子自增，并在 ``piping_results``
+          中跳过已存在的同项目 ``line_no``（含 OBSOLETE），保证不重复。
 
-        与 validate 区别：generate 走完整流程 + 落库 + 取号；
-        validate 仅 dry-run 校验，不写 Sequence、不入 DB。
-        与 /pipe-codes/generate 端点关系：端点 = generate + return {"code": ...}。
+        注意：``_next_sequence`` 会 commit 当前事务（历史行为）。
         """
         config_id, fmt = await cls._get_effective_format(db, project_id)
         segments = sorted(
@@ -154,92 +327,63 @@ class PipeCodeGenerator:
         )
         separator = fmt.get("separator", "") or ""
         input_segments = input_segments or {}
-        code_parts: list[str] = []
-        sym_value: str | None = input_segments.get("stream_symbol")
 
         sym_keys = await cls._project_symbol_keys(db, project_id)
+        symbol_values: list[str] = []
         for seg in segments:
-            t = seg.get("type")
-            if t == "delimiter":
-                sep = str(seg.get("separator", separator) or "")
-                code_parts.append(sep)
+            if seg.get("type") != "stream_symbol":
                 continue
-            if t == "stream_symbol":
-                if not sym_value:
-                    raise PcsError(
-                        "stream_symbol 段必须提供",
-                        code="PIPE_CODE_MISSING_SYM",
-                        status=422,
-                    )
-                if sym_keys and sym_value not in sym_keys:
-                    raise PcsError(
-                        f"符号 {sym_value} 不在项目有效符号表",
-                        code="PIPE_CODE_BAD_SYMBOL",
-                        status=422,
-                    )
-                code_parts.append(sym_value)
-            elif t == "auto_increment":
-                scope_key = f"{project_id}:{sym_value}" if sym_value else f"{project_id}:default"
-                nxt = await cls._next_sequence(db, config_id, scope_key)
-                length = int(seg.get("length", 3) or 1)
-                code_parts.append(str(nxt).zfill(length))
-            elif t == "enum":
-                v = input_segments.get(seg.get("key", ""))
-                if v is None:
-                    if seg.get("required", True):
-                        raise PcsError(
-                            f"枚举段 {seg.get('key')!s} 必填",
-                            code="PIPE_CODE_MISSING_ENUM",
-                            status=422,
-                        )
-                    continue
-                if v not in (seg.get("values") or []):
-                    raise PcsError(
-                        f"枚举值 {v!s} 不在 {seg.get('values')!s}",
-                        code="PIPE_CODE_BAD_ENUM",
-                        status=422,
-                    )
-                code_parts.append(str(v))
-            elif t == "constant":
-                code_parts.append(str(seg.get("value", "") or ""))
-            elif t == "free_text":
-                v = input_segments.get(seg.get("key", ""), "")
-                pattern = seg.get("regex")
-                if pattern:
-                    if not re.fullmatch(pattern, str(v)):
-                        raise PcsError(
-                            f"free_text 段 {seg.get('key')!s} 不匹配 {pattern!s}",
-                            code="PIPE_CODE_BAD_REGEX",
-                            status=422,
-                        )
-                code_parts.append(str(v))
-            else:
+            key = cls._segment_key(seg)
+            v = input_segments.get(key)
+            if v is None:
+                v = input_segments.get("stream_symbol")
+            if not v:
                 raise PcsError(
-                    f"未知段类型 {t!s}",
-                    code="PIPE_CODE_BAD_TYPE",
+                    "stream_symbol 段必须提供",
+                    code="PIPE_CODE_MISSING_SYM",
                     status=422,
                 )
+            if sym_keys and v not in sym_keys:
+                raise PcsError(
+                    f"符号 {v} 不在项目有效符号表",
+                    code="PIPE_CODE_BAD_SYMBOL",
+                    status=422,
+                )
+            symbol_values.append(str(v))
+        sym_value = symbol_values[0] if symbol_values else None
 
-        # 拼接：段间插入 separator，跳过 delimiter 段自带 sep 的重复
-        out = []
-        prev_was_delimiter = False
-        for i, part in enumerate(code_parts):
-            if i == 0:
-                out.append(part)
-            else:
-                seg = segments[i] if i < len(segments) else {}
-                if seg.get("type") == "delimiter":
-                    # delimiter 段的 part 直接是分隔符，已合并
-                    out.append(part)
-                elif prev_was_delimiter:
-                    out.append(part)
-                else:
-                    out.append(separator)
-                    out.append(part)
-            prev_was_delimiter = (
-                i < len(segments) and segments[i].get("type") == "delimiter"
+        unit_system = await cls._project_unit_system(db, project_id)
+        materials, class_codes = await cls._pipe_class_catalog(db)
+
+        for _ in range(1000):
+            code = await cls._render_code(
+                db,
+                project_id,
+                config_id,
+                segments,
+                separator,
+                input_segments,
+                symbol_values,
+                sym_value,
+                unit_system,
+                materials,
+                class_codes,
             )
-        return "".join(out)
+            exists = await db.scalar(
+                select(PipingResult.pipe_id)
+                .where(
+                    PipingResult.project_id == project_id,
+                    PipingResult.line_no == code,
+                )
+                .limit(1)
+            )
+            if exists is None:
+                return code
+        raise PcsError(
+            "无法生成不重复的管道代码（流水号已耗尽）",
+            code="PIPE_CODE_EXHAUSTED",
+            status=409,
+        )
 
     # ---------- 验证 ----------
 
@@ -278,6 +422,7 @@ class PipeCodeGenerator:
         # delimiter 段：作为分隔符在拼接时存在；解析时按 format 切片
         non_delim = [s for s in segments if s.get("type") != "delimiter"]
         sym_keys = await cls._project_symbol_keys(db, project_id)
+        materials, class_codes = await cls._pipe_class_catalog(db)
         # 用 separator 切分（最简实现：适用于单字符 separator）
         sep = fmt.get("separator", "") or ""
         if sep:
@@ -306,8 +451,12 @@ class PipeCodeGenerator:
                     errors.append(f"符号 {val!s} 不在项目有效符号表")
                 out[seg.get("key", f"seg{i}")] = val
             elif t == "enum":
-                if val not in (seg.get("values") or []):
-                    errors.append(f"枚举值 {val!s} 不在 {seg.get('values')!s}")
+                values = [str(x) for x in (seg.get("values") or [])]
+                if cls._is_pipe_class_segment(seg) and class_codes:
+                    if val not in class_codes and val not in values:
+                        errors.append(f"等级 {val!s} 不在管道等级表")
+                elif val not in values:
+                    errors.append(f"枚举值 {val!s} 不在 {values!s}")
                 out[seg.get("key", f"seg{i}")] = val
             elif t == "constant":
                 expected = str(seg.get("value", "") or "")
@@ -315,9 +464,15 @@ class PipeCodeGenerator:
                     errors.append(f"常量段 {val!r} ≠ {expected!r}")
                 out[seg.get("key", f"seg{i}")] = val
             elif t == "free_text":
-                pattern = seg.get("regex")
-                if pattern and not re.fullmatch(pattern, str(val)):
-                    errors.append(f"free_text 段 {val!r} 不匹配 {pattern!s}")
+                if cls._is_pipe_size_segment(seg):
+                    if not re.fullmatch(r'(?:DN\d+|\d+(?: \d+/\d+)?")', val):
+                        errors.append(f"管径段 {val!r} 不是 DN 或英制格式")
+                else:
+                    if cls._is_material_segment(seg) and materials and val not in materials:
+                        errors.append(f"材料代码 {val!r} 不在管道等级表")
+                    pattern = seg.get("regex")
+                    if pattern and not re.fullmatch(pattern, str(val)):
+                        errors.append(f"free_text 段 {val!r} 不匹配 {pattern!s}")
                 out[seg.get("key", f"seg{i}")] = val
         return ValidationOutcome(valid=not errors, errors=errors, segments=out)
 

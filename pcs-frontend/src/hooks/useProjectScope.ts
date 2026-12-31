@@ -52,6 +52,8 @@ export interface ProjectScope {
   workspaceId: string | null;
   /** 当前项目下的工作区候选（选择器渲染用）。 */
   workspaces: WorkspaceOption[];
+  /** 当前项目单位制（`SI` / `US`；未解析到项目时默认 `SI`）。 */
+  unitSystem?: string;
   loading: boolean;
   error: string | null;
   /** 换项目。 */
@@ -76,11 +78,15 @@ export function useProjectScope(): ProjectScope {
     void ensureLoaded();
   }, [ensureLoaded]);
 
+  const unitSystem =
+    projects.find((p) => p.projectId === currentProjectId)?.unitSystem ?? 'SI';
+
   return {
     projectId: currentProjectId,
     projects,
     workspaceId: currentWorkspaceId,
     workspaces,
+    unitSystem,
     loading,
     error,
     selectProject,

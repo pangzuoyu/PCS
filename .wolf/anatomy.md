@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-30T14:52:43.560Z
-> Files: 2535 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-31T00:17:05.633Z
+> Files: 2537 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -3082,7 +3082,7 @@
 - `useComputeStreams.ts` — 契约字段（管段物流号）；旧测试 fixture 可能只带 tag_number。 (~1212 tok)
 - `useEditBaseline.ts` — 三档并发基线判定（P9B-1 · SPEC §6.21 P9A-LCK-006 · ADR-0048 §⑥）。 (~824 tok)
 - `useEditLock.ts` — 编辑锁 hook（P9B-1 · SPEC §6.21 P9A-LCK-001~005 · ADR-0048）。 (~1439 tok)
-- `useProjectScope.ts` — `useProjectScope` —— 当前**项目作用域**（P10-H · T1 · TODO-194）。 (~760 tok)
+- `useProjectScope.ts` — `useProjectScope` —— 当前**项目作用域**（P10-H · T1 · TODO-194）。 (~813 tok)
 
 ## pcs-frontend/src/layouts/
 
@@ -3123,6 +3123,7 @@
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~9034 tok)
 - `flash.ts` — MSW mock —— FLASH 计算/保存端点（P4-1-3 契约 + 只算不落库）。 (~1780 tok)
 - `pipeCalc.ts` — MSW mock —— PIPE 批 B 十二个入口（每入口 calculate / results POST / results GET）。 (~5493 tok)
+- `pipeCodes.ts` — MSW mock —— 项目级管道代码格式配置与生成/校验。 (~5810 tok)
 - `psvCalc.ts` — MSW mock —— PSV 批 A 五个入口（每入口 calculate / results POST / results GET）。 (~6655 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2808 tok)
 - `streamSymbols.ts` — MSW mock —— **管道编号及物流代码**（项目作用域符号表，dev + 测试共用）。 (~3741 tok)
@@ -3219,7 +3220,7 @@
 
 ## pcs-frontend/src/pages/pipe/
 
-- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~17115 tok)
+- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~21373 tok)
 - `pipeExtraConfig.ts` — PIPE 批 B 扩展计算面板的入口配置（纯数据 + 请求构造，无 JSX）。 (~8777 tok)
 - `PipeExtraEntry.tsx` — PIPE 批 B 通用入口面板：输入 Form + 计算 / 保存 / 提交校审 + 结果 + 历史记录。 (~2799 tok)
 - `PipeExtraPanel.tsx` — PIPE 批 B 扩展计算面板（挂在 PipeComputePage「扩展计算」Tab）。 (~6611 tok)
@@ -3538,6 +3539,7 @@
 ## pcs-frontend/tests/pages/pipe/
 
 - `PipeComputePage.backend.test.tsx` — PipeComputePage — 后端计算只算不落库，保存/提交校审链路回归测试。 (~1194 tok)
+- `PipeComputePage.pipeCode.test.tsx` — PipeComputePage — 管道编号自动生成 / 管径只读 / 材料与等级来自等级表。 (~2772 tok)
 - `PipeComputePage.test.tsx` — PipeComputePage 测试（P45-3-5 / Task 32）。 (~4159 tok)
 - `PipeExtraPanel.test.tsx` — PipeExtraPanel（批 B 扩展计算）—— 6 组 Tab 可达 / 计算 / 保存 / 提交校审 / (~2849 tok)
 - `PipeLineListPage.test.tsx` — PipeLineListPage 测试（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2142 tok)

@@ -13,6 +13,13 @@
 import { http, HttpResponse } from 'msw';
 
 import { errorEnvelope, requireMockRole } from '../auth';
+import { seedPipeClasses } from '../seed/pipe-classes';
+import {
+  formatPipeSize,
+  isMaterialSegment,
+  isPipeClassSegment,
+  isPipeSizeSegment,
+} from '../../utils/pipeCode';
 import type {
   PipeCodeFormatDefinition,
   PipeCodeFormatSegment,
@@ -47,7 +54,7 @@ const configs: ProjectPipeCodeConfigRow[] = [
     config_name: 'DEFAULT',
     format_definition_json: defaultFormat('P'),
     snapshot_json: null,
-    status: 'DRAFT',
+    status: 'PUBLISHED',
   },
 ];
 
@@ -111,21 +118,51 @@ const ACTION_ROLES: Record<string, readonly string[]> = {
   obsolete: OBSOLETE_ROLES,
 };
 
+const MOCK_UNIT_SYSTEM = 'SI';
+const activePipeClasses = seedPipeClasses.filter((c) => c.status !== 'OBSOLETE');
+const pipeClassMaterials = new Set(
+  activePipeClasses.flatMap((c) =>
+    [c.base_material, c.material_standard].filter(
+      (v): v is string => typeof v === 'string' && v.length > 0,
+    ),
+  ),
+);
+const pipeClassIds = new Set(activePipeClasses.map((c) => c.class_id));
+
+const sequenceState = new Map<string, number>();
+function nextSequenceValue(configId: string, scope: string): number {
+  const key = `${configId}:${scope}`;
+  const next = (sequenceState.get(key) ?? 0) + 1;
+  sequenceState.set(key, next);
+  return next;
+}
+
 function pieceFor(
   seg: PipeCodeFormatSegment,
   separator: string,
   input: Record<string, string>,
+  nextSeq: (length: number) => string,
 ): string {
   switch (seg.type) {
     case 'stream_symbol':
-      return input['stream_symbol'] || seg.key || 'P';
+      return input[seg.key] || input['stream_symbol'] || seg.key || 'P';
     case 'auto_increment':
-      return '001';
+      return nextSeq(Number(seg.length) || 3);
     case 'enum':
       return input[seg.key] || seg.values?.[0] || '';
     case 'constant':
       return seg.value ?? '';
     case 'free_text':
+      if (isPipeSizeSegment(seg)) {
+        const raw =
+          input['pipe_size_mm'] ??
+          input['selected_dn'] ??
+          input['diameter_mm'];
+        const dn = Number(raw);
+        if (raw != null && raw !== '' && Number.isFinite(dn) && dn > 0) {
+          return formatPipeSize(dn, MOCK_UNIT_SYSTEM);
+        }
+      }
       return input[seg.key] || seg.key || '';
     case 'delimiter':
       return seg.separator ?? separator;
@@ -137,19 +174,22 @@ function pieceFor(
 function renderCode(
   fmt: RawPipeCodeFormatDefinition,
   input: Record<string, string>,
+  nextSeq: (length: number) => string,
 ): string {
   const segments = [...(fmt.segments ?? [])].sort(
     (a, b) => (a.position ?? 0) - (b.position ?? 0),
   );
   let out = '';
   segments.forEach((seg, idx) => {
-    const piece = pieceFor(seg, fmt.separator ?? '', input);
+    const piece = pieceFor(seg, fmt.separator ?? '', input, nextSeq);
     if (idx === 0) out += piece;
     else if (seg.type === 'delimiter' || segments[idx - 1].type === 'delimiter') out += piece;
     else out += `${fmt.separator ?? ''}${piece}`;
   });
   return out;
 }
+
+const generatedCodes = new Set<string>();
 
 function validateCode(
   fmt: RawPipeCodeFormatDefinition,
@@ -429,7 +469,106 @@ export const pipeCodeHandlers = [
       );
     }
     const input = (body.input_segments as Record<string, string> | undefined) ?? {};
-    return HttpResponse.json({ code: renderCode(published.format_definition_json, input) });
+    const fmt = published.format_definition_json;
+    const segments = [...(fmt.segments ?? [])].sort(
+      (a, b) => (a.position ?? 0) - (b.position ?? 0),
+    );
+    for (const seg of segments) {
+      if (seg.type === 'delimiter' || seg.type === 'constant') continue;
+      if (seg.type === 'auto_increment') continue;
+      if (isPipeSizeSegment(seg)) {
+        const raw = input['pipe_size_mm'] ?? input['selected_dn'] ?? input['diameter_mm'];
+        if (raw == null || String(raw).trim() === '') {
+          return HttpResponse.json(
+            errorEnvelope('PIPE_CODE_MISSING_SIZE', '管径段必须来自计算结果（缺少 pipe_size_mm）'),
+            { status: 422 },
+          );
+        }
+        if (!Number.isFinite(Number(raw))) {
+          return HttpResponse.json(
+            errorEnvelope('PIPE_CODE_BAD_SIZE', `管径 ${raw} 不是有效数字`),
+            { status: 422 },
+          );
+        }
+        continue;
+      }
+      if (seg.type === 'stream_symbol') {
+        const v = input[seg.key] ?? input['stream_symbol'];
+        if (!v) {
+          return HttpResponse.json(
+            errorEnvelope('PIPE_CODE_MISSING_SYM', 'stream_symbol 段必须提供'),
+            { status: 422 },
+          );
+        }
+        continue;
+      }
+      if (isMaterialSegment(seg) && pipeClassMaterials.size > 0) {
+        const v = input[seg.key] ?? '';
+        if (!pipeClassMaterials.has(v)) {
+          return HttpResponse.json(
+            errorEnvelope(
+              'PIPE_CODE_BAD_MATERIAL',
+              `材料代码 ${v} 不在管道等级表（可选：${[...pipeClassMaterials].sort().join(', ')}）`,
+            ),
+            { status: 422 },
+          );
+        }
+        continue;
+      }
+      if (isPipeClassSegment(seg) && pipeClassIds.size > 0) {
+        const v = input[seg.key] ?? '';
+        const values = (seg.values ?? []).map(String);
+        if (!pipeClassIds.has(v) && !values.includes(v)) {
+          return HttpResponse.json(
+            errorEnvelope(
+              'PIPE_CODE_BAD_ENUM',
+              `等级 ${v} 不在管道等级表（可选：${[...pipeClassIds].sort().join(', ')}）`,
+            ),
+            { status: 422 },
+          );
+        }
+        continue;
+      }
+      if (seg.type === 'enum') {
+        const v = input[seg.key] ?? '';
+        const values = (seg.values ?? []).map(String);
+        if (v === '' && seg.required) {
+          return HttpResponse.json(
+            errorEnvelope('PIPE_CODE_MISSING_ENUM', `枚举段 ${seg.key} 必填`),
+            { status: 422 },
+          );
+        }
+        if (v !== '' && values.length > 0 && !values.includes(v)) {
+          return HttpResponse.json(
+            errorEnvelope('PIPE_CODE_BAD_ENUM', `枚举值 ${v} 不在 ${JSON.stringify(values)}`),
+            { status: 422 },
+          );
+        }
+      }
+    }
+    const symSeg = segments.find((s) => s.type === 'stream_symbol');
+    const scope = symSeg
+      ? input[symSeg.key] || input['stream_symbol'] || symSeg.key || 'default'
+      : 'default';
+    let code = '';
+    const hasAuto = segments.some((s) => s.type === 'auto_increment');
+    for (let attempt = 0; attempt < (hasAuto ? 1000 : 1); attempt += 1) {
+      const candidate = renderCode(fmt, input, (length) =>
+        String(nextSequenceValue(published.config_id, scope)).padStart(length, '0'),
+      );
+      if (!generatedCodes.has(candidate)) {
+        generatedCodes.add(candidate);
+        code = candidate;
+        break;
+      }
+    }
+    if (!code) {
+      return HttpResponse.json(
+        errorEnvelope('PIPE_CODE_EXHAUSTED', '无法生成不重复的管道代码（流水号已耗尽）'),
+        { status: 409 },
+      );
+    }
+    return HttpResponse.json({ code });
   }),
 
   http.post('/api/v1/pipe-codes/validate', async ({ request }) => {
