@@ -221,3 +221,75 @@ async def test_import_rejects_unsupported_file_and_ungranted_project(
         headers=_auth(pc_token),
     )
     assert r.status_code == 404, r.text
+
+
+async def test_import_company_pipe_code_template(
+    strict_client, pc_token, designer_token,
+):
+    template = build_line_numbering_template()
+
+    r = await strict_client.post(
+        "/api/v1/pipe-code-templates/import",
+        files={"file": ("spec.xlsx", template, "application/octet-stream")},
+        data={"template_name": "COMPANY_LINE"},
+        headers=_auth(designer_token),
+    )
+    assert r.status_code == 403, r.text
+
+    r = await strict_client.post(
+        "/api/v1/pipe-code-templates/import",
+        files={"file": ("spec.xlsx", template, "application/octet-stream")},
+        data={"template_name": "COMPANY_LINE"},
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["template_name"] == "COMPANY_LINE"
+    assert body["status"] == "DRAFT"
+    assert body["segment_count"] == 7
+
+    r = await strict_client.get(
+        "/api/v1/pipe-code-templates", headers=_auth(pc_token),
+    )
+    assert r.status_code == 200
+    assert any(
+        x["template_name"] == "COMPANY_LINE" and x["status"] == "DRAFT"
+        for x in r.json()
+    )
+
+    r = await strict_client.post(
+        "/api/v1/pipe-code-templates/import",
+        files={"file": ("spec.xlsx", template, "application/octet-stream")},
+        data={"template_name": "COMPANY_LINE"},
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 409, r.text
+    assert r.json()["code"] == "PIPE_CODE_TEMPLATE_DUP"
+
+
+async def test_import_company_pipe_code_template_rejects_bad_file(
+    strict_client, pc_token,
+):
+    r = await strict_client.post(
+        "/api/v1/pipe-code-templates/import",
+        files={"file": ("spec.pdf", b"%PDF", "application/pdf")},
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["code"] == "PIPE_CODE_IMPORT_FORMAT"
+
+
+async def test_download_company_import_template(strict_client, pc_token, designer_token):
+    r = await strict_client.get(
+        "/api/v1/pipe-code-templates/import-template",
+        headers=_auth(designer_token),
+    )
+    assert r.status_code == 403, r.text
+
+    r = await strict_client.get(
+        "/api/v1/pipe-code-templates/import-template",
+        headers=_auth(pc_token),
+    )
+    assert r.status_code == 200, r.text
+    assert r.content[:2] == b"PK"
+    assert "line-numbering-template.xlsx" in r.headers["content-disposition"]

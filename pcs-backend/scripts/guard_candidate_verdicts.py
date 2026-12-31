@@ -380,6 +380,14 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "同上 · 全局库写",
     ),
+    "POST /pipe-code-templates/import": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库导入（生成公司级 DRAFT 模板）",
+    ),
+    "GET /pipe-code-templates/import-template": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库标准模板下载（无项目归属）",
+    ),
     "GET /pipe-code-templates/{template_id}": (
         NO_GUARD_NEEDED,
         "同上 · 全局库读",

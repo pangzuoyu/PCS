@@ -46,9 +46,11 @@ export const costEstApi = {
     api.post<CostEstResultResponse>('/cost-est/results', req).then((r) => r.data),
 
   // ── AACE Class 4 全投资估算 + 风险概率分析 ──
-  aaceDefaults: (): Promise<AaceClass4DefaultsResponse> =>
+  aaceDefaults: (projectId: string): Promise<AaceClass4DefaultsResponse> =>
     api
-      .get<AaceClass4DefaultsResponse>('/cost-est/aace-class4/defaults')
+      .get<AaceClass4DefaultsResponse>('/cost-est/aace-class4/defaults', {
+        params: { project_id: projectId },
+      })
       .then((r) => r.data),
   aaceCalculate: (
     req: AaceClass4CalculateRequest,

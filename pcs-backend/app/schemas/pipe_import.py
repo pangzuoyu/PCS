@@ -30,3 +30,12 @@ class PipeCodeImportResponse(BaseModel):
     status: str
     segment_count: int
     warnings: list[str] = []
+
+
+class PipeCodeTemplateImportResponse(BaseModel):
+    source_filename: str
+    template_id: UUID
+    template_name: str
+    status: str
+    segment_count: int
+    warnings: list[str] = []

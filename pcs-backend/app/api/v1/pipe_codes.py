@@ -17,12 +17,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
-from app.schemas.pipe_import import PipeCodeImportResponse
+from app.schemas.pipe_import import (
+    PipeCodeImportResponse,
+    PipeCodeTemplateImportResponse,
+)
 from app.services.pipe_code_generator import PipeCodeGenerator
 from app.services.pipe_import import (
     MAX_IMPORT_BYTES,
     build_line_numbering_template,
     import_pipe_code_config,
+    import_pipe_code_template,
 )
 from app.services.pipe_code_template_service import PipeCodeTemplateService
 
@@ -152,6 +156,45 @@ async def list_templates(
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     return await PipeCodeTemplateService.list_company(db)
+
+
+@router.post(
+    "/pipe-code-templates/import",
+    response_model=PipeCodeTemplateImportResponse,
+    status_code=201,
+)
+async def import_company_template(
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    file: UploadFile = File(...),
+    template_name: str | None = Form(None),
+):
+    """导入管道编号规格（.doc/.docx/.xlsx/.xls/.txt）为公司级 DRAFT 模板。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    data = await file.read(MAX_IMPORT_BYTES + 1)
+    result = await import_pipe_code_template(
+        db,
+        data=data,
+        filename=file.filename or "line-numbering.doc",
+        template_name=template_name,
+        actor=user,
+    )
+    return PipeCodeTemplateImportResponse.model_validate(result)
+
+
+@router.get("/pipe-code-templates/import-template")
+async def download_company_line_numbering_template(
+    user: Annotated[_Actor, Depends(current_actor)],
+):
+    """下载公司级管道编号规格标准导入模板（xlsx）。"""
+    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    return Response(
+        content=build_line_numbering_template(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": 'attachment; filename="line-numbering-template.xlsx"',
+        },
+    )
 
 
 @router.post("/pipe-code-templates", status_code=201)

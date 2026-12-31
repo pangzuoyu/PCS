@@ -59,10 +59,6 @@ const configs: ProjectPipeCodeConfigRow[] = [
   },
 ];
 
-const companyTemplateFormats: Record<string, PipeCodeFormatDefinition> = {
-  [SEED_TEMPLATE_ID]: defaultFormat('P'),
-};
-
 const companyTemplates: PipeCodeTemplateRow[] = [
   {
     template_id: SEED_TEMPLATE_ID,
@@ -103,6 +99,11 @@ function newConfigId(): string {
   return `00000000-0000-4000-8000-${String(3000 + nextConfigId++).padStart(12, '0')}`;
 }
 
+let nextTemplateId = 1;
+function newTemplateId(): string {
+  return `00000000-0000-4000-8000-${String(4000 + nextTemplateId++).padStart(12, '0')}`;
+}
+
 function readBody(request: Request): Promise<Record<string, unknown>> {
   return request
     .json()
@@ -127,7 +128,7 @@ function badTransition(row: ProjectPipeCodeConfigRow): Response {
 }
 
 function transition(
-  row: ProjectPipeCodeConfigRow,
+  row: { status: PipeCodeConfigStatus },
   action: string,
 ): PipeCodeConfigStatus | null {
   switch (action) {
@@ -354,6 +355,18 @@ export const pipeCodeHandlers = [
     );
   }),
 
+  http.get('/api/v1/pipe-code-templates/import-template', ({ request }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    return new HttpResponse(new Uint8Array([0x50, 0x4b, 0x03, 0x04]), {
+      headers: {
+        'Content-Type':
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': 'attachment; filename="line-numbering-template.xlsx"',
+      },
+    });
+  }),
+
   http.get('/api/v1/pipe-code-templates', ({ request }) => {
     const denied = requireMockRole(request, READ_ROLES);
     if (denied) return denied;
@@ -362,6 +375,167 @@ export const pipeCodeHandlers = [
     );
   }),
 
+  http.post('/api/v1/pipe-code-templates', async ({ request }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const body = await readBody(request);
+    const name = String(body.template_name ?? '').trim();
+    const format = body.format_definition_json as PipeCodeFormatDefinition | undefined;
+    if (!name || !format) {
+      return HttpResponse.json(
+        errorEnvelope('VALIDATION_ERROR', 'template_name / format_definition_json 必填'),
+        { status: 422 },
+      );
+    }
+    if (companyTemplates.some((row) => row.template_name === name)) {
+      return HttpResponse.json(
+        errorEnvelope('PIPE_CODE_TEMPLATE_DUP', `公司模板名 ${name} 已存在`),
+        { status: 409 },
+      );
+    }
+    const created: PipeCodeTemplateRow = {
+      template_id: newTemplateId(),
+      template_name: name,
+      description: typeof body.description === 'string' ? body.description : null,
+      format_definition_json: format,
+      status: 'DRAFT',
+      version: typeof body.version === 'string' && body.version ? body.version : '1',
+      created_at: new Date().toISOString(),
+    };
+    companyTemplates.push(created);
+    return HttpResponse.json(created, { status: 201 });
+  }),
+
+  http.post('/api/v1/pipe-code-templates/import', async ({ request }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    let templateName = 'LINE_NUMBERING';
+    let filename = 'line-numbering.doc';
+    try {
+      const form = await request.formData();
+      const rawName = form.get('template_name');
+      if (typeof rawName === 'string' && rawName.trim()) {
+        templateName = rawName.trim();
+      }
+      const file = form.get('file');
+      if (file && typeof file === 'object' && 'name' in file) {
+        filename = String(file.name);
+      }
+    } catch {
+      // ignore malformed form in mock
+    }
+    if (!/\.(doc|docx|xlsx|xls|txt)$/i.test(filename)) {
+      return HttpResponse.json(
+        errorEnvelope('PIPE_CODE_IMPORT_FORMAT', '只支持 .doc/.docx/.xlsx/.xls/.txt 文件'),
+        { status: 422 },
+      );
+    }
+    if (companyTemplates.some((row) => row.template_name === templateName)) {
+      return HttpResponse.json(
+        errorEnvelope('PIPE_CODE_TEMPLATE_DUP', `公司模板名 ${templateName} 已存在`),
+        { status: 409 },
+      );
+    }
+    const created: PipeCodeTemplateRow = {
+      template_id: newTemplateId(),
+      template_name: templateName,
+      description: null,
+      format_definition_json: importedLineFormat,
+      status: 'DRAFT',
+      version: '1',
+      created_at: new Date().toISOString(),
+    };
+    companyTemplates.push(created);
+    return HttpResponse.json(
+      {
+        source_filename: filename,
+        template_id: created.template_id,
+        template_name: created.template_name,
+        status: created.status,
+        segment_count: created.format_definition_json.segments?.length ?? 0,
+        warnings: ['公司内尚无有效介质代码，stream_symbol 段保留占位 key'],
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.put('/api/v1/pipe-code-templates/:template_id', async ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const row = companyTemplates.find(
+      (item) => item.template_id === String(params.template_id),
+    );
+    if (!row) {
+      return HttpResponse.json(
+        errorEnvelope('PIPE_CODE_TEMPLATE_NOT_FOUND', '公司模板不存在'),
+        { status: 404 },
+      );
+    }
+    const body = await readBody(request);
+    if (body.format_definition_json) {
+      row.format_definition_json = body.format_definition_json as PipeCodeFormatDefinition;
+    }
+    if (typeof body.description === 'string' || body.description === null) {
+      row.description = body.description;
+    }
+    if (typeof body.version === 'string') row.version = body.version;
+    return HttpResponse.json(row);
+  }),
+
+  http.delete('/api/v1/pipe-code-templates/:template_id', ({ request, params }) => {
+    const denied = requireMockRole(request, WRITE_ROLES);
+    if (denied) return denied;
+    const templateId = String(params.template_id);
+    if (configs.some((row) => row.source_template_id === templateId)) {
+      return HttpResponse.json(
+        errorEnvelope('PIPE_CODE_TEMPLATE_IN_USE', '模板已被项目 fork，不可删除'),
+        { status: 409 },
+      );
+    }
+    const idx = companyTemplates.findIndex((row) => row.template_id === templateId);
+    if (idx >= 0) companyTemplates.splice(idx, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  ...(['submit', 'approve', 'publish', 'obsolete'] as const).map((action) =>
+    http.post(
+      `/api/v1/pipe-code-templates/:template_id/${action}`,
+      ({ request, params }) => {
+        const roles =
+          action === 'submit'
+            ? WRITE_ROLES
+            : action === 'approve'
+              ? REVIEW_ROLES
+              : action === 'publish'
+                ? (['APPROVER', 'SYSTEM_ADMIN'] as const)
+                : OBSOLETE_ROLES;
+        const denied = requireMockRole(request, roles);
+        if (denied) return denied;
+        const row = companyTemplates.find(
+          (item) => item.template_id === String(params.template_id),
+        );
+        if (!row) {
+          return HttpResponse.json(
+            errorEnvelope('PIPE_CODE_TEMPLATE_NOT_FOUND', '公司模板不存在'),
+            { status: 404 },
+          );
+        }
+        const nextStatus = transition(row, action);
+        if (!nextStatus) {
+          return HttpResponse.json(
+            errorEnvelope(
+              'PIPE_CODE_TEMPLATE_BAD_TRANSITION',
+              `模板 ${row.template_name} 状态 ${row.status} 不允许该操作`,
+            ),
+            { status: 409 },
+          );
+        }
+        row.status = nextStatus;
+        return HttpResponse.json(row);
+      },
+    ),
+  ),
+
   http.post('/api/v1/projects/:project_id/pipe-code-configs/fork', async ({ request, params }) => {
     const denied = requireMockRole(request, WRITE_ROLES);
     if (denied) return denied;
@@ -369,7 +543,9 @@ export const pipeCodeHandlers = [
     const body = await readBody(request);
     const templateId = String(body.template_id ?? '');
     const configName = String(body.config_name ?? '').trim();
-    const templateFormat = companyTemplateFormats[templateId];
+    const templateFormat = companyTemplates.find(
+      (row) => row.template_id === templateId,
+    )?.format_definition_json as PipeCodeFormatDefinition | undefined;
     if (!templateFormat) {
       return HttpResponse.json(
         errorEnvelope('PIPE_CODE_TEMPLATE_NOT_FOUND', '公司模板不存在'),

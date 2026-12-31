@@ -1229,6 +1229,9 @@ export function CodeFormatRoute(): JSX.Element {
     </ProjectScopeGate>
   );
 }
+export function CompanyTemplateRoute(): JSX.Element {
+  return <CodeFormatDesignerPage scope="company" />;
+}
 
 // === 物性 / 许用应力 / 毒性爆炸 ===
 //

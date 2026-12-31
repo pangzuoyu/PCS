@@ -1,7 +1,8 @@
 /**
- * 管道代码格式配置 API 客户端（项目作用域）。
+ * 管道代码格式配置 API 客户端（公司级模板 + 项目级配置）。
  *
  * 对应后端 `app/api/v1/pipe_codes.py`：
+ * - `GET/POST/PUT/DELETE /pipe-code-templates`（公司级模板 + 5 态流）
  * - `GET/POST /projects/{project_id}/pipe-code-configs`
  * - `POST /projects/{project_id}/pipe-code-configs/fork`
  * - `PUT/DELETE /projects/{project_id}/pipe-code-configs/{config_id}`
@@ -83,10 +84,25 @@ export type PipeCodeConfigAction =
   | 'publish'
   | 'obsolete';
 
+export type PipeCodeTemplateAction =
+  | 'submit'
+  | 'approve'
+  | 'publish'
+  | 'obsolete';
+
 export type PipeCodeImportResponse = {
   source_filename: string;
   config_id: string;
   config_name: string;
+  status: string;
+  segment_count: number;
+  warnings: string[];
+};
+
+export type PipeCodeTemplateImportResponse = {
+  source_filename: string;
+  template_id: string;
+  template_name: string;
   status: string;
   segment_count: number;
   warnings: string[];
@@ -107,6 +123,63 @@ export const pipeCodesApi = {
   /** 公司级模板（项目无 PUBLISHED 配置时按后端同口径回退取最新 PUBLISHED）。 */
   listTemplates: (): Promise<PipeCodeTemplateRow[]> =>
     api.get<PipeCodeTemplateRow[]>('/pipe-code-templates').then((r) => r.data),
+
+  createTemplate: (body: {
+    template_name: string;
+    description?: string | null;
+    format_definition_json: PipeCodeFormatDefinition;
+    version?: string;
+  }): Promise<PipeCodeTemplateRow> =>
+    api.post<PipeCodeTemplateRow>('/pipe-code-templates', body).then((r) => r.data),
+
+  updateTemplate: (
+    templateId: string,
+    body: {
+      description?: string | null;
+      format_definition_json?: PipeCodeFormatDefinition;
+      version?: string;
+    },
+  ): Promise<PipeCodeTemplateRow> =>
+    api
+      .put<PipeCodeTemplateRow>(`/pipe-code-templates/${templateId}`, body)
+      .then((r) => r.data),
+
+  removeTemplate: (templateId: string): Promise<void> =>
+    api.delete<void>(`/pipe-code-templates/${templateId}`).then(() => undefined),
+
+  transitionTemplate: (
+    templateId: string,
+    action: PipeCodeTemplateAction,
+  ): Promise<PipeCodeTemplateRow> =>
+    api
+      .post<PipeCodeTemplateRow>(
+        `/pipe-code-templates/${templateId}/${action}`,
+      )
+      .then((r) => r.data),
+
+  /** 上传管道编号规格文件，生成公司级 DRAFT 模板。 */
+  importTemplate: (
+    file: File,
+    templateName?: string,
+  ): Promise<PipeCodeTemplateImportResponse> => {
+    const form = new FormData();
+    form.append('file', file);
+    if (templateName?.trim()) form.append('template_name', templateName.trim());
+    return api
+      .post<PipeCodeTemplateImportResponse>(
+        '/pipe-code-templates/import',
+        form,
+      )
+      .then((r) => r.data);
+  },
+
+  /** 下载公司级管道编号规格标准导入模板。 */
+  downloadCompanyTemplate: (): Promise<Blob> =>
+    api
+      .get<Blob>('/pipe-code-templates/import-template', {
+        responseType: 'blob',
+      })
+      .then((r) => r.data),
 
   create: (
     projectId: string,

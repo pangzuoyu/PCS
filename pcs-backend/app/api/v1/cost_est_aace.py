@@ -72,10 +72,15 @@ def _to_response(record: AaceClass4Estimate) -> AaceClass4EstimateResponse:
 
 @router.get("/defaults", response_model=AaceClass4DefaultsResponse)
 async def get_aace_class4_defaults(
+    project_id: uuid.UUID,
     user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> AaceClass4DefaultsResponse:
-    """返回风险因子库与 A/B/D 模板默认值。"""
+    """返回指定项目的风险因子库与 A/B/D 模板默认值。"""
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id, actor_roles=user.roles
+    )
     return AaceClass4DefaultsResponse.model_validate(get_defaults())
 
 

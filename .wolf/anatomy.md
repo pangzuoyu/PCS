@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-31T01:03:55.625Z
-> Files: 2542 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-31T03:09:59.931Z
+> Files: 2544 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1780,6 +1780,7 @@
 - `checklist.py` — Checklist API（Sprint 1）。 (~1678 tok)
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6330 tok)
 - `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5996 tok)
+- `cost_est_aace.py` — AACE Class 4 全投资估算 + 风险概率分析 API。 (~2054 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5955 tok)
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1788 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5386 tok)
@@ -1800,7 +1801,7 @@
 - `open_channel.py` — P6-3 OPEN_CHANNEL API（SPEC §3.2.6 + Task 32）。 (~5114 tok)
 - `pipe_calc.py` — PIPE 批 B 计算 API：12 入口 × (calculate / results / GET results) = 36 端点。 (~12256 tok)
 - `pipe_classes.py` — 管道等级端点（Task 1.9.2 / P2-STD-001）。 (~5962 tok)
-- `pipe_codes.py` — 管道代码 API（FMT-4 / SUP-002 §11.5/§12）。 (~7325 tok)
+- `pipe_codes.py` — 管道代码 API（FMT-4 / SUP-002 §11.5/§12）。 (~8266 tok)
 - `pipe_line_list.py` — 管道一览表（**项目作用域**）—— P10-C · T2（TODO-159）。 (~1377 tok)
 - `pipe_net.py` — P4-3-3 管网 Hardy-Cross 计算 + 落库 + outlet_stream API。 (~3646 tok)
 - `pipe.py` — P4-2-5 PIPE 计算链 API。 (~2763 tok)
@@ -2246,7 +2247,7 @@
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
 - `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1971 tok)
-- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~5666 tok)
+- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~5731 tok)
 - `lane_db.py` — 真库车道的**库管理**（建库 · 删库 · 跑 alembic）—— 一处真相源。 (~827 tok)
 - `lane_lock_holder.sh` — 打印**持锁者**（PID + 命令行）⇒ 锁冲突时**一眼看出是谁占着**（TODO-237）。 (~863 tok)
 - `migrate_legacy_user_ids.py` — 迁移「遗留账号」（`user_id` ≠ 派生值）⇒ ⇒ 授权与审计都转到派生 id。 (~4854 tok)
@@ -2375,7 +2376,7 @@
 - `test_cool_tower_merkel_api_s2j.py` — 批 S2j —— TODO-271：`merkel_integral` 落库口径的**契约层**断言。 (~976 tok)
 - `test_cool_tower_merkel_api.py` — POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线；批 P · 守卫用例真测）。 (~2250 tok)
 - `test_cool_tower_tag_duplicate_s2k.py` — 批 S2k · D5 —— `cooling_tower_results.tag_number` 重复 ⇒ **409**（不是 500）。 (~2042 tok)
-- `test_cost_est_aace_api.py` — AACE Class 4 全投资估算 API 测试。 (~1470 tok)
+- `test_cost_est_aace_api.py` — AACE Class 4 全投资估算 API 测试。 (~1600 tok)
 - `test_cost_est_project_isolation.py` — `CostEstResult` 的项目隔离 —— P9A-5 Task B（TODO-061）。 (~3301 tok)
 - `test_customer_approval_proxy_gate.py` — 代录**闸**（`customer_approval.proxy_allowed`）的测试（裁决实施批 E · E6/E7）。 (~1654 tok)
 - `test_cv_api.py` — P6-1 Task 10: cv_api POST /api/v1/cv/calculate 端点契约测试。 (~3399 tok)
@@ -3013,7 +3014,7 @@
 - `common.ts` — COMMON 计算 API 客户端（P6-5 前端补课 / 3 计算页）。 (~713 tok)
 - `configAssets.ts` — 配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。 (~725 tok)
 - `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270 · 批 S2k「存为结果」）。 (~487 tok)
-- `costEst.ts` — COST_EST 计算 API 客户端（six-tenths rule / CEPCI adjustment / cost correlation）。 (~854 tok)
+- `costEst.ts` — COST_EST 计算 API 客户端（six-tenths rule / CEPCI adjustment / cost correlation）。 (~875 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~1162 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
@@ -3026,7 +3027,7 @@
 - `notifications.ts` — 通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。 (~662 tok)
 - `pipeCalc.ts` — PIPE 批 B 计算 API 客户端（12 个入口 × 3 端点）。 (~1354 tok)
 - `pipeCalcTypes.ts` — PIPE 批 B 前端类型 —— 全部取自生成的 OpenAPI schema（`src/types/api.d.ts`）。 (~1329 tok)
-- `pipeCodes.ts` — 管道代码格式配置 API 客户端（项目作用域）。 (~1520 tok)
+- `pipeCodes.ts` — 管道代码格式配置 API 客户端（公司级模板 + 项目级配置）。 (~2100 tok)
 - `pms.ts` — PMS / BEDD API 客户端（P10-H · T2 · TODO-195）。 (~644 tok)
 - `projects.ts` — 项目 API 客户端（P9B-2 · 延后的 minor · Batch F）。 (~2349 tok)
 - `projectTemplates.ts` — 项目模板**治理**客户端（裁决实施批 F · TODO-314）。 (~476 tok)
@@ -3128,7 +3129,7 @@
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~9034 tok)
 - `flash.ts` — MSW mock —— FLASH 计算/保存端点（P4-1-3 契约 + 只算不落库）。 (~1780 tok)
 - `pipeCalc.ts` — MSW mock —— PIPE 批 B 十二个入口（每入口 calculate / results POST / results GET）。 (~5493 tok)
-- `pipeCodes.ts` — MSW mock —— 项目级管道代码格式配置与生成/校验。 (~6160 tok)
+- `pipeCodes.ts` — MSW mock —— 项目级管道代码格式配置与生成/校验。 (~7990 tok)
 - `psvCalc.ts` — MSW mock —— PSV 批 A 五个入口（每入口 calculate / results POST / results GET）。 (~6655 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2808 tok)
 - `streamSymbols.ts` — MSW mock —— **管道编号及物流代码**（项目作用域符号表，dev + 测试共用）。 (~3741 tok)
@@ -3194,7 +3195,7 @@
 
 ## pcs-frontend/src/pages/cost_est/
 
-- `AaceClass4Page.tsx` — AACE Class 4 全投资估算 + 风险概率分析页。 (~7960 tok)
+- `AaceClass4Page.tsx` — AACE Class 4 全投资估算 + 风险概率分析页。 (~8033 tok)
 
 ## pcs-frontend/src/pages/cv/
 
@@ -3234,7 +3235,7 @@
 ## pcs-frontend/src/pages/pipe_class/
 
 - `codeFormat.ts` — 管道代码格式定义 —— 归一化、FMT 9 条规则校验、示例预览。 (~2671 tok)
-- `CodeFormatDesignerPage.tsx` — 代码格式设计器（SPEC §7.9.5 · 项目作用域）。 (~9350 tok)
+- `CodeFormatDesignerPage.tsx` — 代码格式设计器（SPEC §7.9.5 · 项目作用域 / 公司级模板管理）。 (~10431 tok)
 - `PipeClassListPage.tsx` — PipeClassListPage — PIPE_CLASS 等级列表（P45-3-2 / Task 29）。 (~1592 tok)
 - `SymbolTablePage.tsx` — 管道编号及物流代码（原「符号表」，SPEC §7.9.4）。 (~5273 tok)
 
@@ -3552,6 +3553,7 @@
 ## pcs-frontend/tests/pages/pipe_class/
 
 - `codeFormat.test.ts` — codeFormat 工具测试：FMT-V01..V09 校验、示例预览、保存归一化。 (~1383 tok)
+- `CompanyTemplateManagePage.test.tsx` — 公司级管号模板管理测试。 (~3871 tok)
 - `PipeClassListPage.test.tsx` — PipeClassListPage 测试（P45-3-2 / Task 29；2026-10-19 按契约重写）。 (~1893 tok)
 - `SymbolTablePage.test.tsx` — SymbolTablePage（管道编号及物流代码）测试。 (~4196 tok)
 - `zz_probe_key.test.tsx` — 探针：PipeClassListPage 的 React key 警告到底来自哪儿？ (~202 tok)

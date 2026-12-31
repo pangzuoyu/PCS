@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-31T01:03:55.625Z",
-    "fileCount": 2542,
+    "lastScanned": "2026-12-31T03:09:59.931Z",
+    "fileCount": 2544,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "10bcbeca0d3b2d8bcc3a3b8bf0d87648a965312101ac5243ab06e721aced079e",
-    "storeUpdatedAt": "2026-12-31T01:03:55.641Z",
-    "rootHash": "7bd78721747b6d19"
+    "renderedHash": "f360656855c10884ede9550a45e4c0aa3767f4118d08ec89439db146d6ac9ca2",
+    "storeUpdatedAt": "2026-12-31T03:09:59.947Z",
+    "rootHash": "a9a1dbee5b16b51f"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -14508,222 +14508,222 @@
     },
     "pcs-backend/app/api/v1/pipe_codes.py": {
       "description": "管道代码 API（FMT-4 / SUP-002 §11.5/§12）。",
-      "tokens": 7325,
-      "hash": "302562c953d643ef",
-      "size": 29960,
-      "mtimeMs": 1797678502923.72,
-      "updatedAt": "2026-12-19T11:08:22.979Z",
+      "tokens": 8266,
+      "hash": "60b4c2ca16fb196c",
+      "size": 33395,
+      "mtimeMs": 1798686247959.2703,
+      "updatedAt": "2026-12-31T03:04:08.016Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CreateTemplateRequest",
           "kind": "class",
-          "startLine": 29,
-          "endLine": 41,
+          "startLine": 39,
+          "endLine": 51,
           "tokens": 98
         },
         {
           "name": "UpdateTemplateRequest",
           "kind": "class",
-          "startLine": 42,
-          "endLine": 53,
+          "startLine": 52,
+          "endLine": 63,
           "tokens": 96
         },
         {
           "name": "ForkProjectConfigRequest",
           "kind": "class",
-          "startLine": 54,
-          "endLine": 64,
+          "startLine": 64,
+          "endLine": 74,
           "tokens": 82
         },
         {
           "name": "CreateProjectConfigRequest",
           "kind": "class",
-          "startLine": 65,
-          "endLine": 75,
+          "startLine": 75,
+          "endLine": 85,
           "tokens": 78
         },
         {
           "name": "UpdateProjectConfigRequest",
           "kind": "class",
-          "startLine": 76,
-          "endLine": 84,
+          "startLine": 86,
+          "endLine": 94,
           "tokens": 65
         },
         {
           "name": "GenerateRequest",
           "kind": "class",
-          "startLine": 85,
-          "endLine": 95,
+          "startLine": 95,
+          "endLine": 105,
           "tokens": 78
         },
         {
           "name": "ValidateRequest",
           "kind": "class",
-          "startLine": 96,
-          "endLine": 106,
+          "startLine": 106,
+          "endLine": 116,
           "tokens": 71
         },
         {
           "name": "GenerateResponse",
           "kind": "class",
-          "startLine": 107,
-          "endLine": 115,
+          "startLine": 117,
+          "endLine": 125,
           "tokens": 46
         },
         {
           "name": "ValidateResponse",
           "kind": "class",
-          "startLine": 116,
-          "endLine": 131,
+          "startLine": 126,
+          "endLine": 141,
           "tokens": 98
         },
         {
           "name": "list_templates",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 151,
-          "tokens": 194
+          "startLine": 142,
+          "endLine": 165,
+          "tokens": 213
+        },
+        {
+          "name": "import_company_template",
+          "kind": "fn",
+          "startLine": 166,
+          "endLine": 185,
+          "tokens": 202
+        },
+        {
+          "name": "download_company_line_numbering_template",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 200,
+          "tokens": 156
         },
         {
           "name": "create_template",
           "kind": "fn",
-          "startLine": 152,
-          "endLine": 177,
+          "startLine": 201,
+          "endLine": 226,
           "tokens": 267
         },
         {
           "name": "get_template",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 197,
+          "startLine": 227,
+          "endLine": 246,
           "tokens": 190
         },
         {
           "name": "update_template",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 222,
+          "startLine": 247,
+          "endLine": 271,
           "tokens": 259
         },
         {
           "name": "delete_template",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 245,
+          "startLine": 272,
+          "endLine": 294,
           "tokens": 235
         },
         {
           "name": "submit_template",
           "kind": "fn",
-          "startLine": 246,
-          "endLine": 266,
+          "startLine": 295,
+          "endLine": 315,
           "tokens": 237
         },
         {
           "name": "approve_template",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 286,
+          "startLine": 316,
+          "endLine": 335,
           "tokens": 223
         },
         {
           "name": "publish_template",
           "kind": "fn",
-          "startLine": 287,
-          "endLine": 310,
+          "startLine": 336,
+          "endLine": 359,
           "tokens": 266
         },
         {
           "name": "obsolete_template",
           "kind": "fn",
-          "startLine": 311,
-          "endLine": 336,
-          "tokens": 279
+          "startLine": 360,
+          "endLine": 388,
+          "tokens": 296
+        },
+        {
+          "name": "import_project_config",
+          "kind": "fn",
+          "startLine": 389,
+          "endLine": 411,
+          "tokens": 249
+        },
+        {
+          "name": "download_line_numbering_template",
+          "kind": "fn",
+          "startLine": 412,
+          "endLine": 432,
+          "tokens": 214
         },
         {
           "name": "list_project_configs",
           "kind": "fn",
-          "startLine": 337,
-          "endLine": 366,
+          "startLine": 433,
+          "endLine": 462,
           "tokens": 294
         },
         {
           "name": "fork_project_config",
           "kind": "fn",
-          "startLine": 367,
-          "endLine": 402,
+          "startLine": 463,
+          "endLine": 498,
           "tokens": 374
         },
         {
           "name": "create_project_config",
           "kind": "fn",
-          "startLine": 403,
-          "endLine": 439,
+          "startLine": 499,
+          "endLine": 535,
           "tokens": 386
         },
         {
           "name": "update_project_config",
           "kind": "fn",
-          "startLine": 440,
-          "endLine": 481,
+          "startLine": 536,
+          "endLine": 577,
           "tokens": 422
         },
         {
           "name": "delete_project_config",
           "kind": "fn",
-          "startLine": 482,
-          "endLine": 513,
+          "startLine": 578,
+          "endLine": 609,
           "tokens": 333
         },
         {
           "name": "submit_project_config",
           "kind": "fn",
-          "startLine": 514,
-          "endLine": 543,
+          "startLine": 610,
+          "endLine": 639,
           "tokens": 324
         },
         {
           "name": "approve_project_config",
           "kind": "fn",
-          "startLine": 544,
-          "endLine": 574,
+          "startLine": 640,
+          "endLine": 670,
           "tokens": 322
         },
         {
           "name": "reject_project_config",
           "kind": "fn",
-          "startLine": 575,
-          "endLine": 606,
-          "tokens": 340
-        },
-        {
-          "name": "publish_project_config",
-          "kind": "fn",
-          "startLine": 607,
-          "endLine": 640,
-          "tokens": 364
-        },
-        {
-          "name": "obsolete_project_config",
-          "kind": "fn",
-          "startLine": 641,
-          "endLine": 677,
-          "tokens": 380
-        },
-        {
-          "name": "generate_pipe_code",
-          "kind": "fn",
-          "startLine": 678,
-          "endLine": 708,
-          "tokens": 323
-        },
-        {
-          "name": "validate_pipe_code",
-          "kind": "fn",
-          "startLine": 709,
-          "endLine": 744,
-          "tokens": 368
+          "startLine": 671,
+          "endLine": 840,
+          "tokens": 1774
         }
       ]
     },
@@ -69493,11 +69493,11 @@
     },
     "pcs-backend/scripts/guard_candidate_verdicts.py": {
       "description": "TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。",
-      "tokens": 5666,
-      "hash": "5b23ed48cf11fddf",
-      "size": 25464,
-      "mtimeMs": 1798632594511.6843,
-      "updatedAt": "2026-12-30T12:09:54.570Z",
+      "tokens": 5731,
+      "hash": "02bb214a78d76996",
+      "size": 25761,
+      "mtimeMs": 1798686262608.289,
+      "updatedAt": "2026-12-31T03:04:22.666Z",
       "source": "hook"
     },
     "pcs-backend/scripts/audit_guard_candidates.py": {
@@ -95746,69 +95746,76 @@
       ]
     },
     "pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx": {
-      "description": "代码格式设计器（SPEC §7.9.5 · 项目作用域）。",
-      "tokens": 9350,
-      "hash": "ecbb035aacb6676e",
-      "size": 33891,
-      "mtimeMs": 1798415887780.215,
-      "updatedAt": "2026-12-27T23:58:07.840Z",
+      "description": "代码格式设计器（SPEC §7.9.5 · 项目作用域 / 公司级模板管理）。",
+      "tokens": 10431,
+      "hash": "b6397010673b8611",
+      "size": 38202,
+      "mtimeMs": 1798686268766.297,
+      "updatedAt": "2026-12-31T03:04:28.824Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 67,
-          "endLine": 71,
-          "tokens": 28
+          "startLine": 69,
+          "endLine": 75,
+          "tokens": 47
         },
         {
           "name": "SymbolOption",
           "kind": "section",
-          "startLine": 72,
-          "endLine": 96,
-          "tokens": 172
+          "startLine": 76,
+          "endLine": 101,
+          "tokens": 190
         },
         {
           "name": "hasRole",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 100,
-          "tokens": 37
+          "startLine": 102,
+          "endLine": 106,
+          "tokens": 48
+        },
+        {
+          "name": "templateAsConfig",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 120,
+          "tokens": 114
         },
         {
           "name": "updateAt",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 108,
+          "startLine": 121,
+          "endLine": 128,
           "tokens": 63
         },
         {
           "name": "reorder",
           "kind": "fn",
-          "startLine": 109,
-          "endLine": 120,
+          "startLine": 129,
+          "endLine": 140,
           "tokens": 102
         },
         {
           "name": "removed",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 126,
+          "startLine": 141,
+          "endLine": 146,
           "tokens": 57
         },
         {
           "name": "withNewType",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 153,
+          "startLine": 147,
+          "endLine": 173,
           "tokens": 245
         },
         {
           "name": "CodeFormatDesignerPage",
           "kind": "fn",
-          "startLine": 154,
-          "endLine": 1021,
-          "tokens": 8210
+          "startLine": 174,
+          "endLine": 1123,
+          "tokens": 9106
         }
       ]
     },
@@ -103656,11 +103663,11 @@
     },
     "pcs-backend/tests/api/v1/test_cost_est_aace_api.py": {
       "description": "AACE Class 4 全投资估算 API 测试。",
-      "tokens": 1470,
-      "hash": "3bcf413ee591f7d2",
-      "size": 5236,
-      "mtimeMs": 1798642007932.3782,
-      "updatedAt": "2026-12-30T14:46:47.997Z",
+      "tokens": 1600,
+      "hash": "efd4239224aaa656",
+      "size": 5691,
+      "mtimeMs": 1798686597991.7217,
+      "updatedAt": "2026-12-31T03:09:58.088Z",
       "source": "hook",
       "symbols": [
         {
@@ -103678,38 +103685,45 @@
           "tokens": 305
         },
         {
-          "name": "test_defaults_ok",
+          "name": "test_defaults_requires_project_access",
           "kind": "fn",
           "startLine": 55,
-          "endLine": 63,
-          "tokens": 82
+          "endLine": 65,
+          "tokens": 90
+        },
+        {
+          "name": "test_defaults_ok",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 78,
+          "tokens": 121
         },
         {
           "name": "test_calculate_requires_project_access",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 75,
+          "startLine": 79,
+          "endLine": 90,
           "tokens": 94
         },
         {
           "name": "test_calculate_ok",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 91,
+          "startLine": 91,
+          "endLine": 106,
           "tokens": 142
         },
         {
           "name": "test_estimate_crud_and_recalculate",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 143,
-          "tokens": 547
+          "startLine": 107,
+          "endLine": 158,
+          "tokens": 548
         },
         {
           "name": "test_cross_project_estimate_not_found_same_message",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 164,
+          "startLine": 159,
+          "endLine": 179,
           "tokens": 227
         }
       ]
@@ -103725,20 +103739,20 @@
     },
     "pcs-frontend/src/api/costEst.ts": {
       "description": "COST_EST 计算 API 客户端（six-tenths rule / CEPCI adjustment / cost correlation）。",
-      "tokens": 854,
-      "hash": "2cfdf501eac7a3f5",
-      "size": 3117,
-      "mtimeMs": 1798642255387.6934,
-      "updatedAt": "2026-12-30T14:50:55.444Z",
+      "tokens": 875,
+      "hash": "1f4379a37899a90e",
+      "size": 3188,
+      "mtimeMs": 1798686598806.7227,
+      "updatedAt": "2026-12-31T03:09:58.865Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/cost_est/AaceClass4Page.tsx": {
       "description": "AACE Class 4 全投资估算 + 风险概率分析页。",
-      "tokens": 7960,
-      "hash": "54c4ddce2384c49e",
-      "size": 28742,
-      "mtimeMs": 1798642288833.8977,
-      "updatedAt": "2026-12-30T14:51:28.894Z",
+      "tokens": 8033,
+      "hash": "2e4589eb9a8f11e3",
+      "size": 29045,
+      "mtimeMs": 1798686599870.724,
+      "updatedAt": "2026-12-31T03:09:59.931Z",
       "source": "hook",
       "symbols": [
         {
@@ -103759,36 +103773,43 @@
           "name": "TaxRow",
           "kind": "section",
           "startLine": 57,
-          "endLine": 62,
-          "tokens": 23
+          "endLine": 64,
+          "tokens": 33
+        },
+        {
+          "name": "makeTaxUid",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 69,
+          "tokens": 24
         },
         {
           "name": "RiskRow",
           "kind": "section",
-          "startLine": 63,
-          "endLine": 77,
+          "startLine": 70,
+          "endLine": 84,
           "tokens": 86
         },
         {
           "name": "fmt",
           "kind": "fn",
-          "startLine": 78,
-          "endLine": 83,
+          "startLine": 85,
+          "endLine": 90,
           "tokens": 40
         },
         {
           "name": "directTotal",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 87,
+          "startLine": 91,
+          "endLine": 94,
           "tokens": 30
         },
         {
           "name": "AaceClass4Page",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 1024,
-          "tokens": 7451
+          "startLine": 95,
+          "endLine": 1036,
+          "tokens": 7490
         }
       ]
     },
@@ -103821,82 +103842,89 @@
     },
     "pcs-frontend/src/mocks/domains/pipeCodes.ts": {
       "description": "MSW mock —— 项目级管道代码格式配置与生成/校验。",
-      "tokens": 6160,
-      "hash": "83f4dd416cfe94c2",
-      "size": 22133,
-      "mtimeMs": 1798678658698.4177,
-      "updatedAt": "2026-12-31T00:57:38.763Z",
+      "tokens": 7990,
+      "hash": "7f3310ec9280e184",
+      "size": 28686,
+      "mtimeMs": 1798686266954.2947,
+      "updatedAt": "2026-12-31T03:04:27.048Z",
       "source": "hook",
       "symbols": [
         {
           "name": "effectivePublished",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 101,
+          "startLine": 73,
+          "endLine": 97,
           "tokens": 241
         },
         {
           "name": "newConfigId",
           "kind": "fn",
-          "startLine": 102,
-          "endLine": 105,
-          "tokens": 35
+          "startLine": 98,
+          "endLine": 102,
+          "tokens": 42
+        },
+        {
+          "name": "newTemplateId",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 106,
+          "tokens": 36
         },
         {
           "name": "readBody",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 112,
+          "startLine": 107,
+          "endLine": 113,
           "tokens": 59
         },
         {
           "name": "findConfig",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 118,
+          "startLine": 114,
+          "endLine": 119,
           "tokens": 58
         },
         {
           "name": "badTransition",
           "kind": "fn",
-          "startLine": 119,
-          "endLine": 128,
+          "startLine": 120,
+          "endLine": 129,
           "tokens": 72
         },
         {
           "name": "transition",
           "kind": "fn",
-          "startLine": 129,
-          "endLine": 168,
-          "tokens": 337
+          "startLine": 130,
+          "endLine": 169,
+          "tokens": 339
         },
         {
           "name": "nextSequenceValue",
           "kind": "fn",
-          "startLine": 169,
-          "endLine": 175,
+          "startLine": 170,
+          "endLine": 176,
           "tokens": 60
         },
         {
           "name": "pieceFor",
           "kind": "fn",
-          "startLine": 176,
-          "endLine": 209,
+          "startLine": 177,
+          "endLine": 210,
           "tokens": 279
         },
         {
           "name": "renderCode",
           "kind": "fn",
-          "startLine": 210,
-          "endLine": 229,
+          "startLine": 211,
+          "endLine": 230,
           "tokens": 176
         },
         {
           "name": "validateCode",
           "kind": "fn",
-          "startLine": 230,
-          "endLine": 633,
-          "tokens": 4171
+          "startLine": 231,
+          "endLine": 809,
+          "tokens": 5989
         }
       ]
     },
@@ -104115,13 +104143,119 @@
       ]
     },
     "pcs-frontend/src/api/pipeCodes.ts": {
-      "description": "管道代码格式配置 API 客户端（项目作用域）。",
-      "tokens": 1520,
-      "hash": "427263f6e6c84441",
-      "size": 5619,
-      "mtimeMs": 1798678594097.8076,
-      "updatedAt": "2026-12-31T00:56:34.154Z",
+      "description": "管道代码格式配置 API 客户端（公司级模板 + 项目级配置）。",
+      "tokens": 2100,
+      "hash": "0ba57bf7aa82751f",
+      "size": 7749,
+      "mtimeMs": 1798686266008.2935,
+      "updatedAt": "2026-12-31T03:04:26.074Z",
       "source": "hook"
+    },
+    "pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx": {
+      "description": "公司级管号模板管理测试。",
+      "tokens": 3871,
+      "hash": "011f42349aa54fdc",
+      "size": 14090,
+      "mtimeMs": 1798686284595.3176,
+      "updatedAt": "2026-12-31T03:04:44.655Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "makeTemplate",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 46,
+          "tokens": 222
+        },
+        {
+          "name": "transition",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 152,
+          "tokens": 1197
+        },
+        {
+          "name": "renderPage",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 374,
+          "tokens": 2269
+        }
+      ]
+    },
+    "pcs-backend/app/api/v1/cost_est_aace.py": {
+      "description": "AACE Class 4 全投资估算 + 风险概率分析 API。",
+      "tokens": 2054,
+      "hash": "28de9d986509900d",
+      "size": 7412,
+      "mtimeMs": 1798686596877.7202,
+      "updatedAt": "2026-12-31T03:09:56.938Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_to_summary",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 56,
+          "tokens": 45
+        },
+        {
+          "name": "_to_response",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 73,
+          "tokens": 198
+        },
+        {
+          "name": "get_aace_class4_defaults",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 87,
+          "tokens": 164
+        },
+        {
+          "name": "calculate_aace_class4_endpoint",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 110,
+          "tokens": 235
+        },
+        {
+          "name": "create_aace_class4_estimate_endpoint",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 138,
+          "tokens": 291
+        },
+        {
+          "name": "list_aace_class4_estimates_endpoint",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 154,
+          "tokens": 176
+        },
+        {
+          "name": "_get_guarded",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 173,
+          "tokens": 166
+        },
+        {
+          "name": "get_aace_class4_estimate_endpoint",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 188,
+          "tokens": 149
+        },
+        {
+          "name": "delete_aace_class4_estimate_endpoint",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 203,
+          "tokens": 169
+        }
+      ]
     }
   }
 }

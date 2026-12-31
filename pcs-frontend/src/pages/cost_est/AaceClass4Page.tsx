@@ -119,10 +119,14 @@ export function AaceClass4Page(): JSX.Element {
   const [listLoading, setListLoading] = useState(false);
 
   useEffect(() => {
+    if (!projectId) {
+      setDefaults(null);
+      return;
+    }
     let cancelled = false;
     setLoadingDefaults(true);
     void costEstApi
-      .aaceDefaults()
+      .aaceDefaults(projectId)
       .then((d) => {
         if (cancelled) return;
         setDefaults(d);
@@ -173,7 +177,7 @@ export function AaceClass4Page(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [projectId]);
 
   const refreshEstimates = (pid: string) => {
     setListLoading(true);

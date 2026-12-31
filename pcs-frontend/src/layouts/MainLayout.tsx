@@ -138,6 +138,7 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           { key: '/pipe-class', label: '等级一览' },
           { key: '/pipe-class/symbols', label: '管道编号及物流代码' },
           { key: '/pipe-class/code-format', label: '代码格式设计器' },
+          { key: '/pipe-class/company-templates', label: '公司级管号模板' },
         ]),
         group('物性', 'common', [
           { key: '/common/properties', label: '物性查询' },

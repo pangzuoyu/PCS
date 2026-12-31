@@ -680,6 +680,59 @@ async def _active_symbol_keys(db: AsyncSession, project_id: uuid.UUID) -> set[st
     return {it["symbol"] for it in items if it.get("is_active", True)}
 
 
+async def _company_symbol_keys(db: AsyncSession) -> set[str]:
+    items = await StreamSymbolService.list_company(db)
+    return {it.symbol for it in items if it.is_active}
+
+
+async def import_pipe_code_template(
+    db: AsyncSession,
+    *,
+    data: bytes,
+    filename: str,
+    template_name: str | None,
+    actor: Any,
+) -> dict[str, Any]:
+    """解析管道编号规格，创建公司级 DRAFT 模板。"""
+    from app.services.pipe_code_template_service import PipeCodeTemplateService
+
+    symbol_keys = await _company_symbol_keys(db)
+    symbol_key = sorted(symbol_keys)[0] if symbol_keys else None
+    parsed = parse_pipe_format(data, filename, symbol_key=symbol_key)
+    issues = PipeCodeValidator.validate_format_definition(
+        parsed.format_definition,
+        project_symbol_keys=symbol_keys or None,
+    )
+    errors = [i.message for i in issues if i.severity == Severity.ERROR]
+    if errors:
+        raise _err("PIPE_CODE_TEMPLATE_IMPORT_INVALID", "；".join(errors))
+    warnings = list(parsed.warnings)
+    if not symbol_keys:
+        warnings.append(
+            "公司内尚无有效介质代码，stream_symbol 段保留占位 key；"
+            "导入介质代码后请在设计器中将该段 key 对齐介质符号"
+        )
+    warnings.extend(i.message for i in issues if i.severity == Severity.WARN)
+    name = (template_name or "").strip() or "LINE_NUMBERING"
+    tpl = await PipeCodeTemplateService.create_company(
+        db,
+        data={
+            "template_name": name,
+            "format_definition_json": parsed.format_definition,
+            "version": "1",
+        },
+        actor=actor,
+    )
+    return {
+        "source_filename": filename,
+        "template_id": tpl.template_id,
+        "template_name": tpl.template_name,
+        "status": tpl.status,
+        "segment_count": len(parsed.format_definition["segments"]),
+        "warnings": warnings,
+    }
+
+
 # ---------- 标准模板 ----------
 
 

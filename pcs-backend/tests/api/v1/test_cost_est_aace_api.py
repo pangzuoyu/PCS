@@ -52,9 +52,24 @@ def _body(project_id: uuid.UUID, **overrides):
     return body
 
 
-async def test_defaults_ok(strict_client, sample_user_token):
+async def test_defaults_requires_project_access(
+    strict_client, sample_user_token
+):
+    project_id = uuid.uuid4()
     r = await strict_client.get(
-        "/api/v1/cost-est/aace-class4/defaults",
+        f"/api/v1/cost-est/aace-class4/defaults?project_id={project_id}",
+        headers=_auth(sample_user_token),
+    )
+    assert r.status_code == 404, r.text
+
+
+async def test_defaults_ok(
+    strict_client, sample_user_token, grant_actor_project
+):
+    project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
+    r = await strict_client.get(
+        f"/api/v1/cost-est/aace-class4/defaults?project_id={project_id}",
         headers=_auth(sample_user_token),
     )
     assert r.status_code == 200, r.text

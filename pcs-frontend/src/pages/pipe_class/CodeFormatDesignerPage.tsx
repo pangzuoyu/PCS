@@ -1,7 +1,8 @@
 /**
- * 代码格式设计器（SPEC §7.9.5 · 项目作用域）。
+ * 代码格式设计器（SPEC §7.9.5 · 项目作用域 / 公司级模板管理）。
  *
- * 数据源 = 当前项目的 `ProjectPipeCodeConfig`（`format_definition_json`）：
+ * `scope='project'` 时数据源 = 当前项目的 `ProjectPipeCodeConfig`；
+ * `scope='company'` 时数据源 = 公司级 `PipeCodeTemplate`：
  * - 列出 / 新建 / 编辑 / 删除项目级管道代码格式
  * - 6 类段：stream_symbol / auto_increment / enum / free_text / constant / delimiter
  * - FMT-V01..V09 实时校验 + 示例代码实时预览
@@ -50,6 +51,7 @@ import {
   type PipeCodeFormatDefinition,
   type PipeCodeFormatSegment,
   type PipeCodeSegmentType,
+  type PipeCodeTemplateRow,
   type ProjectPipeCodeConfigRow,
 } from '../../api/pipeCodes';
 import { useAuth } from '../../store/auth';
@@ -65,8 +67,10 @@ import {
 } from './codeFormat';
 
 interface Props {
-  /** 当前项目 id（路由层 `ProjectScopeGate` 提供，绝不用占位 id）。 */
-  projectId: string;
+  /** 当前项目 id（路由层 `ProjectScopeGate` 提供；公司级模板不需要）。 */
+  projectId?: string;
+  /** 页面作用域：项目级配置（默认）或公司级模板管理。 */
+  scope?: 'project' | 'company';
 }
 
 interface SymbolOption {
@@ -76,6 +80,7 @@ interface SymbolOption {
 
 const WRITE_ROLES = ['PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
 const REVIEW_ROLES = ['REVIEWER', 'SYSTEM_ADMIN'] as const;
+const APPROVER_ROLES = ['APPROVER', 'SYSTEM_ADMIN'] as const;
 const OBSOLETE_ROLES = ['PROCESS_CONTROLLER', 'REVIEWER', 'SYSTEM_ADMIN'] as const;
 
 const STATUS_LABEL: Record<PipeCodeConfigStatus, string> = {
@@ -96,6 +101,21 @@ const STATUS_COLOR: Record<PipeCodeConfigStatus, string> = {
 
 function hasRole(role: string | null, allowed: readonly string[]): boolean {
   return role !== null && allowed.includes(role);
+}
+
+/** 公司模板与项目配置在编辑器里的行形状统一（仅编辑相关字段）。 */
+function templateAsConfig(row: PipeCodeTemplateRow): ProjectPipeCodeConfigRow {
+  return {
+    config_id: row.template_id,
+    project_id: '',
+    source_template_id: null,
+    config_name: row.template_name,
+    format_definition_json: row.format_definition_json,
+    snapshot_json: null,
+    status: row.status,
+    created_at: row.created_at,
+    updated_at: row.updated_at ?? undefined,
+  };
 }
 
 function updateAt(
@@ -151,10 +171,15 @@ function withNewType(
   return next;
 }
 
-export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
+export function CodeFormatDesignerPage({
+  projectId,
+  scope = 'project',
+}: Props): JSX.Element {
+  const isCompany = scope === 'company';
   const role = useAuth((s) => s.role);
   const canWrite = hasRole(role, WRITE_ROLES);
   const canReview = hasRole(role, REVIEW_ROLES);
+  const canApprovePublish = hasRole(role, APPROVER_ROLES);
   const canObsolete = hasRole(role, OBSOLETE_ROLES);
 
   const [configs, setConfigs] = useState<ProjectPipeCodeConfigRow[]>([]);
@@ -190,13 +215,21 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
       setLoading(true);
       setLoadError(null);
       try {
-        const [rows, symbolRows] = await Promise.all([
-          pipeCodesApi.listProject(projectId),
-          streamSymbolsApi.listProject(projectId, true),
-        ]);
-        const activeSymbols = symbolRows
-          .filter((row) => row.is_active)
-          .map((row) => ({ symbol: row.symbol, name: row.name }));
+        let rows: ProjectPipeCodeConfigRow[];
+        let activeSymbols: SymbolOption[] = [];
+        if (isCompany) {
+          rows = (await pipeCodesApi.listTemplates()).map(templateAsConfig);
+        } else {
+          if (!projectId) throw new Error('未选择项目');
+          const [projectRows, symbolRows] = await Promise.all([
+            pipeCodesApi.listProject(projectId),
+            streamSymbolsApi.listProject(projectId, true),
+          ]);
+          rows = projectRows;
+          activeSymbols = symbolRows
+            .filter((row) => row.is_active)
+            .map((row) => ({ symbol: row.symbol, name: row.name }));
+        }
         setConfigs(rows);
         setSymbols(activeSymbols);
         setSampleSymbol((prev) =>
@@ -219,7 +252,7 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
         setLoading(false);
       }
     },
-    [projectId],
+    [isCompany, projectId],
   );
 
   useEffect(() => {
@@ -244,14 +277,27 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
 
   const createNameIssue = useMemo(() => {
     if (!createOpen) return null;
+    const existing = configs.map((row) => row.config_name);
+    if (isCompany) {
+      const name = newName.trim();
+      if (!name) return { rule: 'FMT-V08', severity: 'ERROR' as const, message: '模板名不能为空' };
+      if (existing.includes(name)) {
+        return {
+          rule: 'FMT-V08',
+          severity: 'ERROR' as const,
+          message: `已存在公司模板 ${name}`,
+        };
+      }
+      return null;
+    }
     const nameIssues = validateCodeFormat(defaultFormat(symbolKeys), {
       symbolKeys,
       checkConfigName: true,
-      existingConfigNames: configs.map((row) => row.config_name),
+      existingConfigNames: existing,
       configName: newName,
     }).filter((issue) => issue.rule === 'FMT-V08');
     return nameIssues[0] ?? null;
-  }, [createOpen, symbolKeys, configs, newName]);
+  }, [createOpen, symbolKeys, configs, newName, isCompany]);
 
   function selectConfig(row: ProjectPipeCodeConfigRow): void {
     setSelectedId(row.config_id);
@@ -270,14 +316,20 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
     setCreating(true);
     setCreateError(null);
     try {
-      const created = await pipeCodesApi.create(projectId, {
-        config_name: newName.trim(),
-        format_definition_json: defaultFormat(symbolKeys),
-      });
+      const created = isCompany
+        ? await pipeCodesApi.createTemplate({
+            template_name: newName.trim(),
+            format_definition_json: defaultFormat(symbolKeys),
+            version: '1',
+          })
+        : await pipeCodesApi.create(projectId ?? '', {
+            config_name: newName.trim(),
+            format_definition_json: defaultFormat(symbolKeys),
+          });
       setCreateOpen(false);
-      await load(created.config_id);
+      await load('config_id' in created ? created.config_id : created.template_id);
     } catch (err) {
-      setCreateError(describePcsError(err, '新建配置失败', '无权新建'));
+      setCreateError(describePcsError(err, '新建配置失败', isCompany ? '无权新建' : '无权新建'));
     } finally {
       setCreating(false);
     }
@@ -294,7 +346,9 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
     setActionError(null);
     setTemplateLoading(true);
     try {
-      const blob = await pipeCodesApi.downloadTemplate(projectId);
+      const blob = isCompany
+        ? await pipeCodesApi.downloadCompanyTemplate()
+        : await pipeCodesApi.downloadTemplate(projectId ?? '');
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -324,13 +378,23 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
     setImporting(true);
     setImportError(null);
     try {
-      const res = await pipeCodesApi.importFile(projectId, file, importName.trim());
-      setImportOpen(false);
-      setImportSummary(
-        `已导入配置 ${res.config_name}（${res.segment_count} 段）` +
-          (res.warnings.length > 0 ? `；${res.warnings.join('；')}` : ''),
-      );
-      await load(res.config_id);
+      if (isCompany) {
+        const res = await pipeCodesApi.importTemplate(file, importName.trim());
+        setImportOpen(false);
+        setImportSummary(
+          `已导入公司模板 ${res.template_name}（${res.segment_count} 段）` +
+            (res.warnings.length > 0 ? `；${res.warnings.join('；')}` : ''),
+        );
+        await load(res.template_id);
+      } else {
+        const res = await pipeCodesApi.importFile(projectId ?? '', file, importName.trim());
+        setImportOpen(false);
+        setImportSummary(
+          `已导入配置 ${res.config_name}（${res.segment_count} 段）` +
+            (res.warnings.length > 0 ? `；${res.warnings.join('；')}` : ''),
+        );
+        await load(res.config_id);
+      }
     } catch (err) {
       setImportError(describePcsError(err, '导入管道编号规格失败', '无权导入'));
     } finally {
@@ -355,11 +419,17 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
     setActionError(null);
     setBusyAction('copy');
     try {
-      const created = await pipeCodesApi.create(projectId, {
-        config_name: nextCopyName(selected.config_name),
-        format_definition_json: formatForSave(format),
-      });
-      await load(created.config_id);
+      const created = isCompany
+        ? await pipeCodesApi.createTemplate({
+            template_name: nextCopyName(selected.config_name),
+            format_definition_json: formatForSave(format),
+            version: '1',
+          })
+        : await pipeCodesApi.create(projectId ?? '', {
+            config_name: nextCopyName(selected.config_name),
+            format_definition_json: formatForSave(format),
+          });
+      await load('config_id' in created ? created.config_id : created.template_id);
     } catch (err) {
       setActionError(describePcsError(err, '另存为新草稿失败', '无权新建'));
     } finally {
@@ -372,9 +442,15 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
     setActionError(null);
     setSaving(true);
     try {
-      await pipeCodesApi.update(projectId, selected.config_id, {
-        format_definition_json: formatForSave(format),
-      });
+      if (isCompany) {
+        await pipeCodesApi.updateTemplate(selected.config_id, {
+          format_definition_json: formatForSave(format),
+        });
+      } else {
+        await pipeCodesApi.update(projectId ?? '', selected.config_id, {
+          format_definition_json: formatForSave(format),
+        });
+      }
       await load(selected.config_id);
     } catch (err) {
       setActionError(describePcsError(err, '保存配置失败', '无权保存'));
@@ -385,10 +461,18 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
 
   async function handleAction(action: PipeCodeConfigAction): Promise<void> {
     if (!selected) return;
+    if (isCompany && action === 'reject') return;
     setActionError(null);
     setBusyAction(action);
     try {
-      await pipeCodesApi.transition(projectId, selected.config_id, action);
+      if (isCompany) {
+        await pipeCodesApi.transitionTemplate(
+        selected.config_id,
+        action as Exclude<PipeCodeConfigAction, 'reject'>,
+      );
+      } else {
+        await pipeCodesApi.transition(projectId ?? '', selected.config_id, action);
+      }
       await load(selected.config_id);
     } catch (err) {
       setActionError(describePcsError(err, `${action} 操作失败`, '无权操作'));
@@ -402,7 +486,11 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
     setActionError(null);
     setBusyAction('delete');
     try {
-      await pipeCodesApi.remove(projectId, selected.config_id);
+      if (isCompany) {
+        await pipeCodesApi.removeTemplate(selected.config_id);
+      } else {
+        await pipeCodesApi.remove(projectId ?? '', selected.config_id);
+      }
       await load();
     } catch (err) {
       setActionError(describePcsError(err, '删除配置失败', '无权删除'));
@@ -580,7 +668,7 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
   return (
     <div data-testid="code-format-designer-page">
       <PageHeader
-        title="代码格式设计器"
+        title={isCompany ? '公司级管号模板' : '代码格式设计器'}
         actions={
           <>
             <Button
@@ -657,11 +745,15 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
       )}
 
       <Spin spinning={loading}>
-        <Card title="项目配置" size="small" style={{ marginBottom: 16 }}>
+        <Card
+          title={isCompany ? '公司级模板' : '项目配置'}
+          size="small"
+          style={{ marginBottom: 16 }}
+        >
           {configs.length === 0 ? (
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="暂无项目级管道代码配置"
+              description={isCompany ? '暂无公司级管号模板' : '暂无项目级管道代码配置'}
               data-testid="code-format-config-empty"
             />
           ) : (
@@ -729,17 +821,19 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
                       >
                         批准
                       </Button>
-                      <Button
-                        danger
-                        data-testid="code-format-reject"
-                        loading={busyAction === 'reject'}
-                        onClick={() => void handleAction('reject')}
-                      >
-                        退回
-                      </Button>
+                      {!isCompany && (
+                        <Button
+                          danger
+                          data-testid="code-format-reject"
+                          loading={busyAction === 'reject'}
+                          onClick={() => void handleAction('reject')}
+                        >
+                          退回
+                        </Button>
+                      )}
                     </>
                   )}
-                  {status === 'APPROVED' && canWrite && (
+                  {status === 'APPROVED' && (isCompany ? canApprovePublish : canWrite) && (
                     <Button
                       type="primary"
                       data-testid="code-format-publish"
@@ -880,7 +974,9 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
         ) : (
           !loading && (
             <Card size="small">
-              <Empty description="请新建或选择项目级配置" />
+              <Empty
+                description={isCompany ? '请新建或选择公司级模板' : '请新建或选择项目级配置'}
+              />
             </Card>
           )
         )}
@@ -888,7 +984,7 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
 
       <Modal
         open={createOpen}
-        title="新建管道代码配置"
+        title={isCompany ? '新建公司级管号模板' : '新建管道代码配置'}
         onCancel={() => setCreateOpen(false)}
         footer={[
           <Button key="cancel" onClick={() => setCreateOpen(false)}>
@@ -909,7 +1005,7 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
         <Space direction="vertical" style={{ width: '100%' }} size={8}>
           <Input
             data-testid="code-format-create-name"
-            placeholder="项目内唯一配置名，如 DEFAULT"
+            placeholder={isCompany ? '全局唯一模板名，如 DEFAULT' : '项目内唯一配置名，如 DEFAULT'}
             value={newName}
             onChange={(e) => {
               setNewName(e.target.value);
@@ -917,7 +1013,9 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
             }}
           />
           <Typography.Text type="secondary">
-            将创建初始格式（物流符号 + 自增序号，DRAFT），创建后可继续编辑。
+            {isCompany
+              ? '将创建初始格式（物流符号 + 自增序号，DRAFT），创建后可继续编辑并提交发布。'
+              : '将创建初始格式（物流符号 + 自增序号，DRAFT），创建后可继续编辑。'}
           </Typography.Text>
           {createNameIssue && (
             <Alert
@@ -940,7 +1038,7 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
 
       <Modal
         open={importOpen}
-        title="导入管道编号规格"
+        title={isCompany ? '导入公司级管号模板' : '导入管道编号规格'}
         okText="开始导入"
         cancelText="取消"
         confirmLoading={importing}
@@ -957,11 +1055,15 @@ export function CodeFormatDesignerPage({ projectId }: Props): JSX.Element {
             type="info"
             showIcon
             message="支持 PPG 管道编号规格 .doc/.docx 与标准模板 .xlsx"
-            description="参考规格将解析为 7 段：管径 - 介质代码 - 材料等级 - 单元分类 - 单元序号 - 管道序号(3位自增) - 保温/伴热代码；导入后生成 DRAFT 配置，可继续编辑并保存。"
+            description={
+              isCompany
+                ? '参考规格将解析为 7 段：管径 - 介质代码 - 材料等级 - 单元分类 - 单元序号 - 管道序号(3位自增) - 保温/伴热代码；导入后生成公司级 DRAFT 模板，可继续编辑并保存。'
+                : '参考规格将解析为 7 段：管径 - 介质代码 - 材料等级 - 单元分类 - 单元序号 - 管道序号(3位自增) - 保温/伴热代码；导入后生成 DRAFT 配置，可继续编辑并保存。'
+            }
           />
           <Input
             data-testid="code-format-import-name"
-            addonBefore="配置名称"
+            addonBefore={isCompany ? '模板名称' : '配置名称'}
             placeholder="例如 LINE_NUMBERING"
             value={importName}
             onChange={(e) => {

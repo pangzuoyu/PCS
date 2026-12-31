@@ -14,6 +14,7 @@ import {
   AssetListRoute,
   BeddRoute,
   CodeFormatRoute,
+  CompanyTemplateRoute,
   CoefficientEditorRoute,
   CvRoute,
   As2360Route,
@@ -134,6 +135,7 @@ const router = createBrowserRouter([
       { path: 'pipe-class', element: <PipeClassListRoute /> },
       { path: 'pipe-class/symbols', element: <SymbolTableRoute /> },
       { path: 'pipe-class/code-format', element: <CodeFormatRoute /> },
+      { path: 'pipe-class/company-templates', element: <CompanyTemplateRoute /> },
 
       // 物性 / 许用应力 / 毒性爆炸
       { path: 'common/properties', element: <PropertySearchRoute /> },

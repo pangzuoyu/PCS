@@ -10027,3 +10027,33 @@
 | 08:57 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | modified effectivePublished() | ~35 |
 | 09:03 | Edited pcs-backend/tests/test_schema.py | 3→4 lines | ~74 |
 | 09:03 | Edited pcs-backend/tests/test_schema.py | 2→3 lines | ~32 |
+| 10:42 | Created pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | — | ~2672 |
+| 10:50 | Edited pcs-frontend/src/api/pipeCodes.ts | expanded (+9 lines) | ~106 |
+| 10:50 | Edited pcs-frontend/src/api/pipeCodes.ts | added optional chaining | ~138 |
+| 10:50 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | added error handling | ~540 |
+| 10:50 | Edited pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx | added 1 condition(s) | ~258 |
+| 10:50 | Edited pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx | 9→9 lines | ~74 |
+| 10:50 | Edited pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx | expanded (+6 lines) | ~462 |
+| 10:50 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | 6→6 lines | ~27 |
+| 10:50 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | CSS: importCalls, name, filename | ~41 |
+| 10:50 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | added nullish coalescing | ~454 |
+| 10:50 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | expanded (+29 lines) | ~517 |
+| 10:51 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | 1→3 lines | ~43 |
+| 10:51 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 4→8 lines | ~57 |
+| 11:04 | Edited pcs-backend/app/api/v1/pipe_codes.py | modified download_company_line_numbering_template() | ~190 |
+| 11:04 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 4→8 lines | ~65 |
+| 11:04 | Edited pcs-frontend/src/api/pipeCodes.ts | expanded (+8 lines) | ~70 |
+| 11:04 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | added 1 condition(s) | ~151 |
+| 11:04 | Edited pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx | modified downloadCompanyTemplate() | ~42 |
+| 11:04 | Edited pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx | 10→10 lines | ~96 |
+| 11:04 | Edited pcs-frontend/src/pages/pipe_class/CodeFormatDesignerPage.tsx | 10→8 lines | ~77 |
+| 11:04 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | 3→3 lines | ~33 |
+| 11:04 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | 2→3 lines | ~33 |
+| 11:04 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | CSS: headers | ~109 |
+| 11:04 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | CSS: blob | ~394 |
+| 11:04 | Edited pcs-frontend/tests/pages/pipe_class/CompanyTemplateManagePage.test.tsx | 2→2 lines | ~42 |
+| 11:09 | Edited pcs-backend/app/api/v1/cost_est_aace.py | modified get_aace_class4_defaults() | ~164 |
+| 11:09 | Edited pcs-backend/tests/api/v1/test_cost_est_aace_api.py | modified test_defaults_requires_project_access() | ~211 |
+| 11:09 | Edited pcs-frontend/src/api/costEst.ts | 4→6 lines | ~68 |
+| 11:09 | Edited pcs-frontend/src/pages/cost_est/AaceClass4Page.tsx | added 1 condition(s) | ~56 |
+| 11:09 | Edited pcs-frontend/src/pages/cost_est/AaceClass4Page.tsx | 4→4 lines | ~20 |

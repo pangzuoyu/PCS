@@ -7992,7 +7992,7 @@ export interface paths {
         };
         /**
          * Get Aace Class4 Defaults
-         * @description 返回风险因子库与 A/B/D 模板默认值。
+         * @description 返回指定项目的风险因子库与 A/B/D 模板默认值。
          */
         get: operations["get_aace_class4_defaults_api_v1_cost_est_aace_class4_defaults_get"];
         put?: never;
@@ -8110,6 +8110,46 @@ export interface paths {
          *     create_project_config 直接创建项目级配置，无 ConfigAsset 挂载。
          */
         post: operations["create_template_api_v1_pipe_code_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe-code-templates/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Company Template
+         * @description 导入管道编号规格（.doc/.docx/.xlsx/.xls/.txt）为公司级 DRAFT 模板。
+         */
+        post: operations["import_company_template_api_v1_pipe_code_templates_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipe-code-templates/import-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Company Line Numbering Template
+         * @description 下载公司级管道编号规格标准导入模板（xlsx）。
+         */
+        get: operations["download_company_line_numbering_template_api_v1_pipe_code_templates_import_template_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15102,6 +15142,13 @@ export interface components {
              * @description 入参：英制输出
              */
             imperial_units?: boolean | null;
+        };
+        /** Body_import_company_template_api_v1_pipe_code_templates_import_post */
+        Body_import_company_template_api_v1_pipe_code_templates_import_post: {
+            /** File */
+            file: string;
+            /** Template Name */
+            template_name?: string | null;
         };
         /** Body_import_htri_api_v1_heat_import_htri_post */
         Body_import_htri_api_v1_heat_import_htri_post: {
@@ -27886,6 +27933,27 @@ export interface components {
             config_id: string;
             /** Config Name */
             config_name: string;
+            /** Status */
+            status: string;
+            /** Segment Count */
+            segment_count: number;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+        };
+        /** PipeCodeTemplateImportResponse */
+        PipeCodeTemplateImportResponse: {
+            /** Source Filename */
+            source_filename: string;
+            /**
+             * Template Id
+             * Format: uuid
+             */
+            template_id: string;
+            /** Template Name */
+            template_name: string;
             /** Status */
             status: string;
             /** Segment Count */
@@ -57186,7 +57254,9 @@ export interface operations {
     };
     get_aace_class4_defaults_api_v1_cost_est_aace_class4_defaults_get: {
         parameters: {
-            query?: never;
+            query: {
+                project_id: string;
+            };
             header?: {
                 authorization?: string | null;
             };
@@ -57432,6 +57502,72 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    import_company_template_api_v1_pipe_code_templates_import_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_company_template_api_v1_pipe_code_templates_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipeCodeTemplateImportResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_company_line_numbering_template_api_v1_pipe_code_templates_import_template_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

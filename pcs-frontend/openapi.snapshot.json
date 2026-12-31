@@ -28293,9 +28293,19 @@
           "cost-est"
         ],
         "summary": "Get Aace Class4 Defaults",
-        "description": "返回风险因子库与 A/B/D 模板默认值。",
+        "description": "返回指定项目的风险因子库与 A/B/D 模板默认值。",
         "operationId": "get_aace_class4_defaults_api_v1_cost_est_aace_class4_defaults_get",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
           {
             "name": "authorization",
             "in": "header",
@@ -28717,6 +28727,114 @@
         },
         "responses": {
           "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipe-code-templates/import": {
+      "post": {
+        "tags": [
+          "pipe-codes"
+        ],
+        "summary": "Import Company Template",
+        "description": "导入管道编号规格（.doc/.docx/.xlsx/.xls/.txt）为公司级 DRAFT 模板。",
+        "operationId": "import_company_template_api_v1_pipe_code_templates_import_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_company_template_api_v1_pipe_code_templates_import_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipeCodeTemplateImportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipe-code-templates/import-template": {
+      "get": {
+        "tags": [
+          "pipe-codes"
+        ],
+        "summary": "Download Company Line Numbering Template",
+        "description": "下载公司级管道编号规格标准导入模板（xlsx）。",
+        "operationId": "download_company_line_numbering_template_api_v1_pipe_code_templates_import_template_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -43994,6 +44112,31 @@
         ],
         "title": "BeggsBrillResultResponse",
         "description": "Beggs-Brill 持液率结果记录。"
+      },
+      "Body_import_company_template_api_v1_pipe_code_templates_import_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "template_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_company_template_api_v1_pipe_code_templates_import_post"
       },
       "Body_import_htri_api_v1_heat_import_htri_post": {
         "properties": {
@@ -65946,6 +66089,48 @@
           "segment_count"
         ],
         "title": "PipeCodeImportResponse"
+      },
+      "PipeCodeTemplateImportResponse": {
+        "properties": {
+          "source_filename": {
+            "type": "string",
+            "title": "Source Filename"
+          },
+          "template_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Template Id"
+          },
+          "template_name": {
+            "type": "string",
+            "title": "Template Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "segment_count": {
+            "type": "integer",
+            "title": "Segment Count"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_filename",
+          "template_id",
+          "template_name",
+          "status",
+          "segment_count"
+        ],
+        "title": "PipeCodeTemplateImportResponse"
       },
       "PipeFittingModel": {
         "properties": {
