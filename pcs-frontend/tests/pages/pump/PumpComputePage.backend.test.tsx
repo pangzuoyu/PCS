@@ -125,7 +125,7 @@ describe('PumpComputePage — 后端计算链路', () => {
     fireEvent.click(screen.getByTestId('pump-calculate'));
 
     await waitFor(() => {
-      expect(apiMocks.post).toHaveBeenCalledTimes(1);
+      expect(apiMocks.post).toHaveBeenCalledTimes(3);
     });
 
     const [url, body] = apiMocks.post.mock.calls[0] as [string, Record<string, unknown>];
@@ -262,6 +262,8 @@ describe('PumpComputePage — 后端计算链路', () => {
     });
     expect(apiMocks.post.mock.calls.map((c) => c[0])).toEqual([
       '/pump/calc-chain',
+      '/pump/calc-chain',
+      '/pump/calc-chain',
       '/pump/results',
     ]);
 
@@ -270,6 +272,8 @@ describe('PumpComputePage — 后端计算链路', () => {
       expect(screen.getByTestId('pump-save-status').textContent).toContain('已提交校审');
     });
     expect(apiMocks.post.mock.calls.map((c) => c[0])).toEqual([
+      '/pump/calc-chain',
+      '/pump/calc-chain',
       '/pump/calc-chain',
       '/pump/results',
       '/records/PumpResult/pr-1/submit-approval',

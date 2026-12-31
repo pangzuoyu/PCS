@@ -2,7 +2,7 @@
  * PumpComputePage 测试（P45-3-7 / Task 34）。
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
 import { PumpComputePage } from '../../../src/pages/pump/PumpComputePage';
 import type { PumpInput } from '../../../src/types/pump';
@@ -207,5 +207,114 @@ describe('PumpComputePage — 默认值 (P45-3-7)', () => {
     const cv = screen.getByTestId('pump-cv-dp') as HTMLInputElement;
     expect(cv.disabled).toBe(true);
     expect(cv.value).toBe('');
+  });
+});
+
+describe('PumpComputePage — 基础信息联动与分工况 Duty', () => {
+  const richStreams = [
+    {
+      stream_id: 's-3',
+      tag_number: 'A4',
+      stream_name: '原料气',
+      sign_status: 'CHECKED',
+      temp: 47.044,
+      press: -0.0516,
+      mass_flow: 6422.98,
+      specific_gravity: 0.819,
+      liquid_viscosity_dynamic: 0.00041211,
+      tvp: 0.46,
+    },
+  ];
+
+  async function selectRichStream() {
+    const selector = document.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    fireEvent.click(
+      within(dropdown).getByText('原料气').closest('.ant-select-item') as HTMLElement,
+    );
+  }
+
+  it('选择物流后同步流体名 / 温度 / 最高温度 / 密度 / 粘度 / 蒸气压并标绿色引用', async () => {
+    render(<PumpComputePage streams={richStreams} />);
+    await selectRichStream();
+    fireEvent.click(screen.getByTestId('pump-tab-general'));
+
+    expect((screen.getByTestId('pump-fluid-pumped') as HTMLInputElement).value).toBe('原料气');
+    expect((screen.getByTestId('pump-fluid-pumped') as HTMLInputElement).className).toContain(
+      'value-reference',
+    );
+    const ref = (id: string) =>
+      (screen.getByTestId(id).closest('.ant-input-number') as HTMLElement).className;
+    const fluidTemp = screen.getByTestId('pump-fluid-temp') as HTMLInputElement;
+    expect(Number(fluidTemp.value)).toBeCloseTo(47.044, 3);
+    expect(ref('pump-fluid-temp')).toContain('value-reference');
+    const maxTemp = screen.getByTestId('pump-max-temp') as HTMLInputElement;
+    expect(Number(maxTemp.value)).toBeGreaterThanOrEqual(Number(fluidTemp.value));
+    expect(ref('pump-max-temp')).toContain('value-reference');
+    const density = screen.getByTestId('pump-density') as HTMLInputElement;
+    expect(Number(density.value)).toBeCloseTo(819, 1);
+    expect(ref('pump-density')).toContain('value-reference');
+    const viscosity = screen.getByTestId('pump-viscosity') as HTMLInputElement;
+    expect(Number(viscosity.value)).toBeCloseTo(0.41211, 4);
+    expect(ref('pump-viscosity')).toContain('value-reference');
+    const vapour = screen.getByTestId('pump-vapour-pressure') as HTMLInputElement;
+    expect(Number(vapour.value)).toBeCloseTo(0.46 * 6.894757293168, 3);
+    expect(ref('pump-vapour-pressure')).toContain('value-reference');
+    const massFlow = screen.getByTestId('pump-mass-flow') as HTMLInputElement;
+    expect(Number(massFlow.value)).toBeCloseTo(6422.98, 2);
+    expect(ref('pump-mass-flow')).toContain('value-reference');
+  });
+
+  it('Duty 分别展示正常 / 最小 / 最大工况，计算后各自核算', async () => {
+    const onCalculate = vi.fn((input: PumpInput) => ({
+      head_m: input.flow.design + 10,
+      npsh_m: 5,
+      power_kw: input.flow.design,
+      design_pressure_mpa: 1,
+      control_valve_kv: 1,
+      equivalent_length_m: 10,
+      dp_breakdown: [],
+      design_flow_m3_h: input.flow.design,
+      suction_pressure_mpa: 0.1,
+      suction_head_m: 1,
+      npsh_available_m: 5,
+      npsh_required_m: 2,
+      npsh_design_margin_m: 0.5,
+      discharge_pressure_mpa: 1,
+      discharge_head_m: 15,
+      differential_pressure_kpa: 100,
+      differential_head_m: 10,
+      net_head_m: 10,
+      discharge_dn: 125,
+      control_valve_dp_kpa: 5,
+      hydraulic_power_kw: 1,
+      estimated_power_kw: 1,
+      suction_equivalent_length_m: 1,
+      discharge_equivalent_length_m: 1,
+      shaft_power_kw: 1,
+      motor_power_kw: 1,
+      motor_selected_power_kw: 5.5,
+      curve_points: [],
+    }));
+    render(<PumpComputePage streams={richStreams} onCalculate={onCalculate} />);
+    await selectRichStream();
+    fireEvent.click(screen.getByTestId('pump-tab-general'));
+    expect(screen.getByTestId('pump-duty-normal')).toBeTruthy();
+    expect(screen.getByTestId('pump-duty-min')).toBeTruthy();
+    expect(screen.getByTestId('pump-duty-max')).toBeTruthy();
+    expect((screen.getByTestId('pump-duty-normal') as HTMLInputElement).value).toContain('待计算');
+
+    fireEvent.click(screen.getByTestId('pump-calculate'));
+    await waitFor(() => {
+      expect(screen.getByTestId('pump-duty-normal').className).toContain('value-calculated');
+    });
+    expect((screen.getByTestId('pump-duty-normal') as HTMLInputElement).value).toContain('· H ');
+    expect((screen.getByTestId('pump-duty-min') as HTMLInputElement).value).toContain('· H ');
+    expect((screen.getByTestId('pump-duty-max') as HTMLInputElement).value).toContain('· H ');
+    expect(onCalculate).toHaveBeenCalledTimes(1);
   });
 });

@@ -14,6 +14,7 @@ export interface PumpGeneral {
   equipment_number: string;
   service: string;
   fluid_pumped: string;
+  /** 兼容字段：Duty 由正常 / 最小 / 最大三工况核算结果展示，不再作为单值输入。 */
   duty: string;
   fluid_temperature_c: number;
   max_temperature_c: number;
@@ -217,6 +218,18 @@ export interface PumpDpSegment {
 }
 
 /** 泵计算结果：扬程 + NPSH + 功率 + 设计压力 + 控制阀 Kv + 压降明细。 */
+/** 泵正常 / 最小 / 最大工况的 Duty 核算摘要。 */
+export interface PumpDutyCase {
+  key: 'normal' | 'min' | 'max';
+  label: string;
+  flow_m3_h: number;
+  head_m?: number;
+  power_kw?: number;
+  npsh_available_m?: number;
+  npsh_required_m?: number;
+  check_result?: string;
+}
+
 export interface PumpResult {
   head_m: number;
   npsh_m: number;

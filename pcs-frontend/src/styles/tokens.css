@@ -191,17 +191,21 @@
 /* 输入框来源色：覆盖 AntD disabled 灰色，保持清晰可读 */
 .ant-input-number.value-reference,
 .ant-input-number.value-reference .ant-input-number-input,
+.ant-input.value-reference,
 .ant-select.value-reference .ant-select-selection-item {
   color: var(--value-reference) !important;
   -webkit-text-fill-color: var(--value-reference) !important;
 }
 .ant-input-number.value-calculated,
-.ant-input-number.value-calculated .ant-input-number-input {
+.ant-input-number.value-calculated .ant-input-number-input,
+.ant-input.value-calculated {
   color: var(--value-calculated) !important;
   -webkit-text-fill-color: var(--value-calculated) !important;
 }
 .ant-input-number.value-reference.ant-input-number-disabled .ant-input-number-input,
 .ant-input-number.value-calculated.ant-input-number-disabled .ant-input-number-input,
+.ant-input.value-reference:disabled,
+.ant-input.value-reference.ant-input-disabled,
 .ant-select.value-reference.ant-select-disabled .ant-select-selection-item {
   opacity: 1;
 }

@@ -17,6 +17,7 @@ import {
   Input,
   InputNumber,
   message,
+  Modal,
   Row,
   Select,
   Space,
@@ -43,6 +44,7 @@ import type {
   PumpBackendResult,
   PumpChainLite,
   PumpCurveInput,
+  PumpDutyCase,
   PumpCurvePointResult,
   PumpDischarge,
   PumpDpSegment,
@@ -115,6 +117,55 @@ const DEFAULT_CURVE: PumpCurveInput = {
   npshr_m: 2.5,
   shutoff_head_m: 36,
 };
+
+/** Stream.tvp 契约单位为 psi，泵计算饱和蒸气压输入为 kPa。 */
+const PSI_TO_KPA = 6.894757293168;
+
+const DUTY_CASE_DEFS: { key: PumpDutyCase['key']; label: string }[] = [
+  { key: 'normal', label: '正常工况' },
+  { key: 'min', label: '最小工况' },
+  { key: 'max', label: '最大工况（design）' },
+];
+
+function positive(v: number | null | undefined): number | null {
+  return v != null && Number.isFinite(v) && v > 0 ? v : null;
+}
+
+/** 从所选物流读取基础信息可引用物性（缺省时返回 null，保留手工输入）。 */
+function streamGeneralReadings(s: ComputeStreamLite | undefined) {
+  if (!s) {
+    return {
+      fluidName: null as string | null,
+      temp: null as number | null,
+      density: null as number | null,
+      viscosityCp: null as number | null,
+      vapourPressureKpa: null as number | null,
+      massFlow: null as number | null,
+    };
+  }
+  const density =
+    positive(s.liquid_density) ??
+    (positive(s.specific_gravity) != null
+      ? positive(s.specific_gravity)! * 1000
+      : null);
+  const dynamic = positive(s.liquid_viscosity_dynamic);
+  const kinematic = positive(s.liquid_viscosity_kinematic);
+  const viscosityCp =
+    dynamic != null
+      ? dynamic * 1000
+      : kinematic != null && density != null
+        ? kinematic * density * 1000
+        : null;
+  const vpRaw = positive(s.tvp) ?? positive(s.vapor_pressure);
+  return {
+    fluidName: computeStreamLabel(s),
+    temp: s.temp != null && Number.isFinite(s.temp) ? s.temp : null,
+    density,
+    viscosityCp,
+    vapourPressureKpa: vpRaw != null ? vpRaw * PSI_TO_KPA : null,
+    massFlow: positive(s.mass_flow),
+  };
+}
 
 const DEFAULT_SUCTION_FITTINGS: FittingRow[] = [
   { type: 'elbow_90', quantity: 2, size: 'DN100' },
@@ -455,6 +506,9 @@ function NumField({
   step,
   min,
   max,
+  className,
+  disabled,
+  extra,
 }: {
   label: string;
   testId?: string;
@@ -463,15 +517,20 @@ function NumField({
   step?: number;
   min?: number;
   max?: number;
+  className?: string;
+  disabled?: boolean;
+  extra?: string;
 }): JSX.Element {
   return (
-    <Form.Item label={label}>
+    <Form.Item label={label} extra={extra}>
       <InputNumber
         data-testid={testId}
         value={value}
         step={step ?? 1}
         min={min}
         max={max}
+        disabled={disabled}
+        className={className}
         style={{ width: '100%' }}
         onChange={(v) => onChange(v ?? 0)}
       />
@@ -579,6 +638,8 @@ export function PumpComputePage({
     curve: { ...DEFAULT_CURVE },
   });
   const [result, setResult] = useState<PumpResult | null>(null);
+  const [resultOpen, setResultOpen] = useState(false);
+  const [dutyCases, setDutyCases] = useState<PumpDutyCase[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [calcBody, setCalcBody] = useState<Record<string, unknown> | null>(null);
@@ -608,6 +669,38 @@ export function PumpComputePage({
   }, [projectId]);
 
   const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
+  const selectedStream = streams.find((s) => s.stream_id === input.stream_id);
+  const streamRead = streamGeneralReadings(selectedStream);
+  const general = input.general ?? DEFAULT_GENERAL;
+  const generalRef = {
+    fluid: streamRead.fluidName != null && general.fluid_pumped === streamRead.fluidName,
+    temp: streamRead.temp != null && general.fluid_temperature_c === streamRead.temp,
+    maxTemp: streamRead.temp != null && general.max_temperature_c === streamRead.temp,
+    density: streamRead.density != null && general.density_kg_m3 === streamRead.density,
+    viscosity: streamRead.viscosityCp != null && general.viscosity_cp === streamRead.viscosityCp,
+    vapour:
+      streamRead.vapourPressureKpa != null &&
+      general.vapour_pressure_kpa === streamRead.vapourPressureKpa,
+    massFlow:
+      streamRead.massFlow != null &&
+      general.normal_mass_flow_kg_h === streamRead.massFlow,
+  };
+  const dutyRows: PumpDutyCase[] = DUTY_CASE_DEFS.map((def) => {
+    const saved = dutyCases.find((c) => c.key === def.key);
+    const plannedFlow =
+      def.key === 'normal'
+        ? input.flow?.normal ?? 0
+        : def.key === 'min'
+          ? input.flow?.min ?? 0
+          : input.flow?.design ?? 0;
+    return (
+      saved ?? {
+        key: def.key,
+        label: def.label,
+        flow_m3_h: plannedFlow,
+      }
+    );
+  });
 
   const patchGeneral = (p: Partial<PumpGeneral>) =>
     setInput((s) => ({ ...s, general: { ...(s.general ?? DEFAULT_GENERAL), ...p } }));
@@ -638,19 +731,24 @@ export function PumpComputePage({
     setInput((prev) => {
       const next: Partial<PumpInput> = { ...prev, stream_id: streamId };
       if (s) {
+        const r = streamGeneralReadings(s);
         const general = { ...(prev.general ?? DEFAULT_GENERAL) };
-        if (s.temp != null) general.fluid_temperature_c = s.temp;
-        if (s.liquid_density != null && s.liquid_density > 0) {
-          general.density_kg_m3 = s.liquid_density;
+        if (r.fluidName) general.fluid_pumped = r.fluidName;
+        if (r.temp != null) {
+          general.fluid_temperature_c = r.temp;
+          // 最高温度不得低于介质温度；无物流专用最高温度字段时跟随所选物流温度。
+          general.max_temperature_c = r.temp;
         }
-        if (s.liquid_viscosity_dynamic != null) {
-          general.viscosity_cp = s.liquid_viscosity_dynamic * 1000;
+        if (r.density != null) general.density_kg_m3 = r.density;
+        if (r.viscosityCp != null) general.viscosity_cp = r.viscosityCp;
+        if (r.vapourPressureKpa != null) {
+          general.vapour_pressure_kpa = r.vapourPressureKpa;
         }
-        if (s.mass_flow != null) general.normal_mass_flow_kg_h = s.mass_flow;
+        if (r.massFlow != null) general.normal_mass_flow_kg_h = r.massFlow;
         next.general = general;
         const flow = { ...(prev.flow ?? DEFAULT_FLOW_FALLBACK) };
-        if (s.mass_flow != null && general.density_kg_m3 > 0) {
-          const vol = s.mass_flow / general.density_kg_m3;
+        if (r.massFlow != null && general.density_kg_m3 > 0) {
+          const vol = r.massFlow / general.density_kg_m3;
           if (vol > 0) {
             flow.normal = vol;
             flow.min = vol * (general.min_flow_factor ?? 0.5);
@@ -667,6 +765,7 @@ export function PumpComputePage({
       }
       return next;
     });
+    setDutyCases([]);
   };
 
   const selectPipe = (side: 'suction' | 'discharge', pipeNo: string | undefined) => {
@@ -825,17 +924,60 @@ export function PumpComputePage({
       },
     };
     const est = estimateLocal(finalInput, suctionEq, dischargeEq);
+    const caseFlow = (key: PumpDutyCase['key']) =>
+      key === 'normal'
+        ? finalInput.flow?.normal ?? 0
+        : key === 'min'
+          ? finalInput.flow?.min ?? 0
+          : finalInput.flow?.design ?? 0;
+    const caseLocal = (
+      def: { key: PumpDutyCase['key']; label: string },
+      flow: number,
+    ): PumpDutyCase => {
+      if (!(flow > 0)) return { key: def.key, label: def.label, flow_m3_h: flow };
+      const ci: PumpInput = {
+        ...finalInput,
+        flow: { ...finalInput.flow, design: flow },
+      };
+      const e = estimateLocal(ci, suctionEq, dischargeEq);
+      return {
+        key: def.key,
+        label: def.label,
+        flow_m3_h: flow,
+        head_m: Math.round(e.designHead * 100) / 100,
+        power_kw: Math.round(e.estimatedPower * 100) / 100,
+        npsh_available_m: Math.round(e.npshAvailable * 100) / 100,
+        npsh_required_m: ci.curve?.npshr_m ?? e.specs.required_npsh_m,
+      };
+    };
     try {
       if (onCalculate) {
         const r = onCalculate(finalInput);
         if (!r) {
           setError('计算失败：返回空');
           setResult(null);
+          setResultOpen(false);
           return;
         }
         setCalcBody(null);
         setSavedInfo(null);
+        const maxCase: PumpDutyCase = {
+          key: 'max',
+          label: '最大工况（design）',
+          flow_m3_h: r.design_flow_m3_h ?? est.designFlow,
+          head_m: r.head_m,
+          power_kw: r.power_kw,
+          npsh_available_m: r.npsh_available_m,
+          npsh_required_m: r.npsh_required_m,
+          check_result: r.overall_check_result,
+        };
+        setDutyCases(
+          DUTY_CASE_DEFS.map((def) =>
+            def.key === 'max' ? maxCase : caseLocal(def, caseFlow(def.key)),
+          ),
+        );
         setResult(r);
+        setResultOpen(true);
         return;
       }
       if (!projectId || !workspaceId) {
@@ -955,14 +1097,69 @@ export function PumpComputePage({
         overall_confidence: r.overall_confidence,
         curve_points: curvePoints,
       };
+      const maxCase: PumpDutyCase = {
+        key: 'max',
+        label: '最大工况（design）',
+        flow_m3_h: est.designFlow,
+        head_m: out.head_m,
+        power_kw: out.power_kw,
+        npsh_available_m: out.npsh_available_m,
+        npsh_required_m: out.npsh_required_m,
+        check_result: out.overall_check_result,
+      };
+      const extraCases = await Promise.all(
+        DUTY_CASE_DEFS.filter((def) => def.key !== 'max').map(async (def) => {
+          const flow = caseFlow(def.key);
+          if (!(flow > 0)) return caseLocal(def, flow);
+          const ci: PumpInput = {
+            ...finalInput,
+            flow: { ...finalInput.flow, design: flow },
+          };
+          const caseEst = estimateLocal(ci, suctionEq, dischargeEq);
+          try {
+            const { data: caseData } = await api.post<{ result: PumpBackendResult }>(
+              '/pump/calc-chain',
+              buildPumpBody(ci, caseEst, tag),
+            );
+            const cr = caseData.result ?? {};
+            const cShaft = cr.selection?.estimated_power_kw ?? caseEst.shaftPower;
+            return {
+              key: def.key,
+              label: def.label,
+              flow_m3_h: flow,
+              head_m: cr.system?.design_head_m ?? Math.round(caseEst.designHead * 100) / 100,
+              power_kw: Math.round((cShaft / motorEff) * 100) / 100,
+              npsh_available_m:
+                cr.npsha?.npsha_m ?? Math.round(caseEst.npshAvailable * 100) / 100,
+              npsh_required_m:
+                cr.operating_point?.npshr_m ??
+                ci.curve?.npshr_m ??
+                caseEst.specs.required_npsh_m,
+              check_result: cr.overall_check_result,
+            } satisfies PumpDutyCase;
+          } catch {
+            return caseLocal(def, flow);
+          }
+        }),
+      );
+      setDutyCases(
+        DUTY_CASE_DEFS.map((def) =>
+          def.key === 'max'
+            ? maxCase
+            : extraCases.find((c) => c.key === def.key) ?? caseLocal(def, caseFlow(def.key)),
+        ),
+      );
       setCalcBody(body);
       setSavedInfo(null);
       setResult(out);
+      setResultOpen(true);
     } catch (e: unknown) {
       setError(errorText(e, e instanceof Error ? e.message : '未知错误'));
       setCalcBody(null);
       setSavedInfo(null);
+      setDutyCases([]);
       setResult(null);
+      setResultOpen(false);
     } finally {
       setCalculating(false);
     }
@@ -1196,6 +1393,11 @@ export function PumpComputePage({
             >
               计算
             </Button>
+            {result && !resultOpen && (
+              <Button data-testid="pump-view-result" onClick={() => setResultOpen(true)}>
+                查看结果
+              </Button>
+            )}
             <Button
               data-testid="pump-save"
               loading={saving}
@@ -1237,8 +1439,17 @@ export function PumpComputePage({
         }
       />
 
+      {error && (
+        <Alert
+          type="error"
+          message={error}
+          data-testid="pump-error"
+          style={{ marginBottom: 12 }}
+        />
+      )}
+
       <Row gutter={16}>
-        <Col span={9}>
+        <Col span={24}>
           <Card title="输入条件" size="small">
             <Tabs
               data-testid="pump-input-tabs"
@@ -1660,35 +1871,77 @@ export function PumpComputePage({
                           onChange={(e) => patchGeneral({ service: e.target.value })}
                         />
                       </Form.Item>
-                      <Form.Item label="Fluid Pumped">
+                      <Form.Item
+                        label="Fluid Pumped"
+                        extra={streamRead.fluidName != null ? '自动取自所选物流' : undefined}
+                      >
                         <Input
                           data-testid="pump-fluid-pumped"
+                          className={generalRef.fluid ? 'value-reference' : undefined}
+                          disabled={streamRead.fluidName != null}
                           value={input.general?.fluid_pumped}
                           onChange={(e) => patchGeneral({ fluid_pumped: e.target.value })}
                         />
                       </Form.Item>
-                      <Form.Item label="Duty">
-                        <Input
-                          data-testid="pump-duty"
-                          value={input.general?.duty}
-                          onChange={(e) => patchGeneral({ duty: e.target.value })}
-                        />
+                      <Form.Item label="Duty（正常 / 最小 / 最大工况）">
+                        <div data-testid="pump-duty" style={{ display: 'grid', gap: 6 }}>
+                          {dutyRows.map((row) => (
+                            <div
+                              key={row.key}
+                              style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+                            >
+                              <span style={{ width: 120, flexShrink: 0 }}>{row.label}</span>
+                              <Input
+                                data-testid={`pump-duty-${row.key}`}
+                                readOnly
+                                className="value-calculated"
+                                value={
+                                  row.head_m != null
+                                    ? `Q ${fmtNum(row.flow_m3_h, 2)} m³/h · H ${fmtNum(row.head_m, 2)} m · NPSHa ${fmtNum(row.npsh_available_m, 2)} m · NPSHr ${fmtNum(row.npsh_required_m, 2)} m · P ${fmtNum(row.power_kw, 2)} kW${row.check_result ? ` · 校核 ${row.check_result}` : ''}`
+                                    : `Q ${fmtNum(row.flow_m3_h, 2)} m³/h（待计算）`
+                                }
+                              />
+                            </div>
+                          ))}
+                        </div>
                       </Form.Item>
                       <NumField
                         label="介质温度 (°C)"
                         testId="pump-fluid-temp"
+                        className={generalRef.temp ? 'value-reference' : undefined}
+                        disabled={streamRead.temp != null}
+                        extra={streamRead.temp != null ? '自动取自所选物流' : undefined}
                         value={input.general?.fluid_temperature_c}
-                        onChange={(v) => patchGeneral({ fluid_temperature_c: v })}
+                        onChange={(v) => {
+                          const maxT = input.general?.max_temperature_c ?? v;
+                          patchGeneral(
+                            v > maxT
+                              ? { fluid_temperature_c: v, max_temperature_c: v }
+                              : { fluid_temperature_c: v },
+                          );
+                        }}
                       />
                       <NumField
                         label="最高温度 (°C)"
                         testId="pump-max-temp"
+                        className={generalRef.maxTemp ? 'value-reference' : undefined}
                         value={input.general?.max_temperature_c}
-                        onChange={(v) => patchGeneral({ max_temperature_c: v })}
+                        min={input.general?.fluid_temperature_c}
+                        onChange={(v) =>
+                          patchGeneral({
+                            max_temperature_c: Math.max(
+                              v,
+                              input.general?.fluid_temperature_c ?? v,
+                            ),
+                          })
+                        }
                       />
                       <NumField
                         label="粘度 @ T (cP)"
                         testId="pump-viscosity"
+                        className={generalRef.viscosity ? 'value-reference' : undefined}
+                        disabled={streamRead.viscosityCp != null}
+                        extra={streamRead.viscosityCp != null ? '自动取自所选物流' : undefined}
                         value={input.general?.viscosity_cp}
                         step={0.05}
                         min={0}
@@ -1697,6 +1950,15 @@ export function PumpComputePage({
                       <NumField
                         label="密度 @ T (kg/m³)"
                         testId="pump-density"
+                        className={generalRef.density ? 'value-reference' : undefined}
+                        disabled={streamRead.density != null}
+                        extra={
+                          streamRead.density != null
+                            ? selectedStream?.liquid_density != null
+                              ? '自动取自所选物流'
+                              : '由所选物流相对密度换算'
+                            : undefined
+                        }
                         value={input.general?.density_kg_m3}
                         step={10}
                         min={0}
@@ -1705,6 +1967,13 @@ export function PumpComputePage({
                       <NumField
                         label="饱和蒸气压 @ max T (kPa)"
                         testId="pump-vapour-pressure"
+                        className={generalRef.vapour ? 'value-reference' : undefined}
+                        disabled={streamRead.vapourPressureKpa != null}
+                        extra={
+                          streamRead.vapourPressureKpa != null
+                            ? '自动取自所选物流（psi → kPa）'
+                            : undefined
+                        }
                         value={input.general?.vapour_pressure_kpa}
                         step={0.1}
                         min={0}
@@ -1713,6 +1982,9 @@ export function PumpComputePage({
                       <NumField
                         label="正常质量流量 (kg/h)"
                         testId="pump-mass-flow"
+                        className={generalRef.massFlow ? 'value-reference' : undefined}
+                        disabled={streamRead.massFlow != null}
+                        extra={streamRead.massFlow != null ? '自动取自所选物流' : undefined}
                         value={input.general?.normal_mass_flow_kg_h}
                         step={100}
                         min={0}
@@ -1860,20 +2132,20 @@ export function PumpComputePage({
           </Card>
         </Col>
 
-        <Col span={15}>
-          <Card title="结果" size="small" className="calc-result" data-testid="pump-result-card">
-            {error && (
-              <Alert
-                type="error"
-                message={error}
-                data-testid="pump-error"
-                style={{ marginBottom: 12 }}
-              />
-            )}
-            {!result && !error && (
-              <Typography.Text type="secondary">点击「计算」开始</Typography.Text>
-            )}
-            {result && (
+      </Row>
+
+      <Modal
+        open={resultOpen}
+        onCancel={() => setResultOpen(false)}
+        footer={null}
+        width="min(1200px, 92vw)"
+        style={{ top: 24 }}
+        title="计算结果"
+        data-testid="pump-result-modal"
+      >
+        <div style={{ maxHeight: '72vh', overflowY: 'auto', paddingRight: 8 }}>
+          {result && (
+            <Card size="small" className="calc-result" data-testid="pump-result-card" bordered={false}>
               <Space direction="vertical" size={16} style={{ width: '100%' }}>
                 <Row gutter={16}>
                   <Col span={8}>
@@ -1944,6 +2216,51 @@ export function PumpComputePage({
                     )}
                   </Space>
                 )}
+
+                <div data-testid="pump-duty-cases">
+                  <Table<PumpDutyCase>
+                    size="small"
+                    rowKey="key"
+                    pagination={false}
+                    bordered
+                    title={() => 'Duty 分工况核算（正常 / 最小 / 最大）'}
+                    dataSource={dutyCases}
+                    columns={[
+                      { title: '工况', dataIndex: 'label' },
+                      {
+                        title: '流量 (m³/h)',
+                        dataIndex: 'flow_m3_h',
+                        render: (v: number) => fmtNum(v, 2),
+                      },
+                      {
+                        title: '扬程 (m)',
+                        dataIndex: 'head_m',
+                        render: (v?: number) => (v != null ? fmtNum(v, 2) : '—'),
+                      },
+                      {
+                        title: 'NPSHa (m)',
+                        dataIndex: 'npsh_available_m',
+                        render: (v?: number) => (v != null ? fmtNum(v, 2) : '—'),
+                      },
+                      {
+                        title: 'NPSHr (m)',
+                        dataIndex: 'npsh_required_m',
+                        render: (v?: number) => (v != null ? fmtNum(v, 2) : '—'),
+                      },
+                      {
+                        title: '功率 (kW)',
+                        dataIndex: 'power_kw',
+                        render: (v?: number) => (v != null ? fmtNum(v, 2) : '—'),
+                      },
+                      {
+                        title: '校核',
+                        dataIndex: 'check_result',
+                        render: (v?: string) =>
+                          v ? <Tag color={checkColor(v)}>{v}</Tag> : '—',
+                      },
+                    ]}
+                  />
+                </div>
 
                 <Descriptions
                   size="small"
@@ -2296,10 +2613,10 @@ export function PumpComputePage({
                   />
                 )}
               </Space>
-            )}
-          </Card>
-        </Col>
-      </Row>
+            </Card>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }
