@@ -279,6 +279,60 @@ describe('PipeComputePage — 自动管道编号', () => {
     expect((generateCall?.[1] as { input_segments: Record<string, string> }).input_segments.size).toBe('6"');
   });
 
+  it('项目无已发布配置时回退使用公司级已发布模板', async () => {
+    apiMocks.get.mockImplementation(async (url: string) => {
+      if (url === '/projects/proj-1/pipe-code-configs') {
+        return { data: [] };
+      }
+      if (url === '/projects/proj-1/stream-symbols') {
+        return {
+          data: [
+            { symbol: 'P', name: '工艺物流', is_active: true },
+            { symbol: 'WW', name: '废水', is_active: true },
+          ],
+        };
+      }
+      if (url === '/pipe-code-templates') {
+        return {
+          data: [
+            {
+              template_id: 'tpl-old',
+              template_name: 'OLD',
+              format_definition_json: {
+                separator: '-',
+                segments: [
+                  { key: 'P', type: 'stream_symbol', position: 1, length: 3 },
+                  { key: 'seq', type: 'auto_increment', position: 2, length: 3 },
+                ],
+              },
+              status: 'PUBLISHED',
+              created_at: '2026-01-01T00:00:00Z',
+            },
+            {
+              template_id: 'tpl-new',
+              template_name: 'DEFAULT',
+              format_definition_json: publishedFormat,
+              status: 'PUBLISHED',
+              created_at: '2026-12-31T00:00:00Z',
+            },
+          ],
+        };
+      }
+      throw new Error(`unexpected GET ${url}`);
+    });
+
+    render(<PipeComputePage pipeClasses={pipeClasses} streams={streams} />);
+    await waitFor(() => expect(screen.getByTestId('pipe-code-builder')).toBeTruthy());
+    await selectStreamFirst();
+    fireEvent.click(screen.getByTestId('pipe-calculate'));
+    await waitFor(() => {
+      expect((screen.getByTestId('pipe-no-input') as HTMLInputElement).value).toBe(
+        'DN150-P-A106-B-pc-001-001',
+      );
+    });
+    expect(apiMocks.get.mock.calls.some((c) => c[0] === '/pipe-code-templates')).toBe(true);
+  });
+
   it('设计条件中的等级与材料只读展示，来自管道等级表', async () => {
     render(<PipeComputePage pipeClasses={pipeClasses} streams={streams} />);
     await waitFor(() => expect(screen.getByTestId('pipe-code-builder')).toBeTruthy());

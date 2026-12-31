@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-31T00:17:05.633Z",
-    "fileCount": 2537,
+    "lastScanned": "2026-12-31T01:03:55.625Z",
+    "fileCount": 2542,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "743511ff960010975ab2fec5e51128071eb7ccda42b909b8f6e901e2462bc7a7",
-    "storeUpdatedAt": "2026-12-31T00:17:05.648Z",
-    "rootHash": "1d11990b390ee5fc"
+    "renderedHash": "10bcbeca0d3b2d8bcc3a3b8bf0d87648a965312101ac5243ab06e721aced079e",
+    "storeUpdatedAt": "2026-12-31T01:03:55.641Z",
+    "rootHash": "7bd78721747b6d19"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -17814,11 +17814,11 @@
     },
     "pcs-backend/tests/test_schema.py": {
       "description": "V3.1 Schema 层契约：表数量、关键约束、ADR-0023 复合键。",
-      "tokens": 3615,
-      "hash": "29a0492586ed7284",
-      "size": 14741,
-      "mtimeMs": 1798070289507.877,
-      "updatedAt": "2026-12-23T23:58:09.565Z",
+      "tokens": 3734,
+      "hash": "7e6b3138540b3420",
+      "size": 15252,
+      "mtimeMs": 1798679035561.4504,
+      "updatedAt": "2026-12-31T01:03:55.625Z",
       "source": "hook",
       "symbols": [
         {
@@ -17839,70 +17839,70 @@
           "name": "test_table_count",
           "kind": "fn",
           "startLine": 35,
-          "endLine": 112,
-          "tokens": 1238
+          "endLine": 119,
+          "tokens": 1337
         },
         {
           "name": "test_required_tables_present",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 188,
-          "tokens": 617
+          "startLine": 120,
+          "endLine": 197,
+          "tokens": 638
         },
         {
           "name": "test_equipment_type_codes_composite_unique",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 196,
+          "startLine": 198,
+          "endLine": 205,
           "tokens": 116
         },
         {
           "name": "test_equipment_list_composite_fk_to_equipment_type_codes",
           "kind": "fn",
-          "startLine": 197,
-          "endLine": 207,
+          "startLine": 206,
+          "endLine": 216,
           "tokens": 154
         },
         {
           "name": "test_record_mixin_columns_present",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 226,
+          "startLine": 217,
+          "endLine": 235,
           "tokens": 163
         },
         {
           "name": "test_recordsignstatus_enum_has_9_values",
           "kind": "fn",
-          "startLine": 227,
-          "endLine": 251,
+          "startLine": 236,
+          "endLine": 260,
           "tokens": 196
         },
         {
           "name": "test_fk_violation_raises",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 282,
+          "startLine": 261,
+          "endLine": 291,
           "tokens": 310
         },
         {
           "name": "_response_schema_name",
           "kind": "fn",
-          "startLine": 283,
-          "endLine": 307,
+          "startLine": 292,
+          "endLine": 316,
           "tokens": 218
         },
         {
           "name": "test_pipe_code_endpoints_declare_response_schema",
           "kind": "fn",
-          "startLine": 308,
-          "endLine": 327,
+          "startLine": 317,
+          "endLine": 336,
           "tokens": 203
         },
         {
           "name": "test_response_schema_is_registered_in_components",
           "kind": "fn",
-          "startLine": 328,
-          "endLine": 342,
+          "startLine": 337,
+          "endLine": 351,
           "tokens": 169
         }
       ]
@@ -89083,11 +89083,11 @@
     },
     "pcs-frontend/src/pages/pipe/PipeComputePage.tsx": {
       "description": "PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。",
-      "tokens": 21373,
-      "hash": "922c7ec84101cbdc",
-      "size": 77624,
-      "mtimeMs": 1798676225577.3708,
-      "updatedAt": "2026-12-31T00:17:05.633Z",
+      "tokens": 21518,
+      "hash": "bdfff745ff44db72",
+      "size": 78133,
+      "mtimeMs": 1798678596198.9333,
+      "updatedAt": "2026-12-31T00:56:36.256Z",
       "source": "hook",
       "symbols": [
         {
@@ -89136,8 +89136,8 @@
           "name": "PipeComputePage",
           "kind": "fn",
           "startLine": 298,
-          "endLine": 2053,
-          "tokens": 19199
+          "endLine": 2065,
+          "tokens": 19344
         }
       ]
     },
@@ -103821,85 +103821,92 @@
     },
     "pcs-frontend/src/mocks/domains/pipeCodes.ts": {
       "description": "MSW mock —— 项目级管道代码格式配置与生成/校验。",
-      "tokens": 5810,
-      "hash": "86b6867698f02166",
-      "size": 20906,
-      "mtimeMs": 1798675734856.7104,
-      "updatedAt": "2026-12-31T00:08:54.925Z",
+      "tokens": 6160,
+      "hash": "83f4dd416cfe94c2",
+      "size": 22133,
+      "mtimeMs": 1798678658698.4177,
+      "updatedAt": "2026-12-31T00:57:38.763Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "effectivePublished",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 101,
+          "tokens": 241
+        },
+        {
           "name": "newConfigId",
           "kind": "fn",
-          "startLine": 66,
-          "endLine": 69,
+          "startLine": 102,
+          "endLine": 105,
           "tokens": 35
         },
         {
           "name": "readBody",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 76,
+          "startLine": 106,
+          "endLine": 112,
           "tokens": 59
         },
         {
           "name": "findConfig",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 82,
+          "startLine": 113,
+          "endLine": 118,
           "tokens": 58
         },
         {
           "name": "badTransition",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 92,
+          "startLine": 119,
+          "endLine": 128,
           "tokens": 72
         },
         {
           "name": "transition",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 132,
+          "startLine": 129,
+          "endLine": 168,
           "tokens": 337
         },
         {
           "name": "nextSequenceValue",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 139,
+          "startLine": 169,
+          "endLine": 175,
           "tokens": 60
         },
         {
           "name": "pieceFor",
           "kind": "fn",
-          "startLine": 140,
-          "endLine": 173,
+          "startLine": 176,
+          "endLine": 209,
           "tokens": 279
         },
         {
           "name": "renderCode",
           "kind": "fn",
-          "startLine": 174,
-          "endLine": 193,
+          "startLine": 210,
+          "endLine": 229,
           "tokens": 176
         },
         {
           "name": "validateCode",
           "kind": "fn",
-          "startLine": 194,
-          "endLine": 593,
-          "tokens": 4136
+          "startLine": 230,
+          "endLine": 633,
+          "tokens": 4171
         }
       ]
     },
     "pcs-frontend/tests/pages/pipe/PipeComputePage.pipeCode.test.tsx": {
       "description": "PipeComputePage — 管道编号自动生成 / 管径只读 / 材料与等级来自等级表。",
-      "tokens": 2772,
-      "hash": "0adaff8ad32a39ee",
-      "size": 10083,
-      "mtimeMs": 1798675873862.0266,
-      "updatedAt": "2026-12-31T00:11:13.920Z",
+      "tokens": 3303,
+      "hash": "72968fadd624fc60",
+      "size": 11996,
+      "mtimeMs": 1798678566367.093,
+      "updatedAt": "2026-12-31T00:56:06.423Z",
       "source": "hook",
       "symbols": [
         {
@@ -103920,10 +103927,201 @@
           "name": "openDnDropdown",
           "kind": "fn",
           "startLine": 129,
-          "endLine": 295,
-          "tokens": 1853
+          "endLine": 349,
+          "tokens": 2384
         }
       ]
+    },
+    "pcs-backend/tests/services/test_pipe_code_generator.py": {
+      "description": "PipeCodeGenerator 集成测试（FMT-3）。",
+      "tokens": 2836,
+      "hash": "16b386b8d8610541",
+      "size": 10480,
+      "mtimeMs": 1798678549857.0215,
+      "updatedAt": "2026-12-31T00:55:49.913Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_publish_fmt",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 46,
+          "tokens": 118
+        },
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 67,
+          "tokens": 168
+        },
+        {
+          "name": "_seed_project_symbol",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 78,
+          "tokens": 103
+        },
+        {
+          "name": "test_generate_basic",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 88,
+          "tokens": 92
+        },
+        {
+          "name": "test_generate_increments",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 101,
+          "tokens": 121
+        },
+        {
+          "name": "test_generate_invalid_symbol_errors",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 113,
+          "tokens": 125
+        },
+        {
+          "name": "test_generate_no_published_config_errors",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 120,
+          "tokens": 74
+        },
+        {
+          "name": "test_generate_company_template_fallback_uses_template_sequence",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 165,
+          "tokens": 336
+        },
+        {
+          "name": "test_validate_round_trip",
+          "kind": "fn",
+          "startLine": 166,
+          "endLine": 179,
+          "tokens": 144
+        },
+        {
+          "name": "test_validate_invalid_symbol_flags",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 191,
+          "tokens": 109
+        },
+        {
+          "name": "test_concurrent_generate_unique",
+          "kind": "fn",
+          "startLine": 192,
+          "endLine": 224,
+          "tokens": 316
+        },
+        {
+          "name": "test_generate_pipe_size_from_calc_and_unit_system",
+          "kind": "fn",
+          "startLine": 225,
+          "endLine": 250,
+          "tokens": 274
+        },
+        {
+          "name": "test_generate_material_and_class_must_come_from_pipe_class_table",
+          "kind": "fn",
+          "startLine": 251,
+          "endLine": 304,
+          "tokens": 540
+        },
+        {
+          "name": "test_format_pipe_size_si_and_us",
+          "kind": "fn",
+          "startLine": 305,
+          "endLine": 312,
+          "tokens": 86
+        }
+      ]
+    },
+    "pcs-backend/app/models/pipe_code_template.py": {
+      "description": "管道代码模板 ORM（SUP-002 §11.1/§11.2）。",
+      "tokens": 1110,
+      "hash": "5d60c98b06400cb0",
+      "size": 4413,
+      "mtimeMs": 1798678514393.5862,
+      "updatedAt": "2026-12-31T00:55:14.454Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PipeCodeTemplate",
+          "kind": "class",
+          "startLine": 24,
+          "endLine": 46,
+          "tokens": 278
+        },
+        {
+          "name": "ProjectPipeCodeConfig",
+          "kind": "class",
+          "startLine": 47,
+          "endLine": 74,
+          "tokens": 324
+        },
+        {
+          "name": "ProjectPipeCodeSequence",
+          "kind": "class",
+          "startLine": 75,
+          "endLine": 91,
+          "tokens": 155
+        },
+        {
+          "name": "PipeCodeTemplateSequence",
+          "kind": "class",
+          "startLine": 92,
+          "endLine": 108,
+          "tokens": 160
+        }
+      ]
+    },
+    "pcs-backend/alembic/versions/p10_047_pipe_code_template_sequences.py": {
+      "description": "p10_047: add pipe_code_template_sequences counter table.",
+      "tokens": 297,
+      "hash": "5486c6c41df66022",
+      "size": 1117,
+      "mtimeMs": 1798678515888.6926,
+      "updatedAt": "2026-12-31T00:55:15.945Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/pipe_code_generator.py": {
+      "description": "PipeCodeGenerator — 管道代码生成/验证（SUP-002 §11.5 + FMT-OPEN-01 scope）。",
+      "tokens": 5188,
+      "hash": "f4888372cb1d5825",
+      "size": 19863,
+      "mtimeMs": 1798678525050.338,
+      "updatedAt": "2026-12-31T00:55:25.113Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ValidationOutcome",
+          "kind": "class",
+          "startLine": 31,
+          "endLine": 41,
+          "tokens": 67
+        },
+        {
+          "name": "PipeCodeGenerator",
+          "kind": "class",
+          "startLine": 42,
+          "endLine": 493,
+          "tokens": 4851
+        }
+      ]
+    },
+    "pcs-frontend/src/api/pipeCodes.ts": {
+      "description": "管道代码格式配置 API 客户端（项目作用域）。",
+      "tokens": 1520,
+      "hash": "427263f6e6c84441",
+      "size": 5619,
+      "mtimeMs": 1798678594097.8076,
+      "updatedAt": "2026-12-31T00:56:34.154Z",
+      "source": "hook"
     }
   }
 }

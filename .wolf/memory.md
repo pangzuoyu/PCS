@@ -10001,3 +10001,29 @@
 | 08:17 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added 1 condition(s) | ~118 |
 | 08:17 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: fluid_code | ~68 |
 | 08:17 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: fluid_code | ~65 |
+| 08:55 | Edited pcs-backend/tests/services/test_pipe_code_generator.py | 3→5 lines | ~36 |
+| 08:55 | Edited pcs-backend/tests/services/test_pipe_code_generator.py | modified test_generate_no_published_config_errors() | ~392 |
+| 08:55 | Edited pcs-backend/app/models/pipe_code_template.py | modified ProjectPipeCodeSequence() | ~315 |
+| 08:55 | Created pcs-backend/alembic/versions/p10_047_pipe_code_template_sequences.py | — | ~297 |
+| 08:55 | Edited pcs-backend/app/services/pipe_code_generator.py | modified _get_effective_format() | ~731 |
+| 08:55 | Edited pcs-backend/app/services/pipe_code_generator.py | modified _render_code() | ~116 |
+| 08:55 | Edited pcs-backend/app/services/pipe_code_generator.py | 1→3 lines | ~39 |
+| 08:55 | Edited pcs-backend/app/services/pipe_code_generator.py | inline fix | ~25 |
+| 08:55 | Edited pcs-backend/app/services/pipe_code_generator.py | 5→6 lines | ~50 |
+| 08:55 | Edited pcs-backend/app/services/pipe_code_generator.py | inline fix | ~21 |
+| 08:55 | Edited pcs-backend/tests/services/test_pipe_code_generator.py | modified range() | ~298 |
+| 08:56 | Edited pcs-backend/tests/test_schema.py | 2→3 lines | ~58 |
+| 08:56 | Edited pcs-backend/tests/test_schema.py | 2→3 lines | ~33 |
+| 08:56 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.pipeCode.test.tsx | added 3 condition(s) | ~544 |
+| 08:56 | Edited pcs-frontend/src/api/pipeCodes.ts | expanded (+12 lines) | ~188 |
+| 08:56 | Edited pcs-frontend/src/api/pipeCodes.ts | 2→6 lines | ~100 |
+| 08:56 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: templates | ~393 |
+| 08:56 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | 8→9 lines | ~66 |
+| 08:56 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | added nullish coalescing | ~342 |
+| 08:56 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | added 1 condition(s) | ~198 |
+| 08:56 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | find() → effectivePublished() | ~125 |
+| 08:56 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | 3→3 lines | ~44 |
+| 08:56 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | find() → effectivePublished() | ~121 |
+| 08:57 | Edited pcs-frontend/src/mocks/domains/pipeCodes.ts | modified effectivePublished() | ~35 |
+| 09:03 | Edited pcs-backend/tests/test_schema.py | 3→4 lines | ~74 |
+| 09:03 | Edited pcs-backend/tests/test_schema.py | 2→3 lines | ~32 |

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-31T00:17:05.633Z
-> Files: 2537 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-31T01:03:55.625Z
+> Files: 2542 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1718,6 +1718,7 @@
 - `p10_043_psv_calc_results.py` — p10_043: create PSV calculation result tables (batch A). (~4430 tok)
 - `p10_044_pipe_calc_results.py` — p10_044: create PIPE calculation result tables (batch B). (~7929 tok)
 - `p10_045_batch_c_calc_results.py` — p10_045: create batch C calculation result tables (6 tables). (~4650 tok)
+- `p10_047_pipe_code_template_sequences.py` — p10_047: add pipe_code_template_sequences counter table. (~297 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1874,6 +1875,7 @@
 - `equipment.py` — 设备/器材库 ORM 模型（P5-2-4 / P5-3 选型库）。 (~3384 tok)
 - `mixins.py` — ORM mixin 集合（公用字段 + 状态机 hook）。 (~1453 tok)
 - `notification.py` — notifications ORM（ADR-0049 §① 通知建表）。 (~896 tok)
+- `pipe_code_template.py` — 管道代码模板 ORM（SUP-002 §11.1/§11.2）。 (~1110 tok)
 - `pms.py` — PMS 管道材料规格（PMS = Pipe Material Specification）· P10-H · T2 · TODO-195。 (~584 tok)
 - `project.py` — 项目/工作区/成员 ORM 模型（核心租户隔离维度）。 (~9673 tok)
 - `psv_standards.py` — PSV 多标准配置 ORM（P5-0-5 Task 24a，SUP-P5-PSV-001 §3.1 + ADR-0028 V1.1）。 (~1824 tok)
@@ -1979,6 +1981,7 @@
 - `outlet_stream.py` — P4-1-3 出口物流创建 helper（ADR-0022 集成点）。 (~1869 tok)
 - `phase_vocab.py` — 相态词表（**单一真源** · 批 L · TODO-263 · 裁决 L-D2「额外允许中文」）。 (~710 tok)
 - `pipe_class_service.py` — PipeClassService — 管道等级 CRUD + 项目分配（Task 1.9.1 / P2-STD-001）。 (~8622 tok)
+- `pipe_code_generator.py` — PipeCodeGenerator — 管道代码生成/验证（SUP-002 §11.5 + FMT-OPEN-01 scope）。 (~5188 tok)
 - `pipe_import.py` — 介质代码（XLS/XLSX）与管道编号规格（DOC/DOCX/XLSX）导入。 (~6573 tok)
 - `pms_service.py` — PMS 管道材料规格的数据访问（P10-H · T2 · TODO-195）。 (~1300 tok)
 - `pressure_unit.py` — 压力单位口径（**单一真源** · 批 K · K-1）。 (~724 tok)
@@ -2305,7 +2308,7 @@
 - `test_pyproject_optional_deps.py` — `pyproject.toml` 的 **AI 可选依赖组**（TODO-146 · 清理计划 §146）守卫。 (~711 tok)
 - `test_rbac_audit.py` — F-P3-001 checklist #5: RBAC 401/403 audit log + per-IP rate limit 测试. (~3449 tok)
 - `test_records.py` — Records API 端到端（Sprint 2）。 (~2260 tok)
-- `test_schema.py` — V3.1 Schema 层契约：表数量、关键约束、ADR-0023 复合键。 (~3615 tok)
+- `test_schema.py` — V3.1 Schema 层契约：表数量、关键约束、ADR-0023 复合键。 (~3734 tok)
 - `test_sqlite_check_constraint_overrides.py` — conftest 里 SQLite CHECK 替身与 PostgreSQL 原式的**语义等价性**。 (~1860 tok)
 - `test_state_machine.py` — Sprint 2 状态机守卫测试（ALLOWED_TRANSITIONS 矩阵）。 (~4498 tok)
 - `test_strict_client_ratchet.py` — **`strict_client` 覆盖的棘轮**（P10-F · F3 · 2026-11-18 人裁决）。 (~2242 tok)
@@ -2745,6 +2748,7 @@
 - `test_numbering_lock_guard.py` — `NumberingService` 的**行锁守卫**（TODO-119 · 站点 4）。 (~1977 tok)
 - `test_numbering_service.py` — NumberingService tests (Task 2.7). (~1930 tok)
 - `test_phase_vocab.py` — 批 L · TODO-263：**相态词表单一真源**（用户裁决 L-D2「额外允许中文」）。 (~2220 tok)
+- `test_pipe_code_generator.py` — PipeCodeGenerator 集成测试（FMT-3）。 (~2836 tok)
 - `test_pipe_import.py` — 介质代码 / 管道编号规格导入服务测试。 (~2784 tok)
 - `test_pms_doc_parser.py` — PMS Word 模板解析测试（python-docx 生成迷你模板）。 (~1127 tok)
 - `test_pms_index.py` — PMS 实时索引推导测试（不落库）。 (~905 tok)
@@ -3022,6 +3026,7 @@
 - `notifications.ts` — 通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。 (~662 tok)
 - `pipeCalc.ts` — PIPE 批 B 计算 API 客户端（12 个入口 × 3 端点）。 (~1354 tok)
 - `pipeCalcTypes.ts` — PIPE 批 B 前端类型 —— 全部取自生成的 OpenAPI schema（`src/types/api.d.ts`）。 (~1329 tok)
+- `pipeCodes.ts` — 管道代码格式配置 API 客户端（项目作用域）。 (~1520 tok)
 - `pms.ts` — PMS / BEDD API 客户端（P10-H · T2 · TODO-195）。 (~644 tok)
 - `projects.ts` — 项目 API 客户端（P9B-2 · 延后的 minor · Batch F）。 (~2349 tok)
 - `projectTemplates.ts` — 项目模板**治理**客户端（裁决实施批 F · TODO-314）。 (~476 tok)
@@ -3123,7 +3128,7 @@
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~9034 tok)
 - `flash.ts` — MSW mock —— FLASH 计算/保存端点（P4-1-3 契约 + 只算不落库）。 (~1780 tok)
 - `pipeCalc.ts` — MSW mock —— PIPE 批 B 十二个入口（每入口 calculate / results POST / results GET）。 (~5493 tok)
-- `pipeCodes.ts` — MSW mock —— 项目级管道代码格式配置与生成/校验。 (~5810 tok)
+- `pipeCodes.ts` — MSW mock —— 项目级管道代码格式配置与生成/校验。 (~6160 tok)
 - `psvCalc.ts` — MSW mock —— PSV 批 A 五个入口（每入口 calculate / results POST / results GET）。 (~6655 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2808 tok)
 - `streamSymbols.ts` — MSW mock —— **管道编号及物流代码**（项目作用域符号表，dev + 测试共用）。 (~3741 tok)
@@ -3220,7 +3225,7 @@
 
 ## pcs-frontend/src/pages/pipe/
 
-- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~21373 tok)
+- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~21518 tok)
 - `pipeExtraConfig.ts` — PIPE 批 B 扩展计算面板的入口配置（纯数据 + 请求构造，无 JSX）。 (~8777 tok)
 - `PipeExtraEntry.tsx` — PIPE 批 B 通用入口面板：输入 Form + 计算 / 保存 / 提交校审 + 结果 + 历史记录。 (~2799 tok)
 - `PipeExtraPanel.tsx` — PIPE 批 B 扩展计算面板（挂在 PipeComputePage「扩展计算」Tab）。 (~6611 tok)
@@ -3539,7 +3544,7 @@
 ## pcs-frontend/tests/pages/pipe/
 
 - `PipeComputePage.backend.test.tsx` — PipeComputePage — 后端计算只算不落库，保存/提交校审链路回归测试。 (~1194 tok)
-- `PipeComputePage.pipeCode.test.tsx` — PipeComputePage — 管道编号自动生成 / 管径只读 / 材料与等级来自等级表。 (~2772 tok)
+- `PipeComputePage.pipeCode.test.tsx` — PipeComputePage — 管道编号自动生成 / 管径只读 / 材料与等级来自等级表。 (~3303 tok)
 - `PipeComputePage.test.tsx` — PipeComputePage 测试（P45-3-5 / Task 32）。 (~4159 tok)
 - `PipeExtraPanel.test.tsx` — PipeExtraPanel（批 B 扩展计算）—— 6 组 Tab 可达 / 计算 / 保存 / 提交校审 / (~2849 tok)
 - `PipeLineListPage.test.tsx` — PipeLineListPage 测试（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2142 tok)

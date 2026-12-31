@@ -87,3 +87,21 @@ class ProjectPipeCodeSequence(Base):
     )
     scope_key: Mapped[str] = mapped_column(String(50), primary_key=True)
     next_value: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class PipeCodeTemplateSequence(Base):
+    """公司级模板回退路径的 auto_increment 计数器。
+
+    ``project_pipe_code_sequences.config_id`` 外键只指向项目配置；公司级
+    模板回退必须用 template_id 独立计数，避免把 template_id 写进项目配置
+    外键列导致真 PG 外键违反。
+    """
+
+    __tablename__ = "pipe_code_template_sequences"
+    template_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("pipe_code_templates.template_id"),
+        primary_key=True,
+    )
+    scope_key: Mapped[str] = mapped_column(String(50), primary_key=True)
+    next_value: Mapped[int] = mapped_column(Integer, default=1)

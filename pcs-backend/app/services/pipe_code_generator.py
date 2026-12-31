@@ -47,12 +47,12 @@ class PipeCodeGenerator:
     @classmethod
     async def _get_effective_format(
         cls, db: AsyncSession, project_id: uuid.UUID,
-    ) -> tuple[uuid.UUID, dict]:
+    ) -> tuple[uuid.UUID, bool, dict]:
         """项目级 PUBLISHED 配置优先；无则退回公司级 PUBLISHED 模板。
 
-        Returns ``(config_id, fmt)``。config_id 用于 ``_next_sequence`` 计数；
-        当回退到公司级模板时，构造一个 stable pseudo-id（template_id）以便
-        计数器仍可工作。
+        Returns ``(counter_id, is_template_counter, fmt)``：项目配置用
+        ``config_id`` 写 ``project_pipe_code_sequences``；公司模板回退用
+        ``template_id`` 写 ``pipe_code_template_sequences``，避免跨表外键违反。
         """
         cfg = (
             await db.execute(
@@ -63,7 +63,7 @@ class PipeCodeGenerator:
             )
         ).scalar_one_or_none()
         if cfg:
-            return cfg.config_id, cfg.format_definition_json
+            return cfg.config_id, False, cfg.format_definition_json
         # 公司级 PUBLISHED 回退：用最新的一个
         tpl = (
             await db.execute(
@@ -73,7 +73,7 @@ class PipeCodeGenerator:
             )
         ).scalar_one_or_none()
         if tpl:
-            return tpl.template_id, tpl.format_definition_json
+            return tpl.template_id, True, tpl.format_definition_json
         raise PcsError(
             f"项目 {project_id} 无已发布的管道代码配置",
             code="PIPE_CODE_NO_CONFIG",
@@ -86,20 +86,28 @@ class PipeCodeGenerator:
         db: AsyncSession,
         counter_id: uuid.UUID,
         scope_key: str,
+        *,
+        is_template: bool = False,
     ) -> int:
         """原子自增；10 并发全部唯一。
 
         使用 Postgres UPSERT (``INSERT ... ON CONFLICT DO UPDATE``) 保证
         一次性写入 + 自增 + 返回。SQLite 测试也支持 UPSERT（自 3.24）。
+        公司模板回退写独立计数器表，不混用项目配置外键列。
         """
+        table = (
+            "pipe_code_template_sequences" if is_template
+            else "project_pipe_code_sequences"
+        )
+        id_col = "template_id" if is_template else "config_id"
         row = (
             await db.execute(
                 text(
-                    """
-                    INSERT INTO project_pipe_code_sequences (config_id, scope_key, next_value)
+                    f"""
+                    INSERT INTO {table} ({id_col}, scope_key, next_value)
                     VALUES (:cfg, :scope, 2)
-                    ON CONFLICT (config_id, scope_key)
-                    DO UPDATE SET next_value = project_pipe_code_sequences.next_value + 1
+                    ON CONFLICT ({id_col}, scope_key)
+                    DO UPDATE SET next_value = {table}.next_value + 1
                     RETURNING next_value - 1 AS value
                     """
                 ),
@@ -179,6 +187,7 @@ class PipeCodeGenerator:
         db: AsyncSession,
         project_id: uuid.UUID,
         config_id: uuid.UUID,
+        is_template: bool,
         segments: list[dict],
         separator: str,
         input_segments: dict,
@@ -203,7 +212,9 @@ class PipeCodeGenerator:
                 scope_key = (
                     f"{project_id}:{sym_value}" if sym_value else f"{project_id}:default"
                 )
-                nxt = await cls._next_sequence(db, config_id, scope_key)
+                nxt = await cls._next_sequence(
+                    db, config_id, scope_key, is_template=is_template,
+                )
                 length = int(seg.get("length", 3) or 1)
                 code_parts.append(str(nxt).zfill(length))
             elif t == "enum":
@@ -320,7 +331,7 @@ class PipeCodeGenerator:
 
         注意：``_next_sequence`` 会 commit 当前事务（历史行为）。
         """
-        config_id, fmt = await cls._get_effective_format(db, project_id)
+        config_id, is_template, fmt = await cls._get_effective_format(db, project_id)
         segments = sorted(
             fmt.get("segments") or [],
             key=lambda s: s.get("position", 0),
@@ -360,6 +371,7 @@ class PipeCodeGenerator:
                 db,
                 project_id,
                 config_id,
+                is_template,
                 segments,
                 separator,
                 input_segments,
@@ -412,7 +424,7 @@ class PipeCodeGenerator:
         generate 走完整流程 + 落库 + 取号（写 ProjectPipeCodeSequence 自增 1）。
         """
         try:
-            _, fmt = await cls._get_effective_format(db, project_id)
+            _, _, fmt = await cls._get_effective_format(db, project_id)
         except PcsError as e:
             return ValidationOutcome(valid=False, errors=[str(e)])
         segments = sorted(

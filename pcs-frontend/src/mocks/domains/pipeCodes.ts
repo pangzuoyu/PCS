@@ -24,6 +24,7 @@ import type {
   PipeCodeFormatDefinition,
   PipeCodeFormatSegment,
   PipeCodeConfigStatus,
+  PipeCodeTemplateRow,
   ProjectPipeCodeConfigRow,
   RawPipeCodeFormatDefinition,
   ValidatePipeCodeResponse,
@@ -61,6 +62,41 @@ const configs: ProjectPipeCodeConfigRow[] = [
 const companyTemplateFormats: Record<string, PipeCodeFormatDefinition> = {
   [SEED_TEMPLATE_ID]: defaultFormat('P'),
 };
+
+const companyTemplates: PipeCodeTemplateRow[] = [
+  {
+    template_id: SEED_TEMPLATE_ID,
+    template_name: 'DEFAULT',
+    format_definition_json: defaultFormat('P'),
+    status: 'PUBLISHED',
+    version: '1',
+    created_at: '2026-01-01T00:00:00Z',
+  },
+];
+
+function effectivePublished(
+  projectId: string,
+): { counterId: string; format: RawPipeCodeFormatDefinition } | null {
+  const projectConfig = configs
+    .filter((row) => row.project_id === projectId && row.status === 'PUBLISHED')
+    .sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')))[0];
+  if (projectConfig) {
+    return {
+      counterId: projectConfig.config_id,
+      format: projectConfig.format_definition_json,
+    };
+  }
+  const companyTemplate = companyTemplates
+    .filter((row) => row.status === 'PUBLISHED')
+    .sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')))[0];
+  if (companyTemplate) {
+    return {
+      counterId: companyTemplate.template_id,
+      format: companyTemplate.format_definition_json,
+    };
+  }
+  return null;
+}
 
 let nextConfigId = 1;
 function newConfigId(): string {
@@ -318,6 +354,14 @@ export const pipeCodeHandlers = [
     );
   }),
 
+  http.get('/api/v1/pipe-code-templates', ({ request }) => {
+    const denied = requireMockRole(request, READ_ROLES);
+    if (denied) return denied;
+    return HttpResponse.json(
+      [...companyTemplates].sort((a, b) => a.template_name.localeCompare(b.template_name)),
+    );
+  }),
+
   http.post('/api/v1/projects/:project_id/pipe-code-configs/fork', async ({ request, params }) => {
     const denied = requireMockRole(request, WRITE_ROLES);
     if (denied) return denied;
@@ -459,9 +503,7 @@ export const pipeCodeHandlers = [
     if (denied) return denied;
     const body = await readBody(request);
     const projectId = String(body.project_id ?? '');
-    const published = configs.find(
-      (row) => row.project_id === projectId && row.status === 'PUBLISHED',
-    );
+    const published = effectivePublished(projectId);
     if (!published) {
       return HttpResponse.json(
         errorEnvelope('PIPE_CODE_NO_CONFIG', `项目 ${projectId} 无已发布的管道代码配置`),
@@ -469,7 +511,7 @@ export const pipeCodeHandlers = [
       );
     }
     const input = (body.input_segments as Record<string, string> | undefined) ?? {};
-    const fmt = published.format_definition_json;
+    const fmt = published.format;
     const segments = [...(fmt.segments ?? [])].sort(
       (a, b) => (a.position ?? 0) - (b.position ?? 0),
     );
@@ -554,7 +596,7 @@ export const pipeCodeHandlers = [
     const hasAuto = segments.some((s) => s.type === 'auto_increment');
     for (let attempt = 0; attempt < (hasAuto ? 1000 : 1); attempt += 1) {
       const candidate = renderCode(fmt, input, (length) =>
-        String(nextSequenceValue(published.config_id, scope)).padStart(length, '0'),
+        String(nextSequenceValue(published.counterId, scope)).padStart(length, '0'),
       );
       if (!generatedCodes.has(candidate)) {
         generatedCodes.add(candidate);
@@ -577,9 +619,7 @@ export const pipeCodeHandlers = [
     const body = await readBody(request);
     const projectId = String(body.project_id ?? '');
     const code = String(body.code ?? '');
-    const published = configs.find(
-      (row) => row.project_id === projectId && row.status === 'PUBLISHED',
-    );
+    const published = effectivePublished(projectId);
     if (!published) {
       return HttpResponse.json({
         valid: false,
@@ -587,6 +627,6 @@ export const pipeCodeHandlers = [
         segments: {},
       });
     }
-    return HttpResponse.json(validateCode(published.format_definition_json, code));
+    return HttpResponse.json(validateCode(published.format, code));
   }),
 ];

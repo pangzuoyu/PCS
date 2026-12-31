@@ -64,6 +64,18 @@ export type ProjectPipeCodeConfigRow = {
   updated_at?: string;
 };
 
+/** 公司级管道代码模板行（`GET /pipe-code-templates`）。 */
+export type PipeCodeTemplateRow = {
+  template_id: string;
+  template_name: string;
+  description?: string | null;
+  format_definition_json: RawPipeCodeFormatDefinition;
+  status: PipeCodeConfigStatus;
+  version?: string;
+  created_at?: string;
+  updated_at?: string | null;
+};
+
 export type PipeCodeConfigAction =
   | 'submit'
   | 'approve'
@@ -91,6 +103,10 @@ const basePath = (projectId: string): string =>
 export const pipeCodesApi = {
   listProject: (projectId: string): Promise<ProjectPipeCodeConfigRow[]> =>
     api.get<ProjectPipeCodeConfigRow[]>(basePath(projectId)).then((r) => r.data),
+
+  /** 公司级模板（项目无 PUBLISHED 配置时按后端同口径回退取最新 PUBLISHED）。 */
+  listTemplates: (): Promise<PipeCodeTemplateRow[]> =>
+    api.get<PipeCodeTemplateRow[]>('/pipe-code-templates').then((r) => r.data),
 
   create: (
     projectId: string,

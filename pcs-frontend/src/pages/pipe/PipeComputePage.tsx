@@ -370,17 +370,29 @@ export function PipeComputePage({
     let active = true;
     setCodeConfigLoaded(false);
     void Promise.resolve()
-      .then(() => pipeCodesApi.listProject(projectId))
-      .then((rows) => {
-        if (!active) return;
-        const published = (Array.isArray(rows) ? rows : [])
+      .then(async () => {
+        const rows = await pipeCodesApi.listProject(projectId);
+        if (!Array.isArray(rows)) return null;
+        const projectPublished = rows
           .filter((r) => r?.status === 'PUBLISHED')
           .sort((a, b) =>
             String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')),
           )[0];
-        const format = published
-          ? normalizeFormat(published.format_definition_json)
+        if (projectPublished) {
+          return normalizeFormat(projectPublished.format_definition_json);
+        }
+        const templates = await pipeCodesApi.listTemplates();
+        const companyPublished = (Array.isArray(templates) ? templates : [])
+          .filter((t) => t?.status === 'PUBLISHED')
+          .sort((a, b) =>
+            String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')),
+          )[0];
+        return companyPublished
+          ? normalizeFormat(companyPublished.format_definition_json)
           : null;
+      })
+      .then((format) => {
+        if (!active) return;
         setPublishedFormat(format);
         pipeCodeCacheRef.current = null;
         if (format) {

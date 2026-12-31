@@ -10,6 +10,8 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.models.pipe_code_template import (
+    PipeCodeTemplate,
+    PipeCodeTemplateSequence,
     ProjectPipeCodeConfig,
 )
 from app.models.project import Project, Workspace
@@ -114,6 +116,48 @@ async def test_generate_no_published_config_errors(db, make_project):
     with pytest.raises(PcsError) as e:
         await PipeCodeGenerator.generate(db, proj.project_id, {})
     assert e.value.code == "PIPE_CODE_NO_CONFIG"
+
+
+async def test_generate_company_template_fallback_uses_template_sequence(
+    db, make_project,
+):
+    """无项目级配置时回退公司级 PUBLISHED 模板，计数器写独立表（不碰项目配置 FK）。"""
+    from sqlalchemy import text
+
+    proj = await make_project()
+    await _seed_project_symbol(db, proj.project_id, "FOO")
+    tpl = PipeCodeTemplate(
+        template_name=f"TPL-{uuid.uuid4().hex[:8]}",
+        format_definition_json=_VALID_FMT,
+        status="PUBLISHED",
+        version="1",
+    )
+    db.add(tpl)
+    await db.commit()
+
+    codes = []
+    for _ in range(2):
+        codes.append(
+            await PipeCodeGenerator.generate(
+                db, proj.project_id, {"stream_symbol": "FOO"},
+            )
+        )
+    assert codes == ["FOO-001", "FOO-002"]
+
+    rows = (
+        await db.execute(
+            text(
+                "SELECT template_id, next_value "
+                "FROM pipe_code_template_sequences"
+            )
+        )
+    ).fetchall()
+    assert len(rows) == 1
+    assert str(rows[0][0]) == str(tpl.template_id)
+    assert rows[0][1] == 3
+
+    out = await PipeCodeGenerator.validate(db, proj.project_id, "FOO-002")
+    assert out.valid is True
 
 
 # ---------- 验证 ----------
