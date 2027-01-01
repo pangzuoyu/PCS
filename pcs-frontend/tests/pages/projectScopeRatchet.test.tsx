@@ -165,7 +165,8 @@ describe('HEAT 页 — 作用域闸门', () => {
 
   it('导入 ⇒ 提交体的 `project_id` / `workspace_id` 是**真值**', async () => {
     render(<HeatComputePage />);
-    // 上传文件
+    // 上传区在「HTRI 导入与重量估算」标签页里（默认展示工艺计算页）
+    fireEvent.click(screen.getByText('HTRI 导入与重量估算'));
     const file = new File(['x'], 'a.txt', { type: 'text/plain' });
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [file] } });
@@ -183,6 +184,7 @@ describe('HEAT 页 — 作用域闸门', () => {
     const { rerender } = render(<HeatComputePage />);
     scopeState.workspaceId = 'ws-other';
     rerender(<HeatComputePage />);
+    fireEvent.click(screen.getByText('HTRI 导入与重量估算'));
     const file = new File(['x'], 'a.txt', { type: 'text/plain' });
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [file] } });

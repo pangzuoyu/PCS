@@ -670,10 +670,27 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "授权表的管理视图（SYSTEM_ADMIN）",
     ),
-    # ---- workspaces（1）-------------------------------------------------
+    # ---- petroleum 纯计算（3）· 不落库 --------------------------------
+    "POST /petroleum/estimate": (
+        NO_GUARD_NEEDED,
+        "纯计算（馏分物性估算）· 不读不写项目数据",
+    ),
+    "POST /petroleum/vapor-pressure": (
+        NO_GUARD_NEEDED,
+        "纯计算（Lee-Kesler 蒸气压）· 不读不写项目数据",
+    ),
+    "POST /petroleum/pseudo-components/cut": (
+        NO_GUARD_NEEDED,
+        "纯计算（虚拟组分切割）· 不读不写项目数据",
+    ),
+    # ---- workspaces（2）-------------------------------------------------
     "GET /workspaces": (
         NO_GUARD_NEEDED,
         "**用户作用域**（自己的工作区 · SYSTEM_ADMIN 才看别人的）",
+    ),
+    "GET /workspaces/accessible": (
+        NO_GUARD_NEEDED,
+        "**用户作用域**（当前用户有权访问的工作区：自己的 + 被授权项目的 FORMAL）",
     ),
     # ---- 批 C · 浪涌参考表（1）· 静态数据 --------------------------------
     "GET /pipe-net/surge-pressure/reference": (

@@ -11,12 +11,12 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import AuditAction, WorkspaceType
 from app.core.errors import PcsError
-from app.models.project import Project, Workspace
+from app.models.project import Project, UserProject, Workspace
 from app.services.audit_service import AuditService
 
 
@@ -98,6 +98,50 @@ class WorkspaceService:
         stmt = select(Workspace).limit(limit).offset(offset)
         if owner_id is not None:
             stmt = stmt.where(Workspace.owner_id == owner_id)
+        return list((await self.session.execute(stmt)).scalars().all())
+
+    async def list_accessible_for_user(
+        self,
+        *,
+        user_id: uuid.UUID,
+        actor_roles: list[str] | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[Workspace]:
+        """列出该用户**有权访问**的工作区（仪表盘切换器用）。
+
+        口径与 `require_workspace_access_or_404` 一致：
+        - 自己是 owner 且**没挂项目**的工作区（PERSONAL / TEMPORARY）
+        - 自己在该项目有有效 `user_projects` 授权行的 FORMAL 工作区
+          （真相源 = `projects.workspace_id`，不是 `workspaces.project_id`）
+        - SYSTEM_ADMIN 全局 bypass ⇒ 全量
+        """
+        if actor_roles and "SYSTEM_ADMIN" in actor_roles:
+            return await self.list_for_user(limit=limit, offset=offset)
+
+        granted_workspace_ids = (
+            select(Project.workspace_id)
+            .join(UserProject, UserProject.project_id == Project.project_id)
+            .where(
+                UserProject.user_id == user_id,
+                UserProject.revoked_at.is_(None),
+            )
+        )
+        project_workspace_ids = select(Project.workspace_id)
+        stmt = (
+            select(Workspace)
+            .where(
+                or_(
+                    Workspace.workspace_id.in_(granted_workspace_ids),
+                    and_(
+                        Workspace.owner_id == user_id,
+                        Workspace.workspace_id.not_in(project_workspace_ids),
+                    ),
+                )
+            )
+            .limit(limit)
+            .offset(offset)
+        )
         return list((await self.session.execute(stmt)).scalars().all())
 
     async def import_records(

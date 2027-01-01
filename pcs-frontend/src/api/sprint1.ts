@@ -14,6 +14,8 @@ import type {
 export const workspaceApi = {
   list: (ownerId?: string) =>
     api.get<Workspace[]>('/workspaces', { params: ownerId ? { owner_id: ownerId } : {} }).then((r) => r.data),
+  listAccessible: () =>
+    api.get<Workspace[]>('/workspaces/accessible').then((r) => r.data),
   create: (ownerId: string, body: WorkspaceCreate) =>
     api
       .post<Workspace>('/workspaces', body, { params: { owner_id: ownerId } })

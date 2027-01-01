@@ -189,6 +189,48 @@ async def test_workspaces_list_of_own_workspaces_is_allowed(strict_client, db_se
     assert str(ws.workspace_id) in {w["workspace_id"] for w in r.json()}
 
 
+async def test_workspaces_accessible_lists_own_and_granted_formal(
+    strict_client, db_session
+):
+    """`GET /workspaces/accessible` = 有权访问的工作区（仪表盘切换器用）。
+
+    ⇒ ⇒ 自己的无项目工作区 + 有授权项目的 FORMAL 工作区；别人的 PERSONAL
+    与无授权项目的 FORMAL **不列**（否则会列出点进去就 404 的项）。
+    """
+    from app.models.project import UserProject
+
+    me, other = uuid.uuid4(), uuid.uuid4()
+    own_personal = await _mk_ws(db_session, owner_id=me, workspace_type="PERSONAL")
+    other_personal = await _mk_ws(db_session, owner_id=other, workspace_type="PERSONAL")
+    granted_ws = await _mk_ws(db_session, owner_id=None)
+    granted_pid = await _mk_project_on(db_session, granted_ws, "granted")
+    ungranted_ws = await _mk_ws(db_session, owner_id=None)
+    await _mk_project_on(db_session, ungranted_ws, "ungranted")
+    db_session.add(
+        UserProject(
+            user_id=me,
+            project_id=granted_pid,
+            role_in_project="DESIGNER",
+        )
+    )
+    await db_session.commit()
+
+    r = await strict_client.get(
+        "/api/v1/workspaces/accessible", headers=_tok(me)
+    )
+    assert r.status_code == 200, r.text
+    ids = {w["workspace_id"] for w in r.json()}
+    assert str(own_personal.workspace_id) in ids
+    assert str(granted_ws.workspace_id) in ids
+    assert str(other_personal.workspace_id) not in ids
+    assert str(ungranted_ws.workspace_id) not in ids
+
+
+async def test_workspaces_accessible_requires_authentication(strict_client):
+    r = await strict_client.get("/api/v1/workspaces/accessible")
+    assert r.status_code == 401, r.text
+
+
 async def test_workspace_detail_of_another_users_workspace_is_404(
     strict_client, db_session
 ):

@@ -54,7 +54,7 @@ import type {
 } from '../../types/heat';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { isCalcSelectableStreamStatus, resolveStreamPhase } from '../../types/stream';
-import { useComputeStreams } from '../../hooks/useComputeStreams';
+import { computeStreamLabel, useComputeStreams } from '../../hooks/useComputeStreams';
 import type { RecordSignStatus } from '../../types/records';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
 
@@ -118,7 +118,7 @@ export function HeatComputePage(): JSX.Element {
         value: s.stream_id,
         label: (
           <span>
-            <code>{s.stream_id}</code> {s.stream_name ?? s.stream_id}
+            <code>{s.stream_id}</code> {computeStreamLabel(s)}
             {resolvedPhase ? ` (${resolvedPhase})` : ''}
           </span>
         ),

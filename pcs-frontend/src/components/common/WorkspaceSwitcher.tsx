@@ -51,8 +51,10 @@ export function WorkspaceSwitcher({ ownerId, onSelect, onTypeChange }: Props): J
 
   useEffect(() => {
     setLoading(true);
+    // 仪表盘要列出「我能访问的」工作区（含被授权项目的 FORMAL）——
+    // 按 owner_id 过滤会漏掉别人建的项目 ⇒ 切换器为空。
     workspaceApi
-      .list(ownerId)
+      .listAccessible()
       .then(setList)
       .finally(() => setLoading(false));
   }, [ownerId]);

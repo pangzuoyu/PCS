@@ -86,8 +86,8 @@ describe('HeatCalcPanel', () => {
     });
     expect(screen.getByText(/空冷器翅片管束几何/)).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: '载入空冷器示例' }));
-    await user.click(screen.getByRole('button', { name: '开始计算' }));
+    await user.click(screen.getByText('载入空冷器示例'));
+    await user.click(screen.getByText('开始计算'));
 
     await waitFor(() => {
       expect(calculateMock).toHaveBeenCalledTimes(1);
@@ -110,7 +110,7 @@ describe('HeatCalcPanel', () => {
   it('未提供项目作用域时点击计算给出警告且不请求', async () => {
     const user = userEvent.setup();
     render(<HeatCalcPanel projectId={null} />);
-    await user.click(screen.getByRole('button', { name: '开始计算' }));
+    await user.click(screen.getByText('开始计算'));
     await waitFor(() => {
       expect(calculateMock).not.toHaveBeenCalled();
     });
@@ -162,7 +162,7 @@ describe('HeatCalcPanel — 物流选择自动填充', () => {
     const coldOptions = await screen.findAllByText('冷却水（s-cold · LIQUID）');
     await user.click(coldOptions[coldOptions.length - 1]);
 
-    await user.click(screen.getByRole('button', { name: '开始计算' }));
+    await user.click(screen.getByText('开始计算'));
     await waitFor(() => expect(calculateMock).toHaveBeenCalledTimes(1));
     const payload = calculateMock.mock.calls[0][0] as {
       hot_inlet_c: number;

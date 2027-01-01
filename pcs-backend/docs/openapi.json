@@ -1102,6 +1102,60 @@
         }
       }
     },
+    "/api/v1/workspaces/accessible": {
+      "get": {
+        "tags": [
+          "workspaces"
+        ],
+        "summary": "List Accessible Workspaces",
+        "description": "列出**当前用户有权访问**的工作区（仪表盘工作区切换器）。\n\n⚠️ 必须声明在 `/{workspace_id}` **之前** ⇒ 否则 \"accessible\" 会被当成 UUID 路径参数。",
+        "operationId": "list_accessible_workspaces_api_v1_workspaces_accessible_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceOut"
+                  },
+                  "title": "Response List Accessible Workspaces Api V1 Workspaces Accessible Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/{workspace_id}": {
       "get": {
         "tags": [

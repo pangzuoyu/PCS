@@ -76,7 +76,7 @@ let spies: { mockRestore: () => void }[] = [];
 beforeEach(() => {
   login();
   spies = [
-    vi.spyOn(workspaceApi, 'list').mockResolvedValue([WS_NO_PROJECT, WS_WITH_PROJECT]),
+    vi.spyOn(workspaceApi, 'listAccessible').mockResolvedValue([WS_NO_PROJECT, WS_WITH_PROJECT]),
     vi.spyOn(checklistApi, 'list').mockResolvedValue([]),
     vi.spyOn(checklistApi, 'completeness').mockResolvedValue({
       project_id: REAL_PROJECT_ID,

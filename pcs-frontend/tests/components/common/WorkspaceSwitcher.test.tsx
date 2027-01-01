@@ -14,7 +14,8 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 
 vi.mock('../../../src/api/sprint1', () => ({
   workspaceApi: {
-    list: vi.fn().mockResolvedValue([
+    list: vi.fn(),
+    listAccessible: vi.fn().mockResolvedValue([
       { workspace_id: 'ws-formal', workspace_type: 'FORMAL', name: '炼油项目 A' },
       { workspace_id: 'ws-personal', workspace_type: 'PERSONAL', name: '张三' },
       { workspace_id: 'ws-temp', workspace_type: 'TEMPORARY', name: '2026-09-15' },
@@ -35,16 +36,17 @@ async function openDropdown(): Promise<void> {
   });
 }
 
-describe('WorkspaceSwitcher — ownerId 拉取 (P45-1-6)', () => {
+describe('WorkspaceSwitcher — 拉取可访问工作区', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('ownerId 传入触发 workspaceApi.list', async () => {
+  it('挂载即拉取可访问工作区（含被授权项目的 FORMAL）', async () => {
     const { workspaceApi } = await import('../../../src/api/sprint1');
     render(<WorkspaceSwitcher ownerId="u1" onSelect={() => {}} />);
     await new Promise((r) => setTimeout(r, 20));
-    expect(workspaceApi.list).toHaveBeenCalledWith('u1');
+    expect(workspaceApi.listAccessible).toHaveBeenCalled();
+    expect(workspaceApi.list).not.toHaveBeenCalled();
   });
 });
 

@@ -165,6 +165,10 @@ export const configHandlers = [
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     return HttpResponse.json(seedWorkspaces);
   }),
+  http.get("/api/v1/workspaces/accessible", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(seedWorkspaces);
+  }),
   // ⚠️ **单条工作区**（批 A3 · T1-a）—— 项目自带的 FORMAL 工作区**不在**
   //    `GET /workspaces` 的结果里（它属于项目，不属于当前用户）⇒ ⇒ ⇒ 前端
   //    只能按 id 取它的名字/类型 ⇒ ⇒ ⇒ mock 必须有这个端点。

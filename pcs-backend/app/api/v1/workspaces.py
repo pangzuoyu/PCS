@@ -128,6 +128,22 @@ async def list_workspaces(
     return [WorkspaceOut.model_validate(r) for r in rows]
 
 
+@router.get("/accessible", response_model=list[WorkspaceOut])
+async def list_accessible_workspaces(
+    user: Annotated[_Actor, Depends(current_actor)],
+    session: AsyncSession = Depends(get_db),
+) -> list[WorkspaceOut]:
+    """列出**当前用户有权访问**的工作区（仪表盘工作区切换器）。
+
+    ⚠️ 必须声明在 `/{workspace_id}` **之前** ⇒ 否则 "accessible" 会被当成 UUID 路径参数。
+    """
+    svc = WorkspaceService(session)
+    rows = await svc.list_accessible_for_user(
+        user_id=user.user_id, actor_roles=list(user.roles)
+    )
+    return [WorkspaceOut.model_validate(r) for r in rows]
+
+
 @router.get("/{workspace_id}", response_model=WorkspaceOut)
 async def get_workspace(
     workspace_id: uuid.UUID,
