@@ -34,6 +34,7 @@ from app.api.v1.pipe_classes import router as pipe_classes_router
 from app.api.v1.pipe_codes import router as pipe_codes_router
 from app.api.v1.pipe_line_list import router as pipe_line_list_router  # P10-C · T2（TODO-159）
 from app.api.v1.pipe_net import router as pipe_net_router
+from app.api.v1.petroleum import router as petroleum_router  # 石油馏分物性/虚拟组分切割
 from app.api.v1.pms import router as pms_router  # P10-H · T2（TODO-195）PMS 材料规格
 from app.api.v1.project_templates import router as project_templates_router  # P10-K · W-3 项目模板
 from app.api.v1.projects import router as projects_router  # GB 30251 §6.1.5 口径判据
@@ -127,6 +128,7 @@ api_router.include_router(pipe_codes_router)
 api_router.include_router(report_router)
 api_router.include_router(report_builder_router)
 api_router.include_router(common_router)
+api_router.include_router(petroleum_router)  # 石油馏分物性/虚拟组分切割
 api_router.include_router(imports_router)
 api_router.include_router(sim_imports_query_router)
 api_router.include_router(sim_imports_query_root_router)

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-31T03:09:59.931Z
-> Files: 2544 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-31T23:59:18.032Z
+> Files: 2565 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `NOTICE` (~156 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~7191 tok)
+- `README.md` — Project documentation (~2831 tok)
 - `THIRD_PARTY_NOTICES.md` — 第三方依赖声明 (~829 tok)
 - `TODOS.md` — TODOS.md — PCS 延后工作清单 (~46215 tok)
 
@@ -515,7 +515,7 @@
 ## docs/
 
 - `ARCHITECTURE.md` — PCS 架构文档 (~2839 tok)
-- `calculation-formulas.md` — PCS 各模块计算公式参考 (~24506 tok)
+- `calculation-formulas.md` — PCS 各模块计算公式参考 (~36552 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
 - `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~5295 tok)
 - `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~811 tok)
@@ -619,7 +619,7 @@
 - `0027-heat-results-dual-track.md` — P5-4 实施状态：duty 双轨字段已就位（决策 5 跟踪项闭环） (~1794 tok)
 - `0028-psv-multi-standard-engine.md` — PSV 多标准引擎：项目级显式配置 + 双路径隔离 + 公式溯源 (~2827 tok)
 - `0029-toe-conversion-and-detail-htri-templates.md` — ADR-0029：折标煤系数组与 DETAIL/HTRI 模板入库 (~361 tok)
-- `0030-chedl-version-lock.md` — ChEDL 版本锁定：pyproject.toml 单一来源 + 包装层隔离 + dir() 前置核验 (~4861 tok)
+- `0030-chedl-version-lock.md` — ChEDL 版本锁定：pyproject.toml 单一来源 + 包装层隔离 + dir() 前置核验 (~5219 tok)
 - `0031-p4-task0-exemption.md` — P4 计算链条件启动：本体论 Task 0 全量后置 (~315 tok)
 - `0032-vessel-process-calculation.md` — VESSEL 工艺计算架构（P5-1 容器计算） (~2158 tok)
 - `0040-c-12-vessel-geometry-service-interface-freeze.md` — ADR-0040：C-12 vessel_service 公共接口 6 个月冻结 (~3027 tok)
@@ -768,7 +768,7 @@
 
 - `admin-guide.md` — PCS 管理员手册 (~2524 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2173 tok)
-- `user-guide.md` — PCS 用户手册 (~6963 tok)
+- `user-guide.md` — PCS 用户手册 (~7194 tok)
 
 ## docs/p6-gate-reports/
 
@@ -1633,7 +1633,7 @@
 - `CHANGELOG.md` — PCS Backend Changelog (~658 tok)
 - `Dockerfile` — Docker container definition (~3042 tok)
 - `Dockerfile.worker` — PCS **worker 镜像**（ARQ worker · 异步报表 + 3 个 cron）—— TODO-221 (~593 tok)
-- `pyproject.toml` — ", "**/migrations/**"] (~1683 tok)
+- `pyproject.toml` — ", "**/migrations/**"] (~1702 tok)
 - `uv.lock` (~177880 tok)
 
 ## pcs-backend/.tmp/
@@ -1766,7 +1766,7 @@
 
 ## pcs-backend/app/api/v1/
 
-- `__init__.py` (~2055 tok)
+- `__init__.py` (~2405 tok)
 - `_errors.py` — 工作流家族的 **4xx 响应声明**（TODO-096）。 (~1152 tok)
 - `_exception_handlers.py` — 全局异常处理器注册（`install_exception_handlers`）。 (~1679 tok)
 - `_guard.py` — API endpoint 守卫 helper（BLOCKER-3 修复共享函数）。 (~2873 tok)
@@ -1790,7 +1790,7 @@
 - `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~11479 tok)
 - `flash.py` — P4-1-3 FLASH API：只算不落库 + 保存计算结果。 (~3320 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
-- `heat.py` — P5-4-5 HEAT API：HTRI 导入 + 详情读 + 重量估算 3 端点契约。 (~4651 tok)
+- `heat.py` — P5-4-5 HEAT API：HTRI 导入 + 详情读 + 重量估算 3 端点契约。 (~5174 tok)
 - `imports.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API。 (~3256 tok)
 - `lineage.py` — Lineage API（Sprint 3）。 (~3735 tok)
 - `locks.py` — 编辑锁 API（ADR-0048 §①⑤ · SPEC §6.21 EditLockIndicator）。 (~2924 tok)
@@ -1799,6 +1799,7 @@
 - `mock_auth.py` — Mock 登录：仅 env != production 时挂载。固定 4 个角色账号，无 LDAP 依赖。 (~816 tok)
 - `notifications.py` — 通知读 / 标已读 API（SPEC P9A-NOT-001/005 / ADR-0049 §① + §⑤ 约束 1）。 (~654 tok)
 - `open_channel.py` — P6-3 OPEN_CHANNEL API（SPEC §3.2.6 + Task 32）。 (~5114 tok)
+- `petroleum.py` — 石油馏分物性估算 API（PetroleumService 接入面）。 (~767 tok)
 - `pipe_calc.py` — PIPE 批 B 计算 API：12 入口 × (calculate / results / GET results) = 36 端点。 (~12256 tok)
 - `pipe_classes.py` — 管道等级端点（Task 1.9.2 / P2-STD-001）。 (~5962 tok)
 - `pipe_codes.py` — 管道代码 API（FMT-4 / SUP-002 §11.5/§12）。 (~8266 tok)
@@ -1911,12 +1912,14 @@
 - `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~2996 tok)
 - `filtration.py` — FILTRATION Pydantic 请求/响应模型（SPEC §3.2.7 P6-3 Task 34）。 (~2963 tok)
 - `flare.py` — FLARE_SYS Pydantic 请求/响应模型。 (~12802 tok)
+- `heat_calc.py` — 换热器工艺计算请求/响应模型（POST /api/v1/heat/calculate）。 (~2987 tok)
 - `heat.py` — HEAT 模块载荷 schema（批 4a · `TODO-039` · A2/A3 簇）。 (~1820 tok)
 - `lineage.py` — 血缘图的契约（**具名 schema**）—— P9B-4 T0-D（TODO-136 · TODO-111 的一半）。 (~831 tok)
 - `lock.py` — 编辑锁 API 的响应 schema（ADR-0048 §①⑤ · SPEC §6.21）。 (~404 tok)
 - `notification.py` — 通知读 / 标已读 API 的响应 schema（SPEC P9A-NOT-001/005）。 (~1072 tok)
 - `open_channel.py` — OPEN_CHANNEL Pydantic 请求/响应模型（SPEC §3.2.6 P6-3 Task 32）。 (~3706 tok)
 - `payload_base.py` — 载荷 schema 的公共基座（批 4a · `TODO-039`）。 (~324 tok)
+- `petroleum.py` — 石油馏分物性估算与虚拟组分切割请求/响应模型。 (~1596 tok)
 - `pipe_calc.py` — PIPE 批 B 计算结果 Pydantic 请求/响应模型（12 入口）。 (~10737 tok)
 - `pipe_class.py` — PipeClass API schemas（Pydantic v2；Task 1.9.1 / P2-STD-001）。 (~1561 tok)
 - `pipe_import.py` — 管道编号规格与介质代码导入的响应模型。 (~177 tok)
@@ -1954,9 +1957,10 @@
 - `bedd_import.py` — BEDD / Basis of Design 多格式导入解析。 (~12830 tok)
 - `bedd_version_service.py` — BEDD 版本：展平 / 差异 / 导入合并 / 创建送审 / 批准发布。 (~2945 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
+- `calc_entry.py` — P4-0-3 计算入口守卫接线（TODO-038）。 (~1292 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~5504 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12830 tok)
-- `chedl_wrapper.py` — ChEDL 包装层（F-13-2 落地 + V1.9 GSTACK P0 修正）。 (~14227 tok)
+- `chedl_wrapper.py` — ChEDL 包装层（F-13-2 落地 + V1.9 GSTACK P0 修正）。 (~19614 tok)
 - `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~11216 tok)
 - `common_service.py` — CommonService — 物性查询 + 许用应力插值 + 介质安全数据 + 气体热值（P3.3 + P6-4 / spec §3.2.3）。 (~11529 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1393 tok)
@@ -1980,6 +1984,7 @@
 - `notification_recipients.py` — 角色 → 收件人解析（通知接线 C1b 与待办实时计算 C4 的**共用** helper）。 (~808 tok)
 - `numbering_service.py` — NumberingService — 文档编号原子自增 + UNIQUE 约束防并发（Task 2.7）。 (~2473 tok)
 - `outlet_stream.py` — P4-1-3 出口物流创建 helper（ADR-0022 集成点）。 (~1869 tok)
+- `petroleum_stream.py` — 石油物流虚拟组分物性解析（PetroleumService 的物流/下游接入层）。 (~2233 tok)
 - `phase_vocab.py` — 相态词表（**单一真源** · 批 L · TODO-263 · 裁决 L-D2「额外允许中文」）。 (~710 tok)
 - `pipe_class_service.py` — PipeClassService — 管道等级 CRUD + 项目分配（Task 1.9.1 / P2-STD-001）。 (~8622 tok)
 - `pipe_code_generator.py` — PipeCodeGenerator — 管道代码生成/验证（SUP-002 §11.5 + FMT-OPEN-01 scope）。 (~5188 tok)
@@ -2068,11 +2073,13 @@
 
 ## pcs-backend/app/services/flash/
 
-- `flash_persist.py` — P4-1-3 FLASH 计算落库 + 状态点联动 + 出口物流（service 层）。 (~7828 tok)
+- `flash_persist.py` — P4-1-3 FLASH 计算落库 + 状态点联动 + 出口物流（service 层）。 (~9432 tok)
 - `saturation_helper.py` — P6-4 Task 4 (C-17) flash 端 saturation 交叉对账 stub（最小实现 / SPEC §3.2.5 §3.9.2）。 (~1402 tok)
+- `thermo_factory.py` — thermo 抽象层 + 工厂（真实物性后端：thermo 0.6.1 + CoolProp 6.6.0）。 (~11599 tok)
 
 ## pcs-backend/app/services/heat/
 
+- `heat_calc_service.py` — 换热器工艺计算 service（LMTD / ε-NTU / 传热与压降 / 面积与管数校核）。 (~11927 tok)
 - `heat_data_service.py` — HeatResultsService 落库（P5-4-2 / Task 20）。 (~6229 tok)
 - `htri_excel_parser.py` — HTRI 报表的 **Excel 版**解析。 (~3488 tok)
 
@@ -2407,7 +2414,7 @@
 - `test_filtration_api.py` — P6-3 Task 34 FILTRATION API 端点契约测试（SPEC §3.2.7）。 (~4213 tok)
 - `test_flare_exact_api.py` — 火炬精确模式（WS-CA-PR 样表）与自动取值 API 契约测试。 (~4078 tok)
 - `test_flare_persist_api.py` — P6-2 Task 23 FLARE_SYS flare_persist + flare_tip API 端点契约测试。 (~3966 tok)
-- `test_flash_api.py` — P4-1-3 FLASH API + 落库 + 状态点联动 + 出口物流 集成测试。 (~7491 tok)
+- `test_flash_api.py` — P4-1-3 FLASH API + 落库 + 状态点联动 + 出口物流 集成测试。 (~8593 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2722 tok)
 - `test_guard_code_unification.py` — **守卫码统一**（TODO-192 #9）+ **守卫参数形状修复**（D12-C） (~1812 tok)
 - `test_guard_gaps_s2h.py` — 批 S2h —— TODO-129 后半：**4 条真缺口**的手写守卫断言（`strict_client`）。 (~3994 tok)
@@ -2431,6 +2438,7 @@
 - `test_openapi_error_envelope.py` — **全端点**的 422 契约形状必须与**运行时**一致（TODO-229 · 全局守卫）。 (~1963 tok)
 - `test_p9a_dlv_011_authorization.py` — P9A-DLV-011 新端点的**项目授权**测试（评审 I-6）。 (~2299 tok)
 - `test_payload_schema_clusters.py` — 载荷结构契约 · A2/A3/A4/A5/A7 簇（批 4a）与 A6 簇（批 4 收口 · `TODO-039`）。 (~2899 tok)
+- `test_petroleum_api.py` — 石油馏分物性估算 / 虚拟组分切割 API 契约测试。 (~2566 tok)
 - `test_pipe_calc_api.py` — PIPE 批 B：12 个入口 × calculate / results / GET results 端点契约测试。 (~3973 tok)
 - `test_pipe_import_api.py` — 介质代码 / 管道编号导入与标准模板下载 API 测试。 (~1732 tok)
 - `test_pipe_line_list.py` — **管道一览表端点**（`GET /projects/{project_id}/pipe-line-list`）—— P10-C · T2。 (~1977 tok)
@@ -2708,6 +2716,7 @@
 - `test_change_notice_service.py` — P3.x SIM-38: 一键变更单 (RECORD_CHANGE) 闭环。 (~8472 tok)
 - `test_change_notice_void_note.py` — 作废附记（批 I · TODO-256 · 用户 2026-12-07 裁决 **D-1**）。 (~1220 tok)
 - `test_change_reversal_escape_hatch.py` — 「已对外生效」的**逃生口**：CHANGE_REVERSAL 反向变更单（TODO-082 的已知代价）。 (~1988 tok)
+- `test_chedl_wrapper.py` — P5-0-7 Task 26: ChEDL 包装层测试（ADR-0030 V1.1 决策 6/9 + V1.9 GSTACK P0/P2）。 (~14151 tok)
 - `test_cia_alert_notification.py` — CIA 告警接**站内信**（ADR-0055 · `TODO-305` · 裁决实施批 J · T3）。 (~2272 tok)
 - `test_cia_equipment_propagation.py` — CIA → 设备联动传播（ADR-0025 · 裁决实施批 C · `TODO-238` Task 2）。 (~2714 tok)
 - `test_cia_incremental_scan.py` — CIA 增量扫描（since）与 latest_baseline_many SQL 一致性（批 R3 · #15/#16）。 (~1320 tok)
@@ -3021,10 +3030,12 @@
 - `flare.ts` — FLARE 计算 API 客户端（header sizing / KOD + water seal / stack + radiation / tip）。 (~591 tok)
 - `flash.ts` — FLASH 计算 API 客户端（P4-1-3 契约 + 只算不落库）。 (~2014 tok)
 - `health.ts` — 健康检查客户端（P9B-1 · SPEC §6.23 / P9A-NOT-006）。 (~189 tok)
+- `heat.ts` — P5-4 HEAT 计算 + 重量估算 API 客户端（V1.3 SPEC §7.11.6）。 (~921 tok)
 - `imports.ts` — SIM 导入 API 客户端（Excel 模板下载 / 预览 / 提交）· TODO-243。 (~592 tok)
 - `locks.ts` — 编辑锁**操作**客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~941 tok)
 - `meta.ts` — Meta API 客户端（状态机 + 权限矩阵）—— P9B-2 · T4 的数据源。 (~590 tok)
 - `notifications.ts` — 通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。 (~662 tok)
+- `petroleum.ts` — 石油馏分物性估算 API 客户端（PetroleumService 契约）。 (~470 tok)
 - `pipeCalc.ts` — PIPE 批 B 计算 API 客户端（12 个入口 × 3 端点）。 (~1354 tok)
 - `pipeCalcTypes.ts` — PIPE 批 B 前端类型 —— 全部取自生成的 OpenAPI schema（`src/types/api.d.ts`）。 (~1329 tok)
 - `pipeCodes.ts` — 管道代码格式配置 API 客户端（公司级模板 + 项目级配置）。 (~2100 tok)
@@ -3085,7 +3096,7 @@
 
 ## pcs-frontend/src/hooks/
 
-- `useComputeStreams.ts` — 契约字段（管段物流号）；旧测试 fixture 可能只带 tag_number。 (~1212 tok)
+- `useComputeStreams.ts` — 契约字段（管段物流号）；旧测试 fixture 可能只带 tag_number。 (~2102 tok)
 - `useEditBaseline.ts` — 三档并发基线判定（P9B-1 · SPEC §6.21 P9A-LCK-006 · ADR-0048 §⑥）。 (~824 tok)
 - `useEditLock.ts` — 编辑锁 hook（P9B-1 · SPEC §6.21 P9A-LCK-001~005 · ADR-0048）。 (~1439 tok)
 - `useProjectScope.ts` — `useProjectScope` —— 当前**项目作用域**（P10-H · T1 · TODO-194）。 (~813 tok)
@@ -3222,14 +3233,19 @@
 
 ## pcs-frontend/src/pages/heat/
 
-- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~4955 tok)
+- `HeatCalcPanel.tsx` — HeatCalcPanel — 换热器工艺计算面板（POST /api/v1/heat/calculate）。 (~8185 tok)
+- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~5687 tok)
+
+## pcs-frontend/src/pages/petroleum/
+
+- `PetroleumComputePage.tsx` — 石油馏分物性估算页（PetroleumService + 物流虚拟组分）。 (~4434 tok)
 
 ## pcs-frontend/src/pages/pipe/
 
-- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~21518 tok)
+- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~23487 tok)
 - `pipeExtraConfig.ts` — PIPE 批 B 扩展计算面板的入口配置（纯数据 + 请求构造，无 JSX）。 (~8777 tok)
-- `PipeExtraEntry.tsx` — PIPE 批 B 通用入口面板：输入 Form + 计算 / 保存 / 提交校审 + 结果 + 历史记录。 (~2799 tok)
-- `PipeExtraPanel.tsx` — PIPE 批 B 扩展计算面板（挂在 PipeComputePage「扩展计算」Tab）。 (~6611 tok)
+- `PipeExtraEntry.tsx` — PIPE 批 B 通用入口面板：输入 Form + 计算 / 保存 / 提交校审 + 结果 + 历史记录。 (~2883 tok)
+- `PipeExtraPanel.tsx` — PIPE 扩展计算面板（挂在 PipeComputePage「扩展计算」Tab）。 (~6401 tok)
 - `PipeLineListPage.tsx` — PipeLineListPage — 管道一览表（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2121 tok)
 
 ## pcs-frontend/src/pages/pipe_class/
@@ -3269,7 +3285,7 @@
 
 ## pcs-frontend/src/pages/pump/
 
-- `PumpComputePage.tsx` — PumpComputePage — PUMP 计算界面（接入后端 /pump/calc-chain）。 (~21017 tok)
+- `PumpComputePage.tsx` — PumpComputePage — PUMP 计算界面（接入后端 /pump/calc-chain）。 (~26324 tok)
 
 ## pcs-frontend/src/pages/records/
 
@@ -3361,7 +3377,8 @@
 - `cv.ts` — PCS 调节阀 Cv 计算模块类型（SPEC §3.2.1）。 (~414 tok)
 - `flare.ts` — FLARE_SYS 模块类型（P6-2 frontend / Task 27）。 (~2984 tok)
 - `flash.ts` — FLASH 模块类型（P45-3-4 / Task 31）。 (~434 tok)
-- `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~1168 tok)
+- `heat.ts` — HEAT 模块类型（P5-4 frontend / Task 1）。 (~1432 tok)
+- `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~1208 tok)
 - `pipeClass.ts` — PIPE_CLASS 模块类型（P45-3-2 / Task 29）。 (~444 tok)
 - `psv.ts` — PSV 模块类型（P5-3 frontend / Task 1）。 (~5152 tok)
 - `psvCalc.ts` — PSV 批 A 前端类型 —— 全部取自生成的 OpenAPI schema（`src/types/api.d.ts`）， (~720 tok)
@@ -3380,6 +3397,7 @@
 
 ## pcs-frontend/tests/
 
+- `routing_petroleum.test.tsx` — APP_TSX (~358 tok)
 - `setup.ts` — 全量 suite 并发跑时默认 1s 的 waitFor/findBy 等待线在 CPU 争抢下偶发超时 (~1054 tok)
 
 ## pcs-frontend/tests/api/
@@ -3393,8 +3411,9 @@
 - `equipList.publish.test.ts` — `equipListApi.publish` 的**端点形状**（完全清理批 3 · `TODO-312`）。 (~2005 tok)
 - `errors.test.ts` — api/errors —— 共享错误格式化器（评审 #7：errorText 统一到 api 层后需直测）。 (~291 tok)
 - `flash.test.ts` — `flashApi` 端点形状与结果映射测试。 (~2600 tok)
-- `heat_api.test.ts` — HEAT API 客户端测试（P5-4 frontend / Task 2）。 (~1197 tok)
+- `heat_api.test.ts` — HEAT API 客户端测试（P5-4 frontend / Task 2）。 (~1592 tok)
 - `notifications.test.ts` — 通知 `kind` 的**呈现映射**（ADR-0055 · `TODO-305` · 裁决实施批 J · T3）。 (~393 tok)
+- `petroleum_api.test.ts` — Declares actual (~762 tok)
 - `project_templates_api.test.ts` — 项目模板治理客户端的**方法与路径**（裁决实施批 F · TODO-314）。 (~979 tok)
 - `record_actions_api.test.ts` — 记录级写面客户端的**请求契约**（P9B-2 · T3 · SPEC §6.3 / §7.19.1）。 (~1631 tok)
 - `records_api.test.ts` — 记录域 API 客户端的**请求契约**（P9B-1 Task T1）。 (~1821 tok)
@@ -3430,6 +3449,7 @@
 
 ## pcs-frontend/tests/hooks/
 
+- `useComputeStreams.test.tsx` — list (~1138 tok)
 - `useEditBaseline.test.ts` — 三档基线判定的守卫（P9B-1 Task T2）。 (~1294 tok)
 - `useEditLock.test.tsx` — 编辑锁 hook 的守卫（P9B-1 Task T2 · SPEC §6.21 P9A-LCK-001~005）。 (~1877 tok)
 - `useProjectScope.test.tsx` — `useProjectScope` 测试（P10-H · T1 · TODO-194）。 (~2245 tok)
@@ -3542,12 +3562,22 @@
 
 - `FlashComputePage.backend.test.tsx` — FlashComputePage — 接入真实 /flash/calculate（只算不落库）、 (~2586 tok)
 
+## pcs-frontend/tests/pages/heat/
+
+- `HeatCalcPanel.test.tsx` — HeatCalcPanel 测试：换热器工艺计算（含空冷器）表单与结果渲染。 (~1036 tok)
+- `HeatComputePage.test.tsx` — HeatComputePage 测试（P5-4 frontend / Task 4）。 (~1614 tok)
+
+## pcs-frontend/tests/pages/petroleum/
+
+- `PetroleumComputePage.test.tsx` — estimateStreamMock (~1964 tok)
+
 ## pcs-frontend/tests/pages/pipe/
 
-- `PipeComputePage.backend.test.tsx` — PipeComputePage — 后端计算只算不落库，保存/提交校审链路回归测试。 (~1194 tok)
+- `PipeComputePage.advanced.test.tsx` — PipeComputePage 步骤③高级模式：原「扩展计算 → 单相管线」并入主页面， (~2086 tok)
+- `PipeComputePage.backend.test.tsx` — PipeComputePage — 后端计算只算不落库，保存/提交校审链路回归测试。 (~1276 tok)
 - `PipeComputePage.pipeCode.test.tsx` — PipeComputePage — 管道编号自动生成 / 管径只读 / 材料与等级来自等级表。 (~3303 tok)
 - `PipeComputePage.test.tsx` — PipeComputePage 测试（P45-3-5 / Task 32）。 (~4159 tok)
-- `PipeExtraPanel.test.tsx` — PipeExtraPanel（批 B 扩展计算）—— 6 组 Tab 可达 / 计算 / 保存 / 提交校审 / (~2849 tok)
+- `PipeExtraPanel.test.tsx` — PipeExtraPanel（批 B 扩展计算）—— 6 组 Tab 可达 / 计算 / 保存 / 提交校审 / (~2360 tok)
 - `PipeLineListPage.test.tsx` — PipeLineListPage 测试（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2142 tok)
 
 ## pcs-frontend/tests/pages/pipe_class/

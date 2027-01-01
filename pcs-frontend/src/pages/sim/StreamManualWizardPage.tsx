@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Input, InputNumber, Select, Space, Steps, Table, Typography } from 'antd';
 
 import { streamApi, type StatePointPayload, type StreamCreatePayload } from '../../api/stream';
+import { petroleumApi, type PetroleumPseudoComponent } from '../../api/petroleum';
 import { describePcsError } from '../../api/errors';
 import {
   STREAM_CASE_TYPE_LABEL,
@@ -115,6 +116,14 @@ export function StreamManualWizardPage({ projectId }: Props): JSX.Element {
 
   // === 组成 ===
   const [composition, setComposition] = useState<CompositionRow[]>([]);
+  // === 石油虚拟组分（PETROLEUM 模式）===
+  const [pseudoCuts, setPseudoCuts] = useState<PetroleumPseudoComponent[]>([]);
+  const [cutStartC, setCutStartC] = useState<number | null>(150);
+  const [cutEndC, setCutEndC] = useState<number | null>(260);
+  const [cutWidthC, setCutWidthC] = useState<number | null>(25);
+  const [cutSg, setCutSg] = useState<number | null>(0.85);
+  const [cutError, setCutError] = useState<string | null>(null);
+  const [cutBusy, setCutBusy] = useState(false);
   // === 状态点 ===
   const [statePoints, setStatePoints] = useState<StatePointRow[]>([]);
 
@@ -149,9 +158,47 @@ export function StreamManualWizardPage({ projectId }: Props): JSX.Element {
                 .filter((r) => r.cas.trim() !== '')
                 .map((r) => [r.cas.trim(), r.moleFraction]),
             ),
+      pseudo_components_json:
+        dataMode === 'PETROLEUM' && pseudoCuts.length > 0
+          ? pseudoCuts.map((c) => ({ ...c }))
+          : null,
     }),
-    [streamName, description, caseType, dataMode, phase, temp, press, massFlow, composition],
+    [
+      streamName,
+      description,
+      caseType,
+      dataMode,
+      phase,
+      temp,
+      press,
+      massFlow,
+      composition,
+      pseudoCuts,
+    ],
   );
+
+  /** PETROLEUM 模式：调用 PetroleumService 切割虚拟组分（结果随物流保存）。 */
+  async function runPseudoCut(): Promise<void> {
+    if (cutStartC === null || cutEndC === null || cutWidthC === null) {
+      setCutError('请填写切割起始沸点、终止沸点和切割宽度');
+      return;
+    }
+    setCutBusy(true);
+    setCutError(null);
+    try {
+      const res = await petroleumApi.cutPseudoComponents({
+        t_start_c: cutStartC,
+        t_end_c: cutEndC,
+        cut_width_c: cutWidthC,
+        sg: cutSg,
+      });
+      setPseudoCuts(res.cuts);
+    } catch (err) {
+      setCutError(describePcsError(err, '虚拟组分切割失败', '无权限执行'));
+    } finally {
+      setCutBusy(false);
+    }
+  }
 
   function addCompositionRow(): void {
     setComposition((prev) => [
@@ -433,6 +480,93 @@ export function StreamManualWizardPage({ projectId }: Props): JSX.Element {
               合计 {(total * 100).toFixed(2)}%（应在 100±0.5%）
             </span>
           </Space>
+
+          {dataMode === 'PETROLEUM' && (
+            <div data-testid="wizard-pseudo-cut" style={{ marginTop: 20 }}>
+              <Typography.Title level={5}>石油虚拟组分沸程切割</Typography.Title>
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 12 }}
+                message="切割结果随物流保存到伪组分字段（pseudo_components_json）；当前闪蒸仅支持常规组分。"
+              />
+              <Space wrap>
+                <InputNumber
+                  data-testid="wizard-cut-start"
+                  addonAfter="°C"
+                  placeholder="起始沸点 °C"
+                  value={cutStartC}
+                  onChange={setCutStartC}
+                />
+                <InputNumber
+                  data-testid="wizard-cut-end"
+                  addonAfter="°C"
+                  placeholder="终止沸点 °C"
+                  value={cutEndC}
+                  onChange={setCutEndC}
+                />
+                <InputNumber
+                  data-testid="wizard-cut-width"
+                  addonAfter="°C"
+                  placeholder="切割宽度 °C"
+                  min={1}
+                  value={cutWidthC}
+                  onChange={setCutWidthC}
+                />
+                <InputNumber
+                  data-testid="wizard-cut-sg"
+                  placeholder="相对密度（缺省 0.85）"
+                  step={0.01}
+                  value={cutSg}
+                  onChange={setCutSg}
+                />
+                <Button
+                  data-testid="wizard-cut-run"
+                  loading={cutBusy}
+                  onClick={() => void runPseudoCut()}
+                >
+                  生成虚拟组分
+                </Button>
+              </Space>
+              {cutError && (
+                <Alert
+                  data-testid="wizard-cut-error"
+                  type="error"
+                  showIcon
+                  message={cutError}
+                  style={{ marginTop: 12 }}
+                />
+              )}
+              {pseudoCuts.length > 0 && (
+                <Table<PetroleumPseudoComponent>
+                  data-testid="wizard-cut-result"
+                  rowKey="index"
+                  size="small"
+                  pagination={false}
+                  style={{ marginTop: 12 }}
+                  dataSource={pseudoCuts}
+                  columns={[
+                    { title: '#', dataIndex: 'index', width: 48 },
+                    {
+                      title: '沸程 °C',
+                      key: 'range',
+                      render: (_: unknown, r) =>
+                        `${r.tb_start_c.toFixed(1)} ~ ${r.tb_end_c.toFixed(1)}`,
+                    },
+                    {
+                      title: '中点 °C',
+                      dataIndex: 'tb_mid_c',
+                      render: (v: number) => v.toFixed(1),
+                    },
+                    { title: '分子量', dataIndex: 'mw', render: (v: number) => v.toFixed(2) },
+                    { title: 'Tc K', dataIndex: 'tc_k', render: (v: number) => v.toFixed(1) },
+                    { title: 'Pc MPa', dataIndex: 'pc_mpa', render: (v: number) => v.toFixed(3) },
+                    { title: 'ω', dataIndex: 'omega', render: (v: number) => v.toFixed(3) },
+                  ]}
+                />
+              )}
+            </div>
+          )}
         </div>
       )}
 

@@ -884,6 +884,44 @@ def test_extract_composition_rejects_synthetic_pseudo_key():
     assert exc.value.status == 422
 
 
+def test_extract_flash_feed_resolves_synthetic_pseudo_key():
+    from types import SimpleNamespace
+
+    from app.services.flash.flash_persist import _extract_flash_feed
+
+    stream = SimpleNamespace(
+        stream_id=uuid.uuid4(),
+        composition_json={"7732-18-5": 0.5, "PSEUDO:Naphtha": 0.5},
+        pseudo_components_json=[
+            {"name": "Naphtha", "tb_start_c": 60.0, "tb_end_c": 100.0, "sg": 0.70}
+        ],
+    )
+    zs, cass, specs = _extract_flash_feed(stream)
+    assert cass == ["7732-18-5", "PSEUDO:Naphtha"]
+    assert zs == [0.5, 0.5]
+    assert specs is not None and specs[0] is None
+    assert specs[1]["properties_source"] == "PETROLEUM_SERVICE"
+
+
+def test_extract_flash_feed_builds_feed_from_pseudo_components_only():
+    from types import SimpleNamespace
+
+    from app.services.flash.flash_persist import _extract_flash_feed
+
+    stream = SimpleNamespace(
+        stream_id=uuid.uuid4(),
+        composition_json=None,
+        pseudo_components_json=[
+            {"name": "Light", "tb_c": 80.0, "sg": 0.70, "mole_fraction": 0.3},
+            {"name": "Heavy", "tb_c": 160.0, "sg": 0.80, "mole_fraction": 0.7},
+        ],
+    )
+    zs, cass, specs = _extract_flash_feed(stream)
+    assert zs == [0.3, 0.7]
+    assert len(cass) == 2 and specs is not None and len(specs) == 2
+    assert specs[0]["mw"] > 0 and specs[1]["mw"] > specs[0]["mw"]
+
+
 # ============================================================================
 # compute-only：/flash/calculate /bubble /dew 只算不落库
 # ============================================================================

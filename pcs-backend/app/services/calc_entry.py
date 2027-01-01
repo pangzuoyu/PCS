@@ -120,6 +120,16 @@ async def check_calc_inputs(
             status=e.status,
         ) from e
 
+    # Step 4：石油物流自动补齐（下游计算缺少物性时直接调用 PetroleumService）
+    from app.services.petroleum_stream import resolve_and_apply_for_calc
+
+    applied = False
+    for stream in found:
+        if getattr(stream, "data_mode", None) == "PETROLEUM" and resolve_and_apply_for_calc(stream):
+            applied = True
+    if applied:
+        await db.flush()
+
 
 __all__ = [
     "StreamNotCheckedError",

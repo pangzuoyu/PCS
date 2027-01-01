@@ -30,6 +30,10 @@ export interface PipeInput {
   stream_id: string;
   pipe_no: string;
   length_m: number;
+  /** 管段高差 (m，正=向上)：用于压降校核静压头及高级模式预填 */
+  elevation_change_m?: number;
+  /** 设计余量 (%)：高级模式（WS-CA-PR-001）预填 */
+  design_margin_pct?: number;
   start_point: string;
   end_point: string;
   pid_ref?: string;

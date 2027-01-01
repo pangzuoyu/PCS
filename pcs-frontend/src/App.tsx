@@ -21,6 +21,7 @@ import {
   FlashRoute,
   FormulaEditorRoute,
   HeatRoute,
+  PetroleumRoute,
   MerkelRoute,
   FlareRoute,
   FiltrationRoute,
@@ -167,6 +168,7 @@ const router = createBrowserRouter([
       { path: 'psv/api2000-emergency', element: <Navigate to="/psv/breathing-valve?tab=emergency" replace /> },
       { path: 'psv/as1210-overpressure', element: <As1210OverpressureRoute /> },
       { path: 'heat', element: <HeatRoute /> },
+      { path: 'petroleum', element: <PetroleumRoute /> },
 
       // P8 REPORT_BUILDER
       { path: 'report/definitions', element: <ReportDefinitionListRoute /> },

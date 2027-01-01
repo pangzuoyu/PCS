@@ -249,4 +249,65 @@ describe('StreamManualWizardPage —— 物流手动创建向导（T7）', () =>
     await waitFor(() => expect(submitCalls).toBe(1));
     await waitFor(() => expect(screen.getByTestId('location-path').textContent).toBe('/sim/streams'));
   });
+
+  it('PETROLEUM 模式可切割虚拟组分并随物流写入 pseudo_components_json', async () => {
+    let createdBody: unknown = null;
+    server.use(
+      http.post('/api/v1/petroleum/pseudo-components/cut', async ({ request }) => {
+        await request.json();
+        return HttpResponse.json({
+          count: 1,
+          cuts: [
+            {
+              index: 0,
+              tb_start_c: 150,
+              tb_end_c: 175,
+              tb_mid_c: 162.5,
+              sg: 0.85,
+              tb_k: 435.65,
+              mw: 130,
+              tc_k: 600,
+              pc_mpa: 2.2,
+              omega: 0.45,
+              nu_20c_cst: 2.0,
+            },
+          ],
+        });
+      }),
+      http.post('/api/v1/projects/:project_id/streams', async ({ request }) => {
+        createCalls += 1;
+        createdBody = await request.json();
+        return HttpResponse.json(
+          {
+            stream_id: 's-new',
+            stream_name: '石油物流',
+            case_type: 'NORMAL',
+            data_mode: 'PETROLEUM',
+            source_type: 'MANUAL',
+            source: 'MANUAL',
+            sign_status: 'DRAFT',
+            approval_depth: 1,
+            record_hash: 'abc123',
+            created_at: '2026-11-03 10:00',
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    renderWizard();
+    const modeSelect = screen.getByTestId('wizard-data-mode');
+    fireEvent.mouseDown(modeSelect.querySelector('.ant-select-selector') as HTMLElement);
+    fireEvent.click(await screen.findByTitle('石油'));
+
+    await gotoStep(1);
+    fireEvent.click(screen.getByTestId('wizard-cut-run'));
+    expect(await screen.findByTestId('wizard-cut-result')).toBeTruthy();
+
+    await gotoStep(4);
+    fireEvent.click(screen.getByTestId('wizard-write'));
+    await waitFor(() => expect(createCalls).toBe(1));
+    const payload = (createdBody as { payload?: { pseudo_components_json?: unknown[] } })
+      .payload;
+    expect(payload?.pseudo_components_json).toHaveLength(1);
+  });
 });

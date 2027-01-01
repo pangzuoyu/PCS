@@ -16,6 +16,7 @@ import {
   Alert,
   Button,
   Card,
+  Checkbox,
   Col,
   Descriptions,
   Form,
@@ -34,7 +35,9 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { api } from '../../api/client';
+import { PipeExtraEntry } from './PipeExtraEntry';
 import { PipeExtraPanel } from './PipeExtraPanel';
+import { lineSizingEntry, type FormVal } from './pipeExtraConfig';
 import { errorText } from '../../api/errors';
 import { recordActionsApi } from '../../api/recordActions';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
@@ -165,6 +168,8 @@ const PURPOSE_META: Record<
 const DEFAULT_INPUT: Partial<PipeInput> = {
   roughness_mm: 0.046,
   length_m: 100,
+  elevation_change_m: 0,
+  design_margin_pct: 0,
   allowable_dp_kpa: 50,
   allowable_dp_per_100m_kpa: 50,
   velocity_limit_m_s: 3,
@@ -202,6 +207,65 @@ function normalizePattern(p: string | null | undefined): TwoPhasePattern {
     return p;
   }
   return 'NONE';
+}
+
+/** 把主页面当前物流/管径/粗糙度/长度预填为步骤③高级模式（WS-CA-PR-001 单相管线）的初始值。 */
+function buildAdvancedLineSizingInitialForm(
+  input: Partial<PipeInput>,
+): Partial<Record<string, FormVal>> {
+  const isGas = (input.vapour_fraction ?? 0) > 0.5 || input.fluid_character === '气体';
+  const massFlow =
+    input.max_mass_flow_kg_h && input.max_mass_flow_kg_h > 0
+      ? input.max_mass_flow_kg_h
+      : (input.normal_mass_flow_kg_h ?? 0) * (input.max_flow_factor ?? 1.1);
+  const pressureKpa =
+    (input.inlet_pressure_bar ?? input.operating_pressure_bar ?? 0) * 100 + 101.325;
+  const form: Partial<Record<string, FormVal>> = {
+    fluid_phase: isGas ? 'GAS' : 'LIQUID',
+    inlet_pressure_kpa: pressureKpa,
+    viscosity_cp: input.viscosity_cp ?? 1,
+    inlet_temperature_c: input.operating_temperature_c ?? null,
+    inner_diameter_mm: input.inner_diameter_mm ?? input.selected_dn ?? 100,
+    roughness_m: (input.roughness_mm ?? 0.046) / 1000,
+    straight_length_m: input.length_m ?? 100,
+    elevation_change_m: input.elevation_change_m ?? 0,
+    design_margin_pct: input.design_margin_pct ?? 0,
+  };
+  if (massFlow > 0) form.mass_flow_kg_h = massFlow;
+  if (input.density_kg_m3 && input.density_kg_m3 > 0) {
+    form.density_kg_m3 = input.density_kg_m3;
+  }
+  return form;
+}
+
+interface AdvancedPipeTableMapping {
+  schedule: string;
+  pipe_material?: string;
+  nominal_size_mm?: number;
+}
+
+/**
+ * 从主页面所选管道等级 / 管表映射 WS-CA-PR-001 专用参数：
+ * - schedule：所选 DN 在等级 sch_series_json 中的壁厚系列（缺失回退 STD）
+ * - pipe_material：等级材料代码
+ * - nominal_size_mm：所选 DN（内径仍由主页面显式传入）
+ */
+function buildAdvancedPipeTableMapping(
+  input: Partial<PipeInput>,
+  pipeClasses: PipeClassLite[],
+): AdvancedPipeTableMapping {
+  const cls = pipeClasses.find((p) => p.pipe_class_id === input.pipe_class_id);
+  const dn = input.selected_dn ?? null;
+  const rawSchedule =
+    dn != null ? (cls?.sch_series_json?.[String(dn)] ?? null) : null;
+  const size = dn != null ? resolvePipeSize(dn, rawSchedule) : null;
+  const material =
+    cls?.material ?? cls?.base_material ?? cls?.material_standard ?? null;
+  return {
+    schedule: size?.scheduleLabel ?? 'STD',
+    ...(material ? { pipe_material: material } : {}),
+    ...(dn != null ? { nominal_size_mm: dn } : {}),
+  };
 }
 
 function NumField({
@@ -316,6 +380,7 @@ export function PipeComputePage({
   const [result, setResult] = useState<PipeResult | null>(null);
   const [sizingResult, setSizingResult] = useState<PipeSizingResult | null>(null);
   const [purpose, setPurpose] = useState<PipePurpose>('velocity');
+  const [advancedMode, setAdvancedMode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [calcBody, setCalcBody] = useState<Record<string, unknown> | null>(null);
@@ -337,12 +402,22 @@ export function PipeComputePage({
 
   const handlePurposeChange = (next: PipePurpose) => {
     setPurpose(next);
+    setAdvancedMode(false);
     setSizingResult(null);
     setResult(null);
     setError(null);
     setCalcBody(null);
     setSavedInfo(null);
   };
+
+  const isAdvancedMode =
+    purpose === 'pressure_drop' &&
+    advancedMode &&
+    (input.flow_mode ?? 'SINGLE') === 'SINGLE';
+
+  useEffect(() => {
+    if ((input.flow_mode ?? 'SINGLE') === 'TWO_PHASE') setAdvancedMode(false);
+  }, [input.flow_mode]);
 
   useEffect(() => {
     setInput((prev) => {
@@ -654,7 +729,7 @@ export function PipeComputePage({
             pipe_roughness_m: roughnessM,
             length_m: lengthM,
             inclination_deg: 0,
-            elevation_change_m: 0,
+            elevation_change_m: finalInput.elevation_change_m ?? 0,
             surface_tension_n_m: Math.max(
               1e-6,
               (finalInput.surface_tension_dyne_cm ?? 20) * 1e-3,
@@ -705,7 +780,7 @@ export function PipeComputePage({
           pipe_roughness_m: roughnessM,
           length_m: lengthM,
           inclination_deg: 0,
-          elevation_change_m: 0,
+          elevation_change_m: finalInput.elevation_change_m ?? 0,
           fittings: toApiFittings(fittingRows),
         },
       ],
@@ -1163,63 +1238,108 @@ export function PipeComputePage({
         ].filter((x): x is ResultCheck => x !== null))
       : [];
 
+  const advancedInitialForm = useMemo(
+    () => buildAdvancedLineSizingInitialForm(input),
+    [input],
+  );
+  const advancedTableMapping = useMemo(
+    () => buildAdvancedPipeTableMapping(input, pipeClasses),
+    [input, pipeClasses],
+  );
+  const advancedLineSizingEntry = useMemo<typeof lineSizingEntry>(
+    () => ({
+      ...lineSizingEntry,
+      build: (f, m) => ({
+        ...lineSizingEntry.build(f, m),
+        schedule: advancedTableMapping.schedule,
+        ...(advancedTableMapping.pipe_material
+          ? { pipe_material: advancedTableMapping.pipe_material }
+          : {}),
+        ...(advancedTableMapping.nominal_size_mm != null
+          ? { nominal_size_mm: advancedTableMapping.nominal_size_mm }
+          : {}),
+        fittings_method: 'K' as const,
+        fittings: toApiFittings(
+          ((input.fittings ?? []) as PipeFitting[])
+            .filter((x) => x.quantity > 0)
+            .map((x) => ({
+              type: x.type as FittingKind,
+              quantity: x.quantity,
+              ...(x.K !== undefined ? { K: x.K } : {}),
+            })),
+        ),
+      }),
+    }),
+    [advancedTableMapping, input.fittings],
+  );
+  const advancedPanelKey = useMemo(
+    () => JSON.stringify({ form: advancedInitialForm, fittings: input.fittings ?? [] }),
+    [advancedInitialForm, input.fittings],
+  );
+
   return (
     <div data-testid="pipe-compute-page">
       <PageHeader
         title="PIPE 计算"
         module="PIPE"
         actions={
-          <Space>
-            <Button
-              data-testid="pipe-calculate"
-              loading={calculating}
-              onClick={() => void handleCalculate()}
-            >
-              {calcButtonText}
-            </Button>
-            <Button
-              data-testid="pipe-save"
-              loading={saving}
-              disabled={!result || !calcBody || Boolean(savedInfo) || submitting}
-              onClick={() => void handleSave()}
-            >
-              保存
-            </Button>
-            <Button
-              type="primary"
-              data-testid="pipe-submit-review"
-              loading={submitting}
-              disabled={
-                !result ||
-                !calcBody ||
-                savedInfo?.status === 'IN_APPROVAL' ||
-                saving
-              }
-              onClick={() => void handleSubmitReview()}
-            >
-              提交校审
-            </Button>
-            <Button
-              data-testid="pipe-writeback"
-              disabled={!result}
-              onClick={handleWriteBack}
-            >
-              写回状态点
-            </Button>
-            {savedInfo && (
-              <Tag
-                data-testid="pipe-save-status"
-                color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'default'}
+          isAdvancedMode ? (
+            <Tag color="blue" data-testid="pipe-advanced-badge">
+              高级模式 · 单相管线（WS-CA-PR-001）
+            </Tag>
+          ) : (
+            <Space>
+              <Button
+                data-testid="pipe-calculate"
+                loading={calculating}
+                onClick={() => void handleCalculate()}
               >
-                {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
-              </Tag>
-            )}
-          </Space>
+                {calcButtonText}
+              </Button>
+              <Button
+                data-testid="pipe-save"
+                loading={saving}
+                disabled={!result || !calcBody || Boolean(savedInfo) || submitting}
+                onClick={() => void handleSave()}
+              >
+                保存
+              </Button>
+              <Button
+                type="primary"
+                data-testid="pipe-submit-review"
+                loading={submitting}
+                disabled={
+                  !result ||
+                  !calcBody ||
+                  savedInfo?.status === 'IN_APPROVAL' ||
+                  saving
+                }
+                onClick={() => void handleSubmitReview()}
+              >
+                提交校审
+              </Button>
+              <Button
+                data-testid="pipe-writeback"
+                disabled={!result}
+                onClick={handleWriteBack}
+              >
+                写回状态点
+              </Button>
+              {savedInfo && (
+                <Tag
+                  data-testid="pipe-save-status"
+                  color={savedInfo.status === 'IN_APPROVAL' ? 'processing' : 'default'}
+                >
+                  {savedInfo.status === 'IN_APPROVAL' ? '已提交校审' : '已保存'}
+                </Tag>
+              )}
+            </Space>
+          )
         }
       />
 
       <Row gutter={16}>
-        <Col span={12}>
+        <Col span={isAdvancedMode ? 24 : 12}>
           <Space direction="vertical" size={16} style={{ width: '100%' }}>
             <Card title="计算目的" size="small" data-testid="pipe-purpose-card">
               <Segmented
@@ -1303,6 +1423,29 @@ export function PipeComputePage({
                     min={0}
                     onChange={(v) => patch({ velocity_limit_m_s: v })}
                   />
+                  <Form.Item style={{ marginBottom: 4 }}>
+                    <Checkbox
+                      data-testid="pipe-advanced-mode"
+                      checked={advancedMode}
+                      disabled={(input.flow_mode ?? 'SINGLE') === 'TWO_PHASE'}
+                      onChange={(e) => {
+                        setAdvancedMode(e.target.checked);
+                        setResult(null);
+                        setSizingResult(null);
+                        setError(null);
+                        setCalcBody(null);
+                        setSavedInfo(null);
+                      }}
+                    >
+                      高级模式：单相管线水力计算（WS-CA-PR-001）
+                    </Checkbox>
+                    <Typography.Paragraph
+                      type="secondary"
+                      style={{ marginTop: 4, marginBottom: 0 }}
+                    >
+                      复用当前物流、管径、粗糙度、长度与管件输入，额外输出噪声/声速/冲蚀限值与警告，并支持保存、提交校审；仅支持单相流。
+                    </Typography.Paragraph>
+                  </Form.Item>
                 </Form>
               )}
             </Card>
@@ -1420,6 +1563,13 @@ export function PipeComputePage({
                         step={1}
                         min={0}
                         onChange={(v) => patch({ length_m: v })}
+                      />
+                      <NumField
+                        label="高程差 (m，正=向上)"
+                        testId="pipe-elevation"
+                        value={input.elevation_change_m ?? 0}
+                        step={1}
+                        onChange={(v) => patch({ elevation_change_m: v })}
                       />
                       <NumField
                         label="粗糙度 (mm)"
@@ -1712,6 +1862,14 @@ export function PipeComputePage({
                   children: (
                     <Form layout="vertical">
                       <NumField
+                        label="设计余量 (%)"
+                        testId="pipe-design-margin"
+                        value={input.design_margin_pct ?? 0}
+                        step={1}
+                        min={0}
+                        onChange={(v) => patch({ design_margin_pct: v })}
+                      />
+                      <NumField
                         label="设计压力 (MPa)"
                         testId="pipe-design-p"
                         value={input.design_pressure_mpa}
@@ -1822,9 +1980,31 @@ export function PipeComputePage({
               ]}
             />
           </Card>
+          {isAdvancedMode && (
+            <Card
+              title="高级模式：单相管线水力计算（WS-CA-PR-001）"
+              size="small"
+              data-testid="pipe-advanced-card"
+            >
+              <Alert
+                type="info"
+                showIcon
+                message="已复用当前物流、管径、粗糙度、长度与管件输入作为初始值；高级模式结果与历史记录独立保存为 LineSizingResult。"
+                style={{ marginBottom: 12 }}
+              />
+              <PipeExtraEntry
+                key={advancedPanelKey}
+                entry={advancedLineSizingEntry}
+                projectId={projectId}
+                workspaceId={workspaceId}
+                initialForm={advancedInitialForm}
+              />
+            </Card>
+          )}
           </Space>
         </Col>
 
+        {!isAdvancedMode && (
         <Col span={12}>
           <Card title="结果" size="small" className="calc-result" data-testid="pipe-result-card">
             {!result && !sizingResult && !error && (
@@ -2056,6 +2236,7 @@ export function PipeComputePage({
             )}
           </Card>
         </Col>
+        )}
       </Row>
     </div>
   );

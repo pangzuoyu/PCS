@@ -1,8 +1,8 @@
 /**
- * PIPE 批 B 扩展计算面板（挂在 PipeComputePage「扩展计算」Tab）。
+ * PIPE 扩展计算面板（挂在 PipeComputePage「扩展计算」Tab）。
  *
  * 6 组 Tab：
- * - 管线：单相管线 / 串联管线（每段一条记录）
+ * - 管线：串联管线（每段一条记录）；单相管线已并入主页面步骤③高级模式
  * - Eaton-Cunliffe：Eaton 持液率 / Cunliffe 集液器
  * - 两相冲刷：API14E 冲蚀速度 / API14E 压降 / Salama-Venkatesh 冲蚀
  * - 两相尺寸：API14E 最小管径 / API14E 选径链
@@ -54,7 +54,6 @@ import {
   beggsBrillEntry,
   cunliffeEntry,
   eatonHoldupEntry,
-  lineSizingEntry,
   resultRowsFrom,
   salamaEntry,
   wallSeamlessEntry,
@@ -592,31 +591,9 @@ export function PipeExtraPanel({ projectId, workspaceId }: Props): JSX.Element {
               <span data-testid="pipe-extra-tab-piping">管线</span>
             ),
             children: (
-              <GroupTabs
-                testId="pipe-extra-piping-tabs"
-                items={[
-                  {
-                    key: 'line-sizing',
-                    label: '单相管线',
-                    node: (
-                      <PipeExtraEntry
-                        entry={lineSizingEntry}
-                        projectId={projectId}
-                        workspaceId={workspaceId}
-                      />
-                    ),
-                  },
-                  {
-                    key: 'linked-lines',
-                    label: '串联管线',
-                    node: (
-                      <LinkedLinesPanel
-                        projectId={projectId}
-                        workspaceId={workspaceId}
-                      />
-                    ),
-                  },
-                ]}
+              <LinkedLinesPanel
+                projectId={projectId}
+                workspaceId={workspaceId}
               />
             ),
           },

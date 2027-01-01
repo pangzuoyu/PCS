@@ -145,6 +145,7 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           { key: '/common/stress', label: '许用应力' },
           { key: '/common/toxicity', label: '毒性爆炸' },
           { key: '/common/heating-value', label: '气体热值' },
+          { key: '/petroleum', label: '石油馏分物性' },
         ]),
         group('工艺计算', 'calc', [
           { key: '/flash', label: '闪蒸' },

@@ -79,34 +79,136 @@ def _system_type_from_data_mode(data_mode: str | None) -> str:
     return "LIGHT_HYDROCARBON"
 
 
-def _extract_composition(stream: Stream) -> tuple[list[float], list[str]]:
-    """从 stream.composition_json 提取 zs + cass（按 CAS 字典序保证稳定）。
+def _pseudo_feed_zs(components: list[dict]) -> list[float]:
+    """虚拟组分进料组成：优先摩尔分率，其次重量分率按 MW 折算，否则等摩尔。"""
+    moles = [
+        float(c["mole_fraction"])
+        if c.get("mole_fraction") is not None
+        else 0.0
+        for c in components
+    ]
+    if any(v > 0 for v in moles):
+        return [max(0.0, v) for v in moles]
+    weights = [
+        c.get("weight_fraction")
+        if c.get("weight_fraction") is not None
+        else c.get("mass_fraction")
+        for c in components
+    ]
+    if any(w is not None and float(w) > 0 for w in weights):
+        raw = []
+        for c, w in zip(components, weights, strict=True):
+            mw = float(c.get("mw") or 1.0)
+            raw.append(max(0.0, float(w)) / mw if w is not None else 0.0)
+        if sum(raw) > 0:
+            return raw
+    return [1.0] * len(components)
 
-    Returns:
-        (zs, cass) — 长度相同的并列 list
+
+def _match_pseudo_component(
+    key: str,
+    by_key: dict[str, dict],
+    by_name: dict[str, dict],
+) -> dict | None:
+    if key in by_key:
+        return by_key[key]
+    if ":" in key:
+        name = key.split(":", 1)[1]
+        if name in by_name:
+            return by_name[name]
+    return by_name.get(key)
+
+
+def _extract_flash_feed(
+    stream: Stream,
+) -> tuple[list[float], list[str], list[dict | None] | None]:
+    """提取闪蒸进料：zs + 组分键 + 与键对齐的虚拟组分参数（无虚拟组分为 None）。
+
+    支持三种来源：
+    1. composition_json 全为已知 CAS（保持原行为）；
+    2. composition_json 含 PSEUDO:/UNRESOLVED: 合成键，且 pseudo_components_json
+       中有可解析的沸点/相对密度数据；
+    3. composition_json 为空，但 pseudo_components_json 中已有可解析虚拟组分
+       （石油页保存的物流）→ 用其摩尔分率/重量分率/等摩尔组成。
 
     Raises:
-        ValueError: composition_json 缺失或格式不对
+        ValueError: 既无 composition_json 也无虚拟组分
+        PcsError: 含无法解析物性的虚拟/未识别组分（422）
     """
-    comp = stream.composition_json or {}
-    if not comp:
-        raise ValueError(
-            f"stream {stream.stream_id} 缺少 composition_json；无法进行 flash 计算"
-        )
     from app.services.component_name_resolver import is_synthetic_composition_key
     from app.services.exceptions import PcsError
+    from app.services.petroleum_stream import resolve_stored_components
 
-    synthetic = [k for k in comp if is_synthetic_composition_key(k)]
-    if synthetic:
-        preview = "、".join(sorted(synthetic)[:5])
+    comp = stream.composition_json or {}
+    pseudo_rows = getattr(stream, "pseudo_components_json", None) or []
+    resolved = resolve_stored_components(pseudo_rows) if pseudo_rows else None
+    by_key: dict[str, dict] = {}
+    by_name: dict[str, dict] = {}
+    for item in resolved or []:
+        name = str(item.get("name") or "")
+        key = str(item.get("composition_key") or (f"PSEUDO:{name}" if name else ""))
+        if key:
+            by_key[key] = item
+        if name:
+            by_name[name] = item
+
+    if comp:
+        cass: list[str] = []
+        zs: list[float] = []
+        specs: list[dict | None] = []
+        unresolved: list[str] = []
+        has_pseudo = False
+        for key in sorted(comp.keys()):
+            if is_synthetic_composition_key(key):
+                matched = _match_pseudo_component(key, by_key, by_name)
+                if matched is None:
+                    unresolved.append(key)
+                    continue
+                specs.append(matched)
+                has_pseudo = True
+            else:
+                specs.append(None)
+            cass.append(key)
+            zs.append(float(comp[key]))
+        if unresolved:
+            preview = "、".join(sorted(unresolved)[:5])
+            raise PcsError(
+                f"物流 {stream.stream_id} 含无法解析物性的虚拟/未识别组分（{preview}），"
+                "请先补充沸点/相对密度或由石油物性估算页保存虚拟组分",
+                code="SIM_FLASH_UNSUPPORTED_PSEUDO_COMPONENT",
+                status=422,
+            )
+        return zs, cass, (specs if has_pseudo else None)
+
+    if resolved:
+        cass = []
+        seen: set[str] = set()
+        for i, item in enumerate(resolved):
+            key = str(item.get("composition_key") or f"PSEUDO:{item.get('name') or i}")
+            if key in seen:
+                key = f"{key}#{i}"
+            seen.add(key)
+            cass.append(key)
+        return _pseudo_feed_zs(resolved), cass, list(resolved)
+
+    if pseudo_rows:
+        preview = "、".join(
+            str(r.get("name") or "?") for r in pseudo_rows[:5] if isinstance(r, dict)
+        )
         raise PcsError(
             f"物流 {stream.stream_id} 含虚拟/未识别组分（{preview}），"
-            "当前闪蒸计算不支持该类组成",
+            "缺少可用的沸点/相对密度数据，无法进行闪蒸计算",
             code="SIM_FLASH_UNSUPPORTED_PSEUDO_COMPONENT",
             status=422,
         )
-    cass = sorted(comp.keys())
-    zs = [float(comp[c]) for c in cass]
+    raise ValueError(
+        f"stream {stream.stream_id} 缺少 composition_json；无法进行 flash 计算"
+    )
+
+
+def _extract_composition(stream: Stream) -> tuple[list[float], list[str]]:
+    """兼容入口：仅返回 zs + cass（不含虚拟组分参数）。"""
+    zs, cass, _specs = _extract_flash_feed(stream)
     return zs, cass
 
 
@@ -262,10 +364,10 @@ async def persist_pt_flash(
             code="SIM_STREAM_NOT_FOUND",
             status=404,
         )
-    zs, cass = _extract_composition(stream)
+    zs, cass, pseudo_specs = _extract_flash_feed(stream)
     T_K, P_Pa = _normalize_temp_press(stream, T_K, P_Pa)
     system_type = _system_type_from_data_mode(stream.data_mode)
-    thermo = build_thermo(system_type, zs, cass)
+    thermo = build_thermo(system_type, zs, cass, pseudo_components=pseudo_specs)
 
     result = PT_FLASH(zs, T_K, P_Pa, thermo)
 
@@ -393,9 +495,9 @@ async def persist_ph_flash(
             code="SIM_STREAM_NOT_FOUND",
             status=404,
         )
-    zs, cass = _extract_composition(stream)
+    zs, cass, pseudo_specs = _extract_flash_feed(stream)
     system_type = _system_type_from_data_mode(stream.data_mode)
-    thermo = build_thermo(system_type, zs, cass)
+    thermo = build_thermo(system_type, zs, cass, pseudo_components=pseudo_specs)
 
     P, vfrac, y, x = PH_FLASH(zs, T_K, H_target, thermo)
 
@@ -502,9 +604,9 @@ async def persist_ps_flash(
             code="SIM_STREAM_NOT_FOUND",
             status=404,
         )
-    zs, cass = _extract_composition(stream)
+    zs, cass, pseudo_specs = _extract_flash_feed(stream)
     system_type = _system_type_from_data_mode(stream.data_mode)
-    thermo = build_thermo(system_type, zs, cass)
+    thermo = build_thermo(system_type, zs, cass, pseudo_components=pseudo_specs)
 
     vfrac, y, x, P = PS_FLASH(zs, T_K, S_target, thermo)
 
@@ -681,9 +783,9 @@ async def persist_bubble(
             code="SIM_STREAM_NOT_FOUND",
             status=404,
         )
-    zs, cass = _extract_composition(stream)
+    zs, cass, pseudo_specs = _extract_flash_feed(stream)
     system_type = _system_type_from_data_mode(stream.data_mode)
-    thermo = build_thermo(system_type, zs, cass)
+    thermo = build_thermo(system_type, zs, cass, pseudo_components=pseudo_specs)
 
     if mode == "T":
         # 给 T 求 P_bubble
@@ -791,9 +893,9 @@ async def persist_dew(
             code="SIM_STREAM_NOT_FOUND",
             status=404,
         )
-    zs, cass = _extract_composition(stream)
+    zs, cass, pseudo_specs = _extract_flash_feed(stream)
     system_type = _system_type_from_data_mode(stream.data_mode)
-    thermo = build_thermo(system_type, zs, cass)
+    thermo = build_thermo(system_type, zs, cass, pseudo_components=pseudo_specs)
 
     if mode == "T":
         result = DEW_P(zs, float(value), thermo)

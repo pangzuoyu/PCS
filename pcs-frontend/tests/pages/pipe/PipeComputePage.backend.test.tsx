@@ -119,6 +119,10 @@ describe('PipeComputePage — 后端计算与保存/提交校审', () => {
     fireEvent.change(screen.getByTestId('pipe-no-input'), {
       target: { value: 'P-101' },
     });
+    fireEvent.click(screen.getByTestId('pipe-input-tab-geometry'));
+    fireEvent.change(screen.getByTestId('pipe-elevation'), {
+      target: { value: '12.5' },
+    });
     fireEvent.click(screen.getByText('③ 所选管径压降校核'));
 
     fireEvent.click(screen.getByTestId('pipe-calculate'));
@@ -126,6 +130,9 @@ describe('PipeComputePage — 后端计算与保存/提交校审', () => {
       expect((screen.getByTestId('pipe-save') as HTMLButtonElement).disabled).toBe(false);
     });
     expect(apiMocks.post.mock.calls.map((c) => c[0])).toEqual(['/pipe/calc-chain']);
+    expect(apiMocks.post.mock.calls[0][1]).toMatchObject({
+      segments: [{ elevation_change_m: 12.5 }],
+    });
 
     fireEvent.click(screen.getByTestId('pipe-save'));
     await waitFor(() => {

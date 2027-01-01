@@ -39,6 +39,8 @@ export interface PipeExtraEntryProps<Req, Calc extends object, Rec extends PsvRe
   projectId: string | null;
   workspaceId: string | null;
   extraControls?: (patch: (p: Partial<Record<string, FormVal>>) => void) => ReactNode;
+  /** 可选初始值（如主页面高级模式从当前物流/管径预填），覆盖 entry.defaults。 */
+  initialForm?: Partial<Record<string, FormVal>>;
 }
 
 export function PipeExtraEntry<Req, Calc extends object, Rec extends PsvRecordMeta>({
@@ -46,6 +48,7 @@ export function PipeExtraEntry<Req, Calc extends object, Rec extends PsvRecordMe
   projectId,
   workspaceId,
   extraControls,
+  initialForm,
 }: PipeExtraEntryProps<Req, Calc, Rec>): JSX.Element {
   const listApi = useCallback(
     (pid: string) => entry.api.list(pid),
@@ -54,9 +57,13 @@ export function PipeExtraEntry<Req, Calc extends object, Rec extends PsvRecordMe
   const recordList = usePsvRecords<Rec>(listApi, projectId, entry.tagPrefix);
   const { tagNumber, setTagNumber } = recordList;
 
-  const [form, setForm] = useState<Record<string, FormVal>>(() => ({
-    ...entry.defaults,
-  }));
+  const [form, setForm] = useState<Record<string, FormVal>>(() => {
+    const initial: Record<string, FormVal> = { ...entry.defaults };
+    for (const [k, v] of Object.entries(initialForm ?? {})) {
+      if (v !== undefined) initial[k] = v;
+    }
+    return initial;
+  });
   const [result, setResult] = useState<Calc | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);

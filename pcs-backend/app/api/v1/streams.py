@@ -262,6 +262,12 @@ def _to_response_dict(stream: Stream) -> dict[str, Any]:
             if name:
                 names[key] = name
     data["component_names"] = names
+    # 石油物流：请求/列表自动带出虚拟组分折算的标量物性（下游计算无需用户手算再录入）
+    from app.services.petroleum_stream import stream_property_fallback
+
+    for key, value in stream_property_fallback(stream).items():
+        if data.get(key) is None:
+            data[key] = value
     return data
 
 

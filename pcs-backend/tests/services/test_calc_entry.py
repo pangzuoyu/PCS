@@ -75,6 +75,9 @@ class _FakeSession:
             [s.stream_name for s in self._streams if s.is_unreliable]
         )
 
+    async def flush(self) -> None:
+        """石油物流自动补齐后 flush 占位。"""
+
 
 # ============================================================================
 # 1. happy path：全 CHECKED + 全可靠
@@ -250,3 +253,33 @@ async def test_empty_stream_ids_pass_through() -> None:
     await check_calc_inputs(db, [])
     # 空集不应触发任何查询
     assert db._call_count == 0
+
+@pytest.mark.asyncio
+async def test_petroleum_stream_properties_auto_enriched() -> None:
+    """下游计算入口遇到缺物性的石油物流 → 自动调用 PetroleumService 补齐。"""
+    from app.services.calc_entry import check_calc_inputs
+
+    sid = uuid.uuid4()
+    stream = _FakeStream(sid, stream_name="PETRO", sign_status=StreamSignStatus.CHECKED)
+    stream.data_mode = "PETROLEUM"
+    stream.pseudo_components_json = [
+        {"name": "Naphtha", "tb_start_c": 80.0, "tb_end_c": 140.0, "sg": 0.72},
+        {"name": "Kerosene", "tb_start_c": 140.0, "tb_end_c": 220.0, "sg": 0.8},
+    ]
+    stream.molecular_weight = None
+    stream.critical_temp = None
+    stream.critical_press = None
+    stream.specific_gravity = None
+    stream.liquid_density = None
+    stream.liquid_viscosity_kinematic = None
+    stream.liquid_viscosity_dynamic = None
+    stream.property_estimation_json = None
+    db = _FakeSession([stream])
+
+    await check_calc_inputs(db, [sid])
+
+    assert stream.molecular_weight is not None and stream.molecular_weight > 0
+    assert stream.liquid_density is not None and stream.liquid_density > 0
+    assert stream.critical_temp is not None and stream.critical_temp > 0
+    assert stream.property_estimation_json["petroleum"]["source"] == "PetroleumService"
+    assert all(c["properties_source"] == "PETROLEUM_SERVICE" for c in stream.pseudo_components_json)

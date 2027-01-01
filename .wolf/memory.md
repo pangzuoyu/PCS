@@ -10057,3 +10057,175 @@
 | 11:09 | Edited pcs-frontend/src/api/costEst.ts | 4→6 lines | ~68 |
 | 11:09 | Edited pcs-frontend/src/pages/cost_est/AaceClass4Page.tsx | added 1 condition(s) | ~56 |
 | 11:09 | Edited pcs-frontend/src/pages/cost_est/AaceClass4Page.tsx | 4→4 lines | ~20 |
+| 11:17 | Edited docs/calculation-formulas.md | 3→4 lines | ~18 |
+| 11:35 | Edited docs/manual/user-guide.md | 3→3 lines | ~139 |
+| 18:39 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 2→3 lines | ~8 |
+| 18:39 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 2→3 lines | ~51 |
+| 18:39 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 4→5 lines | ~35 |
+| 18:39 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | modified catch() | ~86 |
+| 18:39 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 3→4 lines | ~31 |
+| 18:39 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 7→12 lines | ~113 |
+| 18:39 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | CSS: marginBottom | ~77 |
+| 18:39 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 15→15 lines | ~154 |
+| 18:40 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 7→8 lines | ~33 |
+| 18:40 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 6→5 lines | ~25 |
+| 19:20 | Edited pcs-backend/pyproject.toml | 2→3 lines | ~51 |
+| 19:31 | Edited docs/adr/0030-chedl-version-lock.md | 4→4 lines | ~32 |
+| 19:31 | Edited docs/adr/0030-chedl-version-lock.md | expanded (+19 lines) | ~194 |
+| 19:31 | Edited docs/adr/0030-chedl-version-lock.md | 3→3 lines | ~44 |
+| 19:31 | Edited docs/adr/0030-chedl-version-lock.md | 3→8 lines | ~55 |
+| 19:31 | Edited docs/adr/0030-chedl-version-lock.md | 3→4 lines | ~33 |
+| 19:31 | Edited docs/adr/0030-chedl-version-lock.md | 2→3 lines | ~81 |
+| 19:32 | Edited docs/adr/0030-chedl-version-lock.md | "— (未锁定)" → "ht==1.2.0" | ~27 |
+| 19:32 | Edited docs/calculation-formulas.md | 1→2 lines | ~44 |
+| 19:32 | Edited docs/calculation-formulas.md | expanded (+16 lines) | ~1334 |
+| 19:35 | Edited pcs-backend/app/services/heat/heat_calc_service.py | 1→3 lines | ~34 |
+| 19:35 | Edited docs/calculation-formulas.md | "Nu_t = ht.conv_internal.N" → "Nu_t = ht.conv_internal.N" | ~20 |
+| 19:35 | Edited pcs-backend/app/services/heat/heat_calc_service.py | 3→1 lines | ~28 |
+| 20:39 | Edited pcs-backend/app/services/chedl_wrapper.py | 3→2 lines | ~26 |
+| 20:47 | Edited pcs-backend/app/services/chedl_wrapper.py | 6→11 lines | ~170 |
+| 20:47 | Edited pcs-backend/app/services/chedl_wrapper.py | added 1 import(s) | ~41 |
+| 20:47 | Edited pcs-backend/app/services/chedl_wrapper.py | modified ht_shell_clearance() | ~2482 |
+| 20:47 | Edited pcs-backend/app/services/chedl_wrapper.py | expanded (+67 lines) | ~895 |
+| 20:47 | Edited pcs-backend/app/services/chedl_wrapper.py | expanded (+9 lines) | ~96 |
+| 20:47 | Edited pcs-backend/app/services/chedl_wrapper.py | modified get_chedl_provenance() | ~32 |
+| 20:47 | Edited pcs-backend/app/schemas/heat_calc.py | 4→7 lines | ~93 |
+| 20:47 | Edited pcs-backend/app/schemas/heat_calc.py | modified HeatAirCoolerGeometrySchema() | ~793 |
+| 20:47 | Edited pcs-backend/app/schemas/heat_calc.py | expanded (+15 lines) | ~367 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | 4→5 lines | ~86 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | expanded (+25 lines) | ~314 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | expanded (+9 lines) | ~127 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | modified _validate_air_cooler_geometry() | ~616 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | modified _lmtd_ft_mtd() | ~303 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | added error handling | ~2445 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | modified in() | ~402 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | modified or() | ~968 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | expanded (+12 lines) | ~339 |
+| 20:48 | Edited pcs-backend/app/services/heat/heat_calc_service.py | expanded (+9 lines) | ~120 |
+| 20:49 | Edited pcs-backend/app/api/v1/heat.py | 6→7 lines | ~49 |
+| 20:49 | Edited pcs-backend/app/api/v1/heat.py | expanded (+6 lines) | ~212 |
+| 20:49 | Edited pcs-backend/app/services/heat/heat_calc_service.py | 2→2 lines | ~44 |
+| 20:49 | Edited pcs-backend/app/services/heat/heat_calc_service.py | 4→8 lines | ~83 |
+| 20:49 | Edited pcs-backend/app/services/heat/heat_calc_service.py | 3→3 lines | ~46 |
+| 20:49 | Edited pcs-backend/app/services/heat/heat_calc_service.py | 5→5 lines | ~61 |
+| 20:50 | Edited pcs-backend/tests/services/test_chedl_wrapper.py | modified test_get_chedl_provenance_returns_23_entries() | ~248 |
+| 20:50 | Edited pcs-backend/tests/services/test_chedl_wrapper.py | expanded (+10 lines) | ~114 |
+| 20:50 | Edited pcs-backend/app/services/chedl_wrapper.py | 5→5 lines | ~68 |
+| 20:50 | Edited pcs-backend/app/services/heat/heat_calc_service.py | 10→15 lines | ~193 |
+| 20:50 | Edited pcs-backend/tests/services/test_chedl_wrapper.py | 2→6 lines | ~54 |
+| 20:52 | Edited docs/adr/0030-chedl-version-lock.md | expanded (+6 lines) | ~251 |
+| 20:52 | Edited docs/adr/0030-chedl-version-lock.md | inline fix | ~22 |
+| 20:52 | Edited docs/adr/0030-chedl-version-lock.md | inline fix | ~36 |
+| 20:52 | Edited docs/calculation-formulas.md | inline fix | ~62 |
+| 20:52 | Edited docs/calculation-formulas.md | 2→7 lines | ~802 |
+| 20:52 | Edited docs/calculation-formulas.md | inline fix | ~27 |
+| 20:52 | Edited docs/calculation-formulas.md | inline fix | ~238 |
+| 20:52 | Edited docs/calculation-formulas.md | 2→2 lines | ~179 |
+| 21:00 | Edited pcs-frontend/src/types/heat.ts | expanded (+28 lines) | ~413 |
+| 21:00 | Edited pcs-frontend/src/api/heat.ts | 6→8 lines | ~49 |
+| 21:00 | Edited pcs-frontend/src/api/heat.ts | modified async() | ~158 |
+| 21:01 | Created pcs-frontend/src/pages/heat/HeatCalcPanel.tsx | — | ~8067 |
+| 21:01 | Edited pcs-frontend/src/pages/heat/HeatCalcPanel.tsx | "mass" → "100%" | ~19 |
+| 21:01 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | added 1 import(s) | ~63 |
+| 21:01 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 2→4 lines | ~36 |
+| 21:01 | Edited pcs-frontend/tests/pages/heat/HeatComputePage.test.tsx | CSS: calculate | ~42 |
+| 21:01 | Created pcs-frontend/tests/pages/heat/HeatCalcPanel.test.tsx | — | ~1036 |
+| 21:01 | Edited pcs-frontend/src/types/heat.ts | 2→3 lines | ~39 |
+| 21:01 | Edited pcs-frontend/tests/api/heat_api.test.ts | 2→2 lines | ~70 |
+| 21:04 | Edited pcs-frontend/src/pages/heat/HeatCalcPanel.tsx | modified HeatCalcPanel() | ~114 |
+| 21:04 | Edited pcs-frontend/src/pages/heat/HeatCalcPanel.tsx | CSS: changed | ~140 |
+| 21:04 | Edited pcs-frontend/src/pages/heat/HeatCalcPanel.tsx | 1→6 lines | ~42 |
+| 21:04 | Edited pcs-frontend/tests/pages/heat/HeatCalcPanel.test.tsx | 4→4 lines | ~41 |
+| 21:06 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 3→4 lines | ~10 |
+| 21:06 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | expanded (+12 lines) | ~122 |
+| 21:06 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 3→8 lines | ~31 |
+| 21:08 | Edited pcs-frontend/src/types/heat.ts | — | ~0 |
+| 21:08 | Edited pcs-frontend/src/api/heat.ts | 9→14 lines | ~138 |
+| 21:08 | Edited pcs-frontend/src/pages/heat/HeatCalcPanel.tsx | added 1 import(s) | ~82 |
+| 21:08 | Edited pcs-frontend/tests/pages/heat/HeatCalcPanel.test.tsx | 2→2 lines | ~38 |
+| 23:16 | Created README.md | — | ~2980 |
+| 23:25 | Edited README.md | inline fix | ~31 |
+| 23:26 | Edited README.md | inline fix | ~55 |
+| 23:28 | Edited README.md | inline fix | ~23 |
+| 23:31 | Created pcs-backend/app/schemas/petroleum.py | — | ~813 |
+| 23:31 | Created pcs-backend/app/api/v1/petroleum.py | — | ~767 |
+| 23:31 | Edited pcs-backend/app/api/v1/__init__.py | added 1 import(s) | ~52 |
+| 23:31 | Edited pcs-backend/app/api/v1/__init__.py | 2→3 lines | ~41 |
+| 23:31 | Created pcs-backend/tests/api/v1/test_petroleum_api.py | — | ~949 |
+| 23:32 | Created pcs-frontend/src/api/petroleum.ts | — | ~470 |
+| 23:33 | Created pcs-frontend/src/pages/petroleum/PetroleumComputePage.tsx | — | ~2592 |
+| 23:33 | Created pcs-frontend/tests/api/petroleum_api.test.ts | — | ~417 |
+| 23:33 | Created pcs-frontend/tests/pages/petroleum/PetroleumComputePage.test.tsx | — | ~950 |
+| 23:34 | Created pcs-frontend/tests/routing_petroleum.test.tsx | — | ~358 |
+| 23:42 | Created pcs-backend/app/services/petroleum_stream.py | — | ~2233 |
+| 23:42 | Edited pcs-backend/app/schemas/petroleum.py | modified PetroleumCutResponse() | ~846 |
+| 23:45 | Created pcs-frontend/src/pages/petroleum/PetroleumComputePage.tsx | — | ~4434 |
+| 23:45 | Created pcs-frontend/tests/pages/petroleum/PetroleumComputePage.test.tsx | — | ~1964 |
+| 23:45 | Created pcs-frontend/tests/api/petroleum_api.test.ts | — | ~762 |
+| 23:49 | Edited pcs-backend/app/services/calc_entry.py | "PETROLEUM" → "data_mode" | ~29 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | modified __init__() | ~604 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | modified _pseudo_tsat() | ~405 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | 3→3 lines | ~41 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | modified Cp_gas() | ~276 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | modified _load_chemsep_package() | ~1547 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | modified _build_ceos_flasher() | ~114 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | 2→2 lines | ~26 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | modified _build_nrtl_flasher() | ~99 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | modified build_thermo() | ~530 |
+| 07:14 | Edited pcs-backend/app/services/flash/flash_persist.py | modified _pseudo_feed_zs() | ~1264 |
+| 07:14 | Edited pcs-backend/app/services/flash/flash_persist.py | inline fix | ~16 |
+| 07:14 | Edited pcs-backend/app/services/flash/flash_persist.py | inline fix | ~23 |
+| 07:14 | Edited pcs-backend/app/services/flash/thermo_factory.py | inline fix | ~14 |
+| 07:15 | Edited pcs-backend/tests/api/v1/test_flash_api.py | modified test_extract_composition_rejects_synthetic_pseudo_key() | ~549 |
+| 07:15 | Edited pcs-backend/tests/api/v1/test_petroleum_api.py | expanded (+18 lines) | ~202 |
+| 07:15 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | added 2 import(s) | ~90 |
+| 07:15 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | added optional chaining | ~335 |
+| 07:16 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | added 4 condition(s) | ~900 |
+| 07:16 | Created pcs-frontend/tests/hooks/useComputeStreams.test.tsx | — | ~1015 |
+| 07:17 | Edited pcs-backend/app/services/flash/flash_persist.py | inline fix | ~17 |
+| 07:17 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | added 2 condition(s) | ~497 |
+| 07:18 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | 2→2 lines | ~43 |
+| 07:18 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | inline fix | ~26 |
+| 07:18 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | 8→8 lines | ~150 |
+| 07:18 | Edited pcs-frontend/tests/hooks/useComputeStreams.test.tsx | CSS: composition_json, PSEUDO | ~38 |
+| 07:18 | Edited pcs-frontend/tests/hooks/useComputeStreams.test.tsx | expanded (+11 lines) | ~357 |
+| 07:28 | Edited pcs-frontend/src/pages/pipe/PipeExtraEntry.tsx | modified PipeExtraEntry() | ~173 |
+| 07:28 | Edited pcs-frontend/src/pages/pipe/PipeExtraEntry.tsx | 3→4 lines | ~34 |
+| 07:28 | Edited pcs-frontend/src/pages/pipe/PipeExtraPanel.tsx | 11→11 lines | ~93 |
+| 07:28 | Edited pcs-frontend/src/pages/pipe/PipeExtraPanel.tsx | 2→1 lines | ~5 |
+| 07:28 | Edited pcs-frontend/src/pages/pipe/PipeExtraPanel.tsx | removed 28 lines | ~48 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added 2 import(s) | ~139 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~390 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 3→4 lines | ~78 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~160 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~249 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeExtraEntry.tsx | inline fix | ~16 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+6 lines) | ~498 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~399 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: 24 | ~20 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: marginBottom | ~270 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 6→7 lines | ~22 |
+| 07:29 | Edited pcs-frontend/src/pages/pipe/PipeExtraEntry.tsx | added nullish coalescing | ~78 |
+| 07:30 | Edited pcs-frontend/tests/pages/pipe/PipeExtraPanel.test.tsx | modified for() | ~456 |
+| 07:30 | Edited pcs-frontend/tests/pages/pipe/PipeExtraPanel.test.tsx | 6→5 lines | ~52 |
+| 07:30 | Edited pcs-frontend/tests/pages/pipe/PipeExtraPanel.test.tsx | expanded (+12 lines) | ~430 |
+| 07:30 | Created pcs-frontend/tests/pages/pipe/PipeComputePage.advanced.test.tsx | — | ~1564 |
+| 07:30 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.advanced.test.tsx | 36000 → 39600 | ~8 |
+| 07:31 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | inline fix | ~13 |
+| 07:31 | Edited docs/manual/user-guide.md | inline fix | ~42 |
+| 07:42 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added optional chaining | ~285 |
+| 07:42 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+12 lines) | ~300 |
+| 07:42 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.advanced.test.tsx | added 1 condition(s) | ~375 |
+| 07:42 | Edited docs/manual/user-guide.md | inline fix | ~32 |
+| 07:58 | Edited pcs-frontend/src/types/pipe.ts | 3→7 lines | ~58 |
+| 07:58 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: elevation_change_m, design_margin_pct | ~26 |
+| 07:58 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | CSS: elevation_change_m, design_margin_pct | ~83 |
+| 07:58 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~29 |
+| 07:58 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~192 |
+| 07:58 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~152 |
+| 07:58 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.advanced.test.tsx | expanded (+15 lines) | ~359 |
+| 07:58 | Edited pcs-frontend/tests/pages/pipe/PipeComputePage.backend.test.tsx | CSS: segments, elevation_change_m | ~203 |
+| 07:58 | Edited docs/manual/user-guide.md | inline fix | ~6 |
+| 07:58 | Edited docs/manual/user-guide.md | inline fix | ~8 |
+| 07:58 | Edited docs/manual/user-guide.md | inline fix | ~40 |
+| 07:59 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~41 |

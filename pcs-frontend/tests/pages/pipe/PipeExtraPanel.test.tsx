@@ -60,10 +60,7 @@ describe('PipeExtraPanel', () => {
     apiMocks.get.mockImplementation(routeGet);
   });
 
-  it('6 组 Tab 可达；单相管线计算 / 保存 / 提交校审', async () => {
-    apiMocks.post.mockResolvedValueOnce({ data: lineCalc });
-    apiMocks.post.mockResolvedValueOnce({ data: savedLine() });
-    apiMocks.post.mockResolvedValueOnce({ data: {} });
+  it('6 组 Tab 可达；单相管线已移出扩展计算，管线段直接展示串联管线', async () => {
     render(<PipeExtraPanel projectId="proj-1" workspaceId="ws-1" />);
 
     for (const t of [
@@ -76,68 +73,16 @@ describe('PipeExtraPanel', () => {
     ]) {
       expect(screen.getByTestId(`pipe-extra-tab-${t}`)).toBeTruthy();
     }
-
-    fireEvent.click(screen.getByTestId('pipe-extra-line-sizing-calculate'));
-    await waitFor(() =>
-      expect(
-        screen.getByTestId('pipe-extra-line-sizing-result-table').textContent,
-      ).toContain('12.3400'),
-    );
-    expect(screen.getByTestId('pipe-extra-line-sizing-warnings').textContent).toContain(
-      'demo-warning',
-    );
-    expect(apiMocks.post.mock.calls[0][0]).toBe('/pipe/line-sizing/calculate');
-    expect(apiMocks.post.mock.calls[0][1]).toMatchObject({
-      project_id: 'proj-1',
-      workspace_id: 'ws-1',
-      tag_number: 'LS-001',
-      sign_status: 'DRAFT',
-      fluid_phase: 'LIQUID',
-      inlet_pressure_kpa: 500,
-      roughness_m: 0.000046,
-      schedule: 'STD',
-      fittings_method: 'K',
-      erosional_c_factor: 122,
-      linked_to_previous: false,
-    });
-
-    fireEvent.click(screen.getByTestId('pipe-extra-line-sizing-save'));
-    await waitFor(() =>
-      expect(
-        screen.getByTestId('pipe-extra-line-sizing-save-status').textContent,
-      ).toContain('已保存'),
-    );
-    expect(apiMocks.post.mock.calls[1][0]).toBe('/pipe/line-sizing/results');
-    expect(screen.getByTestId('pipe-extra-line-sizing-saved-info').textContent).toContain(
-      'hash-ls-1',
-    );
-    expect(apiMocks.get).toHaveBeenCalledWith('/pipe/line-sizing/results', {
-      params: { project_id: 'proj-1' },
-    });
-
-    fireEvent.click(screen.getByTestId('pipe-extra-line-sizing-submit-review'));
-    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledTimes(3));
-    expect(apiMocks.post.mock.calls[2][0]).toBe(
-      '/records/LineSizingResult/ls-1/submit-approval',
-    );
-    await waitFor(() =>
-      expect(
-        screen.getByTestId('pipe-extra-line-sizing-save-status').textContent,
-      ).toContain('已提交校审'),
-    );
+    expect(screen.getByTestId('pipe-extra-linked-lines-panel')).toBeTruthy();
+    expect(screen.queryByTestId('pipe-extra-piping-tabs')).toBeNull();
+    expect(screen.queryByTestId('pipe-extra-line-sizing-panel')).toBeNull();
   });
 
   it('切换 Tab ⇒ 清空结果；Eaton 走 /pipe/eaton-holdup/calculate', async () => {
-    apiMocks.post.mockResolvedValueOnce({ data: lineCalc });
     apiMocks.post.mockResolvedValueOnce({
       data: { liquid_holdup_fraction: 0.1234, formula_ref: {} },
     });
     render(<PipeExtraPanel projectId="proj-1" workspaceId="ws-1" />);
-
-    fireEvent.click(screen.getByTestId('pipe-extra-line-sizing-calculate'));
-    await waitFor(() =>
-      expect(screen.getByTestId('pipe-extra-line-sizing-result-table')).toBeTruthy(),
-    );
 
     fireEvent.click(screen.getByTestId('pipe-extra-tab-eaton-cunliffe'));
     await waitFor(() =>
@@ -149,15 +94,13 @@ describe('PipeExtraPanel', () => {
         screen.getByTestId('pipe-extra-eaton-holdup-result-table').textContent,
       ).toContain('0.1234'),
     );
-    expect(apiMocks.post.mock.calls[1][0]).toBe('/pipe/eaton-holdup/calculate');
+    expect(apiMocks.post.mock.calls[0][0]).toBe('/pipe/eaton-holdup/calculate');
 
     fireEvent.click(screen.getByTestId('pipe-extra-tab-piping'));
     await waitFor(() =>
-      expect(screen.getByTestId('pipe-extra-line-sizing-panel')).toBeTruthy(),
+      expect(screen.getByTestId('pipe-extra-linked-lines-panel')).toBeTruthy(),
     );
-    expect(
-      screen.queryByTestId('pipe-extra-line-sizing-result-table'),
-    ).toBeNull();
+    expect(screen.queryByTestId('pipe-extra-eaton-holdup-result-table')).toBeNull();
   });
 
   it('串联管线 ⇒ 计算两段 / 保存两条记录 / 逐条提交校审', async () => {
@@ -191,7 +134,6 @@ describe('PipeExtraPanel', () => {
     apiMocks.post.mockResolvedValue({ data: {} });
     render(<PipeExtraPanel projectId="proj-1" workspaceId="ws-1" />);
 
-    fireEvent.click(screen.getByTestId('pipe-extra-piping-tabs-tab-linked-lines'));
     await waitFor(() =>
       expect(screen.getByTestId('pipe-extra-linked-lines-panel')).toBeTruthy(),
     );
@@ -276,32 +218,44 @@ describe('PipeExtraPanel', () => {
   });
 
   it('保存 409 撞号 ⇒ 展示后端 message', async () => {
-    apiMocks.post.mockResolvedValueOnce({ data: lineCalc });
+    const seg = {
+      inlet_pressure_kpa: 500,
+      outlet_pressure_kpa: 480,
+      friction_drop_kpa: 20,
+      formula_ref: {},
+    };
+    apiMocks.post.mockResolvedValueOnce({ data: [seg] });
     apiMocks.post.mockRejectedValueOnce({
       response: {
-        data: { code: 'PIPE_TAG_CONFLICT', message: '位号 LS-001 已存在' },
+        data: { code: 'PIPE_TAG_CONFLICT', message: '位号 CH-001 已存在' },
       },
     });
     render(<PipeExtraPanel projectId="proj-1" workspaceId="ws-1" />);
-
-    fireEvent.click(screen.getByTestId('pipe-extra-line-sizing-calculate'));
     await waitFor(() =>
-      expect(screen.getByTestId('pipe-extra-line-sizing-result-table')).toBeTruthy(),
+      expect(screen.getByTestId('pipe-extra-linked-lines-panel')).toBeTruthy(),
     );
-    fireEvent.click(screen.getByTestId('pipe-extra-line-sizing-save'));
+
+    fireEvent.click(screen.getByTestId('pipe-extra-linked-lines-calculate'));
+    await waitFor(() =>
+      expect(screen.getByTestId('pipe-extra-linked-lines-result-0')).toBeTruthy(),
+    );
+    fireEvent.click(screen.getByTestId('pipe-extra-linked-lines-save'));
     await waitFor(() =>
       expect(
-        screen.getByTestId('pipe-extra-line-sizing-error').textContent,
-      ).toContain('位号 LS-001 已存在'),
+        screen.getByTestId('pipe-extra-linked-lines-error').textContent,
+      ).toContain('位号 CH-001 已存在'),
     );
   });
 
   it('缺少工作区 ⇒ 报错且不发请求', async () => {
     render(<PipeExtraPanel projectId="proj-1" workspaceId={null} />);
-    fireEvent.click(screen.getByTestId('pipe-extra-line-sizing-calculate'));
+    await waitFor(() =>
+      expect(screen.getByTestId('pipe-extra-linked-lines-panel')).toBeTruthy(),
+    );
+    fireEvent.click(screen.getByTestId('pipe-extra-linked-lines-calculate'));
     await waitFor(() =>
       expect(
-        screen.getByTestId('pipe-extra-line-sizing-error').textContent,
+        screen.getByTestId('pipe-extra-linked-lines-error').textContent,
       ).toContain('请先选择项目和工作区'),
     );
     expect(apiMocks.post).not.toHaveBeenCalled();

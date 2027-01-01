@@ -78,6 +78,7 @@ export type StreamCreatePayload = Pick<
   | 'mass_flow'
   | 'molar_flow'
   | 'composition_json'
+  | 'pseudo_components_json'
 >;
 
 /**

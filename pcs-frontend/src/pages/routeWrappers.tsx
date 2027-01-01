@@ -1428,6 +1428,12 @@ export function HeatRoute(): JSX.Element {
   return <HeatComputePage />;
 }
 
+// === 石油馏分物性估算（PetroleumService）===
+import { PetroleumComputePage } from './petroleum/PetroleumComputePage';
+export function PetroleumRoute(): JSX.Element {
+  return <PetroleumComputePage />;
+}
+
 // === P8 REPORT_BUILDER（b10–b12 / c6）===
 //
 // 直接挂页面，不套 fixture 包装：这四页自己用 `src/api/reportBuilder.ts`

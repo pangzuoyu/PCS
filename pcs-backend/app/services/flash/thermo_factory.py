@@ -358,16 +358,41 @@ class _WagnerBaseThermo:
     _water_only: bool = False
     _engine_kind: str = "PR"  # "PR" | "SRK" | "NRTL" | "COOLPROP"
 
-    def __init__(self, cass: list[str]):
+    def __init__(self, cass: list[str], pseudo_specs: list[dict | None] | None = None):
         self._cass = list(cass)
         self._cas_to_idx: dict[str, int] = {cas: i for i, cas in enumerate(self._cass)}
+        self._pseudo_specs = list(pseudo_specs) if pseudo_specs is not None else None
+        self._package: tuple | None = None
         self._engine = None
         self._cache_key = None
         self._cache_state: _FlashState | None = None
 
+    def _is_pseudo(self, comp_id: int) -> bool:
+        return self._pseudo_specs is not None and self._pseudo_specs[comp_id] is not None
+
+    def _pseudo_props(self, comp_id: int) -> dict[str, float]:
+        spec = self._pseudo_specs[comp_id] if self._pseudo_specs is not None else None
+        if spec is None:
+            raise IndexError(f"comp_id={comp_id} 不是虚拟组分")
+        return _pseudo_thermo_values(spec)
+
+    def _get_package(self):
+        """返回 (constants, correlations)；含虚拟组分时按混合体系构造。"""
+        if self._package is None:
+            if self._pseudo_specs is None:
+                self._package = _load_chemsep_package(tuple(self._cass))
+            else:
+                self._package = _build_mixed_package(self._cass, self._pseudo_specs)
+        return self._package
+
     # ----- Psat / Tsat -----
 
     def Psat(self, comp_id: int, T: float) -> float:
+        if self._is_pseudo(comp_id):
+            _, correlations = self._get_package()
+            return float(
+                correlations.VaporPressures[comp_id].T_dependent_property(float(T))
+            )
         if self._water_only:
             return _water_Psat(T)
         cas = self._cass[comp_id]
@@ -376,6 +401,8 @@ class _WagnerBaseThermo:
         return _wagner_psat(cas, T)
 
     def Tsat(self, comp_id: int, P: float) -> float:
+        if self._is_pseudo(comp_id):
+            return self._pseudo_tsat(comp_id, P)
         if self._water_only or self._cass[comp_id] == "7732-18-5":
             return _water_Tsat(P)
         from chemicals.vapor_pressure import dWagner_dT
@@ -398,7 +425,28 @@ class _WagnerBaseThermo:
                 T_guess = Tc * 0.999
         return T_guess
 
+    def _pseudo_tsat(self, comp_id: int, P: float) -> float:
+        """虚拟组分饱和温度（对泛化蒸气压关联做二分）。"""
+        tc = self._pseudo_props(comp_id)["tc"]
+        lo = max(50.0, 0.2 * tc)
+        hi = tc * 0.9999
+        for _ in range(12):
+            if self.Psat(comp_id, lo) <= P:
+                break
+            lo = max(1.0, lo * 0.5)
+        for _ in range(80):
+            mid = 0.5 * (lo + hi)
+            if self.Psat(comp_id, mid) < P:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
+
     def _TB(self, cas: str) -> float:
+        if self._pseudo_specs is not None:
+            for i, spec in enumerate(self._pseudo_specs):
+                if spec is not None and self._cass[i] == cas:
+                    return self._pseudo_props(i)["tb"]
         return _TB_TABLE.get(cas, 300.0)
 
     # ----- native 引擎构造 -----
@@ -406,11 +454,12 @@ class _WagnerBaseThermo:
     def _build_engine(self):
         """构造 thermo FlashVL（惰性 — 只在 FlashPT/H/S 调用时创建）。"""
         if self._engine_kind == "NRTL":
-            return _build_nrtl_flasher(self._cass)
+            return _build_nrtl_flasher(self._cass, pseudo_specs=self._pseudo_specs)
         return _build_ceos_flasher(
             self._cass,
             model_name="SRKMIX" if self._engine_kind == "SRK" else "PRMIX",
             use_kij=self._engine_kind == "PR",
+            pseudo_specs=self._pseudo_specs,
         )
 
     def _get_engine(self):
@@ -430,7 +479,7 @@ class _WagnerBaseThermo:
         else:
             vapor = P < Pc
 
-        constants, correlations = _load_chemsep_package(tuple(self._cass))
+        constants, correlations = self._get_package()
         if self._engine_kind == "NRTL":
             tau, alpha = _nrtl_params(self._cass)
             nl = NRTL(xs=[1.0], T=T, tau_coeffs=tau, alpha_coeffs=alpha)
@@ -578,14 +627,27 @@ class _WagnerBaseThermo:
     # ----- 辅助方法 -----
 
     def Cp_gas(self, comp_id: int) -> float:
+        if self._is_pseudo(comp_id):
+            _, correlations = self._get_package()
+            return float(
+                correlations.HeatCapacityGases[comp_id].T_dependent_property(298.15)
+            )
         cas = self._cass[comp_id]
         return _CP_GAS_TABLE.get(cas, 50.0)
 
     def Cp_liq(self, comp_id: int) -> float:
+        if self._is_pseudo(comp_id):
+            _, correlations = self._get_package()
+            return float(
+                correlations.HeatCapacityLiquids[comp_id].T_dependent_property(298.15)
+            )
         cas = self._cass[comp_id]
         return _CP_LIQ_TABLE.get(cas, 80.0)
 
     def critical(self, comp_id: int) -> tuple[float, float]:
+        if self._is_pseudo(comp_id):
+            props = self._pseudo_props(comp_id)
+            return props["tc"], props["pc"]
         cas = self._cass[comp_id]
         Tc, Pc, _omega = _CRITICAL_TABLE[cas]
         return Tc, Pc
@@ -633,6 +695,160 @@ def _load_chemsep_package(cass: tuple[str, ...]):
     return ChemicalConstantsPackage.from_IDs(list(cass))
 
 
+# 虚拟组分理想气体热容估算用的相似变量（n_atoms/MW，mol/g）；
+# 石油馏分以链烷为主，C_nH_{2n+2} 的原子数/分子量 ≈ 3/14。
+_PSEUDO_SIMILARITY_VARIABLE = 3.0 / 14.0
+
+
+def _pseudo_thermo_values(spec: dict) -> dict[str, float]:
+    """从虚拟组分条目取 EOS 所需临界参数（缺失时调用 PetroleumService 补齐）。"""
+    if all(k in spec and spec[k] is not None for k in ("mw", "tb_k", "tc_k", "pc_mpa", "omega")):
+        comp = spec
+    else:
+        from app.services.petroleum_stream import enrich_pseudo_component
+
+        comp = enrich_pseudo_component(spec, int(spec.get("index", 0)))
+    return {
+        "mw": float(comp["mw"]),
+        "tb": float(comp["tb_k"]),
+        "tc": float(comp["tc_k"]),
+        "pc": float(comp["pc_mpa"]) * 1.0e6,
+        "omega": float(comp["omega"]),
+    }
+
+
+def _build_mixed_package(
+    cass: list[str], pseudo_specs: list[dict | None]
+) -> tuple:
+    """构造「已知 CAS 组分 + 虚拟组分」混合的 constants/correlations 包。
+
+    已知组分沿用 ChemSep 数据；虚拟组分的蒸气压/体积/热容/汽化焓由
+    Tb/Tc/Pc/ω/MW 用 thermo 通用关联估算。
+    """
+    from thermo import (
+        ChemicalConstantsPackage,
+        EnthalpyVaporization,
+        HeatCapacityGas,
+        HeatCapacityLiquid,
+        PropertyCorrelationsPackage,
+        VaporPressure,
+        VolumeGas,
+        VolumeLiquid,
+    )
+
+    n = len(cass)
+    known_positions = [i for i in range(n) if pseudo_specs[i] is None]
+    kc = kcorr = None
+    kmap: dict[int, int] = {}
+    if known_positions:
+        kc, kcorr = _load_chemsep_package(tuple(cass[i] for i in known_positions))
+        kmap = {i: j for j, i in enumerate(known_positions)}
+
+    out: dict[str, list] = {
+        "CASs": [],
+        "names": [],
+        "MWs": [],
+        "Tbs": [],
+        "Tcs": [],
+        "Pcs": [],
+        "omegas": [],
+        "similarity_variables": [],
+        "dipoles": [],
+    }
+    corr_lists: dict[str, list] = {
+        "VaporPressures": [],
+        "VolumeLiquids": [],
+        "VolumeGases": [],
+        "HeatCapacityGases": [],
+        "HeatCapacityLiquids": [],
+        "EnthalpyVaporizations": [],
+    }
+    known_sv = getattr(kc, "similarity_variables", None) if kc is not None else None
+    known_dip = getattr(kc, "dipoles", None) if kc is not None else None
+
+    for i in range(n):
+        if i in kmap:
+            j = kmap[i]
+            out["CASs"].append(kc.CASs[j])
+            out["names"].append(kc.names[j])
+            out["MWs"].append(kc.MWs[j])
+            out["Tbs"].append(kc.Tbs[j])
+            out["Tcs"].append(kc.Tcs[j])
+            out["Pcs"].append(kc.Pcs[j])
+            out["omegas"].append(kc.omegas[j])
+            out["similarity_variables"].append(
+                known_sv[j] if known_sv is not None and known_sv[j] is not None else 0.22
+            )
+            out["dipoles"].append(
+                known_dip[j] if known_dip is not None and known_dip[j] is not None else 0.0
+            )
+            for key, source in (
+                ("VaporPressures", kcorr.VaporPressures),
+                ("VolumeLiquids", kcorr.VolumeLiquids),
+                ("VolumeGases", kcorr.VolumeGases),
+                ("HeatCapacityGases", kcorr.HeatCapacityGases),
+                ("HeatCapacityLiquids", kcorr.HeatCapacityLiquids),
+                ("EnthalpyVaporizations", kcorr.EnthalpyVaporizations),
+            ):
+                corr_lists[key].append(source[j])
+            continue
+
+        spec = pseudo_specs[i] or {}
+        props = _pseudo_thermo_values(spec)
+        sv = _PSEUDO_SIMILARITY_VARIABLE
+        out["CASs"].append(f"999999-{i:02d}-0")
+        out["names"].append(str(spec.get("name") or f"PSEUDO-{i}"))
+        out["MWs"].append(props["mw"])
+        out["Tbs"].append(props["tb"])
+        out["Tcs"].append(props["tc"])
+        out["Pcs"].append(props["pc"])
+        out["omegas"].append(props["omega"])
+        out["similarity_variables"].append(sv)
+        out["dipoles"].append(0.0)
+
+        psat = VaporPressure(
+            Tb=props["tb"], Tc=props["tc"], Pc=props["pc"], omega=props["omega"]
+        )
+        cpg = HeatCapacityGas(MW=props["mw"], similarity_variable=sv, method="LASTOVKA_SHAW")
+        cpl = HeatCapacityLiquid(
+            MW=props["mw"],
+            similarity_variable=sv,
+            Tc=props["tc"],
+            omega=props["omega"],
+            Cpgm=cpg,
+        )
+        vl = VolumeLiquid(
+            MW=props["mw"],
+            Tb=props["tb"],
+            Tc=props["tc"],
+            Pc=props["pc"],
+            omega=props["omega"],
+            dipole=0.0,
+            Psat=psat,
+        )
+        vg = VolumeGas(
+            MW=props["mw"], Tc=props["tc"], Pc=props["pc"], omega=props["omega"], dipole=0.0
+        )
+        hv = EnthalpyVaporization(
+            Tb=props["tb"],
+            Tc=props["tc"],
+            Pc=props["pc"],
+            omega=props["omega"],
+            similarity_variable=sv,
+            Psat=psat,
+        )
+        corr_lists["VaporPressures"].append(psat)
+        corr_lists["VolumeLiquids"].append(vl)
+        corr_lists["VolumeGases"].append(vg)
+        corr_lists["HeatCapacityGases"].append(cpg)
+        corr_lists["HeatCapacityLiquids"].append(cpl)
+        corr_lists["EnthalpyVaporizations"].append(hv)
+
+    constants = ChemicalConstantsPackage(**out)
+    correlations = PropertyCorrelationsPackage(constants, **corr_lists)
+    return constants, correlations
+
+
 def _kij_matrix(cass: list[str]) -> list[list[float]] | None:
     from thermo.interaction_parameters import IPDB
 
@@ -648,17 +864,26 @@ def _kij_matrix(cass: list[str]) -> list[list[float]] | None:
     ]
 
 
-def _build_ceos_flasher(cass: list[str], *, model_name: str, use_kij: bool):
+def _build_ceos_flasher(
+    cass: list[str],
+    *,
+    model_name: str,
+    use_kij: bool,
+    pseudo_specs: list[dict | None] | None = None,
+):
     from thermo import CEOSGas, CEOSLiquid, FlashVL, PRMIX, SRKMIX
 
-    constants, correlations = _load_chemsep_package(tuple(cass))
+    if pseudo_specs is None:
+        constants, correlations = _load_chemsep_package(tuple(cass))
+    else:
+        constants, correlations = _build_mixed_package(cass, pseudo_specs)
     model = SRKMIX if model_name == "SRKMIX" else PRMIX
     eos_kwargs = {
         "Pcs": list(constants.Pcs),
         "Tcs": list(constants.Tcs),
         "omegas": list(constants.omegas),
     }
-    if use_kij and len(cass) > 1:
+    if use_kij and len(cass) > 1 and pseudo_specs is None:
         kij = _kij_matrix(cass)
         if kij is not None and any(abs(v) > 0 for row in kij for v in row):
             eos_kwargs["kijs"] = kij
@@ -694,10 +919,15 @@ def _nrtl_params(cass: list[str]):
     return tau, alpha
 
 
-def _build_nrtl_flasher(cass: list[str]):
+def _build_nrtl_flasher(
+    cass: list[str], pseudo_specs: list[dict | None] | None = None
+):
     from thermo import FlashVL, GibbsExcessLiquid, IdealGas, NRTL
 
-    constants, correlations = _load_chemsep_package(tuple(cass))
+    if pseudo_specs is None:
+        constants, correlations = _load_chemsep_package(tuple(cass))
+    else:
+        constants, correlations = _build_mixed_package(cass, pseudo_specs)
     tau, alpha = _nrtl_params(cass)
     nl = NRTL(xs=[1.0 / len(cass)] * len(cass), T=298.15, tau_coeffs=tau, alpha_coeffs=alpha)
     liquid = GibbsExcessLiquid(
@@ -937,7 +1167,11 @@ def _validate_and_normalize_zs(zs: list[float]) -> list[float]:
 
 
 def build_thermo(
-    system_type: str, zs: list[float], cass: list[str]
+    system_type: str,
+    zs: list[float],
+    cass: list[str],
+    *,
+    pseudo_components: list[dict | None] | None = None,
 ) -> ThermoInterface:
     """根据体系类型 + 组成归一化，返回对应 thermo 实例。
 
@@ -945,6 +1179,9 @@ def build_thermo(
         system_type: 体系类型（须在 THERMO_METHOD_MAP 中）
         zs: 摩尔分率列表（会被自动归一化）
         cass: CAS 列表（与 zs 等长；按此顺序构造物性引擎）
+        pseudo_components: 与 cass 等长的虚拟组分参数列表；对应位置为 None
+            表示已知 CAS 组分，dict 表示虚拟组分（使用 PetroleumService 的
+            Tc/Pc/ω/MW/Tb 走通用关联）
 
     Returns:
         对应 thermo 后端实例（实现 ThermoInterface）
@@ -970,10 +1207,17 @@ def build_thermo(
             f"cass 长度 ({len(cass)}) 与 zs 长度 ({len(zs_norm)}) 不匹配",
             details={"cass_len": len(cass), "zs_len": len(zs_norm)},
         )
+    if pseudo_components is not None and len(pseudo_components) != len(cass):
+        raise CompositionSumError(
+            f"pseudo_components 长度 ({len(pseudo_components)}) 与 cass 长度 ({len(cass)}) 不匹配",
+            details={"pseudo_len": len(pseudo_components), "cass_len": len(cass)},
+        )
 
     # 4) 返回实例（透传 normalized zs 给 stub — P4-1-1 review R0 finding 关闭）
     stub_cls = _THERMO_REGISTRY[system_type]
-    return stub_cls(cass)
+    if pseudo_components is None:
+        return stub_cls(cass)
+    return stub_cls(cass, pseudo_specs=pseudo_components)
 
 
 __all__ = [

@@ -31926,6 +31926,398 @@
         }
       }
     },
+    "/api/v1/petroleum/estimate": {
+      "post": {
+        "tags": [
+          "petroleum"
+        ],
+        "summary": "Estimate Petroleum Fraction",
+        "description": "馏分沸点 + 比重 → MW/Tc/Pc/ω/20°C 运动粘度。",
+        "operationId": "estimate_petroleum_fraction_api_v1_petroleum_estimate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PetroleumEstimateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PetroleumEstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/petroleum/vapor-pressure": {
+      "post": {
+        "tags": [
+          "petroleum"
+        ],
+        "summary": "Calc Petroleum Vapor Pressure",
+        "description": "Lee-Kesler 法计算馏分在指定温度下的蒸气压（MPa）。",
+        "operationId": "calc_petroleum_vapor_pressure_api_v1_petroleum_vapor_pressure_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PetroleumVaporPressureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PetroleumVaporPressureResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/petroleum/pseudo-components/cut": {
+      "post": {
+        "tags": [
+          "petroleum"
+        ],
+        "summary": "Cut Petroleum Pseudo Components",
+        "description": "按沸程等宽切割虚拟组分（默认 25°C/段，末段吸收余数）。",
+        "operationId": "cut_petroleum_pseudo_components_api_v1_petroleum_pseudo_components_cut_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PetroleumCutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PetroleumCutResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/petroleum/streams/{stream_id}/pseudo-components/estimate": {
+      "post": {
+        "tags": [
+          "petroleum"
+        ],
+        "summary": "Estimate Stream Pseudo Components",
+        "description": "为指定物流估算虚拟组分物性；默认写回 pseudo_components_json 与物流标量物性。",
+        "operationId": "estimate_stream_pseudo_components_api_v1_petroleum_streams__stream_id__pseudo_components_estimate_post",
+        "parameters": [
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stream Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PetroleumStreamEstimateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PetroleumStreamEstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/petroleum/streams/{stream_id}/pseudo-components/cut": {
+      "post": {
+        "tags": [
+          "petroleum"
+        ],
+        "summary": "Cut Stream Pseudo Components",
+        "description": "在指定物流下按沸程切割虚拟组分；默认写回该物流。",
+        "operationId": "cut_stream_pseudo_components_api_v1_petroleum_streams__stream_id__pseudo_components_cut_post",
+        "parameters": [
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stream Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PetroleumStreamCutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PetroleumStreamEstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/petroleum/streams/{stream_id}/resolve": {
+      "post": {
+        "tags": [
+          "petroleum"
+        ],
+        "summary": "Resolve Stream Petroleum Properties",
+        "description": "下游计算自动调用：解析物流已存虚拟组分并返回可用物性。\n\n物流缺少 MW/Tc/Pc/密度/粘度时，下游模块可直接调用本端点（或内部调用\n``resolve_stream_properties``），无需用户先手工估算再录入。",
+        "operationId": "resolve_stream_petroleum_properties_api_v1_petroleum_streams__stream_id__resolve_post",
+        "parameters": [
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stream Id"
+            }
+          },
+          {
+            "name": "save",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "是否把结果补齐到物流标量物性（只补空值）",
+              "default": false,
+              "title": "Save"
+            },
+            "description": "是否把结果补齐到物流标量物性（只补空值）"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PetroleumStreamEstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/imports/proii/preview": {
       "post": {
         "tags": [
@@ -66608,6 +67000,619 @@
         ],
         "title": "PermissionItem",
         "description": "权限矩阵单项（meta/permissions 端点）。\n\n业务：role 角色 + resource 资源 + action 行为 + permission_code 唯一码 +\nfrontend_behavior（show/disable/tooltip 等前端行为）；前端用此动态渲染按钮。"
+      },
+      "PetroleumCutRequest": {
+        "properties": {
+          "t_start_c": {
+            "type": "number",
+            "title": "T Start C",
+            "description": "切割起始沸点 °C"
+          },
+          "t_end_c": {
+            "type": "number",
+            "title": "T End C",
+            "description": "切割终止沸点 °C（须大于起始沸点）"
+          },
+          "cut_width_c": {
+            "type": "number",
+            "title": "Cut Width C",
+            "description": "每段切割宽度 °C（> 0，默认 25）",
+            "default": 25.0
+          },
+          "sg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sg",
+            "description": "相对密度（水=1），缺省 0.85"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t_start_c",
+          "t_end_c"
+        ],
+        "title": "PetroleumCutRequest",
+        "description": "虚拟组分沸程切割请求（默认 25°C 一段）。"
+      },
+      "PetroleumCutResponse": {
+        "properties": {
+          "cuts": {
+            "items": {
+              "$ref": "#/components/schemas/PetroleumPseudoComponent"
+            },
+            "type": "array",
+            "title": "Cuts",
+            "description": "虚拟组分列表"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "虚拟组分数"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cuts",
+          "count"
+        ],
+        "title": "PetroleumCutResponse",
+        "description": "虚拟组分切割响应。"
+      },
+      "PetroleumEstimateRequest": {
+        "properties": {
+          "tb_c": {
+            "type": "number",
+            "title": "Tb C",
+            "description": "馏分沸点（常压体积平均沸点）°C，有效范围 (-100, 800)"
+          },
+          "sg": {
+            "type": "number",
+            "title": "Sg",
+            "description": "相对密度（水=1），有效范围 (0.5, 1.2)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tb_c",
+          "sg"
+        ],
+        "title": "PetroleumEstimateRequest",
+        "description": "馏分物性估算请求：沸点 + 比重。"
+      },
+      "PetroleumEstimateResponse": {
+        "properties": {
+          "tb_k": {
+            "type": "number",
+            "title": "Tb K",
+            "description": "沸点 K"
+          },
+          "mw": {
+            "type": "number",
+            "title": "Mw",
+            "description": "分子量 g/mol"
+          },
+          "tc_k": {
+            "type": "number",
+            "title": "Tc K",
+            "description": "临界温度 K"
+          },
+          "pc_mpa": {
+            "type": "number",
+            "title": "Pc Mpa",
+            "description": "临界压力 MPa"
+          },
+          "omega": {
+            "type": "number",
+            "title": "Omega",
+            "description": "偏心因子（无量纲）"
+          },
+          "nu_20c_cst": {
+            "type": "number",
+            "title": "Nu 20C Cst",
+            "description": "20°C 运动粘度 cSt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tb_k",
+          "mw",
+          "tc_k",
+          "pc_mpa",
+          "omega",
+          "nu_20c_cst"
+        ],
+        "title": "PetroleumEstimateResponse",
+        "description": "馏分物性估算响应（RD80 + Kesler-Lee + Twu-1985）。"
+      },
+      "PetroleumMixtureProperties": {
+        "properties": {
+          "molecular_weight": {
+            "type": "number",
+            "title": "Molecular Weight",
+            "description": "混合分子量 g/mol"
+          },
+          "critical_temp_k": {
+            "type": "number",
+            "title": "Critical Temp K",
+            "description": "混合临界温度 K"
+          },
+          "critical_press_pa": {
+            "type": "number",
+            "title": "Critical Press Pa",
+            "description": "混合临界压力 Pa"
+          },
+          "omega": {
+            "type": "number",
+            "title": "Omega",
+            "description": "混合偏心因子"
+          },
+          "nu_20c_cst": {
+            "type": "number",
+            "title": "Nu 20C Cst",
+            "description": "20°C 混合运动粘度 cSt"
+          },
+          "specific_gravity": {
+            "type": "number",
+            "title": "Specific Gravity",
+            "description": "混合相对密度"
+          },
+          "liquid_density": {
+            "type": "number",
+            "title": "Liquid Density",
+            "description": "20°C 液相密度 kg/m³"
+          },
+          "liquid_viscosity_kinematic": {
+            "type": "number",
+            "title": "Liquid Viscosity Kinematic",
+            "description": "运动粘度 m²/s"
+          },
+          "liquid_viscosity_dynamic": {
+            "type": "number",
+            "title": "Liquid Viscosity Dynamic",
+            "description": "动力粘度 Pa·s"
+          }
+        },
+        "type": "object",
+        "required": [
+          "molecular_weight",
+          "critical_temp_k",
+          "critical_press_pa",
+          "omega",
+          "nu_20c_cst",
+          "specific_gravity",
+          "liquid_density",
+          "liquid_viscosity_kinematic",
+          "liquid_viscosity_dynamic"
+        ],
+        "title": "PetroleumMixtureProperties",
+        "description": "虚拟组分混合物折算的物流标量物性。"
+      },
+      "PetroleumPseudoComponent": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index",
+            "description": "段序号（从 0 开始）"
+          },
+          "tb_start_c": {
+            "type": "number",
+            "title": "Tb Start C",
+            "description": "沸程起点 °C"
+          },
+          "tb_end_c": {
+            "type": "number",
+            "title": "Tb End C",
+            "description": "沸程终点 °C"
+          },
+          "tb_mid_c": {
+            "type": "number",
+            "title": "Tb Mid C",
+            "description": "沸程中点温度 °C"
+          },
+          "sg": {
+            "type": "number",
+            "title": "Sg",
+            "description": "该段相对密度（水=1）"
+          },
+          "tb_k": {
+            "type": "number",
+            "title": "Tb K",
+            "description": "沸程中点温度 K"
+          },
+          "mw": {
+            "type": "number",
+            "title": "Mw",
+            "description": "分子量 g/mol"
+          },
+          "tc_k": {
+            "type": "number",
+            "title": "Tc K",
+            "description": "临界温度 K"
+          },
+          "pc_mpa": {
+            "type": "number",
+            "title": "Pc Mpa",
+            "description": "临界压力 MPa"
+          },
+          "omega": {
+            "type": "number",
+            "title": "Omega",
+            "description": "偏心因子（无量纲）"
+          },
+          "nu_20c_cst": {
+            "type": "number",
+            "title": "Nu 20C Cst",
+            "description": "20°C 运动粘度 cSt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "tb_start_c",
+          "tb_end_c",
+          "tb_mid_c",
+          "sg",
+          "tb_k",
+          "mw",
+          "tc_k",
+          "pc_mpa",
+          "omega",
+          "nu_20c_cst"
+        ],
+        "title": "PetroleumPseudoComponent",
+        "description": "单个虚拟组分（假组分）的沸程与估算物性。"
+      },
+      "PetroleumPseudoComponentEstimate": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index",
+            "description": "段序号（从 0 开始）"
+          },
+          "tb_start_c": {
+            "type": "number",
+            "title": "Tb Start C",
+            "description": "沸程起点 °C"
+          },
+          "tb_end_c": {
+            "type": "number",
+            "title": "Tb End C",
+            "description": "沸程终点 °C"
+          },
+          "tb_mid_c": {
+            "type": "number",
+            "title": "Tb Mid C",
+            "description": "沸程中点温度 °C"
+          },
+          "sg": {
+            "type": "number",
+            "title": "Sg",
+            "description": "该段相对密度（水=1）"
+          },
+          "tb_k": {
+            "type": "number",
+            "title": "Tb K",
+            "description": "沸程中点温度 K"
+          },
+          "mw": {
+            "type": "number",
+            "title": "Mw",
+            "description": "分子量 g/mol"
+          },
+          "tc_k": {
+            "type": "number",
+            "title": "Tc K",
+            "description": "临界温度 K"
+          },
+          "pc_mpa": {
+            "type": "number",
+            "title": "Pc Mpa",
+            "description": "临界压力 MPa"
+          },
+          "omega": {
+            "type": "number",
+            "title": "Omega",
+            "description": "偏心因子（无量纲）"
+          },
+          "nu_20c_cst": {
+            "type": "number",
+            "title": "Nu 20C Cst",
+            "description": "20°C 运动粘度 cSt"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "虚拟组分名称"
+          },
+          "composition_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composition Key",
+            "description": "合成组成键 PSEUDO:<name>"
+          },
+          "tb_c": {
+            "type": "number",
+            "title": "Tb C",
+            "description": "代表沸点 °C"
+          },
+          "mole_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mole Fraction",
+            "description": "摩尔分率"
+          },
+          "properties_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Properties Source",
+            "description": "物性来源"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "tb_start_c",
+          "tb_end_c",
+          "tb_mid_c",
+          "sg",
+          "tb_k",
+          "mw",
+          "tc_k",
+          "pc_mpa",
+          "omega",
+          "nu_20c_cst",
+          "name",
+          "tb_c"
+        ],
+        "title": "PetroleumPseudoComponentEstimate",
+        "description": "已估算的虚拟组分（含名称、沸程与估算物性）。"
+      },
+      "PetroleumPseudoComponentInput": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "虚拟组分名称"
+          },
+          "tb_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tb C",
+            "description": "代表沸点 °C（与沸程二选一）"
+          },
+          "tb_start_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tb Start C",
+            "description": "沸程起点 °C"
+          },
+          "tb_end_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tb End C",
+            "description": "沸程终点 °C"
+          },
+          "sg": {
+            "type": "number",
+            "title": "Sg",
+            "description": "相对密度（水=1）",
+            "default": 0.85
+          },
+          "mole_fraction": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mole Fraction",
+            "description": "摩尔分率"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PetroleumPseudoComponentInput",
+        "description": "用户录入的单个虚拟组分（沸点或沸程 + 相对密度）。"
+      },
+      "PetroleumStreamCutRequest": {
+        "properties": {
+          "t_start_c": {
+            "type": "number",
+            "title": "T Start C",
+            "description": "切割起始沸点 °C"
+          },
+          "t_end_c": {
+            "type": "number",
+            "title": "T End C",
+            "description": "切割终止沸点 °C"
+          },
+          "cut_width_c": {
+            "type": "number",
+            "title": "Cut Width C",
+            "description": "每段切割宽度 °C",
+            "default": 25.0
+          },
+          "sg": {
+            "type": "number",
+            "title": "Sg",
+            "description": "相对密度（水=1）",
+            "default": 0.85
+          },
+          "save": {
+            "type": "boolean",
+            "title": "Save",
+            "description": "是否把切割结果写回该物流",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t_start_c",
+          "t_end_c"
+        ],
+        "title": "PetroleumStreamCutRequest",
+        "description": "指定物流下的沸程切割请求。"
+      },
+      "PetroleumStreamEstimateRequest": {
+        "properties": {
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/PetroleumPseudoComponentInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Components",
+            "description": "虚拟组分列表（至少 1 个）"
+          },
+          "save": {
+            "type": "boolean",
+            "title": "Save",
+            "description": "是否把估算结果写回该物流",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "components"
+        ],
+        "title": "PetroleumStreamEstimateRequest",
+        "description": "指定物流下的虚拟组分物性估算请求。"
+      },
+      "PetroleumStreamEstimateResponse": {
+        "properties": {
+          "stream_id": {
+            "type": "string",
+            "title": "Stream Id",
+            "description": "物流 ID"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/PetroleumPseudoComponentEstimate"
+            },
+            "type": "array",
+            "title": "Components",
+            "description": "已估算虚拟组分"
+          },
+          "mixture": {
+            "$ref": "#/components/schemas/PetroleumMixtureProperties",
+            "description": "混合物标量物性"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "Saved",
+            "description": "是否已写回物流"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stream_id",
+          "components",
+          "mixture",
+          "saved"
+        ],
+        "title": "PetroleumStreamEstimateResponse",
+        "description": "物流虚拟组分估算/切割/自动解析响应。"
+      },
+      "PetroleumVaporPressureRequest": {
+        "properties": {
+          "tb_c": {
+            "type": "number",
+            "title": "Tb C",
+            "description": "馏分沸点 °C"
+          },
+          "sg": {
+            "type": "number",
+            "title": "Sg",
+            "description": "相对密度（水=1）"
+          },
+          "t_c": {
+            "type": "number",
+            "title": "T C",
+            "description": "计算温度 °C（要求对比温度 0.3 < Tr < 1.0）"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tb_c",
+          "sg",
+          "t_c"
+        ],
+        "title": "PetroleumVaporPressureRequest",
+        "description": "Lee-Kesler 蒸气压请求。"
+      },
+      "PetroleumVaporPressureResponse": {
+        "properties": {
+          "vapor_pressure_mpa": {
+            "type": "number",
+            "title": "Vapor Pressure Mpa",
+            "description": "蒸气压 MPa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vapor_pressure_mpa"
+        ],
+        "title": "PetroleumVaporPressureResponse",
+        "description": "Lee-Kesler 蒸气压响应。"
       },
       "PipeChainRef": {
         "properties": {
