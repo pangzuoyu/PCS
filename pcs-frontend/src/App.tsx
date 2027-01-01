@@ -15,6 +15,8 @@ import {
   BeddRoute,
   CodeFormatRoute,
   CompanyTemplateRoute,
+  EquipmentCodeRoute,
+  CompanyEquipmentTemplateRoute,
   CoefficientEditorRoute,
   CvRoute,
   As2360Route,
@@ -137,6 +139,10 @@ const router = createBrowserRouter([
       { path: 'pipe-class/symbols', element: <SymbolTableRoute /> },
       { path: 'pipe-class/code-format', element: <CodeFormatRoute /> },
       { path: 'pipe-class/company-templates', element: <CompanyTemplateRoute /> },
+
+      // 设备编号模板
+      { path: 'equipment-code/code-format', element: <EquipmentCodeRoute /> },
+      { path: 'equipment-code/company-templates', element: <CompanyEquipmentTemplateRoute /> },
 
       // 物性 / 许用应力 / 毒性爆炸
       { path: 'common/properties', element: <PropertySearchRoute /> },

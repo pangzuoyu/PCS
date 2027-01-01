@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { extractPcsError } from '../../api/errors';
+import { useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 
 /** 安全数值化（NaN / null 兜底）。 */
 export function coerceNum(v: unknown, fallback = 0): number {
@@ -65,6 +66,7 @@ export function usePsvRecords<T extends PsvRecordMeta>(
   refresh: () => void;
   tagNumber: string;
   setTagNumber: (v: string) => void;
+  tagError: string | null;
 } {
   const [records, setRecords] = useState<T[]>([]);
   const [loading, setLoading] = useState(false);
@@ -79,6 +81,7 @@ export function usePsvRecords<T extends PsvRecordMeta>(
     tagEditedRef.current = true;
     setTagNumberState(v);
   }, []);
+  const tagError = useEquipmentCodeTagError(projectId, tagNumber);
 
   useEffect(() => {
     if (prevProjectRef.current !== projectId) {
@@ -118,5 +121,5 @@ export function usePsvRecords<T extends PsvRecordMeta>(
     };
   }, [listApi, projectId, prefix, token]);
 
-  return { records, loading, listError, refresh, tagNumber, setTagNumber };
+  return { records, loading, listError, refresh, tagNumber, setTagNumber, tagError };
 }

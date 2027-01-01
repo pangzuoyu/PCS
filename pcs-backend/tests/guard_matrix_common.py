@@ -37,6 +37,7 @@ from tests.guard_matrix_s2m_specs import S2M_SPECS
 from tests.guard_matrix_s2n_specs import S2N_SPECS
 from tests.guard_matrix_s2o_specs import S2O_SPECS
 from tests.guard_matrix_s2p_specs import S2P_SPECS
+from tests.guard_matrix_s2q_specs import S2Q_SPECS
 from tests.guard_matrix_spec import (
     ROLE_CANDIDATES,
     S2AuxSeed,
@@ -685,6 +686,7 @@ S2_SPECS: list[S2Spec] = (
     + S2N_SPECS
     + S2O_SPECS
     + S2P_SPECS
+    + S2Q_SPECS
 )
 
 

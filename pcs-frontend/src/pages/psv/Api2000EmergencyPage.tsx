@@ -127,7 +127,7 @@ export function Api2000EmergencyPage({
     effectiveProjectId,
     'AE',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [result, setResult] = useState<Api2000EmergencyCalcResponse | null>(
@@ -151,6 +151,10 @@ export function Api2000EmergencyPage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     if (form.wetted_source === 'manual' && form.relief_wetted_area_m2 == null) {
@@ -494,7 +498,7 @@ export function Api2000EmergencyPage({
                   </Form.Item>
                 </>
               )}
-              <Form.Item
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined}
                 label="位号（保存结果时必填，同一项目内唯一）"
                 style={{ marginBottom: 4 }}
               >

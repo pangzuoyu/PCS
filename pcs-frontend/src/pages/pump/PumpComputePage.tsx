@@ -39,6 +39,7 @@ import {
   type ComputeStreamLite,
 } from '../../hooks/useComputeStreams';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useEquipmentCodeFormat, useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 import { isCalcSelectableStreamStatus } from '../../types/stream';
 import type {
   PumpBackendResult,
@@ -637,6 +638,9 @@ export function PumpComputePage({
     efficiency: { ...DEFAULT_INPUT.efficiency! },
     curve: { ...DEFAULT_CURVE },
   });
+  const { format: equipmentFormat } = useEquipmentCodeFormat(projectId);
+  const pumpEquipmentNo = input.general?.equipment_number ?? '';
+  const equipmentTagError = useEquipmentCodeTagError(projectId, pumpEquipmentNo);
   const [result, setResult] = useState<PumpResult | null>(null);
   const [resultOpen, setResultOpen] = useState(false);
   const [dutyCases, setDutyCases] = useState<PumpDutyCase[]>([]);
@@ -909,6 +913,14 @@ export function PumpComputePage({
   const handleCalculate = async () => {
     if (!input.stream_id) {
       setError('请选择物流');
+      return;
+    }
+    if (equipmentFormat && !pumpEquipmentNo.trim()) {
+      setError('请输入设备编号');
+      return;
+    }
+    if (equipmentTagError) {
+      setError(equipmentTagError);
       return;
     }
     setError(null);
@@ -1857,7 +1869,11 @@ export function PumpComputePage({
                   label: <span data-testid="pump-tab-general">基础信息</span>,
                   children: (
                     <Form layout="vertical">
-                      <Form.Item label="Equipment Number">
+                      <Form.Item
+                        label="Equipment Number"
+                        validateStatus={equipmentTagError ? 'error' : undefined}
+                        help={equipmentTagError ?? undefined}
+                      >
                         <Input
                           data-testid="pump-equipment-no"
                           value={input.general?.equipment_number}

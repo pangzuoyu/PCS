@@ -219,4 +219,67 @@ describe('RestrictionPage', () => {
       '/records/RestrictionHemResult/hem-1/submit-approval',
     );
   });
+
+  it('Tab1：位号不符合设备编号模板时拦截计算', async () => {
+    const fmt = {
+      separator: '',
+      segments: [
+        { key: 'equipment_class', type: 'enum', position: 1, length: 1, values: ['T'], required: true },
+        { key: 'unit_class', type: 'enum', position: 2, length: 1, values: ['1'], required: true },
+        { key: 'unit_serial', type: 'free_text', position: 3, length: 1, regex: '[0-9]', required: true },
+        { key: 'serial_no', type: 'free_text', position: 4, length: 2, regex: '(?:0[1-9]|[1-9][0-9])', required: true },
+        { key: 'same_equipment_no', type: 'enum', position: 5, length: 1, values: ['A'], required: false },
+      ],
+    };
+    apiMocks.get.mockImplementation((url: string) => {
+      if (url.endsWith('/equipment-code-configs')) {
+        return Promise.resolve({
+          data: [
+            {
+              config_id: 'c-1',
+              project_id: 'proj-1',
+              source_template_id: null,
+              config_name: 'DEFAULT',
+              format_definition_json: fmt,
+              snapshot_json: null,
+              status: 'PUBLISHED',
+            },
+          ],
+        });
+      }
+      return routeGet(url);
+    });
+    render(<RestrictionPage projectId="proj-1" workspaceId="ws-1" />);
+
+    await waitFor(() =>
+      expect(screen.getByText(/设备编号不符合模板/)).toBeTruthy(),
+    );
+
+    fireEvent.click(screen.getByTestId('restriction-calc-calculate'));
+    await waitFor(() =>
+      expect(screen.getByTestId('restriction-calc-error').textContent).toContain(
+        '设备编号不符合模板',
+      ),
+    );
+    expect(apiMocks.post).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByTestId('restriction-calc-tag'), {
+      target: { value: 'T1001A' },
+    });
+    const selector = screen
+      .getByTestId('restriction-calc-source-stream')
+      .closest('.ant-select')
+      ?.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    const dropdown = activeDropdown();
+    fireEvent.click(
+      within(dropdown).getByText('FEED-101').closest('.ant-select-item') as HTMLElement,
+    );
+    apiMocks.post.mockResolvedValueOnce({ data: restrictionResp });
+    fireEvent.click(screen.getByTestId('restriction-calc-calculate'));
+    await waitFor(() => {
+      expect(apiMocks.post).toHaveBeenCalledTimes(1);
+      expect(apiMocks.post.mock.calls[0][1]).toMatchObject({ tag_number: 'T1001A' });
+    });
+  });
 });

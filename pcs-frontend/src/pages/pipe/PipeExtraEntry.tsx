@@ -55,7 +55,7 @@ export function PipeExtraEntry<Req, Calc extends object, Rec extends PsvRecordMe
     [entry.api],
   );
   const recordList = usePsvRecords<Rec>(listApi, projectId, entry.tagPrefix);
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<Record<string, FormVal>>(() => {
     const initial: Record<string, FormVal> = { ...entry.defaults };
@@ -90,6 +90,10 @@ export function PipeExtraEntry<Req, Calc extends object, Rec extends PsvRecordMe
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     const missing = entry.fields
@@ -222,7 +226,7 @@ export function PipeExtraEntry<Req, Calc extends object, Rec extends PsvRecordMe
             </Col>
           ))}
         </Row>
-        <Form.Item
+        <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined}
           label="位号（保存结果时必填，同一项目内唯一）"
           style={{ marginBottom: 8 }}
         >

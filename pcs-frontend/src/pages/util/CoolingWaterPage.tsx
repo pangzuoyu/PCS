@@ -39,6 +39,8 @@ import { utilApi, WATER_TYPE_OPTIONS } from '../../api/util';
 import type { components } from '../../types/api';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
+import { useEquipmentCodeFormat } from '../equipment_code/useEquipmentCodeFormat';
+import { validateEquipmentCode } from '../equipment_code/equipmentCodeFormat';
 import type { StrictColumns } from '../../types/strictColumns';
 
 type UtilHeatExchangeCreateRequest = components['schemas']['UtilHeatExchangeCreateRequest'];
@@ -79,6 +81,7 @@ export function CoolingWaterPage({
   } = useProjectScope();
   const projId = project_id ?? scopeProjectId;
   const wsId = workspace_id ?? scopeWorkspaceId;
+  const { format: equipmentFormat } = useEquipmentCodeFormat(projId);
   const [form] = Form.useForm();
   const [data, setData] = useState<UtilHeatExchangeResponse[]>([]);
   const [loading, setLoading] = useState(false);
@@ -413,8 +416,28 @@ export function CoolingWaterPage({
           }}
           initialValues={{ operating_hours_per_year: 8000 }}
         >
-          <Form.Item label="设备位号" rules={[{ required: true }]} name="equipment_tag">
-            <Input placeholder="CW-001" />
+          <Form.Item
+            label="设备位号"
+            name="equipment_tag"
+            rules={[
+              { required: true, message: '请输入设备位号' },
+              ...(equipmentFormat
+                ? [
+                    {
+                      validator: async (_: unknown, value: string | undefined) => {
+                        const result = validateEquipmentCode(equipmentFormat, value ?? '');
+                        if (!result.valid) {
+                          throw new Error(
+                            `设备编号不符合模板：${result.errors[0] ?? '格式错误'}`,
+                          );
+                        }
+                      },
+                    },
+                  ]
+                : []),
+            ]}
+          >
+            <Input placeholder={equipmentFormat ? 'T1001A' : 'CW-001'} />
           </Form.Item>
           <Form.Item label="水类" name="water_type" rules={[{ required: true }]}>
             <Select

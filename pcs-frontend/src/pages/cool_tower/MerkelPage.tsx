@@ -37,6 +37,7 @@ import { recordActionsApi } from '../../api/recordActions';
 import { projectsApi } from '../../api/projects';
 import { errorText } from '../../api/errors';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 import type {
   CoolTowerResultCreateRequest,
   CoolingTowerType,
@@ -126,6 +127,7 @@ export function MerkelPage({
 
   const scope = useProjectScope();
   const effectiveProjectId = projectIdProp ?? scope.projectId;
+  const tagError = useEquipmentCodeTagError(effectiveProjectId, tagNumber);
 
   // ⚠️ **批 S2k · D1 裁决 A**：`workspace_id` **自动解析**（当前项目绑定的工作区）。
   // ⇒ 注入 `workspaceId` 时直接用（测试）；否则 `GET /workspaces` ⇒ 找 project_id 匹配那条。
@@ -224,6 +226,10 @@ export function MerkelPage({
     const tag = tagNumber.trim();
     if (!tag) {
       setSaveError('位号不能为空');
+      return;
+    }
+    if (tagError) {
+      setSaveError(tagError);
       return;
     }
     if (!towerType) {
@@ -507,14 +513,14 @@ export function MerkelPage({
         confirmLoading={saving}
         okButtonProps={{
           'data-testid': 'merkel-save-submit',
-          disabled: !towerType || !tagNumber.trim(),
+          disabled: !towerType || !tagNumber.trim() || Boolean(tagError),
         }}
         // ⚠️ antd 5.29 起 `destroyOnClose` 已弃用（**控制台报错**）⇒ 用 `destroyOnHidden`
         destroyOnHidden
       >
         <div data-testid="merkel-save-modal">
           <Form layout="vertical">
-            <Form.Item label="位号（同一项目内唯一）" required>
+            <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined} label="位号（同一项目内唯一）" required>
               <Input
                 data-testid="merkel-save-tag"
                 value={tagNumber}

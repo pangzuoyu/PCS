@@ -96,6 +96,7 @@ import { EquipListPublishPage } from './equip/EquipListPublishPage';
 import { PipeComputePage } from './pipe/PipeComputePage';
 import { PipeLineListPage } from './pipe/PipeLineListPage';
 import { CodeFormatDesignerPage } from './pipe_class/CodeFormatDesignerPage';
+import { EquipmentCodeDesignerPage } from './equipment_code/EquipmentCodeDesignerPage';
 import { PipeClassListPage } from './pipe_class/PipeClassListPage';
 import { SymbolTablePage } from './pipe_class/SymbolTablePage';
 import { PipeNetTopologyPage } from './pipe_net/PipeNetTopologyPage';
@@ -1231,6 +1232,16 @@ export function CodeFormatRoute(): JSX.Element {
 }
 export function CompanyTemplateRoute(): JSX.Element {
   return <CodeFormatDesignerPage scope="company" />;
+}
+export function EquipmentCodeRoute(): JSX.Element {
+  return (
+    <ProjectScopeGate testId="equipment-code-format">
+      {(projectId) => <EquipmentCodeDesignerPage projectId={projectId} />}
+    </ProjectScopeGate>
+  );
+}
+export function CompanyEquipmentTemplateRoute(): JSX.Element {
+  return <EquipmentCodeDesignerPage scope="company" />;
 }
 
 // === 物性 / 许用应力 / 毒性爆炸 ===

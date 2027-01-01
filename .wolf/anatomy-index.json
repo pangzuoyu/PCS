@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-31T23:59:18.032Z",
-    "fileCount": 2565,
+    "lastScanned": "2027-01-01T13:03:02.359Z",
+    "fileCount": 2581,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "f909b28be891e45b05eccbf0bcc079a148c364bab989232488e57e153d4cfb33",
-    "storeUpdatedAt": "2026-12-31T23:59:18.048Z",
-    "rootHash": "ea647aa0cffa5ee8"
+    "renderedHash": "a5ccbe8bfa96bb32241f27471b01d4fc84c5f743cea7966c15c6b5c87c841c24",
+    "storeUpdatedAt": "2027-01-01T13:03:02.375Z",
+    "rootHash": "49600d04ca6a1c4c"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -13436,11 +13436,11 @@
     },
     "pcs-backend/app/api/v1/__init__.py": {
       "description": "",
-      "tokens": 2405,
-      "hash": "56e8be0537fdd2a0",
-      "size": 8854,
-      "mtimeMs": 1798731082251.0002,
-      "updatedAt": "2026-12-31T15:31:22.308Z",
+      "tokens": 2440,
+      "hash": "bdb59d9ec6780bdf",
+      "size": 8976,
+      "mtimeMs": 1798793849248.7866,
+      "updatedAt": "2027-01-01T08:57:29.310Z",
       "source": "hook"
     },
     "pcs-backend/scripts/p7_s3_003_backfill_config_audit.py": {
@@ -20932,11 +20932,11 @@
     },
     "pcs-backend/app/models/__init__.py": {
       "description": "全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。",
-      "tokens": 334,
-      "hash": "cccc495c2b47ec9c",
-      "size": 1204,
-      "mtimeMs": 1792458267656.8765,
-      "updatedAt": "2026-10-20T01:04:27.702Z",
+      "tokens": 381,
+      "hash": "763fc471de546542",
+      "size": 1369,
+      "mtimeMs": 1798793848562.7832,
+      "updatedAt": "2027-01-01T08:57:28.618Z",
       "source": "hook"
     },
     "pcs-backend/app/models/system.py": {
@@ -69492,11 +69492,11 @@
     },
     "pcs-backend/scripts/guard_candidate_verdicts.py": {
       "description": "TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。",
-      "tokens": 5731,
-      "hash": "02bb214a78d76996",
-      "size": 25761,
-      "mtimeMs": 1798686262608.289,
-      "updatedAt": "2026-12-31T03:04:22.666Z",
+      "tokens": 6258,
+      "hash": "db201a3b4841fb21",
+      "size": 28015,
+      "mtimeMs": 1798793888985.9685,
+      "updatedAt": "2027-01-01T08:58:09.046Z",
       "source": "hook"
     },
     "pcs-backend/scripts/audit_guard_candidates.py": {
@@ -71510,40 +71510,33 @@
     },
     "pcs-frontend/src/pages/heat/HeatComputePage.tsx": {
       "description": "HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。",
-      "tokens": 5687,
-      "hash": "6fd34c15b17ef4b9",
-      "size": 21421,
-      "mtimeMs": 1798722366713.685,
-      "updatedAt": "2026-12-31T13:06:06.781Z",
+      "tokens": 5562,
+      "hash": "19872dec1624c36d",
+      "size": 20767,
+      "mtimeMs": 1798808538321.6619,
+      "updatedAt": "2027-01-01T13:02:18.378Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "StreamListItem",
-          "kind": "section",
-          "startLine": 68,
-          "endLine": 77,
-          "tokens": 68
-        },
-        {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 78,
-          "endLine": 84,
+          "startLine": 63,
+          "endLine": 69,
           "tokens": 32
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 114,
+          "startLine": 70,
+          "endLine": 99,
           "tokens": 301
         },
         {
           "name": "HeatComputePage",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 590,
-          "tokens": 4668
+          "startLine": 100,
+          "endLine": 565,
+          "tokens": 4622
         }
       ]
     },
@@ -73794,11 +73787,11 @@
     },
     "pcs-backend/app/services/cia_engine.py": {
       "description": "CIA 变更影响分析引擎（Sprint 3）。",
-      "tokens": 11216,
-      "hash": "1c729b382c05f663",
-      "size": 47858,
-      "mtimeMs": 1797765407919.0593,
-      "updatedAt": "2026-12-20T11:16:47.973Z",
+      "tokens": 11592,
+      "hash": "938f475ef0cdd84a",
+      "size": 49203,
+      "mtimeMs": 1798793966914.2666,
+      "updatedAt": "2027-01-01T08:59:26.973Z",
       "source": "hook",
       "symbols": [
         {
@@ -73826,21 +73819,21 @@
           "name": "CIAEngine",
           "kind": "class",
           "startLine": 193,
-          "endLine": 1049,
-          "tokens": 9113
+          "endLine": 1088,
+          "tokens": 9489
         },
         {
           "name": "_pk",
           "kind": "fn",
-          "startLine": 1050,
-          "endLine": 1067,
+          "startLine": 1089,
+          "endLine": 1106,
           "tokens": 164
         },
         {
           "name": "mark_stale_then_propagate",
           "kind": "fn",
-          "startLine": 1068,
-          "endLine": 1096,
+          "startLine": 1107,
+          "endLine": 1135,
           "tokens": 187
         }
       ]
@@ -80118,11 +80111,11 @@
     },
     "pcs-backend/scripts/default_lane_skip_baseline.txt": {
       "description": "",
-      "tokens": 2085,
-      "hash": "69f1ae715dd65e6a",
-      "size": 12850,
-      "mtimeMs": 1798638798174.0215,
-      "updatedAt": "2026-12-30T13:53:18.234Z",
+      "tokens": 2324,
+      "hash": "b8f9f6ea0c9fdb7f",
+      "size": 14201,
+      "mtimeMs": 1798804711237.5078,
+      "updatedAt": "2027-01-01T11:58:31.298Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_pytest_default_gate.py": {
@@ -105655,6 +105648,848 @@
           "startLine": 69,
           "endLine": 225,
           "tokens": 1637
+        }
+      ]
+    },
+    "pcs-backend/app/models/equipment_code_template.py": {
+      "description": "设备编号模板 ORM（公司级 + 项目级）。",
+      "tokens": 670,
+      "hash": "b3e8a5134224897d",
+      "size": 2516,
+      "mtimeMs": 1798793773559.3772,
+      "updatedAt": "2027-01-01T08:56:13.618Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "EquipmentCodeTemplate",
+          "kind": "class",
+          "startLine": 20,
+          "endLine": 37,
+          "tokens": 222
+        },
+        {
+          "name": "ProjectEquipmentCodeConfig",
+          "kind": "class",
+          "startLine": 38,
+          "endLine": 65,
+          "tokens": 306
+        }
+      ]
+    },
+    "pcs-backend/app/services/equipment_code_validator.py": {
+      "description": "设备编号格式验证规则（EQP-V01..V08）与编号校验。",
+      "tokens": 2683,
+      "hash": "4efc85cab9101500",
+      "size": 9907,
+      "mtimeMs": 1798793781466.424,
+      "updatedAt": "2027-01-01T08:56:21.521Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Severity",
+          "kind": "class",
+          "startLine": 14,
+          "endLine": 19,
+          "tokens": 22
+        },
+        {
+          "name": "EquipmentCodeValidationResult",
+          "kind": "class",
+          "startLine": 20,
+          "endLine": 27,
+          "tokens": 39
+        },
+        {
+          "name": "EquipmentCodeCheckOutcome",
+          "kind": "class",
+          "startLine": 28,
+          "endLine": 36,
+          "tokens": 50
+        },
+        {
+          "name": "EquipmentCodeValidator",
+          "kind": "class",
+          "startLine": 37,
+          "endLine": 262,
+          "tokens": 2510
+        }
+      ]
+    },
+    "pcs-backend/app/services/equipment_code_import.py": {
+      "description": "设备编号模板导入（.doc/.docx/.xlsx/.xls/.txt）与标准模板下载。",
+      "tokens": 3365,
+      "hash": "ae78882a09ce2dbb",
+      "size": 12484,
+      "mtimeMs": 1798793886929.9595,
+      "updatedAt": "2027-01-01T08:58:06.985Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ParsedEquipmentFormat",
+          "kind": "class",
+          "startLine": 79,
+          "endLine": 86,
+          "tokens": 56
+        },
+        {
+          "name": "_parse_required",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 93,
+          "tokens": 50
+        },
+        {
+          "name": "_parse_structured_spec",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 173,
+          "tokens": 839
+        },
+        {
+          "name": "_parse_doc_spec",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 207,
+          "tokens": 302
+        },
+        {
+          "name": "parse_equipment_format",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 261,
+          "tokens": 605
+        },
+        {
+          "name": "import_equipment_code_template",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 294,
+          "tokens": 266
+        },
+        {
+          "name": "import_equipment_code_config",
+          "kind": "fn",
+          "startLine": 295,
+          "endLine": 326,
+          "tokens": 261
+        },
+        {
+          "name": "build_equipment_numbering_template",
+          "kind": "fn",
+          "startLine": 327,
+          "endLine": 378,
+          "tokens": 492
+        }
+      ]
+    },
+    "pcs-backend/app/services/equipment_code_template_service.py": {
+      "description": "EquipmentCodeTemplateService — 公司级 + 项目级设备编号模板服务。",
+      "tokens": 5064,
+      "hash": "bec7b43949772f71",
+      "size": 18097,
+      "mtimeMs": 1798793818196.6292,
+      "updatedAt": "2027-01-01T08:56:58.264Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "EquipmentCodeTemplateService",
+          "kind": "class",
+          "startLine": 30,
+          "endLine": 536,
+          "tokens": 4809
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/equipment_code.py": {
+      "description": "设备编号模板导入响应模型。",
+      "tokens": 139,
+      "hash": "01d93e7e8bbd09cb",
+      "size": 512,
+      "mtimeMs": 1798793818848.6326,
+      "updatedAt": "2027-01-01T08:56:58.904Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/api/v1/equipment_codes.py": {
+      "description": "设备编号模板 API（公司级 + 项目级 + 校验）。",
+      "tokens": 4516,
+      "hash": "633a1e5bc9b3b0a5",
+      "size": 16069,
+      "mtimeMs": 1798793833985.711,
+      "updatedAt": "2027-01-01T08:57:14.044Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CreateTemplateRequest",
+          "kind": "class",
+          "startLine": 38,
+          "endLine": 44,
+          "tokens": 51
+        },
+        {
+          "name": "UpdateTemplateRequest",
+          "kind": "class",
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 49
+        },
+        {
+          "name": "ForkProjectConfigRequest",
+          "kind": "class",
+          "startLine": 51,
+          "endLine": 55,
+          "tokens": 25
+        },
+        {
+          "name": "CreateProjectConfigRequest",
+          "kind": "class",
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 34
+        },
+        {
+          "name": "UpdateProjectConfigRequest",
+          "kind": "class",
+          "startLine": 61,
+          "endLine": 64,
+          "tokens": 28
+        },
+        {
+          "name": "ValidateRequest",
+          "kind": "class",
+          "startLine": 65,
+          "endLine": 69,
+          "tokens": 20
+        },
+        {
+          "name": "ValidateResponse",
+          "kind": "class",
+          "startLine": 70,
+          "endLine": 79,
+          "tokens": 54
+        },
+        {
+          "name": "list_templates",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 92,
+          "tokens": 116
+        },
+        {
+          "name": "import_company_template",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 112,
+          "tokens": 208
+        },
+        {
+          "name": "download_company_template",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 131,
+          "tokens": 170
+        },
+        {
+          "name": "create_template",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 143,
+          "tokens": 116
+        },
+        {
+          "name": "get_template",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 153,
+          "tokens": 100
+        },
+        {
+          "name": "update_template",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 169,
+          "tokens": 144
+        },
+        {
+          "name": "delete_template",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 181,
+          "tokens": 109
+        },
+        {
+          "name": "submit_template",
+          "kind": "fn",
+          "startLine": 182,
+          "endLine": 193,
+          "tokens": 109
+        },
+        {
+          "name": "approve_template",
+          "kind": "fn",
+          "startLine": 194,
+          "endLine": 205,
+          "tokens": 107
+        },
+        {
+          "name": "publish_template",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 217,
+          "tokens": 107
+        },
+        {
+          "name": "obsolete_template",
+          "kind": "fn",
+          "startLine": 218,
+          "endLine": 237,
+          "tokens": 144
+        },
+        {
+          "name": "import_project_config",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 263,
+          "tokens": 262
+        },
+        {
+          "name": "download_project_template",
+          "kind": "fn",
+          "startLine": 264,
+          "endLine": 288,
+          "tokens": 231
+        },
+        {
+          "name": "list_project_configs",
+          "kind": "fn",
+          "startLine": 289,
+          "endLine": 306,
+          "tokens": 162
+        },
+        {
+          "name": "fork_project_config",
+          "kind": "fn",
+          "startLine": 307,
+          "endLine": 327,
+          "tokens": 199
+        },
+        {
+          "name": "create_project_config",
+          "kind": "fn",
+          "startLine": 328,
+          "endLine": 348,
+          "tokens": 206
+        },
+        {
+          "name": "update_project_config",
+          "kind": "fn",
+          "startLine": 349,
+          "endLine": 372,
+          "tokens": 209
+        },
+        {
+          "name": "delete_project_config",
+          "kind": "fn",
+          "startLine": 373,
+          "endLine": 391,
+          "tokens": 168
+        },
+        {
+          "name": "submit_project_config",
+          "kind": "fn",
+          "startLine": 392,
+          "endLine": 410,
+          "tokens": 168
+        },
+        {
+          "name": "approve_project_config",
+          "kind": "fn",
+          "startLine": 411,
+          "endLine": 429,
+          "tokens": 166
+        },
+        {
+          "name": "reject_project_config",
+          "kind": "fn",
+          "startLine": 430,
+          "endLine": 448,
+          "tokens": 165
+        },
+        {
+          "name": "publish_project_config",
+          "kind": "fn",
+          "startLine": 449,
+          "endLine": 467,
+          "tokens": 169
+        },
+        {
+          "name": "obsolete_project_config",
+          "kind": "fn",
+          "startLine": 468,
+          "endLine": 510,
+          "tokens": 393
+        }
+      ]
+    },
+    "pcs-backend/alembic/versions/p10_048_equipment_code_templates.py": {
+      "description": "p10_048: add equipment numbering template tables.",
+      "tokens": 1069,
+      "hash": "4d27ef087d7254a6",
+      "size": 3753,
+      "mtimeMs": 1798793848320.7822,
+      "updatedAt": "2027-01-01T08:57:28.382Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 90,
+          "tokens": 878
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 102,
+          "tokens": 117
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_equipment_code_validator.py": {
+      "description": "设备编号模板解析与校验测试。",
+      "tokens": 894,
+      "hash": "6559ea9748ed35e9",
+      "size": 3203,
+      "mtimeMs": 1798793894384.9915,
+      "updatedAt": "2027-01-01T08:58:14.448Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_parse_sample_doc",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 34,
+          "tokens": 166
+        },
+        {
+          "name": "test_parse_standard_xlsx_roundtrip",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 43,
+          "tokens": 94
+        },
+        {
+          "name": "test_validate_code_accepts_and_rejects",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 67,
+          "tokens": 267
+        },
+        {
+          "name": "test_format_validation_rules",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 87,
+          "tokens": 245
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_equipment_codes.py": {
+      "description": "设备编号模板 API 集成测试。",
+      "tokens": 1864,
+      "hash": "93554f6d99f1a6d2",
+      "size": 6575,
+      "mtimeMs": 1798793916010.0803,
+      "updatedAt": "2027-01-01T08:58:36.072Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_auth",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 40,
+          "tokens": 30
+        },
+        {
+          "name": "pc_token",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 45,
+          "tokens": 34
+        },
+        {
+          "name": "reviewer_token",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 50,
+          "tokens": 32
+        },
+        {
+          "name": "approver_token",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 55,
+          "tokens": 32
+        },
+        {
+          "name": "designer_token",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 35
+        },
+        {
+          "name": "sample_project",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 79,
+          "tokens": 140
+        },
+        {
+          "name": "_publish_template",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 103,
+          "tokens": 211
+        },
+        {
+          "name": "test_import_company_doc_template",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 118,
+          "tokens": 150
+        },
+        {
+          "name": "test_download_standard_template",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 127,
+          "tokens": 77
+        },
+        {
+          "name": "test_template_flow_and_designer_forbidden",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 149,
+          "tokens": 232
+        },
+        {
+          "name": "test_project_import_publish_and_validate",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 193,
+          "tokens": 463
+        },
+        {
+          "name": "test_validate_without_config_409",
+          "kind": "fn",
+          "startLine": 194,
+          "endLine": 204,
+          "tokens": 117
+        }
+      ]
+    },
+    "pcs-frontend/src/api/equipmentCodes.ts": {
+      "description": "设备编号模板 API 客户端（公司级模板 + 项目级配置 + 校验）。",
+      "tokens": 1944,
+      "hash": "17642e72187168d7",
+      "size": 6879,
+      "mtimeMs": 1798794060724.5361,
+      "updatedAt": "2027-01-01T09:01:00.790Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/equipment_code/equipmentCodeFormat.ts": {
+      "description": "设备编号格式定义 —— 归一化、EQP-V01..V08 校验、示例预览、编号匹配。",
+      "tokens": 3585,
+      "hash": "aa6bc43a80449692",
+      "size": 13199,
+      "mtimeMs": 1798794075651.571,
+      "updatedAt": "2027-01-01T09:01:15.710Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "isSegmentType",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 44,
+          "tokens": 40
+        },
+        {
+          "name": "normalizeSegment",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 64,
+          "tokens": 227
+        },
+        {
+          "name": "normalizeEquipmentFormat",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 85,
+          "tokens": 208
+        },
+        {
+          "name": "defaultEquipmentFormat",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 133,
+          "tokens": 306
+        },
+        {
+          "name": "newEquipmentSegment",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 152,
+          "tokens": 115
+        },
+        {
+          "name": "isRequired",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 157,
+          "tokens": 38
+        },
+        {
+          "name": "validateEquipmentFormat",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 262,
+          "tokens": 790
+        },
+        {
+          "name": "sortedSegments",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 268,
+          "tokens": 53
+        },
+        {
+          "name": "sampleForSegment",
+          "kind": "fn",
+          "startLine": 269,
+          "endLine": 285,
+          "tokens": 179
+        },
+        {
+          "name": "previewEquipmentCode",
+          "kind": "fn",
+          "startLine": 286,
+          "endLine": 302,
+          "tokens": 132
+        },
+        {
+          "name": "fullMatch",
+          "kind": "fn",
+          "startLine": 303,
+          "endLine": 311,
+          "tokens": 58
+        },
+        {
+          "name": "validateEquipmentCode",
+          "kind": "fn",
+          "startLine": 312,
+          "endLine": 393,
+          "tokens": 764
+        },
+        {
+          "name": "equipmentFormatForSave",
+          "kind": "fn",
+          "startLine": 394,
+          "endLine": 434,
+          "tokens": 340
+        },
+        {
+          "name": "pickPublishedFormat",
+          "kind": "fn",
+          "startLine": 435,
+          "endLine": 446,
+          "tokens": 97
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/equipment_code/EquipmentCodeDesignerPage.tsx": {
+      "description": "设备编号模板设计器（公司级 / 项目级）。",
+      "tokens": 10420,
+      "hash": "eb01a4713d816b2d",
+      "size": 37544,
+      "mtimeMs": 1798794117700.6587,
+      "updatedAt": "2027-01-01T09:01:57.769Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 66,
+          "endLine": 91,
+          "tokens": 197
+        },
+        {
+          "name": "hasRole",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 95,
+          "tokens": 37
+        },
+        {
+          "name": "templateAsConfig",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 109,
+          "tokens": 117
+        },
+        {
+          "name": "reorder",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 121,
+          "tokens": 105
+        },
+        {
+          "name": "removed",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 130,
+          "tokens": 62
+        },
+        {
+          "name": "withNewType",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 151,
+          "tokens": 181
+        },
+        {
+          "name": "EquipmentCodeDesignerPage",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 1099,
+          "tokens": 9317
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/domains/equipmentCodes.ts": {
+      "description": "MSW mock —— 公司级 / 项目级设备编号模板与编号校验。",
+      "tokens": 5896,
+      "hash": "c35b51a5d2f5f9e8",
+      "size": 21117,
+      "mtimeMs": 1798794175202.7551,
+      "updatedAt": "2027-01-01T09:02:55.263Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "newConfigId",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 60,
+          "tokens": 42
+        },
+        {
+          "name": "newTemplateId",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 64,
+          "tokens": 36
+        },
+        {
+          "name": "resetEquipmentCodeMocks",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 71,
+          "tokens": 49
+        },
+        {
+          "name": "readBody",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 78,
+          "tokens": 59
+        },
+        {
+          "name": "defaultSeparatorBody",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 84,
+          "tokens": 62
+        },
+        {
+          "name": "effectiveFormat",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 103,
+          "tokens": 205
+        },
+        {
+          "name": "projectTransition",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 123,
+          "tokens": 168
+        },
+        {
+          "name": "companyTransition",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 156,
+          "tokens": 243
+        },
+        {
+          "name": "xlsxResponse",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 598,
+          "tokens": 4524
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/equipment_code/useEquipmentCodeFormat.ts": {
+      "description": "读取当前项目生效的设备编号格式：项目级 PUBLISHED 优先，否则公司级 PUBLISHED。",
+      "tokens": 507,
+      "hash": "54b7fbc99a979f4b",
+      "size": 1874,
+      "mtimeMs": 1798794248200.842,
+      "updatedAt": "2027-01-01T09:04:08.260Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "useEquipmentCodeFormat",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 58,
+          "tokens": 402
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md": {
+      "description": "QA 报告 —— 设备编号模板导入与计算校验（全量覆盖） · 2027-01-01",
+      "tokens": 2325,
+      "hash": "954bb4196d08ce1f",
+      "size": 12959,
+      "mtimeMs": 1798808582302.462,
+      "updatedAt": "2027-01-01T13:03:02.358Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/guard_matrix_s2q_specs.py": {
+      "description": "批 S2q —— 石油虚拟组分物流级端点（3 条）record-scoped 规格。",
+      "tokens": 509,
+      "hash": "fdb767a63ade2104",
+      "size": 1965,
+      "mtimeMs": 1798801226718.5437,
+      "updatedAt": "2027-01-01T11:00:26.774Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_common",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 26,
+          "tokens": 74
+        },
+        {
+          "name": "_petroleum_specs",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 68,
+          "tokens": 338
         }
       ]
     }

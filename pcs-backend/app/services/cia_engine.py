@@ -925,7 +925,46 @@ class CIAEngine:
         """
         if source_type == "pipe_code_template":
             return await self._propagate_pipe_code_template(uuid.UUID(source_id))
+        if source_type == "equipment_code_template":
+            return await self._propagate_equipment_code_template(
+                uuid.UUID(source_id)
+            )
         return await self._propagate_from_lineage(source_type, source_id)
+
+    async def _propagate_equipment_code_template(
+        self, template_id: uuid.UUID
+    ) -> int:
+        """设备编号模板 PUBLISHED → 下游 fork 发散者 → OBSOLETE。"""
+        from app.models.equipment_code_template import (
+            EquipmentCodeTemplate,
+            ProjectEquipmentCodeConfig,
+        )
+
+        tpl = await self.session.get(EquipmentCodeTemplate, template_id)
+        if tpl is None:
+            return 0
+        new_hash = _content_hash(tpl.format_definition_json)
+        configs = (
+            (
+                await self.session.execute(
+                    select(ProjectEquipmentCodeConfig).where(
+                        ProjectEquipmentCodeConfig.source_template_id
+                        == template_id,
+                        ProjectEquipmentCodeConfig.status == "PUBLISHED",
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        n = 0
+        for cfg in configs:
+            if _content_hash(cfg.snapshot_json) != new_hash:
+                cfg.status = "OBSOLETE"
+                n += 1
+        if n:
+            await self.session.flush()
+        return n
 
     async def _propagate_pipe_code_template(self, template_id: uuid.UUID) -> int:
         """FMT-OPEN-02：上游 pipe_code_template PUBLISHED → 下游 fork 出的 PUBLISHED

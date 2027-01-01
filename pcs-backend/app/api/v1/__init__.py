@@ -16,6 +16,7 @@ from app.api.v1.cost_est_aace import router as cost_est_aace_router  # AACE Clas
 from app.api.v1.cv import router as cv_router  # P6-1 Task 10
 from app.api.v1.deliverables import router as deliverables_router  # P1-7+ D 模块
 from app.api.v1.equip_lib import router as equip_lib_router
+from app.api.v1.equipment_codes import router as equipment_codes_router
 from app.api.v1.equip_list import router as equip_list_router  # P7-Sprint 1 S1-4b
 from app.api.v1.filtration import router as filtration_router  # P6-3 Task 34
 from app.api.v1.flare import router as flare_router  # P6-2 Task 20
@@ -125,6 +126,7 @@ api_router.include_router(filtration_router)  # P6-3 Task 34
 api_router.include_router(cost_est_router)  # P6-3 Task 36
 api_router.include_router(cost_est_aace_router)  # AACE Class 4 全投资估算 + 风险分析
 api_router.include_router(pipe_codes_router)
+api_router.include_router(equipment_codes_router)
 api_router.include_router(report_router)
 api_router.include_router(report_builder_router)
 api_router.include_router(common_router)

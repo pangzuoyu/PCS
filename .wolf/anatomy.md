@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-31T23:59:18.032Z
-> Files: 2565 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2027-01-01T13:03:02.359Z
+> Files: 2581 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -307,6 +307,7 @@
 - `qa-report-pcs-frontend-2026-12-19-batch4d.md` — QA 报告 —— 「完全清理」批 4d（PIPE_NET 完整版 · `TODO-040`） (~2365 tok)
 - `qa-report-pcs-frontend-2026-12-19-batch5.md` — QA 报告 —— 「完全清理」批 5（批 2/3 遗留清理 · 5 条） (~1817 tok)
 - `qa-report-pcs-frontend-2026-12-24-bedd-utilities.md` — QA 报告 · BEDD 对比度 / 字段扩展 / 公用工程结构化 / 设备动力引用 · 2026-12-24 (~386 tok)
+- `qa-report-pcs-frontend-2027-01-01-equipment-code.md` — QA 报告 —— 设备编号模板导入与计算校验（全量覆盖） · 2027-01-01 (~2325 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -1719,6 +1720,7 @@
 - `p10_044_pipe_calc_results.py` — p10_044: create PIPE calculation result tables (batch B). (~7929 tok)
 - `p10_045_batch_c_calc_results.py` — p10_045: create batch C calculation result tables (6 tables). (~4650 tok)
 - `p10_047_pipe_code_template_sequences.py` — p10_047: add pipe_code_template_sequences counter table. (~297 tok)
+- `p10_048_equipment_code_templates.py` — p10_048: add equipment numbering template tables. (~1069 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1766,7 +1768,7 @@
 
 ## pcs-backend/app/api/v1/
 
-- `__init__.py` (~2405 tok)
+- `__init__.py` (~2440 tok)
 - `_errors.py` — 工作流家族的 **4xx 响应声明**（TODO-096）。 (~1152 tok)
 - `_exception_handlers.py` — 全局异常处理器注册（`install_exception_handlers`）。 (~1679 tok)
 - `_guard.py` — API endpoint 守卫 helper（BLOCKER-3 修复共享函数）。 (~2873 tok)
@@ -1786,6 +1788,7 @@
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5386 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~1654 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~10683 tok)
+- `equipment_codes.py` — 设备编号模板 API（公司级 + 项目级 + 校验）。 (~4516 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~4976 tok)
 - `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~11479 tok)
 - `flash.py` — P4-1-3 FLASH API：只算不落库 + 保存计算结果。 (~3320 tok)
@@ -1867,13 +1870,14 @@
 
 ## pcs-backend/app/models/
 
-- `__init__.py` — 全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。 (~334 tok)
+- `__init__.py` — 全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。 (~381 tok)
 - `bedd.py` — BEDD 版本记录（导入/手工保存 → 审批 → 生效）。 (~550 tok)
 - `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~18347 tok)
 - `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5286 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
 - `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~4426 tok)
 - `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~6202 tok)
+- `equipment_code_template.py` — 设备编号模板 ORM（公司级 + 项目级）。 (~670 tok)
 - `equipment.py` — 设备/器材库 ORM 模型（P5-2-4 / P5-3 选型库）。 (~3384 tok)
 - `mixins.py` — ORM mixin 集合（公用字段 + 状态机 hook）。 (~1453 tok)
 - `notification.py` — notifications ORM（ADR-0049 §① 通知建表）。 (~896 tok)
@@ -1910,6 +1914,7 @@
 - `edit_conflict.py` — 编辑冲突的请求/响应契约（ADR-0048 §⑥ §⑦ · SPEC §6.21 P9A-LCK-005）。 (~775 tok)
 - `equip_lib.py` — equip-lib 沉淀 schemas（Task 1.9.5 / P2-EQL-001 + P7 §3.2.3(4) 标准化要求）。 (~850 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~2996 tok)
+- `equipment_code.py` — 设备编号模板导入响应模型。 (~139 tok)
 - `filtration.py` — FILTRATION Pydantic 请求/响应模型（SPEC §3.2.7 P6-3 Task 34）。 (~2963 tok)
 - `flare.py` — FLARE_SYS Pydantic 请求/响应模型。 (~12802 tok)
 - `heat_calc.py` — 换热器工艺计算请求/响应模型（POST /api/v1/heat/calculate）。 (~2987 tok)
@@ -1961,7 +1966,7 @@
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~5504 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12830 tok)
 - `chedl_wrapper.py` — ChEDL 包装层（F-13-2 落地 + V1.9 GSTACK P0 修正）。 (~19614 tok)
-- `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~11216 tok)
+- `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~11592 tok)
 - `common_service.py` — CommonService — 物性查询 + 许用应力插值 + 介质安全数据 + 气体热值（P3.3 + P6-4 / spec §3.2.3）。 (~11529 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1393 tok)
 - `component_name_resolver.py` — 组分名 → 规范名 + CAS（Excel / .out 导入共用）。 (~620 tok)
@@ -1972,6 +1977,9 @@
 - `edit_guard.py` — 编辑冲突 guard：**能力声明 + 阶梯判定 + 编辑审计**（ADR-0048 §⑥ §⑦）。 (~3357 tok)
 - `edit_lock.py` — 编辑锁：Redis 层的**悲观**互斥（ADR-0048 §①~⑤）。 (~2813 tok)
 - `equip_lib_similarity.py` — 设备库相似度计算（UI-SPEC §7.16 / P7 S3-2）。 (~1485 tok)
+- `equipment_code_import.py` — 设备编号模板导入（.doc/.docx/.xlsx/.xls/.txt）与标准模板下载。 (~3365 tok)
+- `equipment_code_template_service.py` — EquipmentCodeTemplateService — 公司级 + 项目级设备编号模板服务。 (~5064 tok)
+- `equipment_code_validator.py` — 设备编号格式验证规则（EQP-V01..V08）与编号校验。 (~2683 tok)
 - `excel_parser.py` — P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。 (~4464 tok)
 - `excel_transposed_parser.py` — SIM Excel 单工作表转置格式解析器（样品 ``stream test.xlsx`` 口径）。 (~7277 tok)
 - `exceptions.py` — PCS service 层统一异常。 (~1750 tok)
@@ -2248,13 +2256,13 @@
 - `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
-- `default_lane_skip_baseline.txt` (~2085 tok)
+- `default_lane_skip_baseline.txt` (~2324 tok)
 - `docker_apt_security_upgrade.sh` — 把 **Debian 的安全更新**吸收进镜像层（TODO-221）。 (~572 tok)
 - `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
 - `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1971 tok)
-- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~5731 tok)
+- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~6258 tok)
 - `lane_db.py` — 真库车道的**库管理**（建库 · 删库 · 跑 alembic）—— 一处真相源。 (~827 tok)
 - `lane_lock_holder.sh` — 打印**持锁者**（PID + 命令行）⇒ 锁冲突时**一眼看出是谁占着**（TODO-237）。 (~863 tok)
 - `migrate_legacy_user_ids.py` — 迁移「遗留账号」（`user_id` ≠ 派生值）⇒ ⇒ 授权与审计都转到派生 id。 (~4854 tok)
@@ -2291,6 +2299,7 @@
 - `guard_matrix_s2n_specs.py` — 批 S2n —— **`POST /equipment-list/{equipment_id}/restore`**（1 条）的 record-scoped 规格。 (~523 tok)
 - `guard_matrix_s2o_specs.py` — 批 S2o —— PSV / Vessel calculate/results（4 条）record-scoped 规格。 (~1007 tok)
 - `guard_matrix_s2p_specs.py` — 批 S2p —— AACE Class 4 估算记录级端点（2 条）的种子规格。 (~591 tok)
+- `guard_matrix_s2q_specs.py` — 批 S2q —— 石油虚拟组分物流级端点（3 条）record-scoped 规格。 (~509 tok)
 - `guard_matrix_spec.py` — 守卫矩阵的**框架件**（`S2Spec` + 种子构造 + URL/请求体构造）。 (~4725 tok)
 - `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `lock_seed.py` — `/locks` 端点的**记录种子**（批 S2i · TODO-275）。 (~804 tok)
@@ -2409,6 +2418,7 @@
 - `test_equip_list_restore.py` — **人工恢复**已作废设备（批 2 Task 8 · `TODO-301` ② · 裁决 A3-①）。 (~2624 tok)
 - `test_equip_list_status_vocab.py` — `GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。 (~1414 tok)
 - `test_equip_list.py` — S1-4b EQUIP_LIST API 测试（in-memory SQLite + httpx async client）。 (~7575 tok)
+- `test_equipment_codes.py` — 设备编号模板 API 集成测试。 (~1864 tok)
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_filtration_api.py` — P6-3 Task 34 FILTRATION API 端点契约测试（SPEC §3.2.7）。 (~4213 tok)
@@ -2742,6 +2752,7 @@
 - `test_edit_guard.py` — 编辑冲突 guard 的**阶梯**测试 —— P9A-4 D2（ADR-0048 §⑥）。 (~3662 tok)
 - `test_edit_lock.py` — 编辑锁（Redis 层）测试 —— P9A-4 D1（ADR-0048 §①~⑤）。 (~3260 tok)
 - `test_equip_linkage_coverage.py` — 设备联动清扫的**覆盖缺口**（`TODO-307` · 裁决实施批 I · T7）。 (~4010 tok)
+- `test_equipment_code_validator.py` — 设备编号模板解析与校验测试。 (~894 tok)
 - `test_excel_commit_blocked.py` — TODO-260（批 K · K-3）：Excel 导入路径的 **commit 拒 BLOCK**（用户裁决 K-D2）。 (~1770 tok)
 - `test_excel_extra_columns.py` — Excel 导入的**多余列**必须**显式点名**（TODO-244）。 (~1103 tok)
 - `test_excel_phase_normalization.py` — 批 K（K-3 的连带缺陷）：Excel `Phase` 列的**相态归一**。 (~1536 tok)
@@ -3026,6 +3037,7 @@
 - `costEst.ts` — COST_EST 计算 API 客户端（six-tenths rule / CEPCI adjustment / cost correlation）。 (~875 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~1162 tok)
+- `equipmentCodes.ts` — 设备编号模板 API 客户端（公司级模板 + 项目级配置 + 校验）。 (~1944 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
 - `flare.ts` — FLARE 计算 API 客户端（header sizing / KOD + water seal / stack + radiation / tip）。 (~591 tok)
 - `flash.ts` — FLASH 计算 API 客户端（P4-1-3 契约 + 只算不落库）。 (~2014 tok)
@@ -3138,6 +3150,7 @@
 - `calcModules.ts` — MSW mock —— FLARE / FILTRATION / OPEN_CHANNEL / COST_EST 计算端点。 (~7163 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~9034 tok)
+- `equipmentCodes.ts` — MSW mock —— 公司级 / 项目级设备编号模板与编号校验。 (~5896 tok)
 - `flash.ts` — MSW mock —— FLASH 计算/保存端点（P4-1-3 契约 + 只算不落库）。 (~1780 tok)
 - `pipeCalc.ts` — MSW mock —— PIPE 批 B 十二个入口（每入口 calculate / results POST / results GET）。 (~5493 tok)
 - `pipeCodes.ts` — MSW mock —— 项目级管道代码格式配置与生成/校验。 (~7990 tok)
@@ -3223,6 +3236,12 @@
 - `EquipListPublishPage.tsx` — EquipListPublishPage —— 设备表发布向导（ADR-0025 · 批 3 · `TODO-312`）。 (~3378 tok)
 - `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~5354 tok)
 
+## pcs-frontend/src/pages/equipment_code/
+
+- `EquipmentCodeDesignerPage.tsx` — 设备编号模板设计器（公司级 / 项目级）。 (~10420 tok)
+- `equipmentCodeFormat.ts` — 设备编号格式定义 —— 归一化、EQP-V01..V08 校验、示例预览、编号匹配。 (~3585 tok)
+- `useEquipmentCodeFormat.ts` — 读取当前项目生效的设备编号格式：项目级 PUBLISHED 优先，否则公司级 PUBLISHED。 (~507 tok)
+
 ## pcs-frontend/src/pages/flare/
 
 - `FlareComputePage.tsx` — FLARE 火炬系统计算页（总管 / KOD + 水封 / 火炬高度与热辐射 / 火炬头）。 (~14467 tok)
@@ -3234,7 +3253,7 @@
 ## pcs-frontend/src/pages/heat/
 
 - `HeatCalcPanel.tsx` — HeatCalcPanel — 换热器工艺计算面板（POST /api/v1/heat/calculate）。 (~8185 tok)
-- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~5687 tok)
+- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~5562 tok)
 
 ## pcs-frontend/src/pages/petroleum/
 

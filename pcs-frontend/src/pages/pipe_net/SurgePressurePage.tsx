@@ -98,7 +98,7 @@ export function SurgePressurePage({
     effectiveProjectId,
     'SURGE',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [reference, setReference] = useState<SurgeReferenceResponse | null>(null);
@@ -153,6 +153,10 @@ export function SurgePressurePage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     return {
@@ -405,7 +409,7 @@ export function SurgePressurePage({
                   输出英制双单位
                 </Checkbox>
               </Form.Item>
-              <Form.Item label="位号（保存结果时必填，同一项目内唯一）" style={{ marginBottom: 4 }}>
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined} label="位号（保存结果时必填，同一项目内唯一）" style={{ marginBottom: 4 }}>
                 <Input
                   data-testid="surge-pressure-tag"
                   value={tagNumber}

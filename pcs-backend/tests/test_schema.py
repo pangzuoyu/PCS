@@ -110,7 +110,9 @@ def test_table_count(inspector):
     # 2026-12-30 p10_045 新增批 C 6 张结果表 = 135
     # 2026-12-31 p10_046 新增 aace_class4_estimates = 136
     # 2026-12-31 p10_047 新增公司级模板流水号表 pipe_code_template_sequences = 137
-    assert len(tables) == 137, f"expected 137 incl. alembic_version, got {len(tables)}"
+    # 2027-01-01 p10_048 新增设备编号模板表 equipment_code_templates +
+    #   project_equipment_code_configs = 139（含 alembic_version）
+    assert len(tables) == 139, f"expected 139 incl. alembic_version, got {len(tables)}"
     # P5-0-1b T1 新增 thermosiphon_circulation_results（SUP-010 §3.5 热虹吸循环
     #   安装高度）= 93 incl. alembic_version。
     #   （2026-10-05 起该值改为 101, 见下方 8 张表的说明。）

@@ -100,7 +100,10 @@ REAL_GAP_MAX = 0
 #: ⇒ 候选 114 → **119**（均为 `NO_GUARD_NEEDED`，不是守卫被删）。
 #: ⚠️ 仪表盘工作区切换器批的 +1：`GET /workspaces/accessible`（新端点 · 用户作用域）
 #: ⇒ 候选 119 → **120**（不是守卫被删）。
-CANDIDATE_MAX = 126
+#: ⚠️ **设备编号模板批的 +11**：设备编号模板/项目配置 11 个新端点
+#: （公司级模板 + 项目级配置 · 均为全局/项目模板治理面 ⇒ `NO_GUARD_NEEDED`）
+#: ⇒ 候选 126 → **137**（不是守卫被删）。
+CANDIDATE_MAX = 137
 
 
 def test_candidates_and_verdicts_are_in_sync() -> None:

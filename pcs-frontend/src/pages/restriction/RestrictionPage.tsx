@@ -30,6 +30,7 @@ import { restrictionApi } from '../../api/restriction';
 import { streamApi, type Stream } from '../../api/stream';
 import { recordActionsApi } from '../../api/recordActions';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 import type {
   DrainOrificeSizeRequest,
   DrainOrificeSizeResponse,
@@ -125,6 +126,7 @@ function RestrictionCalcPanel({
   const effectiveWorkspaceId = workspaceIdProp ?? scope.workspaceId;
 
   const [form, setForm] = useState<RestrictionFormState>(DEFAULT_RESTRICTION_FORM);
+  const tagError = useEquipmentCodeTagError(effectiveProjectId, form.tag_number);
   const [streams, setStreams] = useState<Stream[]>([]);
   const [streamsLoading, setStreamsLoading] = useState(false);
   const [streamsError, setStreamsError] = useState<string | null>(null);
@@ -164,6 +166,10 @@ function RestrictionCalcPanel({
     setError(null);
     if (!effectiveProjectId || !effectiveWorkspaceId) {
       setError('请先选择项目和工作区');
+      return;
+    }
+    if (tagError) {
+      setError(tagError);
       return;
     }
     if (!form.source_stream_id) {
@@ -256,7 +262,12 @@ function RestrictionCalcPanel({
         <Col span={10}>
           <Card title="输入条件（限流装置计算）" size="small">
             <Form layout="vertical">
-              <Form.Item label="位号" style={{ marginBottom: 8 }}>
+              <Form.Item
+                validateStatus={tagError ? 'error' : undefined}
+                help={tagError ?? undefined}
+                label="位号"
+                style={{ marginBottom: 8 }}
+              >
                 <Input
                   data-testid="restriction-calc-tag"
                   value={form.tag_number}
@@ -833,7 +844,7 @@ function RestrictionHemPanel({
     effectiveProjectId,
     'HEM',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<HemFormState>(DEFAULT_HEM_FORM);
   const [result, setResult] = useState<RestrictionHemCalcResponse | null>(null);
@@ -855,6 +866,10 @@ function RestrictionHemPanel({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     return {
@@ -1037,7 +1052,7 @@ function RestrictionHemPanel({
                   onChange={(v) => patch({ x_vapor_outlet: v ?? 0 })}
                 />
               </Form.Item>
-              <Form.Item label="位号（保存结果时必填，同一项目内唯一）" style={{ marginBottom: 4 }}>
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined} label="位号（保存结果时必填，同一项目内唯一）" style={{ marginBottom: 4 }}>
                 <Input
                   data-testid="restriction-hem-tag"
                   value={tagNumber}

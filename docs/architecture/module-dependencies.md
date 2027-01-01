@@ -71,6 +71,7 @@ graph LR
 | `api.v1.deliverables` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.deliverable` · `app.schemas.deliverable` · `app.schemas.deliverable_actions` · `app.schemas.deliverable_progress` · `app.schemas.deliverable_write` · `app.services.deliverable_service` · `app.services.state_machine` · `app.services.todo_service` |
 | `api.v1.equip_lib` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.schemas.config` · `app.schemas.equip_lib` · `app.services.equip_lib_service` |
 | `api.v1.equip_list` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.equipment` · `app.models.project` · `app.models.util` · `app.schemas.bedd` · `app.schemas.equip_list` · `app.services.advisory_lock` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.equip_list` · `app.services.state_machine` · `app.services.user_project_service` |
+| `api.v1.equipment_codes` | `app.api.v1` · `app.db.session` · `app.schemas.equipment_code` · `app.services.equipment_code_import` · `app.services.equipment_code_template_service` · `app.services.equipment_code_validator` · `app.services.pipe_import` |
 | `api.v1.filtration` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.filtration` · `app.services.edit_guard` · `app.services.filtration` |
 | `api.v1.flare` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.flare` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.flare` |
 | `api.v1.flash` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.schemas.calc_results` · `app.services.exceptions` · `app.services.flash` |
@@ -127,13 +128,14 @@ graph LR
 | `core.upload_size_limit` | `app.core.errors` |
 | `db.session` | `app.core.config` · `app.core.metrics` |
 | `main` | `app.api.v1` · `app.core.ai_audit_middleware` · `app.core.ai_cidr` · `app.core.ai_sanitizer` · `app.core.config` · `app.core.logging` · `app.core.metrics` · `app.core.openapi_envelope` · `app.db.session` · `app.services.ai` · `app.services.broadcaster` · `app.services.coefficient_service` · `app.services.edit_lock` · `app.services.pipe_class_service` · `app.services.system_setting_service` · `app.services.token_issuer` |
-| `models` | `app.models.bedd` · `app.models.calc` · `app.models.config` · `app.models.config_domain` · `app.models.deliverable` · `app.models.equipment` · `app.models.htri_template` · `app.models.notification` · `app.models.pipe_code_template` · `app.models.pms` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.psv_standards` · `app.models.record_comment` · `app.models.report` · `app.models.sim_import` · `app.models.sim_tower` · `app.models.sim_unit_op` · `app.models.stream_symbol` · `app.models.system` · `app.models.util` · `app.models.workflow_progress` |
+| `models` | `app.models.bedd` · `app.models.calc` · `app.models.config` · `app.models.config_domain` · `app.models.deliverable` · `app.models.equipment` · `app.models.equipment_code_template` · `app.models.htri_template` · `app.models.notification` · `app.models.pipe_code_template` · `app.models.pms` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.psv_standards` · `app.models.record_comment` · `app.models.report` · `app.models.sim_import` · `app.models.sim_tower` · `app.models.sim_unit_op` · `app.models.stream_symbol` · `app.models.system` · `app.models.util` · `app.models.workflow_progress` |
 | `models.bedd` | `app.db.base` · `app.models.mixins` |
 | `models.calc` | `app.core.enums` · `app.db.base` · `app.models.mixins` |
 | `models.config` | `app.db.base` |
 | `models.config_domain` | `app.core.enums` · `app.db.base` · `app.models.mixins` |
 | `models.deliverable` | `app.core.enums` · `app.db.base` · `app.models.mixins` |
 | `models.equipment` | `app.core.enums` · `app.db.base` · `app.models.mixins` |
+| `models.equipment_code_template` | `app.db.base` · `app.models.mixins` |
 | `models.htri_template` | `app.db.base` · `app.models.mixins` |
 | `models.mixins` | `app.core.enums` |
 | `models.notification` | `app.db.base` · `app.models.mixins` |
@@ -197,7 +199,7 @@ graph LR
 | `services.change_notice_service` | `app.core.enums` · `app.db.locking` · `app.models.deliverable` · `app.schemas.notification` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.deliverable_service` · `app.services.exceptions` · `app.services.notifications` · `app.services.numbering_service` · `app.services.signature_matrix_service` · `app.services.workflow_progress_writer` |
 | `services.checklist_service` | `app.core.enums` · `app.models.system` · `app.schemas.checklist` · `app.services.audit_service` |
 | `services.chedl_wrapper` | `app.services.chedl_provenance` · `app.services.exceptions` |
-| `services.cia_engine` | `app.core.enums` · `app.models.calc` · `app.models.config_domain` · `app.models.equipment` · `app.models.pipe_code_template` · `app.models.system` · `app.schemas.notification` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.equip_list` · `app.services.events` · `app.services.lineage` · `app.services.notifications` · `app.services.state_machine` |
+| `services.cia_engine` | `app.core.enums` · `app.models.calc` · `app.models.config_domain` · `app.models.equipment` · `app.models.equipment_code_template` · `app.models.pipe_code_template` · `app.models.system` · `app.schemas.notification` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.equip_list` · `app.services.events` · `app.services.lineage` · `app.services.notifications` · `app.services.state_machine` |
 | `services.coefficient_service` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
 | `services.common_service` | `app.services.exceptions` |
 | `services.component_name_resolver` | `app.services.alias_registry` · `app.services.component_cas` |
@@ -246,6 +248,8 @@ graph LR
 | `services.equip_list.source_resolver` | `app.core.enums` · `app.services.equip_list` |
 | `services.equip_list.sync_service` | `app.core.enums` · `app.models.equipment` · `app.services.advisory_lock` · `app.services.equip_list` |
 | `services.equip_list.type_code_map` | `app.services.equip_list` |
+| `services.equipment_code_import` | `app.services.equipment_code_template_service` · `app.services.equipment_code_validator` · `app.services.pipe_import` |
+| `services.equipment_code_template_service` | `app.core.enums` · `app.models.config_domain` · `app.models.equipment_code_template` · `app.services.audit_service` · `app.services.cia_engine` · `app.services.config_state_machine` · `app.services.equipment_code_validator` · `app.services.exceptions` |
 | `services.equipment_type_code_service` | `app.models.equipment` |
 | `services.events` | `app.core.errors` · `app.models.system` |
 | `services.excel_parser` | `app.services.excel_transposed_parser` · `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.property_completion` |

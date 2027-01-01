@@ -89,7 +89,7 @@ export function As2360LimitPanel({
     effectiveProjectId,
     'AS2360L',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<LimitFormState>(DEFAULT_LIMIT_FORM);
   const [result, setResult] = useState<As2360LimitCalcResponse | null>(null);
@@ -115,6 +115,10 @@ export function As2360LimitPanel({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     return {
@@ -303,7 +307,7 @@ export function As2360LimitPanel({
                   输出英制双单位
                 </Checkbox>
               </Form.Item>
-              <Form.Item label="位号（保存结果时必填，同一项目内唯一）" style={{ marginBottom: 4 }}>
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined} label="位号（保存结果时必填，同一项目内唯一）" style={{ marginBottom: 4 }}>
                 <Input
                   data-testid="as2360-limit-tag"
                   value={tagNumber}
@@ -458,7 +462,7 @@ export function As2360SizingPanel({
     effectiveProjectId,
     'AS2360S',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<SizingFormState>(DEFAULT_SIZING_FORM);
   const [result, setResult] = useState<As2360SizingCalcResponse | null>(null);
@@ -484,6 +488,10 @@ export function As2360SizingPanel({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     return {
@@ -734,7 +742,7 @@ export function As2360SizingPanel({
                   输出英制双单位
                 </Checkbox>
               </Form.Item>
-              <Form.Item label="位号（保存结果时必填，同一项目内唯一）" style={{ marginBottom: 4 }}>
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined} label="位号（保存结果时必填，同一项目内唯一）" style={{ marginBottom: 4 }}>
                 <Input
                   data-testid="as2360-sizing-tag"
                   value={tagNumber}

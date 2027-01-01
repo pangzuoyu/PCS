@@ -457,6 +457,7 @@ PROJECT_SCOPED_RECORD_PARAMS: frozenset[str] = frozenset(
         # ⇒ ⇒ ⇒ 用它们的端点**必须**有项目可见性控制。
         "doc_type",
         "equipment_id",
+        "estimate_id",
         "heat_id",
         "import_id",
         "item_id",

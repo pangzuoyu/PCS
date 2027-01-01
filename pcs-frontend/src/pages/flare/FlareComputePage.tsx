@@ -28,6 +28,7 @@ import { flareApi } from '../../api/flare';
 import { recordActionsApi } from '../../api/recordActions';
 import { extractPcsError } from '../../api/errors';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 import type { FlareAutoFillResponse } from '../../api/flare';
 import type {
   CalculationMode,
@@ -313,6 +314,7 @@ export function FlareComputePage({
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [tagNumber, setTagNumber] = useState(DEFAULT_TAG);
+  const tagError = useEquipmentCodeTagError(effectiveProjectId, tagNumber);
   const [streamId, setStreamId] = useState('');
   const [autoFill, setAutoFill] = useState<FlareAutoFillResponse | null>(null);
   const [autoFilling, setAutoFilling] = useState(false);
@@ -588,6 +590,10 @@ export function FlareComputePage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     setSaving(true);
@@ -1032,7 +1038,7 @@ export function FlareComputePage({
       <Row gutter={16}>
         <Col span={10}>
           <Card size="small" title="输入条件">
-            <Form.Item label="位号（保存结果时必填，同一项目内唯一）">
+            <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined} label="位号（保存结果时必填，同一项目内唯一）">
               <Input
                 data-testid="flare-tag"
                 value={tagNumber}

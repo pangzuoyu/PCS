@@ -24,9 +24,10 @@ import {
 } from '../../src/constants/configStateMachine';
 
 describe('mock seed 的类别 / 子类语义（TODO-323）', () => {
-  it('后端真身：CATEGORY_1 → 项目模板 · CATEGORY_5 → 三个子类', () => {
+  it('后端真身：CATEGORY_1 → 项目模板 · CATEGORY_5 → 四个子类', () => {
     expect(CONFIG_CATEGORY_SUBTYPES.CATEGORY_1).toEqual(['PROJECT_TEMPLATE']);
     expect(CONFIG_CATEGORY_SUBTYPES.CATEGORY_5).toEqual([
+      'EQUIPMENT_CODE_TEMPLATE',
       'PIPE_CLASS',
       'PIPE_CODE_TEMPLATE',
       'STREAM_SYMBOL',

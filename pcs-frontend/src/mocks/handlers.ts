@@ -47,6 +47,7 @@ import {
 import { streamSymbolHandlers } from "./domains/streamSymbols";
 import { configTemplateMockHandlers } from "./configTemplates";
 import { pipeCodeHandlers } from "./domains/pipeCodes";
+import { equipmentCodeHandlers } from "./domains/equipmentCodes";
 import { flashHandlers } from "./domains/flash";
 import { calcModuleHandlers } from "./domains/calcModules";
 import { psvCalcHandlers } from "./domains/psvCalc";
@@ -114,6 +115,8 @@ export const handlers = [
   ...streamSymbolHandlers,
   // ⚠️ 项目级管道代码格式配置 / 生成 / 校验端点均在契约里 ⇒ 放契约组。
   ...pipeCodeHandlers,
+  // 设备编号模板（公司级/项目级）与编号校验端点均在契约里 ⇒ 放契约组。
+  ...equipmentCodeHandlers,
   // ⚠️ FLASH 计算三端点均在契约里 ⇒ 放契约组。
   ...flashHandlers,
   // 火炬 / 过滤 / 明渠 / 成本估算计算端点（均在契约里）⇒ 放契约组。

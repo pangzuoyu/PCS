@@ -42,6 +42,7 @@
       "PROJECT_TEMPLATE"
     ],
     "CATEGORY_5": [
+      "EQUIPMENT_CODE_TEMPLATE",
       "PIPE_CLASS",
       "PIPE_CODE_TEMPLATE",
       "STREAM_SYMBOL"

@@ -416,6 +416,51 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "同上 · 全局库状态机",
     ),
+    # ---- equipment_codes（11）· 全局库 ------------------------------------
+    "GET /equipment-code-templates": (
+        NO_GUARD_NEEDED,
+        "`equipment_code_templates` **无** `project_id` ⇒ 全局设备编号模板库",
+    ),
+    "POST /equipment-code-templates": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库写",
+    ),
+    "POST /equipment-code-templates/import": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库导入（生成公司级 DRAFT 模板）",
+    ),
+    "GET /equipment-code-templates/import-template": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库标准模板下载（无项目归属）",
+    ),
+    "GET /equipment-code-templates/{template_id}": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库读",
+    ),
+    "PUT /equipment-code-templates/{template_id}": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库写",
+    ),
+    "DELETE /equipment-code-templates/{template_id}": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库删",
+    ),
+    "POST /equipment-code-templates/{template_id}/submit": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库状态机",
+    ),
+    "POST /equipment-code-templates/{template_id}/approve": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库状态机",
+    ),
+    "POST /equipment-code-templates/{template_id}/publish": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库状态机",
+    ),
+    "POST /equipment-code-templates/{template_id}/obsolete": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局库状态机",
+    ),
     # ---- project_templates / projects ------------------------------------
     "GET /project-templates": (
         NO_GUARD_NEEDED,

@@ -35,7 +35,7 @@ from __future__ import annotations
 from sqlalchemy import inspect as _inspect
 
 import app.models  # noqa: F401  —— 导入即注册全部表（`inspect` 需要 mapper 就绪）
-from app.models.calc import PsvResult
+from app.models.calc import AaceClass4Estimate, PsvResult
 from app.models.project import Stream
 from app.services.calc_lineage import RECORD_TYPE_REGISTRY
 
@@ -81,3 +81,10 @@ LINEAGE_GUARDED_RECORD_TYPES["streams"] = (Stream, "stream_id")
 #: 契约测试 `tests/api/v1/test_lineage_review_fixes.py::
 #: test_every_calc_result_model_is_registered_in_the_guard` 会把漏掉的**揪出来**。
 LINEAGE_GUARDED_RECORD_TYPES["PsvResult"] = (PsvResult, _pk_col(PsvResult))
+
+#: `AaceClass4Estimate` 同理：有 `project_id` + `record_hash`，且不在
+#: `RECORD_TYPE_REGISTRY` 里 ⇒ 单独登记（否则血缘查询永久 404）。
+LINEAGE_GUARDED_RECORD_TYPES["AaceClass4Estimate"] = (
+    AaceClass4Estimate,
+    _pk_col(AaceClass4Estimate),
+)

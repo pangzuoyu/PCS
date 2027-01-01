@@ -140,6 +140,10 @@ function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[
           { key: '/pipe-class/code-format', label: '代码格式设计器' },
           { key: '/pipe-class/company-templates', label: '公司级管号模板' },
         ]),
+        group('设备编号', 'equipment-code', [
+          { key: '/equipment-code/code-format', label: '设备编号模板' },
+          { key: '/equipment-code/company-templates', label: '公司级设备模板' },
+        ]),
         group('物性', 'common', [
           { key: '/common/properties', label: '物性查询' },
           { key: '/common/stress', label: '许用应力' },

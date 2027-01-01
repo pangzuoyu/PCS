@@ -81,7 +81,7 @@ export function BreathingValvePage({
     effectiveProjectId,
     'BV',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [result, setResult] = useState<BreathingValveCalcResponse | null>(null);
@@ -106,6 +106,10 @@ export function BreathingValvePage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     return {
@@ -360,7 +364,7 @@ export function BreathingValvePage({
                   }
                 />
               </Form.Item>
-              <Form.Item
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined}
                 label="位号（保存结果时必填，同一项目内唯一）"
                 style={{ marginBottom: 4 }}
               >

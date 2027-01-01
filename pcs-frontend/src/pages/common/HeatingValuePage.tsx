@@ -32,6 +32,7 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { commonCalcApi } from '../../api/common';
 import { recordActionsApi } from '../../api/recordActions';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 import type {
   HeatingValueCalcRequest,
   HeatingValueCalcResponse,
@@ -129,6 +130,7 @@ export function HeatingValuePage({
 
   const scope = useProjectScope();
   const effectiveProjectId = projectIdProp ?? scope.projectId;
+  const tagError = useEquipmentCodeTagError(effectiveProjectId, tagNumber);
   const effectiveWorkspaceId = workspaceIdProp ?? scope.workspaceId;
 
   const clearResult = () => {
@@ -187,6 +189,10 @@ export function HeatingValuePage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     setSaving(true);
@@ -355,7 +361,7 @@ export function HeatingValuePage({
                   onChange={(v) => setExcessAirPct(v ?? 0)}
                 />
               </Form.Item>
-              <Form.Item
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined}
                 label="位号（保存结果时必填，同一项目内唯一）"
                 style={{ marginTop: 12, marginBottom: 4 }}
               >

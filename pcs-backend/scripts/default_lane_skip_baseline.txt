@@ -1,4 +1,18 @@
-469
+492
+# 492（2027-01-01 · 设备编号模板批 + 12-31 后新增端点）：**469 → 492（+23）**
+#    ⇒ ⇒ ⇒ **全部是「加覆盖」**（新端点自动进守卫矩阵）⇒ ⇒ ⇒ **不是**「有用例从跑过变成跳过」的退化。
+#    ⇒ ⇒ ⇒ 「无权 ⇒ 404」那条**仍真跑**（守卫已被验证）⇒ 缺的是「有权 ⇒ 非 404」正向对照种子。
+#    **+18 = `test_guard_matrix_strict.py`「未登记」76 → 94**（相对 315f7e28 · openapi 新增 40 端点）：
+#      · 12 个设备编号项目配置端点 `/projects/{project_id}/equipment-code-configs*`
+#      · 1 个 `POST /equipment-codes/validate`
+#      · 4 个 AACE 估算端点 `/cost-est/aace-class4/{calculate,defaults,estimates}`（2 条）
+#      · 1 个 `POST /heat/calculate`
+#    **+5 = `test_guard_matrix_s2.py` 非批量端点 121 → 126**：
+#      · 2 个 AACE 估算记录端点 `GET/DELETE /cost-est/aace-class4/estimates/{estimate_id}`
+#      · 3 个石油流端点 `POST /petroleum/streams/{stream_id}/{pseudo-components/estimate,pseudo-components/cut,resolve}`
+#        （本批补 `tests/guard_matrix_s2q_specs.py` 登记）
+#    ⚠️ 实测：**9229 passed / 492 skipped / 8 deselected / 1 xfailed · 0 failed**（39:33）
+#    ⇒ 唯一红点是 skip 预算（492 > 469）⇒ 已逐条定位如上并抬基线。
 # 469（2026-12-30 · 批 C 18 个受守卫端点补登 `POSITIVE_CASES`）：**487 → 469（-18）**
 #    ⇒ ⇒ ⇒ 批 C 的 18 个端点（6 入口 × 3 端点）已登记进
 #    `tests/api/v1/test_guard_matrix_strict.py::POSITIVE_CASES`（棘轮 74 → 92）

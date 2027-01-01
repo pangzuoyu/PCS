@@ -36,6 +36,7 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { psychroApi } from '../../api/psychro';
 import { recordActionsApi } from '../../api/recordActions';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 import type {
   PsychroResultCreateRequest,
   SaturationWaterContentRequest,
@@ -162,6 +163,7 @@ export function SaturationWaterContentPage({
 
   const scope = useProjectScope();
   const effectiveProjectId = projectIdProp ?? scope.projectId;
+  const tagError = useEquipmentCodeTagError(effectiveProjectId, tagNumber);
   const effectiveWorkspaceId = workspaceIdProp ?? scope.workspaceId;
 
   const clearResult = () => {
@@ -222,6 +224,10 @@ export function SaturationWaterContentPage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     setSaving(true);
@@ -398,7 +404,7 @@ export function SaturationWaterContentPage({
                   </Tag.CheckableTag>
                 </Row>
               </Form.Item>
-              <Form.Item label="位号（保存结果时必填，同一项目内唯一）">
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined} label="位号（保存结果时必填，同一项目内唯一）">
                 <Input
                   data-testid="saturation-w-tag"
                   value={tagNumber}

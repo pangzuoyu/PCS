@@ -24,13 +24,13 @@ async def test_natural_gas_water_content_endpoint_200(
     data = r.json()
     assert data["correlation"] == "BEHR"
     assert data["water_content_lb_per_mmscf_wet_gas"] == pytest.approx(
-        58.04302585765285, rel=1e-9
+        56.72877124114666, rel=1e-9
     )
     assert data["water_content_mg_per_sm3_wet_gas"] == pytest.approx(
-        929.609731593202, rel=1e-9
+        908.560796544714, rel=1e-9
     )
     assert data["warnings"] == []
-    assert "cross-wired" in data["formula_ref"]["known_defect"]
+    assert "corrected" in data["formula_ref"]["known_defect"]
 
 
 async def test_natural_gas_water_content_endpoint_422(

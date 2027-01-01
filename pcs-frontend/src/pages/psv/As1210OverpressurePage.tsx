@@ -145,7 +145,7 @@ export function As1210OverpressurePage({
     effectiveProjectId,
     'AS',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [result, setResult] =
@@ -168,6 +168,10 @@ export function As1210OverpressurePage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     return {
@@ -560,7 +564,7 @@ export function As1210OverpressurePage({
                   options={CAPACITY_BASIS_OPTIONS}
                 />
               </Form.Item>
-              <Form.Item
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined}
                 label="位号（保存结果时必填，同一项目内唯一）"
                 style={{ marginBottom: 4 }}
               >

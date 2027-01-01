@@ -103,7 +103,7 @@ export function NormalVentingPanel({
     effectiveProjectId,
     'NV',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<NormalFormState>(DEFAULT_NORMAL_FORM);
   const [result, setResult] = useState<Api2000NormalVentingCalcResponse | null>(
@@ -127,6 +127,10 @@ export function NormalVentingPanel({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     return {
@@ -334,7 +338,7 @@ export function NormalVentingPanel({
                   }
                 />
               </Form.Item>
-              <Form.Item
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined}
                 label="位号（保存结果时必填，同一项目内唯一）"
                 style={{ marginBottom: 4 }}
               >
@@ -477,7 +481,7 @@ export function WettedAreaPanel({
     effectiveProjectId,
     'WA',
   );
-  const { tagNumber, setTagNumber } = recordList;
+  const { tagNumber, setTagNumber, tagError } = recordList;
 
   const [form, setForm] = useState<WettedFormState>(DEFAULT_WETTED_FORM);
   const [result, setResult] = useState<Api2000WettedAreaCalcResponse | null>(
@@ -501,6 +505,10 @@ export function WettedAreaPanel({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     return {
@@ -683,7 +691,7 @@ export function WettedAreaPanel({
                   onChange={(v) => patch({ base_exposed_pct: v ?? 0 })}
                 />
               </Form.Item>
-              <Form.Item
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined}
                 label="位号（保存结果时必填，同一项目内唯一）"
                 style={{ marginBottom: 4 }}
               >

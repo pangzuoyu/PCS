@@ -122,6 +122,8 @@ def test_codes_without_any_message_are_the_ones_that_really_have_none() -> None:
     empties = {code for code, entry in _codes().items() if not entry["message"]}
     # ⚠️ 这些码的 `raise` 处**确实没有 message**（运行时由 `PcsError` 给默认文案）
     expected_empty = {
+        "EQUIPMENT_CODE_FORMAT_INVALID",
+        "EQUIPMENT_CODE_TEMPLATE_BAD_TRANSITION",
         "EXPIRED_REFRESH",
         "EXPIRED_TOKEN",
         "HTTP_410",

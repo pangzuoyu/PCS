@@ -36,6 +36,7 @@ import type {
   LinkedLinesRequest,
 } from '../../api/pipeCalcTypes';
 import { recordActionsApi } from '../../api/recordActions';
+import { useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 import {
   PsvKeyValueTable,
   PsvRecordsTable,
@@ -239,6 +240,7 @@ function LinkedLinesPanel({ projectId, workspaceId }: Props): JSX.Element {
   );
   const [tagEdited, setTagEdited] = useState(false);
   const [baseTag, setBaseTag] = useState('CH-001');
+  const tagError = useEquipmentCodeTagError(projectId, baseTag);
   const [prevProject, setPrevProject] = useState<string | null>(projectId);
 
   useEffect(() => {
@@ -279,6 +281,10 @@ function LinkedLinesPanel({ projectId, workspaceId }: Props): JSX.Element {
     const tag = baseTag.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     if (lines.length === 0) {
@@ -436,6 +442,8 @@ function LinkedLinesPanel({ projectId, workspaceId }: Props): JSX.Element {
         <Form.Item
           label="位号（保存时每段自动追加 -01 / -02…）"
           style={{ marginBottom: 8 }}
+          validateStatus={tagError ? 'error' : undefined}
+          help={tagError ?? undefined}
         >
           <Input
             data-testid={`${prefix}-tag`}

@@ -10229,3 +10229,44 @@
 | 07:58 | Edited docs/manual/user-guide.md | inline fix | ~8 |
 | 07:58 | Edited docs/manual/user-guide.md | inline fix | ~40 |
 | 07:59 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added nullish coalescing | ~41 |
+| 09:08 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | inline fix | ~25 |
+| 09:09 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 4→4 lines | ~44 |
+| 16:56 | Created pcs-backend/app/models/equipment_code_template.py | — | ~670 |
+| 16:56 | Created pcs-backend/app/services/equipment_code_validator.py | — | ~2683 |
+| 16:56 | Created pcs-backend/app/services/equipment_code_import.py | — | ~3375 |
+| 16:56 | Created pcs-backend/app/services/equipment_code_template_service.py | — | ~4732 |
+| 16:56 | Edited pcs-backend/app/services/equipment_code_template_service.py | modified get_effective_format() | ~344 |
+| 16:56 | Created pcs-backend/app/schemas/equipment_code.py | — | ~139 |
+| 16:57 | Created pcs-backend/app/api/v1/equipment_codes.py | — | ~4516 |
+| 16:57 | Created pcs-backend/alembic/versions/p10_048_equipment_code_templates.py | — | ~1017 |
+| 16:57 | Edited pcs-backend/alembic/versions/p10_048_equipment_code_templates.py | modified upgrade() | ~878 |
+| 16:57 | Edited pcs-backend/app/models/__init__.py | added 1 import(s) | ~35 |
+| 16:57 | Edited pcs-backend/app/api/v1/__init__.py | added 1 import(s) | ~38 |
+| 16:57 | Edited pcs-backend/app/api/v1/__init__.py | 1→2 lines | ~27 |
+| 16:58 | Edited pcs-backend/app/services/equipment_code_import.py | 4→3 lines | ~36 |
+| 16:58 | Edited pcs-backend/app/services/equipment_code_import.py | 4→4 lines | ~32 |
+| 16:58 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | expanded (+45 lines) | ~413 |
+| 16:58 | Created pcs-backend/tests/services/test_equipment_code_validator.py | — | ~894 |
+| 16:58 | Created pcs-backend/tests/api/v1/test_equipment_codes.py | — | ~1864 |
+| 16:58 | Edited pcs-backend/tests/api/v1/test_equipment_codes.py | 3→3 lines | ~19 |
+| 16:59 | Edited pcs-backend/app/services/cia_engine.py | modified _propagate_equipment_code_template() | ~435 |
+| 17:01 | Created pcs-frontend/src/api/equipmentCodes.ts | — | ~1944 |
+| 17:01 | Created pcs-frontend/src/pages/equipment_code/equipmentCodeFormat.ts | — | ~3585 |
+| 17:01 | Created pcs-frontend/src/pages/equipment_code/EquipmentCodeDesignerPage.tsx | — | ~10349 |
+| 17:01 | Edited pcs-frontend/src/pages/equipment_code/EquipmentCodeDesignerPage.tsx | 2→3 lines | ~59 |
+| 17:01 | Edited pcs-frontend/src/pages/equipment_code/EquipmentCodeDesignerPage.tsx | 4→5 lines | ~85 |
+| 17:01 | Edited pcs-frontend/src/pages/equipment_code/EquipmentCodeDesignerPage.tsx | added nullish coalescing | ~53 |
+| 17:02 | Created pcs-frontend/src/mocks/domains/equipmentCodes.ts | — | ~5896 |
+| 17:04 | Created pcs-frontend/src/pages/equipment_code/useEquipmentCodeFormat.ts | — | ~507 |
+| 18:18 | Created .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | — | ~1332 |
+| 19:00 | Created pcs-backend/tests/guard_matrix_s2q_specs.py | — | ~509 |
+| 19:23 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | 16→17 lines | ~275 |
+| 19:23 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | expanded (+55 lines) | ~1131 |
+| 19:58 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+14 lines) | ~275 |
+| 19:58 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | inline fix | ~50 |
+| 19:58 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | expanded (+14 lines) | ~280 |
+| 20:37 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | inline fix | ~19 |
+| 20:37 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | inline fix | ~60 |
+| 20:37 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | 3→3 lines | ~50 |
+| 21:02 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 4→4 lines | ~24 |
+| 21:03 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2027-01-01-equipment-code.md | 2→3 lines | ~55 |

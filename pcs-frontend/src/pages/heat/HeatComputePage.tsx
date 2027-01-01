@@ -57,6 +57,8 @@ import { isCalcSelectableStreamStatus, resolveStreamPhase } from '../../types/st
 import { computeStreamLabel, useComputeStreams } from '../../hooks/useComputeStreams';
 import type { RecordSignStatus } from '../../types/records';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
+import { useEquipmentCodeFormat } from '../equipment_code/useEquipmentCodeFormat';
+import { validateEquipmentCode } from '../equipment_code/equipmentCodeFormat';
 
 interface PcsErrorEnvelope {
   code?: string;
@@ -108,6 +110,7 @@ export function HeatComputePage(): JSX.Element {
   const [submitting, setSubmitting] = useState(false);
   // ⚠️ **项目 / 工作区作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ **真值**，不是占位 id
   const { projectId, workspaceId, error: scopeError } = useProjectScope();
+  const { format: equipmentFormat } = useEquipmentCodeFormat(projectId);
   const streams = useComputeStreams(undefined);
   // OPEN-6：源流 Select（仅提供计算可选状态的物流）
   const streamOptions = streams
@@ -319,7 +322,7 @@ export function HeatComputePage(): JSX.Element {
 
       <Tabs
         defaultActiveKey="calc"
-        destroyInactiveTabPane
+        destroyOnHidden
         items={[
           {
             key: 'calc',
@@ -355,9 +358,25 @@ export function HeatComputePage(): JSX.Element {
           <Form.Item
             name="equipment_no"
             label="设备位号"
-            rules={[{ required: true, message: '请输入设备位号（如 E-201）' }]}
+            rules={[
+              { required: true, message: '请输入设备位号（如 T1001A）' },
+              ...(equipmentFormat
+                ? [
+                    {
+                      validator: async (_: unknown, value: string | undefined) => {
+                        const result = validateEquipmentCode(equipmentFormat, value ?? '');
+                        if (!result.valid) {
+                          throw new Error(
+                            `设备编号不符合模板：${result.errors[0] ?? '格式错误'}`,
+                          );
+                        }
+                      },
+                    },
+                  ]
+                : []),
+            ]}
           >
-            <Input placeholder="E-201" />
+            <Input placeholder={equipmentFormat ? 'T1001A' : 'E-201'} />
           </Form.Item>
           <Form.Item
             name="tag_number"

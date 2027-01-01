@@ -28,6 +28,7 @@ import { openChannelApi } from '../../api/openChannel';
 import { recordActionsApi } from '../../api/recordActions';
 import { extractPcsError } from '../../api/errors';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useEquipmentCodeTagError } from '../equipment_code/useEquipmentCodeFormat';
 import type {
   CriticalCalcRequest,
   CriticalCalcResponse,
@@ -139,6 +140,7 @@ export function OpenChannelComputePage({
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [tagNumber, setTagNumber] = useState(DEFAULT_TAG);
+  const tagError = useEquipmentCodeTagError(effectiveProjectId, tagNumber);
   const [savedInfo, setSavedInfo] = useState<{
     id: string;
     recordHash: string;
@@ -187,6 +189,11 @@ export function OpenChannelComputePage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（计算请求必填）');
+      clearResult();
+      return;
+    }
+    if (tagError) {
+      setError(tagError);
       clearResult();
       return;
     }
@@ -244,6 +251,10 @@ export function OpenChannelComputePage({
     const tag = tagNumber.trim();
     if (!tag) {
       setError('请填写位号（同一项目内唯一）');
+      return null;
+    }
+    if (tagError) {
+      setError(tagError);
       return null;
     }
     setSaving(true);
@@ -344,7 +355,7 @@ export function OpenChannelComputePage({
         <Col span={10}>
           <Card size="small" title="输入条件">
             <Form layout="vertical">
-              <Form.Item label="位号（计算与保存必填）">
+              <Form.Item validateStatus={tagError ? 'error' : undefined} help={tagError ?? undefined} label="位号（计算与保存必填）">
                 <Input
                   data-testid="open-channel-tag"
                   value={tagNumber}

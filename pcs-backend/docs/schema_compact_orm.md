@@ -1,7 +1,7 @@
 # PCS 紧凑对照表（ORM 版 · **生成物**）
-> 生成时间：2026-12-30 | 来源：app/models/*.py（**生成物，勿手改**）
+> 生成时间：2027-01-01 | 来源：app/models/*.py（**生成物，勿手改**）
 > 重新生成：`cd pcs-backend && uv run python scripts/gen_compact_orm.py`
-> 表数量：**134**（= ORM metadata 的全部表）
+> 表数量：**138**（= ORM metadata 的全部表）
 
 ⚠️ 本文件是 `SA_Base.metadata` 的**派生**产物 ⇒ 表/列不会过期。
 完整真值永远 = `app/models/*.py`；本文件只供「快速查一张表的字段」用。
@@ -130,7 +130,9 @@
 ### license_configs
   license_id|CHARPK!, license_key|str!, modules_json|jsonb!, issued_at|dt!, expires_at|dt, status|str!  [UNIQUE: license_key]
 
-## 其它(82)
+## 其它(86)
+### aace_class4_estimates
+  estimate_id|CHARPK!, project_id|CHARFK!, name|str!, currency|str!, exchange_rate|float!, base_total|dec!, p50_total|dec!, p85_total|dec!, record_hash|str!, input_json|jsonb!, result_json|jsonb!, created_by|CHAR, created_at|dt!
 ### api14e_erosion_results
   api14e_erosion_id|CHARPK!, calc_type|str!, rho_mix_kg_m3|float, service_type|str, c_factor|float, mass_flow_kg_s|float, pipe_diameter_m|float, imperial_units|bool, v_e_m_s|float, actual_v_m_s|float, is_erosion_safe|bool, imperial_conversion|jsonb, formula_ref|jsonb, input_json|jsonb, output_json|jsonb, tag_number|str!, sign_status|str!, record_hash|str!, approval_step|int, approval_depth|int!, approval_role|str, approval_chain_snapshot|jsonb, locked_by_deliverable|bool!, change_pending_since|dt, change_resolved_by|str, change_resolved_at|dt, change_abandoned_at|dt, change_abandoned_reason|str, obsoleted_reason|str, obsoleted_by|CHAR, obsoleted_at|dt, obsoleted_via_deliverable_id|CHAR, reversal_requested_at|dt, reversal_requested_by|CHAR, reversal_reason|str, reversal_approved_by|CHAR, reversal_approved_at|dt, stale_resolution_path|str, hash_changed|bool, changed_fields|jsonb, project_id|CHARFK!, workspace_id|CHARFK!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: project_id+tag_number]
 ### api14e_pipe_chain_results
@@ -185,6 +187,8 @@
   id|intPK!, fluid|str!, beta_range_min|float!, beta_range_max|float!, cd|float!, y_cr|float!, notes|str, source|str!, confirmed_by|str!, confirmed_at|dt, created_at|dt!, updated_at|dt  [UNIQUE: fluid]
 ### eaton_holdup_results
   eaton_holdup_id|CHARPK!, calc_type|str!, pipe_diameter_m|float, pressure_kpa_abs|float, base_pressure_kpa_abs|float, gas_flow_m3_s|float, liquid_flow_m3_s|float, liquid_viscosity_pa_s|float, liquid_density_kg_m3|float, surface_tension_n_m|float, pipe_length_m|float, v_sg_m_s|float, v_sl_m_s|float, v_sg_ft_s|float, v_sl_ft_s|float, n_lv|float, n_gv|float, n_d|float, n_l|float, n_e|float, liquid_holdup_fraction|float, holdup_volume_m3|float, ne_in_valid_range|bool, formula_ref|jsonb, input_json|jsonb, output_json|jsonb, tag_number|str!, sign_status|str!, record_hash|str!, approval_step|int, approval_depth|int!, approval_role|str, approval_chain_snapshot|jsonb, locked_by_deliverable|bool!, change_pending_since|dt, change_resolved_by|str, change_resolved_at|dt, change_abandoned_at|dt, change_abandoned_reason|str, obsoleted_reason|str, obsoleted_by|CHAR, obsoleted_at|dt, obsoleted_via_deliverable_id|CHAR, reversal_requested_at|dt, reversal_requested_by|CHAR, reversal_reason|str, reversal_approved_by|CHAR, reversal_approved_at|dt, stale_resolution_path|str, hash_changed|bool, changed_fields|jsonb, project_id|CHARFK!, workspace_id|CHARFK!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: project_id+tag_number]
+### equipment_code_templates
+  template_id|CHARPK!, asset_id|CHARFK, template_name|str!, description|str, format_definition_json|jsonb!, status|str!, version|str!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: template_name]
 ### equipment_deletion_audit
   audit_id|CHARPK!, equipment_id|CHAR!, project_id|CHAR!, workspace_id|CHAR!, equipment_tag|str!, deleted_by|CHAR!, orphan_records|jsonb!, occurred_at|dt!, reason|str
 ### event_idempotency
@@ -211,6 +215,8 @@
   id|intPK!, fuel_type|str!, toe_conversion_factor|dec!, standard_coal_factor|dec!, effective_year|int!, effective_from|date!, effective_to|date, source|str, version|str!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: fuel_type+effective_year]
 ### pipe_class_import_previews
   import_id|CHARPK!, actor_id|CHAR, file_bytes|bytes!, parsed_json|jsonb!, error_count|int!, warning_count|int!, expires_at|dt!, consumed_at|dt, created_by|CHAR, created_at|dt!, updated_at|dt
+### pipe_code_template_sequences
+  template_id|CHARPKFK!, scope_key|strPK!, next_value|int!
 ### pipe_code_templates
   template_id|CHARPK!, asset_id|CHARFK, template_name|str!, description|str, format_definition_json|jsonb!, status|str!, version|str!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: template_name]
 ### pipe_e_modulus
@@ -219,6 +225,8 @@
   item_id|CHARPK!, pms_no|str!, description|str!, pms_class|str!, hazard_level|str!, spec_json|jsonb!, tag_number|str, sign_status|str!, record_hash|str!, approval_step|int, approval_depth|int!, approval_role|str, approval_chain_snapshot|jsonb, locked_by_deliverable|bool!, change_pending_since|dt, change_resolved_by|str, change_resolved_at|dt, change_abandoned_at|dt, change_abandoned_reason|str, obsoleted_reason|str, obsoleted_by|CHAR, obsoleted_at|dt, obsoleted_via_deliverable_id|CHAR, reversal_requested_at|dt, reversal_requested_by|CHAR, reversal_reason|str, reversal_approved_by|CHAR, reversal_approved_at|dt, stale_resolution_path|str, hash_changed|bool, changed_fields|jsonb, project_id|CHARFK!, workspace_id|CHARFK!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: project_id+pms_no]
 ### project_calculation_standard_profiles
   id|CHARPK!, project_id|CHARFK!, discipline|str!, profile_code|str!, standard_refs_json|jsonb!, approval_json|jsonb, is_default|bool!, migrated_default|bool!, effective_from|dt!, effective_to|dt, approved_by|CHARFK, created_at|dt!, updated_at|dt!
+### project_equipment_code_configs
+  config_id|CHARPK!, project_id|CHARFK!, source_template_id|CHARFK, config_name|str!, format_definition_json|jsonb!, snapshot_json|jsonb, status|str!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: project_id+config_name]
 ### project_issuance_matrix_bindings
   binding_id|CHARPK!, project_id|CHARFK!, doc_type|str!, version_purpose|str!, matrix_id|CHARFK!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: project_id+doc_type+version_purpose]
 ### project_pipe_code_configs
