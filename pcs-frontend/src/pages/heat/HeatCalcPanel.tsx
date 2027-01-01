@@ -27,6 +27,9 @@ import {
 
 import { heatApi } from '../../api/heat';
 import type { HeatCalcRequest, HeatCalcResponse } from '../../api/heat';
+import { computeStreamLabel, type ComputeStreamLite } from '../../hooks/useComputeStreams';
+import { streamHeatReadings } from './streamHeatProperties';
+import { isCalcSelectableStreamStatus, resolveStreamPhase } from '../../types/stream';
 import type {
   HeatAirCoolerGeometryInput,
   HeatAirSideCorrelation,
@@ -38,9 +41,13 @@ import type {
 
 interface HeatCalcPanelProps {
   projectId: string | null | undefined;
+  /** 可选：调用方注入物流列表（默认由 HeatComputePage 传入）。 */
+  streams?: ComputeStreamLite[];
 }
 
 type SideForm = {
+  /** 所选物流 id（仅表单内跟踪，不提交后端）。 */
+  stream_id?: string;
   mass_flow_kg_s?: number | null;
   cp_j_kg_k?: number | null;
   rho_kg_m3?: number | null;
@@ -252,9 +259,33 @@ function fmtBool(v: boolean | null | undefined): string {
   return v ? '通过' : '不通过';
 }
 
-function SideFields({ prefix, sideLabel }: { prefix: 'hot' | 'cold'; sideLabel: string }) {
+function SideFields({
+  prefix,
+  sideLabel,
+  streamOptions,
+  onSelectStream,
+}: {
+  prefix: 'hot' | 'cold';
+  sideLabel: string;
+  streamOptions: { value: string; label: string }[];
+  onSelectStream: (prefix: 'hot' | 'cold', streamId: string | undefined) => void;
+}) {
   return (
     <Card type="inner" title={sideLabel} size="small" style={{ marginBottom: 12 }}>
+      <Form.Item
+        name={[prefix, 'stream_id']}
+        label="选择物流（自动带入流量与物性）"
+        tooltip="从项目物流中选择，自动填充质量流量、比热容、密度、粘度、导热系数及入口温度；可继续手工修改"
+      >
+        <Select
+          allowClear
+          showSearch
+          optionFilterProp="label"
+          placeholder="选择物流自动填充（也可手工输入）"
+          options={streamOptions}
+          onChange={(v) => onSelectStream(prefix, v as string | undefined)}
+        />
+      </Form.Item>
       <Row gutter={12}>
         <Col span={8}>
           <Form.Item
@@ -671,8 +702,43 @@ function ResultView({ result }: { result: HeatCalcResponse }): JSX.Element {
   );
 }
 
-export function HeatCalcPanel({ projectId }: HeatCalcPanelProps): JSX.Element {
+export function HeatCalcPanel({ projectId, streams = [] }: HeatCalcPanelProps): JSX.Element {
   const [form] = Form.useForm<HeatCalcFormValues>();
+  const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
+  const streamOptions = calcStreams.map((s) => {
+    const phase = resolveStreamPhase(s);
+    return {
+      value: s.stream_id,
+      label: `${computeStreamLabel(s)}（${s.stream_id}${phase ? ` · ${phase}` : ''}）`,
+    };
+  });
+  const onSelectStream = (prefix: 'hot' | 'cold', streamId: string | undefined) => {
+    if (!streamId) return;
+    const s = calcStreams.find((x) => x.stream_id === streamId);
+    if (!s) return;
+    const r = streamHeatReadings(s);
+    const current = (form.getFieldValue(prefix) as SideForm | undefined) ?? {};
+    const nextSide: SideForm = {
+      ...current,
+      stream_id: streamId,
+      mass_flow_kg_s: r.mass_flow_kg_s,
+      cp_j_kg_k: r.cp_j_kg_k,
+      rho_kg_m3: r.rho_kg_m3,
+      mu_pa_s: r.mu_pa_s,
+      k_w_m_k: r.k_w_m_k,
+    };
+    if (prefix === 'hot') {
+      form.setFieldsValue({
+        hot: nextSide,
+        ...(r.temp_c != null ? { hot_inlet_c: r.temp_c } : {}),
+      });
+    } else {
+      form.setFieldsValue({
+        cold: nextSide,
+        ...(r.temp_c != null ? { cold_inlet_c: r.temp_c } : {}),
+      });
+    }
+  };
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<HeatCalcResponse | null>(null);
   const [method, setMethod] = useState<HeatCalcMethod>('LMTD');
@@ -756,7 +822,15 @@ export function HeatCalcPanel({ projectId }: HeatCalcPanelProps): JSX.Element {
   };
 
   const loadAirExample = () => {
-    form.setFieldsValue(AIR_EXAMPLE_VALUES);
+    form.setFieldsValue({
+      ...AIR_EXAMPLE_VALUES,
+      ...(AIR_EXAMPLE_VALUES.hot
+        ? { hot: { ...AIR_EXAMPLE_VALUES.hot, stream_id: undefined } }
+        : {}),
+      ...(AIR_EXAMPLE_VALUES.cold
+        ? { cold: { ...AIR_EXAMPLE_VALUES.cold, stream_id: undefined } }
+        : {}),
+    });
     setMethod('RATING');
     setArrangement('air_cooler');
     setResult(null);
@@ -862,12 +936,16 @@ export function HeatCalcPanel({ projectId }: HeatCalcPanelProps): JSX.Element {
             <SideFields
               prefix="hot"
               sideLabel={arrangement === 'air_cooler' ? '热侧（工艺流体，管程）' : '热侧物流'}
+              streamOptions={streamOptions}
+              onSelectStream={onSelectStream}
             />
           </Col>
           <Col span={12}>
             <SideFields
               prefix="cold"
               sideLabel={arrangement === 'air_cooler' ? '冷侧（空气）' : '冷侧物流'}
+              streamOptions={streamOptions}
+              onSelectStream={onSelectStream}
             />
           </Col>
         </Row>

@@ -6,6 +6,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { HeatCalcPanel } from '../../../src/pages/heat/HeatCalcPanel';
+import { streamHeatReadings } from '../../../src/pages/heat/streamHeatProperties';
 import type { HeatCalcResponse } from '../../../src/api/heat';
 
 const calculateMock = vi.fn();
@@ -112,6 +113,96 @@ describe('HeatCalcPanel', () => {
     await user.click(screen.getByRole('button', { name: '开始计算' }));
     await waitFor(() => {
       expect(calculateMock).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('HeatCalcPanel — 物流选择自动填充', () => {
+  const STREAMS = [
+    {
+      stream_id: 's-hot',
+      stream_name: '热油',
+      sign_status: 'DRAFT',
+      phase: 'LIQUID' as const,
+      temp: 150,
+      mass_flow: 7200,
+      liquid_density: 850,
+      liquid_viscosity_dynamic: 0.002,
+      liquid_specific_heat: 2.2,
+      liquid_thermal_conductivity: 0.13,
+    },
+    {
+      stream_id: 's-cold',
+      stream_name: '冷却水',
+      sign_status: 'CHECKED',
+      phase: 'LIQUID' as const,
+      temp: 25,
+      mass_flow: 10800,
+      liquid_density: 1000,
+      liquid_viscosity_dynamic: 0.001,
+      liquid_specific_heat: 4.18,
+      liquid_thermal_conductivity: 0.6,
+    },
+  ];
+
+  it('选择热侧/冷侧物流后自动带入物性与入口温度', async () => {
+    calculateMock.mockResolvedValue(MOCK_RESULT);
+    const user = userEvent.setup();
+    render(
+      <HeatCalcPanel
+        projectId="00000000-0000-0000-0000-000000000001"
+        streams={STREAMS}
+      />,
+    );
+
+    const combos = screen.getAllByRole('combobox');
+    await user.click(combos[0]);
+    await user.click(await screen.findByText('热油（s-hot · LIQUID）'));
+    await user.click(combos[1]);
+    const coldOptions = await screen.findAllByText('冷却水（s-cold · LIQUID）');
+    await user.click(coldOptions[coldOptions.length - 1]);
+
+    await user.click(screen.getByRole('button', { name: '开始计算' }));
+    await waitFor(() => expect(calculateMock).toHaveBeenCalledTimes(1));
+    const payload = calculateMock.mock.calls[0][0] as {
+      hot_inlet_c: number;
+      cold_inlet_c: number;
+      hot: Record<string, number>;
+      cold: Record<string, number>;
+    };
+    expect(payload.hot_inlet_c).toBe(150);
+    expect(payload.cold_inlet_c).toBe(25);
+    expect(payload.hot.mass_flow_kg_s).toBeCloseTo(2, 6);
+    expect(payload.hot.cp_j_kg_k).toBeCloseTo(2200, 6);
+    expect(payload.hot.rho_kg_m3).toBe(850);
+    expect(payload.hot.mu_pa_s).toBe(0.002);
+    expect(payload.hot.k_w_m_k).toBe(0.13);
+    expect(payload.cold.mass_flow_kg_s).toBeCloseTo(3, 6);
+    expect(payload.cold.cp_j_kg_k).toBeCloseTo(4180, 6);
+    expect(payload.cold.rho_kg_m3).toBe(1000);
+    expect(payload.cold.mu_pa_s).toBe(0.001);
+    expect(payload.cold.k_w_m_k).toBe(0.6);
+  });
+
+  it('streamHeatReadings 按相态取气相物性并换算单位', () => {
+    const r = streamHeatReadings({
+      stream_id: 's-vap',
+      sign_status: 'CHECKED',
+      phase: 'VAPOR',
+      temp: 200,
+      mass_flow: 3600,
+      vapor_density: 3.2,
+      vapor_viscosity: 0.000012,
+      vapor_cp: 2.1,
+      vapor_thermal_cond: 0.03,
+    });
+    expect(r).toEqual({
+      temp_c: 200,
+      mass_flow_kg_s: 1,
+      cp_j_kg_k: 2100,
+      rho_kg_m3: 3.2,
+      mu_pa_s: 0.000012,
+      k_w_m_k: 0.03,
     });
   });
 });

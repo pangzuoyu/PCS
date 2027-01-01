@@ -26,6 +26,8 @@ export interface ComputeStreamLite {
   liquid_density?: number | null;
   liquid_viscosity_dynamic?: number | null;
   liquid_viscosity_kinematic?: number | null;
+  liquid_specific_heat?: number | null;
+  liquid_thermal_conductivity?: number | null;
   liquid_surface_tension?: number | null;
   liquid_mass_rate?: number | null;
   liquid_actual_m3hr?: number | null;
@@ -39,6 +41,8 @@ export interface ComputeStreamLite {
   is_mixed_phase?: boolean | null;
   vapor_density?: number | null;
   vapor_viscosity?: number | null;
+  vapor_cp?: number | null;
+  vapor_thermal_cond?: number | null;
   vapor_mass_rate?: number | null;
   vapor_actual_m3hr?: number | null;
   /** 总组成 CAS→摩尔分率：FLASH 把后端 x/y 数组映射为组分键时使用。 */
@@ -139,6 +143,8 @@ export function useComputeStreams(
           liquid_density: s.liquid_density,
           liquid_viscosity_dynamic: s.liquid_viscosity_dynamic,
           liquid_viscosity_kinematic: s.liquid_viscosity_kinematic,
+          liquid_specific_heat: s.liquid_specific_heat,
+          liquid_thermal_conductivity: s.liquid_thermal_conductivity,
           liquid_surface_tension: s.liquid_surface_tension,
           liquid_mass_rate: s.liquid_mass_rate,
           liquid_actual_m3hr: s.liquid_actual_m3hr,
@@ -152,6 +158,8 @@ export function useComputeStreams(
           is_mixed_phase: s.is_mixed_phase,
           vapor_density: s.vapor_density,
           vapor_viscosity: s.vapor_viscosity,
+          vapor_cp: s.vapor_cp,
+          vapor_thermal_cond: s.vapor_thermal_cond,
           vapor_mass_rate: s.vapor_mass_rate,
           vapor_actual_m3hr: s.vapor_actual_m3hr,
           composition_json: s.composition_json,

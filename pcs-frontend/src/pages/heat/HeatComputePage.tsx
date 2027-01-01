@@ -16,7 +16,7 @@
  * - workspace_id：**真值**（批 A3 · T1-c）⇒ 来自顶栏的项目/工作区作用域
  *   （`useProjectScope`）⇒ ⇒ 拿不到作用域 ⇒ **不发请求**（不是发占位 id）。
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import {
   Alert,
@@ -52,28 +52,11 @@ import type {
   TemaType,
   WeightEstimateResponse,
 } from '../../types/heat';
-import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
-import { isCalcSelectableStreamStatus, resolveStreamPhase, type StreamPhase } from '../../types/stream';
+import { isCalcSelectableStreamStatus, resolveStreamPhase } from '../../types/stream';
+import { useComputeStreams } from '../../hooks/useComputeStreams';
 import type { RecordSignStatus } from '../../types/records';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
-
-/**
- * streams 列表条目（仅取 Select 所需子集，避免引入全 stream 详情类型）。
- *
- * ⚠️ 此前这里有 `tag_number` —— **契约里根本没有那个字段**
- * （物流是**流量**不是设备，位号是 `TaggedRecordMixin` 给**计算记录**的）
- * ⇒ ⇒ ⇒ 标签**恒为 `undefined`** ⇒ ⇒ ⇒ TODO-109 删掉它。
- */
-interface StreamListItem {
-  stream_id: string;
-  stream_name: string;
-  phase?: StreamPhase | null;
-  vapor_fraction?: number | null;
-  liquid_fraction?: number | null;
-  is_mixed_phase?: boolean | null;
-  sign_status?: string | null;
-}
 
 interface PcsErrorEnvelope {
   code?: string;
@@ -123,50 +106,24 @@ export function HeatComputePage(): JSX.Element {
   const [weightResult, setWeightResult] = useState<WeightEstimateResponse | null>(null);
   const [signStatus, setSignStatus] = useState<RecordSignStatus>('DRAFT');
   const [submitting, setSubmitting] = useState(false);
-  const [streamOptions, setStreamOptions] = useState<{ value: string; label: JSX.Element }[]>([]);
-  const [streamsLoading, setStreamsLoading] = useState(false);
-
   // ⚠️ **项目 / 工作区作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ **真值**，不是占位 id
   const { projectId, workspaceId, error: scopeError } = useProjectScope();
-
-  // OPEN-6：源流从 Input 改为 Select（按 V1.5 接 streams 列表）
-  useEffect(() => {
-    // ⚠️ **拿不到作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
-    if (!projectId) return;
-    let cancelled = false;
-    setStreamsLoading(true);
-    streamApi
-      .list(projectId)
-      .then((streams) => {
-        if (cancelled) return;
-        const opts = (streams as StreamListItem[])
-          .filter((s) => isCalcSelectableStreamStatus(s.sign_status))
-          .map((s) => {
-            const resolvedPhase = resolveStreamPhase(s);
-            return {
-              value: s.stream_id,
-              label: (
-                <span>
-                  <code>{s.stream_id}</code> {s.stream_name}
-                  {resolvedPhase ? ` (${resolvedPhase})` : ''}
-                </span>
-              ),
-            };
-          });
-        setStreamOptions(opts);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        // 加载失败不阻塞表单（OPEN-6 接受：可手动输入 UUID）
-        setStreamOptions([]);
-      })
-      .finally(() => {
-        if (!cancelled) setStreamsLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [projectId]);
+  const streams = useComputeStreams(undefined);
+  // OPEN-6：源流 Select（仅提供计算可选状态的物流）
+  const streamOptions = streams
+    .filter((s) => isCalcSelectableStreamStatus(s.sign_status))
+    .map((s) => {
+      const resolvedPhase = resolveStreamPhase(s);
+      return {
+        value: s.stream_id,
+        label: (
+          <span>
+            <code>{s.stream_id}</code> {s.stream_name ?? s.stream_id}
+            {resolvedPhase ? ` (${resolvedPhase})` : ''}
+          </span>
+        ),
+      };
+    });
 
   const onImport = async () => {
     if (!importFile) {
@@ -367,7 +324,7 @@ export function HeatComputePage(): JSX.Element {
           {
             key: 'calc',
             label: '换热器工艺计算',
-            children: <HeatCalcPanel projectId={projectId} />,
+            children: <HeatCalcPanel projectId={projectId} streams={streams} />,
           },
           {
             key: 'htri',
@@ -424,11 +381,10 @@ export function HeatComputePage(): JSX.Element {
             <Select
               allowClear
               showSearch
-              loading={streamsLoading}
               placeholder="选择源流（可选；不选则不创建 HEAT_EXCHANGE outlet）"
               options={streamOptions}
               optionFilterProp="label"
-              notFoundContent={streamsLoading ? '加载中…' : '该项目下无 SIM 流'}
+              notFoundContent="该项目下无 SIM 流"
             />
           </Form.Item>
           <Form.Item>

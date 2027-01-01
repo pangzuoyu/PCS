@@ -247,6 +247,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 - **是什么**：换热器（管壳式 / 空冷 / 板式）导入与负荷计算、重量估算。
 - **详细功能**：
+  - **工艺计算物流选择**：热侧 / 冷侧均可从项目物流（DRAFT / CHECKED）选择，自动带入质量流量、比热容、密度、动力粘度、导热系数及入口温度（按相态取液 / 气相物性）；带入后仍可手工修改。
   - **HTRI 文件导入**：选择 `.txt` 文件（multipart 上传），填写设备位号、业务 tag、换热器类型（`SHELL_TUBE` 管壳式 / `AIR_COOL` 空冷 / `PLATE` 板式）；可选选择源流（提供则创建 `HEAT_EXCHANGE` outlet，不选则不创建）。
   - **计算结果**：展示 `calc_id`、`record_hash`、设备位号、业务 tag、类型、热负荷 `duty (W)` 及 `output_json` 中的换热面积/性能数据；源流存在时显示出口流信息。
   - **重量估算**：在结果上继续填写 TEMA 类型（BEM/AEM/AEL/NEN/BEM_FIXED/AEM_U_TUBE）、材料（carbon_steel/SS304/SS316/SS316L）、壳体内径、壳体长度、壳体壁厚；输出 9 段重量明细（5 段壳体 + tube/baffle/channels + shell_total）、总重与新的 `record_hash`。
